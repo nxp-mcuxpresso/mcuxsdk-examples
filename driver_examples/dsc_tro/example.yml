@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=../../../../scripts/data_schema/example_description_schema.json
+dsc_tro_interrupt:
+  section-type: application
+  contents:
+    meta_path: examples/driver_examples/dsc_tro
+    project-root-path: boards/${board}/driver_examples/tro/${multicore_foldername}
+    document:
+      name: dsc_tro_interrupt${core_id_suffix_name}
+      category: driver_examples/dsc_tro
+      brief: >-
+        The dsc_tro_interrupt is a demonstration program of the SDK DSC_TRO driver's
+        features. It reads no console input and does four things: enables the TRO with
+        the default configuration, takes the above WIN_MAX and below WIN_MIN interrupts with
+        the window expired interrupt disabled, runs one measurement window with only the
+        window expired interrupt and converts the count to Hz, then integrates the phase
+        counter over a counted number of windows to report the frequency deviation.
+      example_readme:
+      - examples/driver_examples/dsc_tro/readme.md
+      - ${board_root}/${board}/driver_examples/tro/example_board_readme.md
+      - ${board_root}/${board}/examples_shared_readme.md
+  boards:

@@ -80,6 +80,7 @@ driver_examples
    dsc_pwm/readme.md
    dsc_qdc/index.rst
    dsc_qtmr/index.rst
+   dsc_tro/readme.md
    dsc_xbara/readme.md
    dspi/index.rst
    easrc/index.rst
