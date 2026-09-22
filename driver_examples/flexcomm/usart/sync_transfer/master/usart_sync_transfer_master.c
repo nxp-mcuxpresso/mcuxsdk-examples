@@ -172,6 +172,7 @@ static void EXAMPLE_CheckResult(void)
     {
         if (rxBuff[i] != txBuff[i])
         {
+            assert(errCount < UINT32_MAX);
             errCount++;
         }
         if ((i & 0xF) == 0U)
