@@ -100,16 +100,16 @@ static int exercise_single_part_mac(mbedtls_svc_key_id_t key,
         alg = PSA_ALG_TRUNCATED_MAC(alg, PSA_MAC_TRUNCATED_LENGTH(alg));
     }
 
-    if (usage & PSA_KEY_USAGE_SIGN_HASH) {
+    if (usage & PSA_KEY_USAGE_SIGN_MESSAGE) {
         PSA_ASSERT(psa_mac_compute(key, alg,
                                    input, sizeof(input),
                                    mac, sizeof(mac),
                                    &mac_length));
     }
 
-    if (usage & PSA_KEY_USAGE_VERIFY_HASH) {
+    if (usage & PSA_KEY_USAGE_VERIFY_MESSAGE) {
         psa_status_t verify_status =
-            (usage & PSA_KEY_USAGE_SIGN_HASH ?
+            (usage & PSA_KEY_USAGE_SIGN_MESSAGE ?
              PSA_SUCCESS :
              PSA_ERROR_INVALID_SIGNATURE);
         status = psa_mac_verify(key, alg,
