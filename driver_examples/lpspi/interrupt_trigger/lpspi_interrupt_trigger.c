@@ -53,11 +53,12 @@ volatile bool isMasterTransferCompleted = false;
  ******************************************************************************/
 void EXAMPLE_LPSPI_SLAVE_IRQHandler(void)
 {
-    uint8_t rx_count = LPSPI_GetRxFifoCount(EXAMPLE_LPSPI_SLAVE_BASEADDR);
+    uint32_t rx_count = LPSPI_GetRxFifoCount(EXAMPLE_LPSPI_SLAVE_BASEADDR);
     if (slaveRxCount < TRANSFER_SIZE)
     {
-        while (rx_count--)
+        while (rx_count > 0U)
         {
+            rx_count--;
             slaveRxData[slaveRxCount] = LPSPI_ReadData(EXAMPLE_LPSPI_SLAVE_BASEADDR);
             slaveRxCount++;
 
@@ -93,8 +94,8 @@ void EXAMPLE_LPSPI_SLAVE_IRQHandler(void)
 
 void EXAMPLE_LPSPI_MASTER_IRQHandler(void)
 {
-    uint8_t rx_count = LPSPI_GetRxFifoCount(EXAMPLE_LPSPI_MASTER_BASEADDR);
-    uint8_t tx_count = LPSPI_GetTxFifoCount(EXAMPLE_LPSPI_MASTER_BASEADDR);
+    uint32_t rx_count = LPSPI_GetRxFifoCount(EXAMPLE_LPSPI_MASTER_BASEADDR);
+    uint32_t tx_count = LPSPI_GetTxFifoCount(EXAMPLE_LPSPI_MASTER_BASEADDR);
     if (masterRxCount < TRANSFER_SIZE)
     {
         /* First, disable the interrupts to avoid potentially triggering another interrupt
@@ -103,8 +104,9 @@ void EXAMPLE_LPSPI_MASTER_IRQHandler(void)
          */
         LPSPI_DisableInterrupts(EXAMPLE_LPSPI_MASTER_BASEADDR, kLPSPI_RxInterruptEnable);
 
-        while (rx_count--)
+        while (rx_count > 0U)
         {
+            rx_count--;
             /*Read out the data*/
             masterRxData[masterRxCount] = LPSPI_ReadData(EXAMPLE_LPSPI_MASTER_BASEADDR);
 

@@ -185,6 +185,7 @@ int main(void)
         {
             if (masterTxData[i] != masterRxData[i])
             {
+                assert(errorCount < UINT32_MAX);
                 errorCount++;
             }
         }
