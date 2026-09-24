@@ -45,6 +45,7 @@ mcux_add_macro(
     CC "-DFSL_SDK_ENABLE_DRIVER_CACHE_CONTROL=1\
        -DCONFIG_WPA_SUPP_CRYPTO_MBEDTLS_PSA\
        -DMBEDTLS_USER_CONFIG_FILE=\\\"wpa_supp_ele_s400_mbedtls_config.h\\\"\
+       -DTF_PSA_CRYPTO_USER_CONFIG_FILE=\\\"wpa_supp_tf_psa_crypto_config.h\\\"\
        -DUSE_RTOS=1\
        -DPRINTF_ADVANCED_ENABLE=1"
 )

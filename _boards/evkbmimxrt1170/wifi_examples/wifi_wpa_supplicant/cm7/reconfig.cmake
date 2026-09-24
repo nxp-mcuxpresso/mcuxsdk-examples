@@ -53,6 +53,7 @@ mcux_add_macro(
        -DUSE_RTOS=1\
        -DCONFIG_WPA_SUPP_CRYPTO_MBEDTLS_PSA\
        -DMBEDTLS_USER_CONFIG_FILE=\\\"wpa_supp_mbedtls_config.h\\\"\
+       -DTF_PSA_CRYPTO_USER_CONFIG_FILE=\\\"wpa_supp_tf_psa_crypto_config.h\\\"\
        -DPRINTF_ADVANCED_ENABLE=1\
        -DSDMMCHOST_ENABLE_CACHE_LINE_ALIGN_TRANSFER=1\
        -DFSL_USDHC_ENABLE_SCATTER_GATHER_TRANSFER=1\
