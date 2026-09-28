@@ -30,12 +30,10 @@ SGI PKC asymmetric cipher example
 ECC ECDH key agreement NIST P256:pass
 ECC ECDSA NIST P256:pass
 RSA key generation:pass
-ECC EdDSA verify signature Ed25519:pass
 ECC MontDH Curve25519:pass
-ECC MontDH Curve448:pass
 ECC EdDSA Ed25519:pass
 
 ============================
-RESULT: All 7 test PASS!!
+RESULT: All 5 test PASS!!
 SGI PKC example END
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
