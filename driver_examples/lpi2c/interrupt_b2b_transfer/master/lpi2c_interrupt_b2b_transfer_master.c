@@ -77,17 +77,17 @@ int main(void)
     g_master_txBuff[0] = I2C_DATA_LENGTH - 1U;
     for (uint32_t i = 1U; i < I2C_DATA_LENGTH; i++)
     {
-        g_master_txBuff[i] = i - 1;
+        g_master_txBuff[i] = (uint8_t)(i - 1U);
     }
 
     PRINTF("Master will send data :");
-    for (uint32_t i = 0U; i < I2C_DATA_LENGTH - 1; i++)
+    for (uint32_t i = 0U; i < I2C_DATA_LENGTH - 1U; i++)
     {
-        if (i % 8 == 0)
+        if (i % 8U == 0U)
         {
             PRINTF("\r\n");
         }
-        PRINTF("0x%2x  ", g_master_txBuff[i + 1]);
+        PRINTF("0x%2x  ", g_master_txBuff[i + 1U]);
     }
     PRINTF("\r\n\r\n");
 
@@ -120,7 +120,7 @@ int main(void)
     masterXfer.slaveAddress   = I2C_MASTER_SLAVE_ADDR_7BIT;
     masterXfer.direction      = kLPI2C_Write;
     masterXfer.subaddress     = (uint32_t)deviceAddress;
-    masterXfer.subaddressSize = 1;
+    masterXfer.subaddressSize = 1U;
     masterXfer.data           = g_master_txBuff;
     masterXfer.dataSize       = I2C_DATA_LENGTH;
     masterXfer.flags          = kLPI2C_TransferDefaultFlag;
@@ -150,9 +150,9 @@ int main(void)
     masterXfer.slaveAddress   = I2C_MASTER_SLAVE_ADDR_7BIT;
     masterXfer.direction      = kLPI2C_Read;
     masterXfer.subaddress     = (uint32_t)deviceAddress;
-    masterXfer.subaddressSize = 1;
+    masterXfer.subaddressSize = 1U;
     masterXfer.data           = g_master_rxBuff;
-    masterXfer.dataSize       = I2C_DATA_LENGTH - 1;
+    masterXfer.dataSize       = I2C_DATA_LENGTH - 1U;
     masterXfer.flags          = kLPI2C_TransferDefaultFlag;
 
     reVal = LPI2C_MasterTransferNonBlocking(EXAMPLE_I2C_MASTER, &g_m_handle, &masterXfer);
@@ -172,9 +172,9 @@ int main(void)
     }
     g_MasterCompletionFlag = false;
 
-    for (uint32_t i = 0U; i < I2C_DATA_LENGTH - 1; i++)
+    for (uint32_t i = 0U; i < I2C_DATA_LENGTH - 1U; i++)
     {
-        if (i % 8 == 0)
+        if (i % 8U == 0U)
         {
             PRINTF("\r\n");
         }
@@ -183,9 +183,9 @@ int main(void)
     PRINTF("\r\n\r\n");
 
     /* Transfer completed. Check the data.*/
-    for (uint32_t i = 0U; i < I2C_DATA_LENGTH - 1; i++)
+    for (uint32_t i = 0U; i < I2C_DATA_LENGTH - 1U; i++)
     {
-        if (g_master_rxBuff[i] != g_master_txBuff[i + 1])
+        if (g_master_rxBuff[i] != g_master_txBuff[i + 1U])
         {
             PRINTF("\r\nError occurred in the transfer ! \r\n");
             break;

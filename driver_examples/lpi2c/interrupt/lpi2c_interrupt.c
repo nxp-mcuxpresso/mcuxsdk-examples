@@ -47,7 +47,7 @@ void LPI2C_MASTER_IRQHandler(void)
         /* If tx Index < LPI2C_DATA_LENGTH, master send->slave receive transfer is ongoing. */
         if (g_masterTxIndex < LPI2C_DATA_LENGTH)
         {
-            reVal = LPI2C_MasterSend(EXAMPLE_LPI2C_MASTER_BASEADDR, &g_master_buff[g_masterTxIndex++], 1);
+            reVal = LPI2C_MasterSend(EXAMPLE_LPI2C_MASTER_BASEADDR, &g_master_buff[g_masterTxIndex++], 1U);
             if (reVal != kStatus_Success)
             {
                 return;
@@ -206,7 +206,7 @@ int main(void)
     PRINTF("Master will send data :");
     for (uint32_t i = 0U; i < LPI2C_DATA_LENGTH; i++)
     {
-        if (i % 8 == 0)
+        if (i % 8U == 0U)
         {
             PRINTF("\r\n");
         }
@@ -258,7 +258,7 @@ int main(void)
     PRINTF("Slave received data :");
     for (uint32_t i = 0U; i < LPI2C_DATA_LENGTH; i++)
     {
-        if (i % 8 == 0)
+        if (i % 8U == 0U)
         {
             PRINTF("\r\n");
         }
@@ -275,7 +275,7 @@ int main(void)
     PRINTF("This time , slave will send data: ");
     for (uint32_t i = 0U; i < LPI2C_DATA_LENGTH; i++)
     {
-        if (i % 8 == 0)
+        if (i % 8U == 0U)
         {
             PRINTF("\r\n");
         }
@@ -296,7 +296,7 @@ int main(void)
         return -1;
     }
     /* Set command to receive data so that the master will send a NACK when received enough data */
-    EXAMPLE_LPI2C_MASTER_BASEADDR->MTDR = LPI2C_MTDR_CMD(0X1U) | LPI2C_MTDR_DATA(LPI2C_DATA_LENGTH - 1);
+    EXAMPLE_LPI2C_MASTER_BASEADDR->MTDR = LPI2C_MTDR_CMD(0X1U) | LPI2C_MTDR_DATA(LPI2C_DATA_LENGTH - 1U);
 
     LPI2C_MasterEnableInterrupts(EXAMPLE_LPI2C_MASTER_BASEADDR, kLPI2C_MasterRxReadyFlag);
     LPI2C_SlaveEnableInterrupts(EXAMPLE_LPI2C_SLAVE_BASEADDR, kLPI2C_SlaveTxReadyFlag | kLPI2C_SlaveAddressValidFlag);
@@ -318,7 +318,7 @@ int main(void)
     PRINTF("Master received data :");
     for (uint32_t i = 0U; i < LPI2C_DATA_LENGTH; i++)
     {
-        if (i % 8 == 0)
+        if (i % 8U == 0U)
         {
             PRINTF("\r\n");
         }

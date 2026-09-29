@@ -114,7 +114,7 @@ int main(void)
     g_master_txBuff[0] = I2C_DATA_LENGTH - 1U;
     for (uint32_t i = 1U; i < I2C_DATA_LENGTH; i++)
     {
-        g_master_txBuff[i] = i - 1;
+        g_master_txBuff[i] = (uint8_t)(i - 1U);
     }
 
     PRINTF("Master will send data :");
@@ -167,7 +167,7 @@ int main(void)
     masterXfer.slaveAddress   = I2C_MASTER_SLAVE_ADDR_7BIT;
     masterXfer.direction      = kLPI2C_Write;
     masterXfer.subaddress     = (uint32_t)deviceAddress;
-    masterXfer.subaddressSize = 1;
+    masterXfer.subaddressSize = 1U;
     masterXfer.data           = g_master_txBuff;
     masterXfer.dataSize       = I2C_DATA_LENGTH;
     masterXfer.flags          = kLPI2C_TransferDefaultFlag;
@@ -192,9 +192,9 @@ int main(void)
     masterXfer.slaveAddress   = I2C_MASTER_SLAVE_ADDR_7BIT;
     masterXfer.direction      = kLPI2C_Read;
     masterXfer.subaddress     = (uint32_t)deviceAddress;
-    masterXfer.subaddressSize = 1;
+    masterXfer.subaddressSize = 1U;
     masterXfer.data           = g_master_rxBuff;
-    masterXfer.dataSize       = I2C_DATA_LENGTH - 1;
+    masterXfer.dataSize       = I2C_DATA_LENGTH - 1U;
     masterXfer.flags          = kLPI2C_TransferDefaultFlag;
 
     /* Receive non-blocking data from slave */
