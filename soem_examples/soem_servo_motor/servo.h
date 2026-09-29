@@ -13,14 +13,14 @@
 
 struct servo_t {
 	uint32 VendorId;
-	uint32 ProductID;
-	int slave_id;
+	uint32 ProductId;
+	int slave_index;
 	ec_slavet *slave;
 	int (*setup)(uint16 slave);
 	int synced;
-	int axis_num;
+	int axes_num;
 };
 
-int servo_synced_check(struct servo_t *servo, int servo_num);
-int servo_slave_check(struct servo_t *servo, int servo_num);
+int servo_synced_check(struct servo_t *servo, int servo_num, int32_t threshold_ns);
+//int servo_slave_check(struct servo_t *servo, int servo_num);
 #endif

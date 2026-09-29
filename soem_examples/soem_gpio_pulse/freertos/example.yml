@@ -3,14 +3,14 @@ soem_gpio_pulse_freertos:
   section-type: application
   contents:
     meta_path: examples/soem_examples/soem_gpio_pulse/freertos
-    project-root-path: boards/${board}/soem_examples/soem_gpio_pulse/freertos/${multicore_foldername}
+    project-root-path: boards/${board}/soem_examples/soem_gpio_pulse/
     document:
       name: soem_gpio_pulse_freertos${core_id_suffix_name}
       category: soem_examples
       brief: An EtherCAT example with freertos using SOEM.
       example_readme:
       - examples/soem_examples/soem_gpio_pulse/freertos/readme.md
-      - ${board_root}/${board}/soem_examples/soem_gpio_pulse/freertos/example_board_readme.md
+      - ${board_root}/${board}/soem_examples/soem_gpio_pulse/example_board_readme.md
       - ${board_root}/${board}/examples_shared_readme.md
   boards:
     evkbimxrt1050:

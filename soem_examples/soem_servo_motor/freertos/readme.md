@@ -53,4 +53,8 @@ Operational state reached for all slaves.
 
 ## 4. Supported boards
 
-No board specific readme is linked for this configuration yet.
+| Board | Board specific readme |
+|-------|-----------------------|
+| MIMXRT1180-EVK | [example_board_readme.md](../../../_boards/evkmimxrt1180/soem_examples/soem_servo_motor/example_board_readme.md) |
+| FRDM-MIMXRT1186 | [example_board_readme.md](../../../_boards/frdmimxrt1186/soem_examples/soem_servo_motor/example_board_readme.md) |
+| i.MX943-EVK | [example_board_readme.md](../../../_boards/imx943evk/soem_examples/soem_servo_motor/example_board_readme.md) |

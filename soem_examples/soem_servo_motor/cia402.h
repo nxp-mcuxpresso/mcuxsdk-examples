@@ -7,6 +7,7 @@
 #ifndef __CIA_402__H__
 #define __CIA_402__H__
 #include <inttypes.h>
+#include <stdbool.h>
 
 #include "axis_nc.h"
 
@@ -36,14 +37,18 @@
 #define PDO_read_op_mode_display(si) 	*((uint16 *)((si)->input_offset + op_mode_display_offset))
 #define PDO_read_actual_velocity(si) 	*((uint32 *)((si)->input_offset + actual_velocity_offset))
 
-#define	no_ready_to_switch_on 0
-#define	switch_on_disable 1
-#define ready_to_switch_on 2
-#define	switched_on 3
-#define	operation_enable 4
-#define quick_stop_active 5
-#define fault_reaction_active 6
-#define fault 7
+typedef enum
+{
+    CIA402_NOT_READY_TO_SWITCH_ON,
+    CIA402_SWITCH_ON_DISABLED,
+    CIA402_READY_TO_SWITCH_ON,
+    CIA402_SWITCHED_ON,
+    CIA402_OPERATION_ENABLED,
+    CIA402_QUICK_STOP_ACTIVE,
+    CIA402_FAULT_REACTION_ACTIVE,
+    CIA402_FAULT,
+    CIA402_UNKNOWN
+} cia402_state_t;
 
 #define    op_mode_no   0
 #define    op_mode_pp   1
@@ -57,6 +62,6 @@
 
 int servo_pdo_remap(struct servo_t *servo);
 int servo_pdo_activate_map(struct servo_t *servo);
-int axis_start(struct axis_t *axis, uint8_t mode);
+bool cia402_enable_axis(struct axis_t *axis);
 #endif
 

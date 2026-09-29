@@ -27,13 +27,13 @@ uint32_t rx_pdo_entry[1][4] = {
 	0x60400010, // controlword
 	0x607A0020, // Target position
 	0x60FF0020, // Target velocity
-	0x60600010  // op_mode
+	0x60600008  // op_mode
 	}
 };
 
 int servo_pdo_activate_map(struct servo_t *servo)
 {
-	int slave = servo->slave_id + 1;
+	int slave = servo->slave_index + 1;
 	uint16 map_1c12[2] = {0x0001, 0x1600};
 	uint16 map_1c13[2] = {0x0001, 0x1a00};
 	uint8_t map_6060 = 8;
@@ -54,7 +54,7 @@ int servo_pdo_activate_map(struct servo_t *servo)
 
 int servo_pdo_remap(struct servo_t *servo)
 {
-	int slave = servo->slave_id + 1;
+	int slave = servo->slave_index + 1;
 	int wkc = 0, wkc_expected = 10;
 	int i;
 	uint8 num_8b = 0;
@@ -66,18 +66,19 @@ int servo_pdo_remap(struct servo_t *servo)
 
 	num_8b = 0;
 	wkc += ec_SDOwrite(slave, 0x1600, 0x00, 0, 1, &num_8b, EC_TIMEOUTSAFE);
-	for (i = 0; i < servo->axis_num; i++) {
-		wkc += ec_SDOwrite(slave, 0x1600, i * 3 + 0x01, 0, 4, &rx_pdo_entry[i][0], EC_TIMEOUTSAFE);
-		wkc += ec_SDOwrite(slave, 0x1600, i * 3 + 0x02, 0, 4, &rx_pdo_entry[i][1], EC_TIMEOUTSAFE);
-		wkc += ec_SDOwrite(slave, 0x1600, i * 3 + 0x03, 0, 4, &rx_pdo_entry[i][2], EC_TIMEOUTSAFE);
-		num_8b += 3;
-		wkc_expected += 3;
+	for (i = 0; i < servo->axes_num; i++) {
+		wkc += ec_SDOwrite(slave, 0x1600, i * 4 + 0x01, 0, 4, &rx_pdo_entry[i][0], EC_TIMEOUTSAFE);
+		wkc += ec_SDOwrite(slave, 0x1600, i * 4 + 0x02, 0, 4, &rx_pdo_entry[i][1], EC_TIMEOUTSAFE);
+		wkc += ec_SDOwrite(slave, 0x1600, i * 4 + 0x03, 0, 4, &rx_pdo_entry[i][2], EC_TIMEOUTSAFE);
+		wkc += ec_SDOwrite(slave, 0x1600, i * 4 + 0x04, 0, 4, &rx_pdo_entry[i][3], EC_TIMEOUTSAFE);
+		num_8b += 4;
+		wkc_expected += 4;
 	}
 	wkc += ec_SDOwrite(slave, 0x1600, 0x00, 0, 1, &num_8b, EC_TIMEOUTSAFE);
 
 	num_8b = 0;
 	wkc += ec_SDOwrite(slave, 0x1a00, 0x00, 0, 1, &num_8b, EC_TIMEOUTSAFE);
-	for (i = 0; i < servo->axis_num; i++) {
+	for (i = 0; i < servo->axes_num; i++) {
 		wkc += ec_SDOwrite(slave, 0x1a00, i * 4 + 0x01, 0, 4, &tx_pdo_entry[i][0], EC_TIMEOUTSAFE);
 		wkc += ec_SDOwrite(slave, 0x1a00, i * 4 + 0x02, 0, 4, &tx_pdo_entry[i][1], EC_TIMEOUTSAFE);
 		wkc += ec_SDOwrite(slave, 0x1a00, i * 4 + 0x03, 0, 4, &tx_pdo_entry[i][2], EC_TIMEOUTSAFE);
@@ -93,7 +94,7 @@ int servo_pdo_remap(struct servo_t *servo)
 	wkc += ec_SDOwrite(slave, 0x1c13, 0x01, 0, sizeof(map_1c13[1]), &map_1c13[1], EC_TIMEOUTSAFE);
 	wkc += ec_SDOwrite(slave, 0x1c13, 0x00, 0, sizeof(map_1c13[0]), &map_1c13[0], EC_TIMEOUTSAFE);
 
-	return wkc >= wkc_expected ? 1 : 0;
+	return wkc >= wkc_expected ? 0 : -1;
 }
 
 #define contrlword_shutdown(c)				(((c) | 0x6) & ~0x81)
@@ -106,56 +107,53 @@ int servo_pdo_remap(struct servo_t *servo)
 #define contrlword_new_set_point(c)	 		((c) | 0x10)
 #define contrlword_new_set_point_imm(c)	 	((c) | 0x30)
 
-static int get_axle_state(uint16_t status_word) {
-	if ((status_word & 0x4F) == 0x40)
-		return switch_on_disable;
-	if ((status_word & 0x6F) == 0x21)
-		return ready_to_switch_on;
-	if ((status_word & 0x6F) == 0x23)
-		return switched_on;
-	if ((status_word & 0x6F) == 0x27)
-		return operation_enable;
-	if ((status_word & 0x6F) == 0x07)
-		return quick_stop_active;
-	if ((status_word & 0x4F) == 0xF)
-		return fault_reaction_active;
-	if ((status_word & 0x4F) == 0x08)
-		return fault;
-	else
-		return no_ready_to_switch_on;
+static cia402_state_t cia402_get_state(uint16_t statusword)
+{
+	switch (statusword & 0x006F) {
+		case 0x0000:
+			return CIA402_NOT_READY_TO_SWITCH_ON;
+		case 0x0040:
+			return CIA402_SWITCH_ON_DISABLED;
+		case 0x0021:
+			return CIA402_READY_TO_SWITCH_ON;
+		case 0x0023:
+			return CIA402_SWITCHED_ON;
+		case 0x0027:
+			return CIA402_OPERATION_ENABLED;
+		case 0x0007:
+			return CIA402_QUICK_STOP_ACTIVE;
+		case 0x000F:
+			return CIA402_FAULT_REACTION_ACTIVE;
+		case 0x0008:
+			return CIA402_FAULT;
+		default:
+			return CIA402_UNKNOWN;
+	}
 }
 
-int axis_start(struct axis_t *si, uint8_t mode) {
-	int ret = 0;
-	int ss;
-	uint16 s = PDO_read_status_word(si);
-	ss = get_axle_state(s);
-
-	if (s & 0x8) {
-		PDO_write_control_word(si, 0x80);
-		return 0;
-	}
-
-	switch (ss) {
-		case (no_ready_to_switch_on):
-		case (switch_on_disable):
+bool cia402_enable_axis(struct axis_t *si)
+{
+	bool ret = false;
+	uint16 statusword = PDO_read_status_word(si);
+	switch (cia402_get_state(statusword)) {
+		case CIA402_FAULT:
+			PDO_write_control_word(si, contrlword_fault_reset(0));
+			break;
+		case CIA402_NOT_READY_TO_SWITCH_ON:
+		case CIA402_SWITCH_ON_DISABLED:
 			PDO_write_control_word(si, contrlword_shutdown(0));
 			break;
-		case (ready_to_switch_on):
+		case (CIA402_READY_TO_SWITCH_ON):
 			PDO_write_control_word(si, contrlword_switch_on(0));
 			break;
-		case (switched_on):
+		case CIA402_SWITCHED_ON:
 			PDO_write_control_word(si, contrlword_enable_operation(0));
-			PDO_write_op_mode(si, mode);
 			break;
-		case (operation_enable):
-			ret = 1;
+		case (CIA402_OPERATION_ENABLED):
+			ret = true;
 			break;
-		case (quick_stop_active):
-		case (fault_reaction_active):
-		case (fault):
 		default:
-			ret = -1;
+			break;
 	}
 	return ret;
 }

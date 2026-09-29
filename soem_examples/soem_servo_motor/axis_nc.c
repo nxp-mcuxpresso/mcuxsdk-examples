@@ -43,7 +43,6 @@ static int parameter_parser(char **str, char *parameter_name, int32_t *parameter
 		return 1;
 	}
 	return 0;
-
 }
 
 int32_t axis_nc_get_next_pos(struct axis_t *axis)
@@ -284,7 +283,7 @@ int axis_nc_init(struct axis_t *axis, char *tp, uint32_t period_ns)
 	axis->scale = 1;
 	axis->output_offset = slave->outputs + axis->axis_offset * rxpdos_axis_size;
 	axis->input_offset = slave->inputs + axis->axis_offset * txpdos_axis_size;
-	ec_SDOread(axis->servo->slave_id + 1, 0x6064 + axis->axis_offset * 0x800, 0, FALSE, &psize, &axis->current_position, EC_TIMEOUTSAFE);
+	ec_SDOread(axis->servo->slave_index + 1, 0x6064 + axis->axis_offset * 0x800, 0, FALSE, &psize, &axis->current_position, EC_TIMEOUTSAFE);
 	ret = Tp_arrays_parser(axis, tp, period_ns);
 	if (ret < 0) {
 		return ret;
