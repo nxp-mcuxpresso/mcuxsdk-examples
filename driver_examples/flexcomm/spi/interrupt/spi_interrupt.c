@@ -54,6 +54,8 @@ void SPI_MASTER_IRQHandler(void)
         {
             SPI_WriteData(EXAMPLE_SPI_MASTER, (uint16_t)(srcBuff[BUFFER_SIZE - masterIndex]), 0);
         }
+        /* masterIndex shall not be zero */
+        assert(0U != masterIndex);
         masterIndex--;
     }
     if (masterIndex == 0U)
@@ -74,6 +76,8 @@ void SPI_SLAVE_IRQHandler(void)
     if (SPI_GetStatusFlags(EXAMPLE_SPI_SLAVE) & kSPI_RxNotEmptyFlag)
     {
         destBuff[BUFFER_SIZE - slaveIndex] = SPI_ReadData(EXAMPLE_SPI_SLAVE);
+        /* slaveIndex shall not be zero */
+        assert(0U != slaveIndex);
         slaveIndex--;
     }
     if (slaveIndex == 0U)
