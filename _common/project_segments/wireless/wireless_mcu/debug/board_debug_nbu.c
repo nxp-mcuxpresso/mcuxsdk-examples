@@ -328,10 +328,13 @@ static void BOARD_NBUDBG_ProcessDebugStruct(fwk_work_t *work)
                 BOARD_NBUDBG_PRINTF("  NBU SHA1    : 0x%08X\n", nbu_dbg_info->nbu_sha1);
 
                 BOARD_NBUDBG_PRINTF("\nProcessor State:\n");
-                BOARD_NBUDBG_PRINTF("  PC  (Program Counter): 0x%08X\n", regs->pc);
-                BOARD_NBUDBG_PRINTF("  LR  (Link Register)  : 0x%08X\n", regs->lr);
-                BOARD_NBUDBG_PRINTF("  SP  (Stack Pointer)  : 0x%08X\n", regs->sp);
-                BOARD_NBUDBG_PRINTF("  PSR (Program Status) : 0x%08X\n", regs->psr);
+                BOARD_NBUDBG_PRINTF("  PC     (Program Counter)  : 0x%08X\n", regs->pc);
+                BOARD_NBUDBG_PRINTF("  LR     (Link Register)    : 0x%08X\n", regs->lr);
+                BOARD_NBUDBG_PRINTF("  SP     (Stack Pointer)    : 0x%08X\n", regs->sp);
+                BOARD_NBUDBG_PRINTF("  PSR    (Program Status)   : 0x%08X\n", regs->psr);
+                /* MSPLIM/PSPLIM are always present on Armv8-M Main (KW47/KW43/MCXW72/MCXW70). */
+                BOARD_NBUDBG_PRINTF("  MSPLIM (Main SP Limit)    : 0x%08X\n", regs->msplim);
+                BOARD_NBUDBG_PRINTF("  PSPLIM (Process SP Limit) : 0x%08X\n", regs->psplim);
 
                 BOARD_NBUDBG_PRINTF("\nGeneral Purpose Registers:\n");
                 BOARD_NBUDBG_PRINTF("  R0:  0x%08X  R1:  0x%08X  R2:  0x%08X  R3:  0x%08X\n",
@@ -381,6 +384,32 @@ static void BOARD_NBUDBG_ProcessDebugStruct(fwk_work_t *work)
                 else
                 {
                     BOARD_NBUDBG_PRINTF("  No fault status flags set in CFSR\n");
+                }
+
+                /* Stack overflow detection: the fault-time SP can be either MSP (handler
+                 * mode) or PSP (thread mode / FreeRTOS tasks), so check against both limit
+                 * registers.  Print the warning whenever CFSR.STKOF is set OR the captured
+                 * SP has already crossed a limit (the SP value in the debug struct is the
+                 * pre-exception SP, so a crossed limit is conclusive). */
+                if (((regs->cfsr & SCB_CFSR_STKOF_Msk) != 0U) ||
+                    (regs->sp < regs->msplim) ||
+                    (regs->sp < regs->psplim))
+                {
+                    BOARD_NBUDBG_PRINTF("\n  *** STACK OVERFLOW DETECTED ***\n");
+                    if ((regs->cfsr & SCB_CFSR_STKOF_Msk) != 0U)
+                    {
+                        BOARD_NBUDBG_PRINTF("    CFSR.STKOF is set\n");
+                    }
+                    if (regs->sp < regs->msplim)
+                    {
+                        BOARD_NBUDBG_PRINTF("    SP (0x%08X) < MSPLIM (0x%08X) — MSP overrun by %u bytes\n",
+                               regs->sp, regs->msplim, (regs->msplim - regs->sp));
+                    }
+                    if (regs->sp < regs->psplim)
+                    {
+                        BOARD_NBUDBG_PRINTF("    SP (0x%08X) < PSPLIM (0x%08X) — PSP overrun by %u bytes\n",
+                               regs->sp, regs->psplim, (regs->psplim - regs->sp));
+                    }
                 }
             }
 

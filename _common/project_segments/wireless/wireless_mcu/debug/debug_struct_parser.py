@@ -37,7 +37,7 @@ from pathlib import Path
 
 
 # Constants from fwk_debug_struct.h
-NBUDBG_VERSION = 2
+NBUDBG_VERSION = 3
 NBUDBG_BLE_STRUCT_SIZE = 0x100
 NBUDBG_ASSERT_FILE_NAME_SIZE = 74
 NBUDBG_EXCEPTION_ID_FOR_ASSERT_MAGIC = 0x00A55E27
@@ -68,10 +68,10 @@ EXTENSION_SCRIPT_PATHS = {
 }
 
 class RegInfo:
-    """Processor register information - 76 bytes total"""
+    """Processor register information - 84 bytes total"""
     def __init__(self, data: bytes, offset: int = 0):
-        # 19 uint32_t values = 76 bytes
-        fmt = '<19I'
+        # 21 uint32_t values = 84 bytes (19 original + msplim + psplim)
+        fmt = '<21I'
         values = struct.unpack_from(fmt, data, offset)
 
         self.cfsr = values[0]
@@ -93,6 +93,8 @@ class RegInfo:
         self.r10 = values[16]
         self.r11 = values[17]
         self.r12 = values[18]
+        self.msplim = values[19]
+        self.psplim = values[20]
 
 
 class AssertInfo:
@@ -149,14 +151,14 @@ class NbuDebugInfo:
             self.reg_info = RegInfo(data, offset + 8)
             self.assert_info = None
 
-        # execution_context starts at offset + 8 + 76 = offset + 84 (12 bytes)
-        self.execution_context = ExecutionContext(data, offset + 84)
+        # execution_context starts at offset + 8 + 84 = offset + 92 (12 bytes)
+        self.execution_context = ExecutionContext(data, offset + 92)
 
-        # warnings array starts at offset + 96 (7 bytes)
-        self.warnings = list(struct.unpack_from('<7B', data, offset + 96))
+        # warnings array starts at offset + 104 (7 bytes)
+        self.warnings = list(struct.unpack_from('<7B', data, offset + 104))
 
-        # warning_index at offset + 103 (1 byte)
-        self.warning_index = struct.unpack_from('<B', data, offset + 103)[0]
+        # warning_index at offset + 111 (1 byte)
+        self.warning_index = struct.unpack_from('<B', data, offset + 111)[0]
 
 class NbuDebugStruct:
     """Complete NBU debug structure"""
@@ -169,11 +171,11 @@ class NbuDebugStruct:
         self.logging_buf_size = struct.unpack_from('<H', data, 2)[0]
         self.logging_buf_offset = struct.unpack_from('<I', data, 4)[0]
 
-        # nbu_dbg_info starts at offset 8 (104 bytes)
+        # nbu_dbg_info starts at offset 8 (112 bytes: 8 header + 84 reg_info union + 12 exec_ctx + 8 warnings)
         self.nbu_dbg_info = NbuDebugInfo(data, 8)
 
-        # BLE debug data starts at offset 8 + 104 = 112 (was 104)
-        ble_offset = 112
+        # BLE debug data starts at offset 8 + 112 = 120
+        ble_offset = 120
         if len(data) >= ble_offset + NBUDBG_BLE_STRUCT_SIZE:
             self.dbg_ble = data[ble_offset:ble_offset + NBUDBG_BLE_STRUCT_SIZE]
         else:
@@ -237,6 +239,24 @@ def analyze_debug_struct(debug_struct: NbuDebugStruct, extension_decoders: dict,
         print(f"  SP  (Stack Pointer):   0x{regs.sp:08X}")
         print(f"  CFSR (Fault Status):   0x{regs.cfsr:08X}")
         print(f"  xFAR (Fault Address):  0x{regs.xfar:08X}")
+        print(f"  MSPLIM:                0x{regs.msplim:08X}")
+        print(f"  PSPLIM:                0x{regs.psplim:08X}")
+
+        # Stack overflow detection: the fault-time SP can be either MSP or PSP,
+        # so check against both limit registers.
+        cfsr_stkof = (regs.cfsr & 0x00000100) != 0  # CFSR.STKOF = UsageFault bit 8
+        msp_overflow = regs.sp < regs.msplim
+        psp_overflow = regs.sp < regs.psplim
+        if cfsr_stkof or msp_overflow or psp_overflow:
+            print("\n  *** STACK OVERFLOW DETECTED ***")
+            if cfsr_stkof:
+                print("  CFSR.STKOF is set")
+            if msp_overflow:
+                overrun = regs.msplim - regs.sp
+                print(f"  SP (0x{regs.sp:08X}) < MSPLIM (0x{regs.msplim:08X}) — MSP overrun by {overrun} bytes")
+            if psp_overflow:
+                overrun = regs.psplim - regs.sp
+                print(f"  SP (0x{regs.sp:08X}) < PSPLIM (0x{regs.psplim:08X}) — PSP overrun by {overrun} bytes")
 
         print("\nAll Registers:")
         print(f"  R0:  0x{regs.r0:08X}  R1:  0x{regs.r1:08X}  R2:  0x{regs.r2:08X}  R3:  0x{regs.r3:08X}")
