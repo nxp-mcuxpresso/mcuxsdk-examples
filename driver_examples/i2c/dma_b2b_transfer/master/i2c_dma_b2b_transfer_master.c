@@ -35,7 +35,7 @@
 uint8_t g_master_txBuff[I2C_DATA_LENGTH];
 uint8_t g_master_rxBuff[I2C_DATA_LENGTH];
 i2c_master_dma_handle_t g_m_dma_handle;
-dma_handle_t dmaHandle;
+static dma_handle_t dmaHandle;
 volatile bool g_MasterCompletionFlag = false;
 
 /*******************************************************************************
