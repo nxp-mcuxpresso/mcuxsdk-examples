@@ -24,16 +24,15 @@ Running the demo
 ================
 The log below shows the output of the TFM regression tests in the terminal window:
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-Booting TF-M v2.1.1
+[NOT] Booting TF-M vx.y.z
+[NOT] Built <build date and time> UTC
 [INF] Beginning TF-M provisioning
 [WRN] TFM_DUMMY_PROVISIONING is not suitable for production! This device is NOT SECURE
 [WRN] This device was provisioned with dummy keys. This device is NOT SECURE
-[Sec Thread] Secure image initializing!
-TF-M Float ABI: Hard
-Lazy stacking enabled
+[INF] Float ABI: Hard, Lazy stacking enabled
 Creating an empty ITS flash layout.
 Creating an empty PS flash layout.
-[INF][PS] Encryption alg: 0x5500100
+[INF] [PS] Encryption alg: 0x5500100
 
 #### Execute test suites for the Secure area ####
 Running Test Suite IPC secure interface test (TFM_S_IPC_TEST_1XXX)...
@@ -310,12 +309,18 @@ Two cipher modes are required. Skipping...
   TEST: TFM_S_CRYPTO_TEST_1040 - PASSED!
 TESTSUITE PASSED!
 Running Test Suite Initial Attestation Service secure interface tests(TFM_S_ATTEST_TEST_1XXX)...
-> Executing 'TFM_S_ATTEST_TEST_1004' 
+> Executing 'TFM_S_ATTEST_TEST_1001' 
   Description: 'ECDSA signature test of attest token'
-  TEST: TFM_S_ATTEST_TEST_1004 - PASSED!
-> Executing 'TFM_S_ATTEST_TEST_1005' 
+[INF] [Attest] The platform did not return a profile_definition
+[INF] [Attest] Encoding profile_definition (size: 17): PSA_IOT_PROFILE_1
+  TEST: TFM_S_ATTEST_TEST_1001 - PASSED!
+> Executing 'TFM_S_ATTEST_TEST_1002' 
   Description: 'Negative test cases for initial attestation service'
-  TEST: TFM_S_ATTEST_TEST_1005 - PASSED!
+[INF] [Attest] The platform did not return a profile_definition
+[INF] [Attest] Encoding profile_definition (size: 17): PSA_IOT_PROFILE_1
+[INF] [Attest] The platform did not return a profile_definition
+[INF] [Attest] Encoding profile_definition (size: 17): PSA_IOT_PROFILE_1
+  TEST: TFM_S_ATTEST_TEST_1002 - PASSED!
 TESTSUITE PASSED!
 Running Test Suite Platform Service Secure interface tests(TFM_S_PLATFORM_TEST_1XXX)...
 > Executing 'TFM_S_PLATFORM_TEST_1001' 
@@ -335,7 +340,6 @@ Test suite 'Platform Service Secure interface tests(TFM_S_PLATFORM_TEST_1XXX)' h
 
 *** End of Secure test suites ***
 Non-Secure system starting...
-
 #### Execute test suites for the Non-secure area ####
 Running Test Suite IPC non-secure interface test (TFM_NS_IPC_TEST_1XXX)...
 > Executing 'TFM_NS_IPC_TEST_1001' 
@@ -363,6 +367,12 @@ The second time call success!
 > Executing 'TFM_NS_IPC_TEST_1016' 
   Description: 'Testing Client-Id Translation'
   TEST: TFM_NS_IPC_TEST_1016 - PASSED!
+> Executing 'TFM_NS_IPC_TEST_1017' 
+  Description: 'Testing Reverse-Handle rhandle'
+  TEST: TFM_NS_IPC_TEST_1017 - PASSED!
+> Executing 'TFM_NS_IPC_TEST_1018' 
+  Description: 'Testing Refused connection'
+  TEST: TFM_NS_IPC_TEST_1018 - PASSED!
 TESTSUITE PASSED!
 Running Test Suite PSA protected storage NS interface tests (TFM_NS_PS_TEST_1XXX)...
 > Executing 'TFM_NS_PS_TEST_1001' 
@@ -550,15 +560,35 @@ Running Test Suite Platform Service Non-Secure interface tests(TFM_NS_PLATFORM_T
   Description: 'Minimal platform service test'
   TEST: TFM_NS_PLATFORM_TEST_1001 - PASSED!
 TESTSUITE PASSED!
-
+Running Test Suite Initial Attestation Service non-secure interface tests(TFM_NS_ATTEST_TEST_1XXX)...
+> Executing 'TFM_NS_ATTEST_TEST_1001' 
+  Description: 'ECDSA signature test of attest token'
+[INF] [Attest] The platform did not return a profile_definition
+[INF] [Attest] Encoding profile_definition (size: 17): PSA_IOT_PROFILE_1
+  TEST: TFM_NS_ATTEST_TEST_1001 - PASSED!
+> Executing 'TFM_NS_ATTEST_TEST_1002' 
+  Description: 'Negative test cases for initial attestation service'
+[INF] [Attest] The platform did not return a profile_definition
+[INF] [Attest] Encoding profile_definition (size: 17): PSA_IOT_PROFILE_1
+[INF] [Attest] The platform did not return a profile_definition
+[INF] [Attest] Encoding profile_definition (size: 17): PSA_IOT_PROFILE_1
+  TEST: TFM_NS_ATTEST_TEST_1002 - PASSED!
+TESTSUITE PASSED!
+Running Test Suite TFM IRQ Test (TFM_IRQ_TEST_1xxx)...
+> Executing 'TFM_NS_IRQ_TEST_SLIH_1001' 
+  Description: 'SLIH HANDLING Case 1'
+  TEST: TFM_NS_IRQ_TEST_SLIH_1001 - PASSED!
+TESTSUITE PASSED!
 *** Non-secure test suites summary ***
 Test suite 'IPC non-secure interface test (TFM_NS_IPC_TEST_1XXX)' has PASSED
 Test suite 'PSA protected storage NS interface tests (TFM_NS_PS_TEST_1XXX)' has PASSED
 Test suite 'PSA internal trusted storage NS interface tests (TFM_NS_ITS_TEST_1XXX)' has PASSED
 Test suite 'Crypto non-secure interface test (TFM_NS_CRYPTO_TEST_1XXX)' has PASSED
 Test suite 'Platform Service Non-Secure interface tests(TFM_NS_PLATFORM_TEST_1XXX)' has PASSED
-
+Test suite 'Initial Attestation Service non-secure interface tests(TFM_NS_ATTEST_TEST_1XXX)' has PASSED
+Test suite 'TFM IRQ Test (TFM_IRQ_TEST_1xxx)' has PASSED
 *** End of Non-secure test suites ***
+
 
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

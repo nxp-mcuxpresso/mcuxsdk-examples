@@ -14,14 +14,11 @@
 #include <stdlib.h>
 #include "mcux_psa_defines.h"
 
-/* KSDK */
-#if defined(MCUX_MBEDTLS)
+/* NS image has no C-library stdio retarget (__write is not provided);
+ * use the SDK debug console, which drives the LPUART directly. */
 #include "app.h"
 #include "fsl_debug_console.h"
 #define printf PRINTF
-#else
-#include <stdio.h>
-#endif
 
 /* The location to be used for generation of keys must be defined */
 #if !defined(TEST_KEY_LOCATION)
@@ -740,7 +737,10 @@ int main(int argc, char *argv[])
 {
     psa_key_lifetime_t lifetime = PSA_KEY_LIFETIME_PERSISTENT;
 
-    printf("Location is %lx\n", (unsigned long)TEST_KEY_LOCATION);
+    /* Init board */
+    BOARD_InitHardware();
+
+    printf("Key location is 0x%x\n", (unsigned int)TEST_KEY_LOCATION);
     ASSERT(psa_crypto_init() == PSA_SUCCESS);
 
     printf("\r\nPERSISTENT KEYS\r\n");

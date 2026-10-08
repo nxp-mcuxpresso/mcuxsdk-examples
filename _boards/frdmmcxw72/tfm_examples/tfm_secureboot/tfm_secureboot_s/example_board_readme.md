@@ -26,17 +26,18 @@ Running the demo
 ================
 The log below shows the output of the TFM PSA API tests in the terminal window:
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-Booting TF-M v2.1.1
+[NOT] Booting TF-M vx.y.z
+[NOT] Built <build date and time> UTC
 [INF] Beginning TF-M provisioning
 [WRN] TFM_DUMMY_PROVISIONING is not suitable for production! This device is NOT SECURE
 [WRN] This device was provisioned with dummy keys. This device is NOT SECURE
-[Sec Thread] Secure image initializing!
-TF-M Float ABI: Hard
-Lazy stacking enabled
-[INF][PS] Encryption alg: 0x5500100
+[INF] Float ABI: Hard, Lazy stacking enabled
+Creating an empty ITS flash layout.
+Creating an empty PS flash layout.
+[INF] [PS] Encryption alg: 0x5500100
 Non-Secure system starting...
 
-***** PSA Architecture Test Suite - Version 1.4 *****
+***** PSA Architecture Test Suite - Version 1.6 *****
 
 Running.. Crypto Suite
 ******************************************
@@ -45,7 +46,7 @@ TEST: 201 | DESCRIPTION: Testing crypto key management APIs | UT:  psa_crypto_in
 [Info] Executing tests from non-secure
 [Check 1] Test calling crypto functions before psa_crypto_init
 [Check 2] Test psa_crypto_init
-[Check 3] Test multiple psa_crypto_init
+[Check 3] Test multiple psa_crypto_init 
 
 TEST RESULT: PASSED
 
@@ -150,7 +151,7 @@ TEST: 212 | DESCRIPTION: Testing crypto hash functions APIs | UT: psa_hash_updat
 [Info] Executing tests from non-secure
 [Check 1] Test psa_hash_update with SHA256 algorithm
 [Check 2] Test psa_hash_update without hash setup
-[Check 3] Test psa_hash_update with completed opertaion handle
+[Check 3] Test psa_hash_update with completed opertaion handle 
 
 TEST RESULT: PASSED
 
@@ -231,7 +232,7 @@ TEST RESULT: PASSED
 
 TEST: 219 | DESCRIPTION: Testing crypto key derivation APIs | UT: psa_key_derivation_key_agreement
 [Info] Executing tests from non-secure
-[Check 1] Test psa_key_derivation_key_agreement - KDF not a key agreement alg
+[Check 1] Test psa_key_derivation_key_agreement - KDF not a key agreement alg[ECDH]
 
 TEST RESULT: SKIPPED (Skip Code=0x2d)
 
@@ -291,13 +292,16 @@ TEST: 224 | DESCRIPTION: Testing crypto AEAD APIs | UT: psa_aead_encrypt
 [Check 1] Test psa_aead_encrypt - CCM - AES - 13B nonce & 8B add data
 [Check 2] Test psa_aead_encrypt - CCM - AES - 13B nonce & 32B add data
 [Check 3] Test psa_aead_encrypt - CCM - AES - 24 bytes Tag length = 4
-[Check 4] Test psa_aead_encrypt - CCM - AES - Zero additional data
-[Check 5] Test psa_aead_encrypt - CCM - AES - Zero plaintext
-[Check 6] Test psa_aead_encrypt - Unsupported algorithm
-[Check 7] Test psa_aead_encrypt - Invalid usage flag
-[Check 8] Test psa_aead_encrypt - Invalid ciphertext_size
-[Check 9] Test psa_aead_encrypt - Invalid nonce
-[Check 10] Test psa_aead_encrypt - Invalid tag length 0
+[Check 4] Test psa_aead_encrypt - CCM - AES (atleast Tag length=4)
+[Check 5] Test psa_aead_encrypt - (atleast length=4 on shortened Tag)
+[Check 6] Test psa_aead_encrypt - CCM - AES (Tag length < min. length)
+[Check 7] Test psa_aead_encrypt - CCM - AES - Zero additional data
+[Check 8] Test psa_aead_encrypt - CCM - AES - Zero plaintext
+[Check 9] Test psa_aead_encrypt - Unsupported algorithm
+[Check 10] Test psa_aead_encrypt - Invalid usage flag
+[Check 11] Test psa_aead_encrypt - Invalid ciphertext_size
+[Check 12] Test psa_aead_encrypt - Invalid nonce
+[Check 13] Test psa_aead_encrypt - Invalid tag length 0
 
 TEST RESULT: PASSED
 
@@ -308,15 +312,18 @@ TEST: 225 | DESCRIPTION: Testing crypto AEAD APIs | UT: psa_aead_decrypt
 [Check 1] Test psa_aead_decrypt - CCM - AES - 13B nonce & 8B add data
 [Check 2] Test psa_aead_decrypt - CCM - AES - 13B nonce & 32B add data
 [Check 3] Test psa_aead_decrypt - CCM - AES - 24 bytes Tag length = 4
-[Check 4] Test psa_aead_decrypt - CCM - AES - Zero additional data
-[Check 5] Test psa_aead_decrypt - CCM - AES - Zero plaintext
-[Check 6] Test psa_aead_decrypt - Unsupported algorithm
-[Check 7] Test psa_aead_decrypt - Invalid usage flag
-[Check 8] Test psa_aead_decrypt - Invalid plaintext_size
-[Check 9] Test psa_aead_decrypt - Invalid nonce
-[Check 10] Test psa_aead_decrypt - Invalid cihpertext
-[Check 11] Test psa_aead_decrypt - Invalid cihpertext_size
-[Check 12] Test psa_aead_decrypt - Invalid tag length 0
+[Check 4] Test psa_aead_decrypt - CCM - AES (atleast Tag length=4)
+[Check 5] Test psa_aead_decrypt - (atleast length=4 on shortened Tag)
+[Check 6] Test psa_aead_decrypt - CCM - AES (Tag length < min. length)
+[Check 7] Test psa_aead_decrypt - CCM - AES - Zero additional data
+[Check 8] Test psa_aead_decrypt - CCM - AES - Zero plaintext
+[Check 9] Test psa_aead_decrypt - Unsupported algorithm
+[Check 10] Test psa_aead_decrypt - Invalid usage flag
+[Check 11] Test psa_aead_decrypt - Invalid plaintext_size
+[Check 12] Test psa_aead_decrypt - Invalid nonce
+[Check 13] Test psa_aead_decrypt - Invalid cihpertext
+[Check 14] Test psa_aead_decrypt - Invalid cihpertext_size
+[Check 15] Test psa_aead_decrypt - Invalid tag length 0
 
 TEST RESULT: PASSED
 
@@ -504,6 +511,9 @@ TEST RESULT: PASSED
 TEST: 246 | DESCRIPTION: Testing crypto MAC APIs | UT: psa_mac_compute
 [Info] Executing tests from non-secure
 [Check 1] Test psa_mac_compute HMAC SHA 256
+[Check 2] Test psa_mac_compute HMAC SHA 256 (atleast length=20)
+[Check 3] Test psa_mac_compute HMAC SHA 256 (atleast length=20 on truncated MAC)
+[Check 4] Test psa_mac_compute HMAC SHA 256 (MAC length < min. length)
 
 TEST RESULT: PASSED
 
@@ -524,7 +534,23 @@ TEST RESULT: PASSED
 
 ******************************************
 
-TEST: 248 | DESCRIPTION: Testing crypto symmetric cipher APIs | UT: psa_cipher_encrypt
+TEST: 248 | DESCRIPTION: Testing crypto MAC APIs | UT: psa_mac_sign_multipart
+[Info] Executing tests from non-secure
+[Check 1] Test psa_mac_sign_multipart HMAC SHA 256
+
+TEST RESULT: PASSED
+
+******************************************
+
+TEST: 249 | DESCRIPTION: Testing crypto MAC APIs | UT: psa_mac_verify_multipart
+[Info] Executing tests from non-secure
+[Check 1] Test psa_mac_verify_multipart HMAC SHA 256
+
+TEST RESULT: PASSED
+
+******************************************
+
+TEST: 250 | DESCRIPTION: Testing crypto symmetric cipher APIs | UT: psa_cipher_encrypt
 [Info] Executing tests from non-secure
 No test available for the selected crypto configuration
 
@@ -532,7 +558,7 @@ TEST RESULT: SKIPPED (Skip Code=0x2d)
 
 ******************************************
 
-TEST: 249 | DESCRIPTION: Testing crypto symmetric cipher APIs | UT: psa_cipher_decrypt
+TEST: 251 | DESCRIPTION: Testing crypto symmetric cipher APIs | UT: psa_cipher_decrypt
 [Info] Executing tests from non-secure
 No test available for the selected crypto configuration
 
@@ -540,7 +566,7 @@ TEST RESULT: SKIPPED (Skip Code=0x2d)
 
 ******************************************
 
-TEST: 250 | DESCRIPTION: Testing crypto key management APIs | UT: psa_sign_message
+TEST: 252 | DESCRIPTION: Testing crypto key management APIs | UT: psa_sign_message
 [Info] Executing tests from non-secure
 [Check 1] Test psa_sign_message - ECDSA SECP256R1 SHA-256
 [Check 2] Test psa_sign_message - Invalid key handle
@@ -550,7 +576,7 @@ TEST RESULT: PASSED
 
 ******************************************
 
-TEST: 251 | DESCRIPTION: Testing crypto key management APIs | UT: psa_verify_message
+TEST: 253 | DESCRIPTION: Testing crypto key management APIs | UT: psa_verify_message
 [Info] Executing tests from non-secure
 [Check 1] Test psa_verify_message - ECDSA KEY_PAIR SECP256R1 SHA-256
 [Check 2] Test psa_verify_message - ECDSA Public Key SECP256R1 SHA-256
@@ -561,7 +587,7 @@ TEST RESULT: PASSED
 
 ******************************************
 
-TEST: 252 | DESCRIPTION: Testing crypto AEAD APIs | UT: psa_aead_encrypt_setup
+TEST: 254 | DESCRIPTION: Testing crypto AEAD APIs | UT: psa_aead_encrypt_setup
 [Info] Executing tests from non-secure
 [Check 1] Test psa_aead_encrypt_setup - CCM - AES
 [Check 2] Test psa_aead_encrypt_setup - CCM - AES - Tag length = 4
@@ -572,7 +598,7 @@ TEST RESULT: PASSED
 
 ******************************************
 
-TEST: 253 | DESCRIPTION: Testing crypto AEAD APIs | UT: psa_aead_decrypt_setup
+TEST: 255 | DESCRIPTION: Testing crypto AEAD APIs | UT: psa_aead_decrypt_setup
 [Info] Executing tests from non-secure
 [Check 1] Test psa_aead_decrypt_setup - CCM - AES
 [Check 2] Test psa_aead_decrypt_setup - CCM - AES - Tag length = 4
@@ -583,7 +609,7 @@ TEST RESULT: PASSED
 
 ******************************************
 
-TEST: 254 | DESCRIPTION: Testing crypto AEAD APIs | UT: psa_aead_generate_nonce
+TEST: 256 | DESCRIPTION: Testing crypto AEAD APIs | UT: psa_aead_generate_nonce
 [Info] Executing tests from non-secure
 [Check 1] Test psa_aead_generate_nonce - CCM
 [Check 2] Test psa_aead_generate_nonce - CCM - Tag length = 4
@@ -595,7 +621,7 @@ TEST RESULT: PASSED
 
 ******************************************
 
-TEST: 255 | DESCRIPTION: Testing crypto AEAD APIs | UT: psa_aead_set_nonce
+TEST: 257 | DESCRIPTION: Testing crypto AEAD APIs | UT: psa_aead_set_nonce
 [Info] Executing tests from non-secure
 [Check 1] Test psa_aead_set_nonce - Encrypt - CCM
 [Check 2] Test psa_aead_set_nonce - Encrypt - CCM - Tag length = 4
@@ -612,7 +638,7 @@ TEST RESULT: PASSED
 
 ******************************************
 
-TEST: 256 | DESCRIPTION: Testing crypto AEAD APIs | UT: psa_aead_set_lengths
+TEST: 258 | DESCRIPTION: Testing crypto AEAD APIs | UT: psa_aead_set_lengths
 [Info] Executing tests from non-secure
 [Check 1] Test psa_aead_set_lengths - Encrypt - CCM
 [Check 2] Test psa_aead_set_lengths - Encrypt - CCM - Tag length = 4
@@ -629,7 +655,7 @@ TEST RESULT: PASSED
 
 ******************************************
 
-TEST: 257 | DESCRIPTION: Testing crypto AEAD APIs | UT: psa_aead_update_ad
+TEST: 259 | DESCRIPTION: Testing crypto AEAD APIs | UT: psa_aead_update_ad
 [Info] Executing tests from non-secure
 [Check 1] Test psa_aead_update_ad - Encrypt - CCM
 [Check 2] Test psa_aead_update_ad - Encrypt - CCM - Tag length = 4
@@ -648,7 +674,7 @@ TEST RESULT: PASSED
 
 ******************************************
 
-TEST: 258 | DESCRIPTION: Testing crypto AEAD APIs | UT: psa_aead_update
+TEST: 260 | DESCRIPTION: Testing crypto AEAD APIs | UT: psa_aead_update
 [Info] Executing tests from non-secure
 [Check 1] Test psa_aead_update - Encrypt - CCM
 [Check 2] Test psa_aead_update - Encrypt - CCM - Tag length = 4
@@ -671,7 +697,7 @@ TEST RESULT: PASSED
 
 ******************************************
 
-TEST: 259 | DESCRIPTION: Testing crypto AEAD APIs | UT: psa_aead_finish
+TEST: 261 | DESCRIPTION: Testing crypto AEAD APIs | UT: psa_aead_finish
 [Info] Executing tests from non-secure
 [Check 1] Test psa_aead_finish - AES-CCM
 [Check 2] Test psa_aead_finish - AES-CCM 24 bytes Tag length = 4
@@ -682,7 +708,7 @@ TEST RESULT: PASSED
 
 ******************************************
 
-TEST: 260 | DESCRIPTION: Testing crypto AEAD APIs | UT: psa_aead_abort
+TEST: 262 | DESCRIPTION: Testing crypto AEAD APIs | UT: psa_aead_abort
 [Info] Executing tests from non-secure
 [Check 1] Test psa_aead_abort - Encrypt - CCM - AES
 [Check 2] Test psa_aead_abort - Decrypt - CCM - AES
@@ -692,7 +718,7 @@ TEST RESULT: PASSED
 
 ******************************************
 
-TEST: 261 | DESCRIPTION: Testing crypto AEAD APIs | UT: psa_aead_verify
+TEST: 263 | DESCRIPTION: Testing crypto AEAD APIs | UT: psa_aead_verify
 [Info] Executing tests from non-secure
 [Check 1] Test psa_aead_verify - AES-CCM
 [Check 2] Test psa_aead_verify - AES-CCM 24 bytes Tag length = 4
@@ -703,17 +729,21 @@ TEST RESULT: PASSED
 
 ******************************************
 
-************ Crypto Suite Report **********
-TOTAL TESTS     : 60
-TOTAL PASSED    : 49
-TOTAL SIM ERROR : 0
-TOTAL FAILED    : 0
-TOTAL SKIPPED   : 11
+TEST: 266 | DESCRIPTION: Testing crypto key derivation APIs | UT: psa_key_derivation_input_integer
+[Info] Executing tests from non-secure
+No test available for the selected crypto configuration
+
+TEST RESULT: SKIPPED (Skip Code=0x2d)
+
 ******************************************
 
-Entering standby..
-
-
+************ Crypto Suite Report **********
+TOTAL TESTS     : 64
+TOTAL PASSED    : 51
+TOTAL SIM ERROR : 0
+TOTAL FAILED    : 0
+TOTAL SKIPPED   : 13
+******************************************
 
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

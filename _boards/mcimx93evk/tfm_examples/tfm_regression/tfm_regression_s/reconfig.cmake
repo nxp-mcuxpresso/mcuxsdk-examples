@@ -1,5 +1,5 @@
 #
-# Copyright 2025 NXP
+# Copyright 2025-2026 NXP
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
@@ -29,6 +29,11 @@ mcux_remove_armgcc_configuration(
     TARGETS debug
     CC "-O0"
     CX "-O0"
+)
+mcux_remove_armgcc_configuration(
+    TARGETS debug
+    CC "-O1"
+    CX "-O1"
 )
 mcux_add_armgcc_configuration(
     TARGETS debug

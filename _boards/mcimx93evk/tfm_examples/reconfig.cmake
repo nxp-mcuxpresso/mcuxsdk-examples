@@ -1,5 +1,5 @@
 #
-# Copyright 2025 NXP
+# Copyright 2025-2026 NXP
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
@@ -19,8 +19,13 @@ mcux_add_iar_configuration(
     LD "--cpu=cortex-m33"
 )
 
+# TFM_CRYPTO_TEST_SINGLE_PART_FUNCS is removed only to reduce the tfm_regression
+# image size so that it fits in the available memory. This single crypto test
+# is still covered by tfm_psatest (PSA Arch Tests), and upstream TF-M runs it
+# as part of tfm_regression for this board.
 mcux_remove_macro(
     TOOLCHAINS armgcc iar
     TARGETS debug release
-    CC "-DCRYPTO_HW_ACCELERATOR"
+    CC "-DCRYPTO_HW_ACCELERATOR\
+        -DTFM_CRYPTO_TEST_SINGLE_PART_FUNCS"
 )

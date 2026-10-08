@@ -14,6 +14,7 @@
 /*${function:start}*/
 void BOARD_InitHardware(void)
 {
+    BOARD_InitDebugConsole();
 }
 /*${function:end}*/
 
