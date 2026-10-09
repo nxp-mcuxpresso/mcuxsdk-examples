@@ -134,53 +134,11 @@ void BOARD_InitFLEXIO_PWMPins(void);          /* Function assigned for the Corte
  */
 void BOARD_InitFLEXIO_SPIPins(void);          /* Function assigned for the Cortex-M85 */
 
-/* PIO3_0 (coord R2), DP4LANE */
-/* Routed pin properties */
-#define BOARD_INITDCIFDPIPINS_DP4LANE_PERIPHERAL                     MEDIA__DCIF   /*!< Peripheral name */
-#define BOARD_INITDCIFDPIPINS_DP4LANE_SIGNAL                                DATA   /*!< Signal name */
-#define BOARD_INITDCIFDPIPINS_DP4LANE_CHANNEL                                 0U   /*!< Signal channel */
-
-/* PIO3_1 (coord R1), DP_HPD */
-/* Routed pin properties */
-#define BOARD_INITDCIFDPIPINS_DP_HPD_PERIPHERAL                      MEDIA__DCIF   /*!< Peripheral name */
-#define BOARD_INITDCIFDPIPINS_DP_HPD_SIGNAL                                 DATA   /*!< Signal name */
-#define BOARD_INITDCIFDPIPINS_DP_HPD_CHANNEL                                  1U   /*!< Signal channel */
-
-/* PIO3_2 (coord R5), EXTRA_EN_SRCn */
-/* Routed pin properties */
-#define BOARD_INITDCIFDPIPINS_EXTRA_EN_SRCn_PERIPHERAL               MEDIA__DCIF   /*!< Peripheral name */
-#define BOARD_INITDCIFDPIPINS_EXTRA_EN_SRCn_SIGNAL                          DATA   /*!< Signal name */
-#define BOARD_INITDCIFDPIPINS_EXTRA_EN_SRCn_CHANNEL                           2U   /*!< Signal channel */
-
-/* PIO3_3 (coord R4), PD_XSD */
-/* Routed pin properties */
-#define BOARD_INITDCIFDPIPINS_PD_XSD_PERIPHERAL                      MEDIA__DCIF   /*!< Peripheral name */
-#define BOARD_INITDCIFDPIPINS_PD_XSD_SIGNAL                                 DATA   /*!< Signal name */
-#define BOARD_INITDCIFDPIPINS_PD_XSD_CHANNEL                                  3U   /*!< Signal channel */
-
-/* PIO3_4 (coord L2), DC_BARREL_PRES */
-/* Routed pin properties */
-#define BOARD_INITDCIFDPIPINS_DC_BARREL_PRES_PERIPHERAL              MEDIA__DCIF   /*!< Peripheral name */
-#define BOARD_INITDCIFDPIPINS_DC_BARREL_PRES_SIGNAL                         DATA   /*!< Signal name */
-#define BOARD_INITDCIFDPIPINS_DC_BARREL_PRES_CHANNEL                          4U   /*!< Signal channel */
-
-/* PIO3_6 (coord T1), nALERT */
-/* Routed pin properties */
-#define BOARD_INITDCIFDPIPINS_nALERT_PERIPHERAL                      MEDIA__DCIF   /*!< Peripheral name */
-#define BOARD_INITDCIFDPIPINS_nALERT_SIGNAL                                 DATA   /*!< Signal name */
-#define BOARD_INITDCIFDPIPINS_nALERT_CHANNEL                                  6U   /*!< Signal channel */
-
-/* PIO3_7 (coord T2), ORIENT */
-/* Routed pin properties */
-#define BOARD_INITDCIFDPIPINS_ORIENT_PERIPHERAL                      MEDIA__DCIF   /*!< Peripheral name */
-#define BOARD_INITDCIFDPIPINS_ORIENT_SIGNAL                                 DATA   /*!< Signal name */
-#define BOARD_INITDCIFDPIPINS_ORIENT_CHANNEL                                  7U   /*!< Signal channel */
-
 /*!
 @brief Configures pin routing and optionally pin electrical features.
  *
  */
-void BOARD_InitDcifDpiPins(void);            /* Function assigned for the Cortex-M85 */
+void BOARD_InitDcifDpiPins(void);             /* Function assigned for the Cortex-M85 */
 
 /*!
 @brief Configures pin routing and optionally pin electrical features.
@@ -284,88 +242,6 @@ void BOARD_InitSINCPins(void);                /* Function assigned for the Corte
  */
 void BOARD_InitI2CPins(void);                 /* Function assigned for the Cortex-M85 */
 
-/* PIO3_7 (coord T2), ORIENT */
-/* Routed pin properties */
-#define BOARD_INITOM13790HOST_GPIOPINS_ORIENT_PERIPHERAL             HSP__GPIO_1   /*!< Peripheral name */
-#define BOARD_INITOM13790HOST_GPIOPINS_ORIENT_SIGNAL                        GPIO   /*!< Signal name */
-#define BOARD_INITOM13790HOST_GPIOPINS_ORIENT_CHANNEL                         7U   /*!< Signal channel */
-
-/* Symbols to be used with GPIO driver */
-#define BOARD_INITOM13790HOST_GPIOPINS_ORIENT_GPIO                   HSP__GPIO_1   /*!< GPIO peripheral base pointer */
-#define BOARD_INITOM13790HOST_GPIOPINS_ORIENT_INIT_GPIO_VALUE                 0U   /*!< GPIO output initial state */
-#define BOARD_INITOM13790HOST_GPIOPINS_ORIENT_GPIO_PIN                        7U   /*!< GPIO pin number */
-#define BOARD_INITOM13790HOST_GPIOPINS_ORIENT_GPIO_PIN_MASK           (1U << 7U)   /*!< GPIO pin mask */
-
-/* PIO3_3 (coord R4), PD_XSD */
-/* Routed pin properties */
-#define BOARD_INITOM13790HOST_GPIOPINS_PD_XSD_PERIPHERAL             HSP__GPIO_1   /*!< Peripheral name */
-#define BOARD_INITOM13790HOST_GPIOPINS_PD_XSD_SIGNAL                        GPIO   /*!< Signal name */
-#define BOARD_INITOM13790HOST_GPIOPINS_PD_XSD_CHANNEL                         3U   /*!< Signal channel */
-
-/* Symbols to be used with GPIO driver */
-#define BOARD_INITOM13790HOST_GPIOPINS_PD_XSD_GPIO                   HSP__GPIO_1   /*!< GPIO peripheral base pointer */
-#define BOARD_INITOM13790HOST_GPIOPINS_PD_XSD_INIT_GPIO_VALUE                 0U   /*!< GPIO output initial state */
-#define BOARD_INITOM13790HOST_GPIOPINS_PD_XSD_GPIO_PIN                        3U   /*!< GPIO pin number */
-#define BOARD_INITOM13790HOST_GPIOPINS_PD_XSD_GPIO_PIN_MASK           (1U << 3U)   /*!< GPIO pin mask */
-
-/* PIO3_0 (coord R2), DP4LANE */
-/* Routed pin properties */
-#define BOARD_INITOM13790HOST_GPIOPINS_DP4LANE_PERIPHERAL            HSP__GPIO_1   /*!< Peripheral name */
-#define BOARD_INITOM13790HOST_GPIOPINS_DP4LANE_SIGNAL                       GPIO   /*!< Signal name */
-#define BOARD_INITOM13790HOST_GPIOPINS_DP4LANE_CHANNEL                        0U   /*!< Signal channel */
-
-/* Symbols to be used with GPIO driver */
-#define BOARD_INITOM13790HOST_GPIOPINS_DP4LANE_GPIO                  HSP__GPIO_1   /*!< GPIO peripheral base pointer */
-#define BOARD_INITOM13790HOST_GPIOPINS_DP4LANE_INIT_GPIO_VALUE                0U   /*!< GPIO output initial state */
-#define BOARD_INITOM13790HOST_GPIOPINS_DP4LANE_GPIO_PIN                       0U   /*!< GPIO pin number */
-#define BOARD_INITOM13790HOST_GPIOPINS_DP4LANE_GPIO_PIN_MASK          (1U << 0U)   /*!< GPIO pin mask */
-
-/* PIO3_1 (coord R1), DP_HPD */
-/* Routed pin properties */
-#define BOARD_INITOM13790HOST_GPIOPINS_DP_HPD_PERIPHERAL             HSP__GPIO_1   /*!< Peripheral name */
-#define BOARD_INITOM13790HOST_GPIOPINS_DP_HPD_SIGNAL                        GPIO   /*!< Signal name */
-#define BOARD_INITOM13790HOST_GPIOPINS_DP_HPD_CHANNEL                         1U   /*!< Signal channel */
-
-/* Symbols to be used with GPIO driver */
-#define BOARD_INITOM13790HOST_GPIOPINS_DP_HPD_GPIO                   HSP__GPIO_1   /*!< GPIO peripheral base pointer */
-#define BOARD_INITOM13790HOST_GPIOPINS_DP_HPD_INIT_GPIO_VALUE                 0U   /*!< GPIO output initial state */
-#define BOARD_INITOM13790HOST_GPIOPINS_DP_HPD_GPIO_PIN                        1U   /*!< GPIO pin number */
-#define BOARD_INITOM13790HOST_GPIOPINS_DP_HPD_GPIO_PIN_MASK           (1U << 1U)   /*!< GPIO pin mask */
-
-/* PIO3_2 (coord R5), EXTRA_EN_SRCn */
-/* Routed pin properties */
-#define BOARD_INITOM13790HOST_GPIOPINS_EXTRA_EN_SRCn_PERIPHERAL      HSP__GPIO_1   /*!< Peripheral name */
-#define BOARD_INITOM13790HOST_GPIOPINS_EXTRA_EN_SRCn_SIGNAL                 GPIO   /*!< Signal name */
-#define BOARD_INITOM13790HOST_GPIOPINS_EXTRA_EN_SRCn_CHANNEL                  2U   /*!< Signal channel */
-
-/* Symbols to be used with GPIO driver */
-#define BOARD_INITOM13790HOST_GPIOPINS_EXTRA_EN_SRCn_GPIO            HSP__GPIO_1   /*!< GPIO peripheral base pointer */
-#define BOARD_INITOM13790HOST_GPIOPINS_EXTRA_EN_SRCn_INIT_GPIO_VALUE          0U   /*!< GPIO output initial state */
-#define BOARD_INITOM13790HOST_GPIOPINS_EXTRA_EN_SRCn_GPIO_PIN                 2U   /*!< GPIO pin number */
-#define BOARD_INITOM13790HOST_GPIOPINS_EXTRA_EN_SRCn_GPIO_PIN_MASK    (1U << 2U)   /*!< GPIO pin mask */
-
-/* PIO3_4 (coord L2), DC_BARREL_PRES */
-/* Routed pin properties */
-#define BOARD_INITOM13790HOST_GPIOPINS_DC_BARREL_PRES_PERIPHERAL     HSP__GPIO_1   /*!< Peripheral name */
-#define BOARD_INITOM13790HOST_GPIOPINS_DC_BARREL_PRES_SIGNAL                GPIO   /*!< Signal name */
-#define BOARD_INITOM13790HOST_GPIOPINS_DC_BARREL_PRES_CHANNEL                 4U   /*!< Signal channel */
-
-/* Symbols to be used with GPIO driver */
-#define BOARD_INITOM13790HOST_GPIOPINS_DC_BARREL_PRES_GPIO           HSP__GPIO_1   /*!< GPIO peripheral base pointer */
-#define BOARD_INITOM13790HOST_GPIOPINS_DC_BARREL_PRES_GPIO_PIN                4U   /*!< GPIO pin number */
-#define BOARD_INITOM13790HOST_GPIOPINS_DC_BARREL_PRES_GPIO_PIN_MASK   (1U << 4U)   /*!< GPIO pin mask */
-
-/* PIO3_6 (coord T1), nALERT */
-/* Routed pin properties */
-#define BOARD_INITOM13790HOST_GPIOPINS_nALERT_PERIPHERAL             HSP__GPIO_1   /*!< Peripheral name */
-#define BOARD_INITOM13790HOST_GPIOPINS_nALERT_SIGNAL                        GPIO   /*!< Signal name */
-#define BOARD_INITOM13790HOST_GPIOPINS_nALERT_CHANNEL                         6U   /*!< Signal channel */
-
-/* Symbols to be used with GPIO driver */
-#define BOARD_INITOM13790HOST_GPIOPINS_nALERT_GPIO                   HSP__GPIO_1   /*!< GPIO peripheral base pointer */
-#define BOARD_INITOM13790HOST_GPIOPINS_nALERT_GPIO_PIN                        6U   /*!< GPIO pin number */
-#define BOARD_INITOM13790HOST_GPIOPINS_nALERT_GPIO_PIN_MASK           (1U << 6U)   /*!< GPIO pin mask */
-
 /*!
 @brief Configures pin routing and optionally pin electrical features.
  *
@@ -382,7 +258,7 @@ void BOARD_InitOM13790HOST_I2CPins(void);     /* Function assigned for the Corte
 @brief Configures pin routing and optionally pin electrical features.
  *
  */
-void BOARD_InitDcifDbiPins(void);            /* Function assigned for the Cortex-M85 */
+void BOARD_InitDcifDbiPins(void);             /* Function assigned for the Cortex-M85 */
 
 /*!
 @brief Configures pin routing and optionally pin electrical features.
@@ -390,93 +266,17 @@ void BOARD_InitDcifDbiPins(void);            /* Function assigned for the Cortex
  */
 void BOARD_InitPDMPins(void);                 /* Function assigned for the Cortex-M85 */
 
-/* PIO2_9 (coord L16), LPUART2_RXD/J33[2]/J44[3]/U9[20]/U49[5] */
-/* Routed pin properties */
-#define BOARD_INITM2UARTPINS_LPUART2_RXD_PERIPHERAL                HSP__LPUART_2   /*!< Peripheral name */
-#define BOARD_INITM2UARTPINS_LPUART2_RXD_SIGNAL                              RXD   /*!< Signal name */
-
-/* PIO2_10 (coord K13), LPUART2_CTS/U9[19] */
-/* Routed pin properties */
-#define BOARD_INITM2UARTPINS_LPUART2_CTS_PERIPHERAL                HSP__LPUART_2   /*!< Peripheral name */
-#define BOARD_INITM2UARTPINS_LPUART2_CTS_SIGNAL                            CTS_B   /*!< Signal name */
-
-/* PIO2_11 (coord L17), LPUART2_RTS/J44[5]/J34[20]/U69[5] */
-/* Routed pin properties */
-#define BOARD_INITM2UARTPINS_LPUART2_RTS_PERIPHERAL                HSP__LPUART_2   /*!< Peripheral name */
-#define BOARD_INITM2UARTPINS_LPUART2_RTS_SIGNAL                            RTS_B   /*!< Signal name */
-
 /*!
 @brief Configures pin routing and optionally pin electrical features.
  *
  */
 void BOARD_InitM2UARTPins(void);              /* Function assigned for the Cortex-M85 */
 
-/* PIO2_20 (coord H17), SAI1_TXD0/U69[6]/SJ6[1] */
-/* Routed pin properties */
-#define BOARD_INITM2SCOPINS_SAI1_TXD0_PERIPHERAL                    AUDIO__SAI_1   /*!< Peripheral name */
-#define BOARD_INITM2SCOPINS_SAI1_TXD0_SIGNAL                                TXD0   /*!< Signal name */
-#define BOARD_INITM2SCOPINS_SAI1_TXD0_CHANNEL                                 0U   /*!< Signal channel */
-
-/* PIO2_21 (coord H16), SAI1_RXD0/U9[18]/SJ7[1] */
-/* Routed pin properties */
-#define BOARD_INITM2SCOPINS_SAI1_RXD0_PERIPHERAL                    AUDIO__SAI_1   /*!< Peripheral name */
-#define BOARD_INITM2SCOPINS_SAI1_RXD0_SIGNAL                                RXD0   /*!< Signal name */
-#define BOARD_INITM2SCOPINS_SAI1_RXD0_CHANNEL                                 0U   /*!< Signal channel */
-
-/* PIO2_18 (coord J15), SAI1_TX_BCLK/U69[7]/J26[2]/SJ9[1] */
-/* Routed pin properties */
-#define BOARD_INITM2SCOPINS_SAI1_TX_BCLK_PERIPHERAL                 AUDIO__SAI_1   /*!< Peripheral name */
-#define BOARD_INITM2SCOPINS_SAI1_TX_BCLK_SIGNAL                          TX_BCLK   /*!< Signal name */
-
-/* PIO2_19 (coord J13), PIO2_19/R363[1] */
-/* Routed pin properties */
-#define BOARD_INITM2SCOPINS_SAI1_TX_SYNC_PERIPHERAL                 AUDIO__SAI_1   /*!< Peripheral name */
-#define BOARD_INITM2SCOPINS_SAI1_TX_SYNC_SIGNAL                          TX_SYNC   /*!< Signal name */
-
-/* PIO2_22 (coord H15), SAI1_MCLK/SJ10[1] */
-/* Routed pin properties */
-#define BOARD_INITM2SCOPINS_SAI1_MCLK_PERIPHERAL                    AUDIO__SAI_1   /*!< Peripheral name */
-#define BOARD_INITM2SCOPINS_SAI1_MCLK_SIGNAL                                MCLK   /*!< Signal name */
-
 /*!
 @brief Configures pin routing and optionally pin electrical features.
  *
  */
 void BOARD_InitM2ScoPins(void);               /* Function assigned for the Cortex-M85 */
-
-/* PIO7_4 (coord C10), PIO7_4/R257[1] */
-/* Routed pin properties */
-#define BOARD_INITUSDHC1PINS_WIFI_SDIO_CMD_PERIPHERAL              COMM__USDHC_1   /*!< Peripheral name */
-#define BOARD_INITUSDHC1PINS_WIFI_SDIO_CMD_SIGNAL                            CMD   /*!< Signal name */
-
-/* PIO7_5 (coord A10), PIO7_5/R245[1] */
-/* Routed pin properties */
-#define BOARD_INITUSDHC1PINS_WIFI_SDIO_CLK_PERIPHERAL              COMM__USDHC_1   /*!< Peripheral name */
-#define BOARD_INITUSDHC1PINS_WIFI_SDIO_CLK_SIGNAL                            CLK   /*!< Signal name */
-
-/* PIO7_0 (coord A9), PIO7_0/R268[1] */
-/* Routed pin properties */
-#define BOARD_INITUSDHC1PINS_WIFI_SDIO_D0_PERIPHERAL               COMM__USDHC_1   /*!< Peripheral name */
-#define BOARD_INITUSDHC1PINS_WIFI_SDIO_D0_SIGNAL                            DATA   /*!< Signal name */
-#define BOARD_INITUSDHC1PINS_WIFI_SDIO_D0_CHANNEL                             0U   /*!< Signal channel */
-
-/* PIO7_1 (coord D11), PIO7_1/R255[1] */
-/* Routed pin properties */
-#define BOARD_INITUSDHC1PINS_WIFI_SDIO_D1_PERIPHERAL               COMM__USDHC_1   /*!< Peripheral name */
-#define BOARD_INITUSDHC1PINS_WIFI_SDIO_D1_SIGNAL                            DATA   /*!< Signal name */
-#define BOARD_INITUSDHC1PINS_WIFI_SDIO_D1_CHANNEL                             1U   /*!< Signal channel */
-
-/* PIO7_2 (coord B11), PIO7_2/R256[1] */
-/* Routed pin properties */
-#define BOARD_INITUSDHC1PINS_WIFI_SDIO_D2_PERIPHERAL               COMM__USDHC_1   /*!< Peripheral name */
-#define BOARD_INITUSDHC1PINS_WIFI_SDIO_D2_SIGNAL                            DATA   /*!< Signal name */
-#define BOARD_INITUSDHC1PINS_WIFI_SDIO_D2_CHANNEL                             2U   /*!< Signal channel */
-
-/* PIO7_3 (coord D10), PIO7_3/R270[1] */
-/* Routed pin properties */
-#define BOARD_INITUSDHC1PINS_WIFI_SDIO_D3_PERIPHERAL               COMM__USDHC_1   /*!< Peripheral name */
-#define BOARD_INITUSDHC1PINS_WIFI_SDIO_D3_SIGNAL                            DATA   /*!< Signal name */
-#define BOARD_INITUSDHC1PINS_WIFI_SDIO_D3_CHANNEL                             3U   /*!< Signal channel */
 
 /*!
 @brief Configures pin routing and optionally pin electrical features.
@@ -488,7 +288,7 @@ void BOARD_InitUSDHC1Pins(void);              /* Function assigned for the Corte
 @brief Configures pin routing and optionally pin electrical features.
  *
  */
-void BOARD_InitXSPIFLRPins(void);            /* Function assigned for the Cortex-M85 */
+void BOARD_InitXSPIFLRPins(void);             /* Function assigned for the Cortex-M85 */
 
 /*!
 @brief Configures pin routing and optionally pin electrical features.

@@ -18,27 +18,20 @@ processor: MIMXRT2663xxxxx
 package_id: MIMXRT2663CVVAA
 mcu_data: ksdk2_0
 processor_version: 0.0.0
-pin_labels:
-- {pin_num: R1, pin_signal: PIO3_1, label: DP_HPD, identifier: DP_HPD}
-- {pin_num: R5, pin_signal: PIO3_2, label: EXTRA_EN_SRCn, identifier: EXTRA_EN_SRCn}
-- {pin_num: R2, pin_signal: PIO3_0, label: DP4LANE, identifier: DP4LANE}
-- {pin_num: L2, pin_signal: PIO3_4, label: DC_BARREL_PRES, identifier: DC_BARREL_PRES}
-- {pin_num: R4, pin_signal: PIO3_3, label: PD_XSD, identifier: PD_XSD}
-- {pin_num: T1, pin_signal: PIO3_6, label: nALERT, identifier: nALERT}
-- {pin_num: T2, pin_signal: PIO3_7, label: ORIENT, identifier: ORIENT}
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
  */
 
 #include "fsl_common.h"
 #include "fsl_iomuxc.h"
 #include "fsl_gpio.h"
+#include "fsl_xbar.h"
 #include "pin_mux.h"
 
 /* FUNCTION ************************************************************************************************************
- *
+ * 
  * Function Name : BOARD_InitBootPins
  * Description   : Calls initialization functions.
- *
+ * 
  * END ****************************************************************************************************************/
 void BOARD_InitBootPins(void) {
     BOARD_InitDEBUG_UARTPins();
@@ -62,10 +55,10 @@ Description   : Configures pin routing and optionally pin electrical features.
  * END ****************************************************************************************************************/
 void BOARD_InitDEBUG_UARTPins(void) {
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_30_HSP__LPUART_0_TXD,         /* PIO3_30 is configured as HSP_LPUART0_TXD */
+      IOMUXC_PIO3_30_HSP__LPUART_0_TXD,       /* PIO3_30 is configured as HSP__LPUART_0_TXD */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_31_HSP__LPUART_0_RXD,         /* PIO3_31 is configured as HSP_LPUART0_RXD */
+      IOMUXC_PIO3_31_HSP__LPUART_0_RXD,       /* PIO3_31 is configured as HSP__LPUART_0_RXD */
       0x80U);                                 /* Input Buffer Enable: Enables */
 }
 
@@ -87,7 +80,7 @@ Description   : Configures pin routing and optionally pin electrical features.
  * END ****************************************************************************************************************/
 void BOARD_InitLEDsPins(void) {
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO2_26_HSP__GPIO_0_GPIO26,        /* PIO2_26 is configured as HSP_GPIO0_GPIO26 */
+      IOMUXC_PIO2_26_HSP__GPIO_0_GPIO26,      /* PIO2_26 is configured as HSP__GPIO_0_GPIO26 */
       0x80U);                                 /* Input Buffer Enable: Enables */
 }
 
@@ -110,11 +103,11 @@ Description   : Configures pin routing and optionally pin electrical features.
  * END ****************************************************************************************************************/
 void BOARD_InitBUTTONsPins(void) {
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO0_4_VBAT__GPIO_GPIO4,         /* PIO0_4 is configured as VBAT_GPIO0_GPIO4 */
+      IOMUXC_PIO0_4_VBAT__GPIO_GPIO4,         /* PIO0_4 is configured as VBAT__GPIO_GPIO4 */
       0xA0U);                                 /* Pullup/Pulldown Enable: Enables pullup
                                                  Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO1_0_WAKE__GPIO_GPIO0,         /* PIO1_0 is configured as WAKE_GPIO0_GPIO0 */
+      IOMUXC_PIO1_0_WAKE__GPIO_GPIO0,         /* PIO1_0 is configured as WAKE__GPIO_GPIO0 */
       0x80U);                                 /* Input Buffer Enable: Enables */
 }
 
@@ -137,11 +130,11 @@ Description   : Configures pin routing and optionally pin electrical features.
  * END ****************************************************************************************************************/
 void BOARD_InitI3CPins(void) {
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO2_24_HSP__I3C_SDA,             /* PIO2_24 is configured as HSP_I3C_SDA */
+      IOMUXC_PIO2_24_HSP__I3C_SDA,            /* PIO2_24 is configured as HSP__I3C_SDA */
       0xA0U);                                 /* Pullup/Pulldown Enable: Enables pullup
                                                  Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO2_25_HSP__I3C_SCL,             /* PIO2_25 is configured as HSP_I3C_SCL */
+      IOMUXC_PIO2_25_HSP__I3C_SCL,            /* PIO2_25 is configured as HSP__I3C_SCL */
       0x80U);                                 /* Input Buffer Enable: Enables */
 }
 
@@ -165,14 +158,14 @@ Description   : Configures pin routing and optionally pin electrical features.
  * END ****************************************************************************************************************/
 void BOARD_Init6524Pins(void) {
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO2_12_HSP__LPI2C_0_SDA,          /* PIO2_12 is configured as HSP_LPI2C0_SDA */
+      IOMUXC_PIO2_12_HSP__LPI2C_0_SDA,        /* PIO2_12 is configured as HSP__LPI2C_0_SDA */
       0xA0U);                                 /* Pullup/Pulldown Enable: Enables pullup
                                                  Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO2_13_HSP__LPI2C_0_SCL,          /* PIO2_13 is configured as HSP_LPI2C0_SCL */
+      IOMUXC_PIO2_13_HSP__LPI2C_0_SCL,        /* PIO2_13 is configured as HSP__LPI2C_0_SCL */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO2_27_HSP__GPIO_0_GPIO27,        /* PIO2_27 is configured as HSP_GPIO0_GPIO27 */
+      IOMUXC_PIO2_27_HSP__GPIO_0_GPIO27,      /* PIO2_27 is configured as HSP__GPIO_0_GPIO27 */
       0x80U);                                 /* Input Buffer Enable: Enables */
 }
 
@@ -196,14 +189,14 @@ Description   : Configures pin routing and optionally pin electrical features.
  * END ****************************************************************************************************************/
 void BOARD_InitPCA9555Pins(void) {
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO2_12_HSP__LPI2C_0_SDA,          /* PIO2_12 is configured as HSP_LPI2C0_SDA */
+      IOMUXC_PIO2_12_HSP__LPI2C_0_SDA,        /* PIO2_12 is configured as HSP__LPI2C_0_SDA */
       0xA0U);                                 /* Pullup/Pulldown Enable: Enables pullup
                                                  Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO2_13_HSP__LPI2C_0_SCL,          /* PIO2_13 is configured as HSP_LPI2C0_SCL */
+      IOMUXC_PIO2_13_HSP__LPI2C_0_SCL,        /* PIO2_13 is configured as HSP__LPI2C_0_SCL */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_29_HSP__GPIO_1_GPIO29,        /* PIO3_29 is configured as HSP_GPIO1_GPIO29 */
+      IOMUXC_PIO3_29_HSP__GPIO_1_GPIO29,      /* PIO3_29 is configured as HSP__GPIO_1_GPIO29 */
       0x80U);                                 /* Input Buffer Enable: Enables */
 }
 
@@ -228,16 +221,16 @@ Description   : Configures pin routing and optionally pin electrical features.
  * END ****************************************************************************************************************/
 void BOARD_InitSPIPins(void) {
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_13_HSP__LPSPI_1_PCS0,         /* PIO3_13 is configured as HSP_LPSPI1_PCS0 */
+      IOMUXC_PIO3_13_HSP__LPSPI_1_PCS0,       /* PIO3_13 is configured as HSP__LPSPI_1_PCS0 */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_14_HSP__LPSPI_1_SCK,          /* PIO3_14 is configured as HSP_LPSPI1_SCK */
+      IOMUXC_PIO3_14_HSP__LPSPI_1_SCK,        /* PIO3_14 is configured as HSP__LPSPI_1_SCK */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_15_HSP__LPSPI_1_SOUT,         /* PIO3_15 is configured as HSP_LPSPI1_SOUT */
+      IOMUXC_PIO3_15_HSP__LPSPI_1_SOUT,       /* PIO3_15 is configured as HSP__LPSPI_1_SOUT */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_16_HSP__LPSPI_1_SIN,          /* PIO3_16 is configured as HSP_LPSPI1_SIN */
+      IOMUXC_PIO3_16_HSP__LPSPI_1_SIN,        /* PIO3_16 is configured as HSP__LPSPI_1_SIN */
       0x80U);                                 /* Input Buffer Enable: Enables */
 }
 
@@ -247,10 +240,10 @@ void BOARD_InitSPIPins(void) {
 BOARD_InitPWMPins:
 - options: {callFromInitBoot: 'false', coreID: cm85, enableClock: 'false'}
 - pin_list:
-  - {pin_num: R2, peripheral: HSP__EFLEXPWM_1, signal: 'A, 0', pin_signal: PIO3_0, identifier: '', ibena: Enables, iiena: Disables}
-  - {pin_num: R1, peripheral: HSP__EFLEXPWM_1, signal: 'B, 0', pin_signal: PIO3_1, identifier: '', ibena: Enables, iiena: Disables}
-  - {pin_num: R5, peripheral: HSP__EFLEXPWM_1, signal: 'A, 1', pin_signal: PIO3_2, identifier: '', ibena: Enables, iiena: Disables}
-  - {pin_num: L2, peripheral: HSP__EFLEXPWM_1, signal: 'A, 2', pin_signal: PIO3_4, identifier: '', ibena: Enables, iiena: Disables}
+  - {pin_num: R2, peripheral: HSP__EFLEXPWM_1, signal: 'A, 0', pin_signal: PIO3_0, ibena: Enables, iiena: Disables}
+  - {pin_num: R1, peripheral: HSP__EFLEXPWM_1, signal: 'B, 0', pin_signal: PIO3_1, ibena: Enables, iiena: Disables}
+  - {pin_num: R5, peripheral: HSP__EFLEXPWM_1, signal: 'A, 1', pin_signal: PIO3_2, ibena: Enables, iiena: Disables}
+  - {pin_num: L2, peripheral: HSP__EFLEXPWM_1, signal: 'A, 2', pin_signal: PIO3_4, ibena: Enables, iiena: Disables}
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
  */
 
@@ -262,16 +255,16 @@ Description   : Configures pin routing and optionally pin electrical features.
  * END ****************************************************************************************************************/
 void BOARD_InitPWMPins(void) {
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_0_HSP__EFLEXPWM_1_PWM_A0,     /* PIO3_0 is configured as HSP_eFlexPWM1_PWM_A0 */
+      IOMUXC_PIO3_0_HSP__EFLEXPWM_1_PWM_A0,   /* PIO3_0 is configured as HSP__EFLEXPWM_1_PWM_A0 */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_1_HSP__EFLEXPWM_1_PWM_B0,     /* PIO3_1 is configured as HSP_eFlexPWM1_PWM_B0 */
+      IOMUXC_PIO3_1_HSP__EFLEXPWM_1_PWM_B0,   /* PIO3_1 is configured as HSP__EFLEXPWM_1_PWM_B0 */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_2_HSP__EFLEXPWM_1_PWM_A1,     /* PIO3_2 is configured as HSP_eFlexPWM1_PWM_A1 */
+      IOMUXC_PIO3_2_HSP__EFLEXPWM_1_PWM_A1,   /* PIO3_2 is configured as HSP__EFLEXPWM_1_PWM_A1 */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_4_HSP__EFLEXPWM_1_PWM_A2,     /* PIO3_4 is configured as HSP_eFlexPWM1_PWM_A2 */
+      IOMUXC_PIO3_4_HSP__EFLEXPWM_1_PWM_A2,   /* PIO3_4 is configured as HSP__EFLEXPWM_1_PWM_A2 */
       0x80U);                                 /* Input Buffer Enable: Enables */
 }
 
@@ -294,10 +287,10 @@ Description   : Configures pin routing and optionally pin electrical features.
  * END ****************************************************************************************************************/
 void BOARD_InitCANPins(void) {
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO2_16_HSP__FLEXCAN_1_CAN_TX,     /* PIO2_16 is configured as HSP_FlexCAN1_CAN_TX */
+      IOMUXC_PIO2_16_HSP__FLEXCAN_1_CAN_TX,   /* PIO2_16 is configured as HSP__FLEXCAN_1_CAN_TX */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO2_17_HSP__FLEXCAN_1_CAN_RX,     /* PIO2_17 is configured as HSP_FlexCAN1_CAN_RX */
+      IOMUXC_PIO2_17_HSP__FLEXCAN_1_CAN_RX,   /* PIO2_17 is configured as HSP__FLEXCAN_1_CAN_RX */
       0x80U);                                 /* Input Buffer Enable: Enables */
 }
 
@@ -320,10 +313,10 @@ Description   : Configures pin routing and optionally pin electrical features.
  * END ****************************************************************************************************************/
 void BOARD_InitFLEXIO_UARTPins(void) {
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_20_HSP__FLEXIO_1_FXIO_D20,    /* PIO3_20 is configured as HSP_FLEXIO1_FXIO_D20 */
+      IOMUXC_PIO3_20_HSP__FLEXIO_1_FXIO_D20,  /* PIO3_20 is configured as HSP__FLEXIO_1_FXIO_D20 */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_21_HSP__FLEXIO_1_FXIO_D21,    /* PIO3_21 is configured as HSP_FLEXIO1_FXIO_D21 */
+      IOMUXC_PIO3_21_HSP__FLEXIO_1_FXIO_D21,  /* PIO3_21 is configured as HSP__FLEXIO_1_FXIO_D21 */
       0x80U);                                 /* Input Buffer Enable: Enables */
 }
 
@@ -348,16 +341,16 @@ Description   : Configures pin routing and optionally pin electrical features.
  * END ****************************************************************************************************************/
 void BOARD_InitFLEXIO_I2CPins(void) {
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO2_24_HSP__LPI2C_1_SDA,          /* PIO2_24 is configured as HSP_LPI2C1_SDA */
+      IOMUXC_PIO2_24_HSP__LPI2C_1_SDA,        /* PIO2_24 is configured as HSP__LPI2C_1_SDA */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO2_25_HSP__LPI2C_1_SCL,          /* PIO2_25 is configured as HSP_LPI2C1_SCL */
+      IOMUXC_PIO2_25_HSP__LPI2C_1_SCL,        /* PIO2_25 is configured as HSP__LPI2C_1_SCL */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_20_HSP__FLEXIO_1_FXIO_D20,    /* PIO3_20 is configured as HSP_FLEXIO1_FXIO_D20 */
+      IOMUXC_PIO3_20_HSP__FLEXIO_1_FXIO_D20,  /* PIO3_20 is configured as HSP__FLEXIO_1_FXIO_D20 */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_21_HSP__FLEXIO_1_FXIO_D21,    /* PIO3_21 is configured as HSP_FLEXIO1_FXIO_D21 */
+      IOMUXC_PIO3_21_HSP__FLEXIO_1_FXIO_D21,  /* PIO3_21 is configured as HSP__FLEXIO_1_FXIO_D21 */
       0x80U);                                 /* Input Buffer Enable: Enables */
 }
 
@@ -367,7 +360,7 @@ void BOARD_InitFLEXIO_I2CPins(void) {
 BOARD_InitFLEXIO_PININPUTPins:
 - options: {callFromInitBoot: 'false', coreID: cm85, enableClock: 'false'}
 - pin_list:
-  - {pin_num: R2, peripheral: HSP__FLEXIO_1, signal: 'IO, 0', pin_signal: PIO3_0, identifier: '', ibena: Enables}
+  - {pin_num: R2, peripheral: HSP__FLEXIO_1, signal: 'IO, 0', pin_signal: PIO3_0, ibena: Enables}
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
  */
 
@@ -379,7 +372,7 @@ Description   : Configures pin routing and optionally pin electrical features.
  * END ****************************************************************************************************************/
 void BOARD_InitFLEXIO_PININPUTPins(void) {
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_0_HSP__FLEXIO_1_FXIO_D00,     /* PIO3_0 is configured as HSP_FLEXIO1_FXIO_D00 */
+      IOMUXC_PIO3_0_HSP__FLEXIO_1_FXIO_D00,   /* PIO3_0 is configured as HSP__FLEXIO_1_FXIO_D00 */
       0x80U);                                 /* Input Buffer Enable: Enables */
 }
 
@@ -403,13 +396,13 @@ Description   : Configures pin routing and optionally pin electrical features.
  * END ****************************************************************************************************************/
 void BOARD_InitTenBaseT1S0Pins(void) {
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO4_25_COMM__TENBASET_PHY0_TX,   /* PIO4_25 is configured as COMM_TENBASET_PHY0_TX */
+      IOMUXC_PIO4_25_COMM__TENBASET_PHY0_TX,  /* PIO4_25 is configured as COMM__TENBASET_PHY0_TX */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO4_26_COMM__TENBASET_PHY0_ED,   /* PIO4_26 is configured as COMM_TENBASET_PHY0_ED */
+      IOMUXC_PIO4_26_COMM__TENBASET_PHY0_ED,  /* PIO4_26 is configured as COMM__TENBASET_PHY0_ED */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO4_27_COMM__TENBASET_PHY0_RX,   /* PIO4_27 is configured as COMM_TENBASET_PHY0_RX */
+      IOMUXC_PIO4_27_COMM__TENBASET_PHY0_RX,  /* PIO4_27 is configured as COMM__TENBASET_PHY0_RX */
       0x00U);                                 /* pad configuration */
 }
 
@@ -433,13 +426,13 @@ Description   : Configures pin routing and optionally pin electrical features.
  * END ****************************************************************************************************************/
 void BOARD_InitTenBaseT1S1Pins(void) {
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO4_21_COMM__TENBASET_PHY0_TX,   /* PIO4_21 is configured as COMM_TENBASET_PHY0_TX */
+      IOMUXC_PIO4_21_COMM__TENBASET_PHY0_TX,  /* PIO4_21 is configured as COMM__TENBASET_PHY0_TX */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO4_22_COMM__TENBASET_PHY0_ED,   /* PIO4_22 is configured as COMM_TENBASET_PHY0_ED */
+      IOMUXC_PIO4_22_COMM__TENBASET_PHY0_ED,  /* PIO4_22 is configured as COMM__TENBASET_PHY0_ED */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO4_23_COMM__TENBASET_PHY0_RX,   /* PIO4_23 is configured as COMM_TENBASET_PHY0_RX */
+      IOMUXC_PIO4_23_COMM__TENBASET_PHY0_RX,  /* PIO4_23 is configured as COMM__TENBASET_PHY0_RX */
       0x00U);                                 /* pad configuration */
 }
 
@@ -461,7 +454,7 @@ Description   : Configures pin routing and optionally pin electrical features.
  * END ****************************************************************************************************************/
 void BOARD_InitFLEXIO_PINOUTPUTPins(void) {
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO2_26_HSP__FLEXIO_0_FXIO_D26,    /* PIO2_26 is configured as HSP_FLEXIO0_FXIO_D26 */
+      IOMUXC_PIO2_26_HSP__FLEXIO_0_FXIO_D26,  /* PIO2_26 is configured as HSP__FLEXIO_0_FXIO_D26 */
       0x80U);                                 /* Input Buffer Enable: Enables */
 }
 
@@ -483,7 +476,7 @@ Description   : Configures pin routing and optionally pin electrical features.
  * END ****************************************************************************************************************/
 void BOARD_InitFLEXIO_PWMPins(void) {
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO2_8_HSP__FLEXIO_0_FXIO_D08,     /* PIO2_8 is configured as HSP_FLEXIO0_FXIO_D08 */
+      IOMUXC_PIO2_8_HSP__FLEXIO_0_FXIO_D08,   /* PIO2_8 is configured as HSP__FLEXIO_0_FXIO_D08 */
       0x80U);                                 /* Input Buffer Enable: Enables */
 }
 
@@ -493,10 +486,10 @@ void BOARD_InitFLEXIO_PWMPins(void) {
 BOARD_InitFLEXIO_SPIPins:
 - options: {callFromInitBoot: 'false', coreID: cm85, enableClock: 'false'}
 - pin_list:
-  - {pin_num: R2, peripheral: HSP__FLEXIO_1, signal: 'IO, 0', pin_signal: PIO3_0, identifier: '', ibena: Enables}
-  - {pin_num: R1, peripheral: HSP__FLEXIO_1, signal: 'IO, 1', pin_signal: PIO3_1, identifier: '', ibena: Enables}
-  - {pin_num: R5, peripheral: HSP__FLEXIO_1, signal: 'IO, 2', pin_signal: PIO3_2, identifier: '', ibena: Enables}
-  - {pin_num: R4, peripheral: HSP__FLEXIO_1, signal: 'IO, 3', pin_signal: PIO3_3, identifier: '', ibena: Enables}
+  - {pin_num: R2, peripheral: HSP__FLEXIO_1, signal: 'IO, 0', pin_signal: PIO3_0, ibena: Enables}
+  - {pin_num: R1, peripheral: HSP__FLEXIO_1, signal: 'IO, 1', pin_signal: PIO3_1, ibena: Enables}
+  - {pin_num: R5, peripheral: HSP__FLEXIO_1, signal: 'IO, 2', pin_signal: PIO3_2, ibena: Enables}
+  - {pin_num: R4, peripheral: HSP__FLEXIO_1, signal: 'IO, 3', pin_signal: PIO3_3, ibena: Enables}
   - {pin_num: P3, peripheral: HSP__LPSPI_1, signal: PCS0, pin_signal: PIO3_13, ibena: Enables}
   - {pin_num: P2, peripheral: HSP__LPSPI_1, signal: SCK, pin_signal: PIO3_14, ibena: Enables}
   - {pin_num: P1, peripheral: HSP__LPSPI_1, signal: SOUT, pin_signal: PIO3_15, ibena: Enables}
@@ -512,28 +505,28 @@ Description   : Configures pin routing and optionally pin electrical features.
  * END ****************************************************************************************************************/
 void BOARD_InitFLEXIO_SPIPins(void) {
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_0_HSP__FLEXIO_1_FXIO_D00,     /* PIO3_0 is configured as HSP_FLEXIO1_FXIO_D00 */
+      IOMUXC_PIO3_0_HSP__FLEXIO_1_FXIO_D00,   /* PIO3_0 is configured as HSP__FLEXIO_1_FXIO_D00 */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_1_HSP__FLEXIO_1_FXIO_D01,     /* PIO3_1 is configured as HSP_FLEXIO1_FXIO_D01 */
+      IOMUXC_PIO3_1_HSP__FLEXIO_1_FXIO_D01,   /* PIO3_1 is configured as HSP__FLEXIO_1_FXIO_D01 */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_13_HSP__LPSPI_1_PCS0,         /* PIO3_13 is configured as HSP_LPSPI1_PCS0 */
+      IOMUXC_PIO3_13_HSP__LPSPI_1_PCS0,       /* PIO3_13 is configured as HSP__LPSPI_1_PCS0 */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_14_HSP__LPSPI_1_SCK,          /* PIO3_14 is configured as HSP_LPSPI1_SCK */
+      IOMUXC_PIO3_14_HSP__LPSPI_1_SCK,        /* PIO3_14 is configured as HSP__LPSPI_1_SCK */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_15_HSP__LPSPI_1_SOUT,         /* PIO3_15 is configured as HSP_LPSPI1_SOUT */
+      IOMUXC_PIO3_15_HSP__LPSPI_1_SOUT,       /* PIO3_15 is configured as HSP__LPSPI_1_SOUT */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_16_HSP__LPSPI_1_SIN,          /* PIO3_16 is configured as HSP_LPSPI1_SIN */
+      IOMUXC_PIO3_16_HSP__LPSPI_1_SIN,        /* PIO3_16 is configured as HSP__LPSPI_1_SIN */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_2_HSP__FLEXIO_1_FXIO_D02,     /* PIO3_2 is configured as HSP_FLEXIO1_FXIO_D02 */
+      IOMUXC_PIO3_2_HSP__FLEXIO_1_FXIO_D02,   /* PIO3_2 is configured as HSP__FLEXIO_1_FXIO_D02 */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_3_HSP__FLEXIO_1_FXIO_D03,     /* PIO3_3 is configured as HSP_FLEXIO1_FXIO_D03 */
+      IOMUXC_PIO3_3_HSP__FLEXIO_1_FXIO_D03,   /* PIO3_3 is configured as HSP__FLEXIO_1_FXIO_D03 */
       0x80U);                                 /* Input Buffer Enable: Enables */
 }
 
@@ -582,88 +575,88 @@ Description   : Configures pin routing and optionally pin electrical features.
  * END ****************************************************************************************************************/
 void BOARD_InitDcifDpiPins(void) {
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_0_MEDIA__DCIF_DATA00,        /* PIO3_0 is configured as MEDIA_DCIF_DATA00 */
+      IOMUXC_PIO3_0_MEDIA__DCIF_DATA00,       /* PIO3_0 is configured as MEDIA__DCIF_DATA00 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_1_MEDIA__DCIF_DATA01,        /* PIO3_1 is configured as MEDIA_DCIF_DATA01 */
+      IOMUXC_PIO3_1_MEDIA__DCIF_DATA01,       /* PIO3_1 is configured as MEDIA__DCIF_DATA01 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_10_MEDIA__DCIF_DATA10,       /* PIO3_10 is configured as MEDIA_DCIF_DATA10 */
+      IOMUXC_PIO3_10_MEDIA__DCIF_DATA10,      /* PIO3_10 is configured as MEDIA__DCIF_DATA10 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_11_MEDIA__DCIF_DATA11,       /* PIO3_11 is configured as MEDIA_DCIF_DATA11 */
+      IOMUXC_PIO3_11_MEDIA__DCIF_DATA11,      /* PIO3_11 is configured as MEDIA__DCIF_DATA11 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_12_MEDIA__DCIF_DATA12,       /* PIO3_12 is configured as MEDIA_DCIF_DATA12 */
+      IOMUXC_PIO3_12_MEDIA__DCIF_DATA12,      /* PIO3_12 is configured as MEDIA__DCIF_DATA12 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_13_MEDIA__DCIF_DATA13,       /* PIO3_13 is configured as MEDIA_DCIF_DATA13 */
+      IOMUXC_PIO3_13_MEDIA__DCIF_DATA13,      /* PIO3_13 is configured as MEDIA__DCIF_DATA13 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_14_MEDIA__DCIF_DATA14,       /* PIO3_14 is configured as MEDIA_DCIF_DATA14 */
+      IOMUXC_PIO3_14_MEDIA__DCIF_DATA14,      /* PIO3_14 is configured as MEDIA__DCIF_DATA14 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_15_MEDIA__DCIF_DATA15,       /* PIO3_15 is configured as MEDIA_DCIF_DATA15 */
+      IOMUXC_PIO3_15_MEDIA__DCIF_DATA15,      /* PIO3_15 is configured as MEDIA__DCIF_DATA15 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_16_MEDIA__DCIF_DATA16,       /* PIO3_16 is configured as MEDIA_DCIF_DATA16 */
+      IOMUXC_PIO3_16_MEDIA__DCIF_DATA16,      /* PIO3_16 is configured as MEDIA__DCIF_DATA16 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_17_MEDIA__DCIF_DATA17,       /* PIO3_17 is configured as MEDIA_DCIF_DATA17 */
+      IOMUXC_PIO3_17_MEDIA__DCIF_DATA17,      /* PIO3_17 is configured as MEDIA__DCIF_DATA17 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_18_MEDIA__DCIF_DATA18,       /* PIO3_18 is configured as MEDIA_DCIF_DATA18 */
+      IOMUXC_PIO3_18_MEDIA__DCIF_DATA18,      /* PIO3_18 is configured as MEDIA__DCIF_DATA18 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_19_MEDIA__DCIF_DATA19,       /* PIO3_19 is configured as MEDIA_DCIF_DATA19 */
+      IOMUXC_PIO3_19_MEDIA__DCIF_DATA19,      /* PIO3_19 is configured as MEDIA__DCIF_DATA19 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_2_MEDIA__DCIF_DATA02,        /* PIO3_2 is configured as MEDIA_DCIF_DATA02 */
+      IOMUXC_PIO3_2_MEDIA__DCIF_DATA02,       /* PIO3_2 is configured as MEDIA__DCIF_DATA02 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_20_MEDIA__DCIF_DATA20,       /* PIO3_20 is configured as MEDIA_DCIF_DATA20 */
+      IOMUXC_PIO3_20_MEDIA__DCIF_DATA20,      /* PIO3_20 is configured as MEDIA__DCIF_DATA20 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_21_MEDIA__DCIF_DATA21,       /* PIO3_21 is configured as MEDIA_DCIF_DATA21 */
+      IOMUXC_PIO3_21_MEDIA__DCIF_DATA21,      /* PIO3_21 is configured as MEDIA__DCIF_DATA21 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_22_MEDIA__DCIF_DATA22,       /* PIO3_22 is configured as MEDIA_DCIF_DATA22 */
+      IOMUXC_PIO3_22_MEDIA__DCIF_DATA22,      /* PIO3_22 is configured as MEDIA__DCIF_DATA22 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_23_MEDIA__DCIF_DATA23,       /* PIO3_23 is configured as MEDIA_DCIF_DATA23 */
+      IOMUXC_PIO3_23_MEDIA__DCIF_DATA23,      /* PIO3_23 is configured as MEDIA__DCIF_DATA23 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_24_MEDIA__DCIF_DE,           /* PIO3_24 is configured as MEDIA_DCIF_DE */
+      IOMUXC_PIO3_24_MEDIA__DCIF_DE,          /* PIO3_24 is configured as MEDIA__DCIF_DE */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_25_MEDIA__DCIF_PIXEL_CLK,    /* PIO3_25 is configured as MEDIA_DCIF_PIXEL_CLK */
+      IOMUXC_PIO3_25_MEDIA__DCIF_PIXEL_CLK,   /* PIO3_25 is configured as MEDIA__DCIF_PIXEL_CLK */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_26_MEDIA__DCIF_HSYNC,        /* PIO3_26 is configured as MEDIA_DCIF_HSYNC */
+      IOMUXC_PIO3_26_MEDIA__DCIF_HSYNC,       /* PIO3_26 is configured as MEDIA__DCIF_HSYNC */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_27_MEDIA__DCIF_VSYNC,        /* PIO3_27 is configured as MEDIA_DCIF_VSYNC */
+      IOMUXC_PIO3_27_MEDIA__DCIF_VSYNC,       /* PIO3_27 is configured as MEDIA__DCIF_VSYNC */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_3_MEDIA__DCIF_DATA03,        /* PIO3_3 is configured as MEDIA_DCIF_DATA03 */
+      IOMUXC_PIO3_3_MEDIA__DCIF_DATA03,       /* PIO3_3 is configured as MEDIA__DCIF_DATA03 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_4_MEDIA__DCIF_DATA04,        /* PIO3_4 is configured as MEDIA_DCIF_DATA04 */
+      IOMUXC_PIO3_4_MEDIA__DCIF_DATA04,       /* PIO3_4 is configured as MEDIA__DCIF_DATA04 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_5_MEDIA__DCIF_DATA05,        /* PIO3_5 is configured as MEDIA_DCIF_DATA05 */
+      IOMUXC_PIO3_5_MEDIA__DCIF_DATA05,       /* PIO3_5 is configured as MEDIA__DCIF_DATA05 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_6_MEDIA__DCIF_DATA06,        /* PIO3_6 is configured as MEDIA_DCIF_DATA06 */
+      IOMUXC_PIO3_6_MEDIA__DCIF_DATA06,       /* PIO3_6 is configured as MEDIA__DCIF_DATA06 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_7_MEDIA__DCIF_DATA07,        /* PIO3_7 is configured as MEDIA_DCIF_DATA07 */
+      IOMUXC_PIO3_7_MEDIA__DCIF_DATA07,       /* PIO3_7 is configured as MEDIA__DCIF_DATA07 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_8_MEDIA__DCIF_DATA08,        /* PIO3_8 is configured as MEDIA_DCIF_DATA08 */
+      IOMUXC_PIO3_8_MEDIA__DCIF_DATA08,       /* PIO3_8 is configured as MEDIA__DCIF_DATA08 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_9_MEDIA__DCIF_DATA09,        /* PIO3_9 is configured as MEDIA_DCIF_DATA09 */
+      IOMUXC_PIO3_9_MEDIA__DCIF_DATA09,       /* PIO3_9 is configured as MEDIA__DCIF_DATA09 */
       0x00U);                                 /* pad configuration */
 }
 
@@ -699,50 +692,50 @@ Description   : Configures pin routing and optionally pin electrical features.
  * END ****************************************************************************************************************/
 void BOARD_InitCSIPins(void) {
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO2_12_HSP__LPI2C_0_SDA,          /* PIO2_12 is configured as HSP_LPI2C0_SDA */
+      IOMUXC_PIO2_12_HSP__LPI2C_0_SDA,        /* PIO2_12 is configured as HSP__LPI2C_0_SDA */
       0xA0U);                                 /* Pullup/Pulldown Enable: Enables pullup
                                                  Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO2_13_HSP__LPI2C_0_SCL,          /* PIO2_13 is configured as HSP_LPI2C0_SCL */
+      IOMUXC_PIO2_13_HSP__LPI2C_0_SCL,        /* PIO2_13 is configured as HSP__LPI2C_0_SCL */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_16_MEDIA__CSI_MCLK,          /* PIO3_16 is configured as MEDIA_CSI_MCLK */
+      IOMUXC_PIO3_16_MEDIA__CSI_MCLK,         /* PIO3_16 is configured as MEDIA__CSI_MCLK */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_17_MEDIA__CSI_HSYNC,         /* PIO3_17 is configured as MEDIA_CSI_HSYNC */
+      IOMUXC_PIO3_17_MEDIA__CSI_HSYNC,        /* PIO3_17 is configured as MEDIA__CSI_HSYNC */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_18_MEDIA__CSI_VSYNC,         /* PIO3_18 is configured as MEDIA_CSI_VSYNC */
+      IOMUXC_PIO3_18_MEDIA__CSI_VSYNC,        /* PIO3_18 is configured as MEDIA__CSI_VSYNC */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_19_MEDIA__CSI_PIXCLK,        /* PIO3_19 is configured as MEDIA_CSI_PIXCLK */
+      IOMUXC_PIO3_19_MEDIA__CSI_PIXCLK,       /* PIO3_19 is configured as MEDIA__CSI_PIXCLK */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_2_MEDIA__CSI_DATA02,         /* PIO3_2 is configured as MEDIA_CSI_DATA02 */
+      IOMUXC_PIO3_2_MEDIA__CSI_DATA02,        /* PIO3_2 is configured as MEDIA__CSI_DATA02 */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_20_MEDIA__CSI_FIELD,         /* PIO3_20 is configured as MEDIA_CSI_FIELD */
+      IOMUXC_PIO3_20_MEDIA__CSI_FIELD,        /* PIO3_20 is configured as MEDIA__CSI_FIELD */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_3_MEDIA__CSI_DATA03,         /* PIO3_3 is configured as MEDIA_CSI_DATA03 */
+      IOMUXC_PIO3_3_MEDIA__CSI_DATA03,        /* PIO3_3 is configured as MEDIA__CSI_DATA03 */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_4_MEDIA__CSI_DATA04,         /* PIO3_4 is configured as MEDIA_CSI_DATA04 */
+      IOMUXC_PIO3_4_MEDIA__CSI_DATA04,        /* PIO3_4 is configured as MEDIA__CSI_DATA04 */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_5_MEDIA__CSI_DATA05,         /* PIO3_5 is configured as MEDIA_CSI_DATA05 */
+      IOMUXC_PIO3_5_MEDIA__CSI_DATA05,        /* PIO3_5 is configured as MEDIA__CSI_DATA05 */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_6_MEDIA__CSI_DATA06,         /* PIO3_6 is configured as MEDIA_CSI_DATA06 */
+      IOMUXC_PIO3_6_MEDIA__CSI_DATA06,        /* PIO3_6 is configured as MEDIA__CSI_DATA06 */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_7_MEDIA__CSI_DATA07,         /* PIO3_7 is configured as MEDIA_CSI_DATA07 */
+      IOMUXC_PIO3_7_MEDIA__CSI_DATA07,        /* PIO3_7 is configured as MEDIA__CSI_DATA07 */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_8_MEDIA__CSI_DATA08,         /* PIO3_8 is configured as MEDIA_CSI_DATA08 */
+      IOMUXC_PIO3_8_MEDIA__CSI_DATA08,        /* PIO3_8 is configured as MEDIA__CSI_DATA08 */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_9_MEDIA__CSI_DATA09,         /* PIO3_9 is configured as MEDIA_CSI_DATA09 */
+      IOMUXC_PIO3_9_MEDIA__CSI_DATA09,        /* PIO3_9 is configured as MEDIA__CSI_DATA09 */
       0x80U);                                 /* Input Buffer Enable: Enables */
 }
 
@@ -765,11 +758,11 @@ Description   : Configures pin routing and optionally pin electrical features.
  * END ****************************************************************************************************************/
 void BOARD_InitTouchPins(void) {
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO2_24_HSP__LPI2C_1_SDA,          /* PIO2_24 is configured as HSP_LPI2C1_SDA */
+      IOMUXC_PIO2_24_HSP__LPI2C_1_SDA,        /* PIO2_24 is configured as HSP__LPI2C_1_SDA */
       0x0480U);                               /* Input Buffer Enable: Enables
                                                  Open-drain Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO2_25_HSP__LPI2C_1_SCL,          /* PIO2_25 is configured as HSP_LPI2C1_SCL */
+      IOMUXC_PIO2_25_HSP__LPI2C_1_SCL,        /* PIO2_25 is configured as HSP__LPI2C_1_SCL */
       0x0480U);                               /* Input Buffer Enable: Enables
                                                  Open-drain Enable: Enables */
 }
@@ -798,29 +791,29 @@ Description   : Configures pin routing and optionally pin electrical features.
  * END ****************************************************************************************************************/
 void BOARD_InitUSDHC0Pins(void) {
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO6_11_HSP__GPIO_4_GPIO11,        /* PIO6_11 is configured as HSP_GPIO4_GPIO11 */
+      IOMUXC_PIO6_11_HSP__GPIO_4_GPIO11,      /* PIO6_11 is configured as HSP__GPIO_4_GPIO11 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO7_10_COMM__USDHC_0_DAT2,        /* PIO7_10 is configured as COMM_uSDHC0_DAT2 */
+      IOMUXC_PIO7_10_COMM__USDHC_0_DAT2,      /* PIO7_10 is configured as COMM__USDHC_0_DAT2 */
       0xA0U);                                 /* Pullup/Pulldown Enable: Enables pullup
                                                  Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO7_11_COMM__USDHC_0_DAT3,        /* PIO7_11 is configured as COMM_uSDHC0_DAT3 */
+      IOMUXC_PIO7_11_COMM__USDHC_0_DAT3,      /* PIO7_11 is configured as COMM__USDHC_0_DAT3 */
       0xA0U);                                 /* Pullup/Pulldown Enable: Enables pullup
                                                  Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO7_6_COMM__USDHC_0_CMD,          /* PIO7_6 is configured as COMM_uSDHC0_CMD */
+      IOMUXC_PIO7_6_COMM__USDHC_0_CMD,        /* PIO7_6 is configured as COMM__USDHC_0_CMD */
       0xA0U);                                 /* Pullup/Pulldown Enable: Enables pullup
                                                  Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO7_7_COMM__USDHC_0_CLK,          /* PIO7_7 is configured as COMM_uSDHC0_CLK */
+      IOMUXC_PIO7_7_COMM__USDHC_0_CLK,        /* PIO7_7 is configured as COMM__USDHC_0_CLK */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO7_8_COMM__USDHC_0_DAT0,         /* PIO7_8 is configured as COMM_uSDHC0_DAT0 */
+      IOMUXC_PIO7_8_COMM__USDHC_0_DAT0,       /* PIO7_8 is configured as COMM__USDHC_0_DAT0 */
       0xA0U);                                 /* Pullup/Pulldown Enable: Enables pullup
                                                  Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO7_9_COMM__USDHC_0_DAT1,         /* PIO7_9 is configured as COMM_uSDHC0_DAT1 */
+      IOMUXC_PIO7_9_COMM__USDHC_0_DAT1,       /* PIO7_9 is configured as COMM__USDHC_0_DAT1 */
       0xA0U);                                 /* Pullup/Pulldown Enable: Enables pullup
                                                  Input Buffer Enable: Enables */
 }
@@ -831,16 +824,16 @@ void BOARD_InitUSDHC0Pins(void) {
 BOARD_InitENETPins:
 - options: {callFromInitBoot: 'false', coreID: cm85, enableClock: 'false'}
 - pin_list:
-  - {pin_num: E16, peripheral: COMM__ENET, signal: ENET_TX_CLK, pin_signal: PIO4_0, ibena: Enables}
-  - {pin_num: G14, peripheral: COMM__ENET, signal: 'ENET_TX_DATA, 0', pin_signal: PIO4_1, ibena: Enables}
-  - {pin_num: F16, peripheral: COMM__ENET, signal: 'ENET_TX_DATA, 1', pin_signal: PIO4_2, ibena: Enables}
-  - {pin_num: E17, peripheral: COMM__ENET, signal: ENET_TX_EN, pin_signal: PIO4_3, ibena: Enables}
+  - {pin_num: E16, peripheral: COMM__ENET, signal: ENET_TX_CLK, pin_signal: PIO4_0, ibena: Enables, slewrate: MediumSpeedMode}
+  - {pin_num: G14, peripheral: COMM__ENET, signal: 'ENET_TX_DATA, 0', pin_signal: PIO4_1, ibena: Enables, slewrate: MediumSpeedMode}
+  - {pin_num: F16, peripheral: COMM__ENET, signal: 'ENET_TX_DATA, 1', pin_signal: PIO4_2, ibena: Enables, slewrate: MediumSpeedMode}
+  - {pin_num: E17, peripheral: COMM__ENET, signal: ENET_TX_EN, pin_signal: PIO4_3, ibena: Enables, slewrate: MediumSpeedMode}
   - {pin_num: G13, peripheral: COMM__ENET, signal: 'ENET_RX_DATA, 0', pin_signal: PIO4_4, ibena: Enables}
   - {pin_num: F15, peripheral: COMM__ENET, signal: 'ENET_RX_DATA, 1', pin_signal: PIO4_5, ibena: Enables}
   - {pin_num: F17, peripheral: COMM__ENET, signal: ENET_MDIO, pin_signal: PIO4_6, ibena: Enables, pullena: EnablesPullup}
   - {pin_num: C17, peripheral: COMM__ENET, signal: ENET_MDC, pin_signal: PIO4_7, ibena: Enables}
-  - {pin_num: E15, peripheral: COMM__ENET, signal: 'ENET_TX_DATA, 2', pin_signal: PIO4_8, ibena: Enables}
-  - {pin_num: D16, peripheral: COMM__ENET, signal: 'ENET_TX_DATA, 3', pin_signal: PIO4_9, ibena: Enables}
+  - {pin_num: E15, peripheral: COMM__ENET, signal: 'ENET_TX_DATA, 2', pin_signal: PIO4_8, ibena: Enables, slewrate: MediumSpeedMode}
+  - {pin_num: D16, peripheral: COMM__ENET, signal: 'ENET_TX_DATA, 3', pin_signal: PIO4_9, ibena: Enables, slewrate: MediumSpeedMode}
   - {pin_num: D17, peripheral: COMM__ENET, signal: ENET_RX_CLK, pin_signal: PIO4_10, ibena: Enables}
   - {pin_num: F13, peripheral: COMM__ENET, signal: 'ENET_RX_DATA, 2', pin_signal: PIO4_11, ibena: Enables}
   - {pin_num: D15, peripheral: COMM__ENET, signal: 'ENET_RX_DATA, 3', pin_signal: PIO4_12, ibena: Enables}
@@ -856,48 +849,54 @@ Description   : Configures pin routing and optionally pin electrical features.
  * END ****************************************************************************************************************/
 void BOARD_InitENETPins(void) {
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO4_0_COMM__ENET_TX_CLK_IO,      /* PIO4_0 is configured as COMM_ENET_TX_CLK_IO */
-      0x2380U);                               /* 1000M RGMII TX: high-speed slew + 50 ohm drive */
+      IOMUXC_PIO4_0_COMM__ENET_TX_CLK_IO,     /* PIO4_0 is configured as COMM__ENET_TX_CLK_IO */
+      0x0180U);                               /* Input Buffer Enable: Enables
+                                                 Slew Rate Control: High-speed mode */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO4_1_COMM__ENET_TXD0,           /* PIO4_1 is configured as COMM_ENET_TXD0 */
-      0x2380U);                               /* 1000M RGMII TX: high-speed slew + 50 ohm drive */
+      IOMUXC_PIO4_1_COMM__ENET_TXD0,          /* PIO4_1 is configured as COMM__ENET_TXD0 */
+      0x0180U);                               /* Input Buffer Enable: Enables
+                                                 Slew Rate Control: High-speed mode */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO4_10_COMM__ENET_RX_CLK,        /* PIO4_10 is configured as COMM_ENET_RX_CLK */
+      IOMUXC_PIO4_10_COMM__ENET_RX_CLK,       /* PIO4_10 is configured as COMM__ENET_RX_CLK */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO4_11_COMM__ENET_RXD2,          /* PIO4_11 is configured as COMM_ENET_RXD2 */
+      IOMUXC_PIO4_11_COMM__ENET_RXD2,         /* PIO4_11 is configured as COMM__ENET_RXD2 */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO4_12_COMM__ENET_RXD3,          /* PIO4_12 is configured as COMM_ENET_RXD3 */
+      IOMUXC_PIO4_12_COMM__ENET_RXD3,         /* PIO4_12 is configured as COMM__ENET_RXD3 */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO4_13_COMM__ENET_RX_EN,         /* PIO4_13 is configured as COMM_ENET_RX_EN */
+      IOMUXC_PIO4_13_COMM__ENET_RX_EN,        /* PIO4_13 is configured as COMM__ENET_RX_EN */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO4_2_COMM__ENET_TXD1,           /* PIO4_2 is configured as COMM_ENET_TXD1 */
-      0x2380U);                               /* 1000M RGMII TX: high-speed slew + 50 ohm drive */
+      IOMUXC_PIO4_2_COMM__ENET_TXD1,          /* PIO4_2 is configured as COMM__ENET_TXD1 */
+      0x0180U);                               /* Input Buffer Enable: Enables
+                                                 Slew Rate Control: High-speed mode */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO4_3_COMM__ENET_TX_EN,          /* PIO4_3 is configured as COMM_ENET_TX_EN */
-      0x2380U);                               /* 1000M RGMII TX: high-speed slew + 50 ohm drive */
+      IOMUXC_PIO4_3_COMM__ENET_TX_EN,         /* PIO4_3 is configured as COMM__ENET_TX_EN */
+      0x0180U);                               /* Input Buffer Enable: Enables
+                                                 Slew Rate Control: High-speed mode */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO4_4_COMM__ENET_RXD0,           /* PIO4_4 is configured as COMM_ENET_RXD0 */
+      IOMUXC_PIO4_4_COMM__ENET_RXD0,          /* PIO4_4 is configured as COMM__ENET_RXD0 */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO4_5_COMM__ENET_RXD1,           /* PIO4_5 is configured as COMM_ENET_RXD1 */
+      IOMUXC_PIO4_5_COMM__ENET_RXD1,          /* PIO4_5 is configured as COMM__ENET_RXD1 */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO4_6_COMM__ENET_MDIO,           /* PIO4_6 is configured as COMM_ENET_MDIO */
+      IOMUXC_PIO4_6_COMM__ENET_MDIO,          /* PIO4_6 is configured as COMM__ENET_MDIO */
       0xA0U);                                 /* Pullup/Pulldown Enable: Enables pullup
                                                  Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO4_7_COMM__ENET_MDC,            /* PIO4_7 is configured as COMM_ENET_MDC */
+      IOMUXC_PIO4_7_COMM__ENET_MDC,           /* PIO4_7 is configured as COMM__ENET_MDC */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO4_8_COMM__ENET_TXD2,           /* PIO4_8 is configured as COMM_ENET_TXD2 */
-      0x2380U);                               /* 1000M RGMII TX: high-speed slew + 50 ohm drive */
+      IOMUXC_PIO4_8_COMM__ENET_TXD2,          /* PIO4_8 is configured as COMM__ENET_TXD2 */
+      0x0180U);                               /* Input Buffer Enable: Enables
+                                                 Slew Rate Control: High-speed mode */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO4_9_COMM__ENET_TXD3,           /* PIO4_9 is configured as COMM_ENET_TXD3 */
-      0x2380U);                               /* 1000M RGMII TX: high-speed slew + 50 ohm drive */
+      IOMUXC_PIO4_9_COMM__ENET_TXD3,          /* PIO4_9 is configured as COMM__ENET_TXD3 */
+      0x0180U);                               /* Input Buffer Enable: Enables
+                                                 Slew Rate Control: High-speed mode */
 }
 
 
@@ -906,16 +905,16 @@ void BOARD_InitENETPins(void) {
 BOARD_InitENETQOSPins:
 - options: {callFromInitBoot: 'false', coreID: cm85, enableClock: 'false'}
 - pin_list:
-  - {pin_num: A16, peripheral: COMM__ENET_QOS, signal: enet_tx_clk, pin_signal: PIO4_14, ibena: Enables}
-  - {pin_num: B16, peripheral: COMM__ENET_QOS, signal: 'enet_tx_data, 0', pin_signal: PIO4_15, ibena: Enables}
-  - {pin_num: E14, peripheral: COMM__ENET_QOS, signal: 'enet_tx_data, 1', pin_signal: PIO4_16, ibena: Enables}
-  - {pin_num: C15, peripheral: COMM__ENET_QOS, signal: enet_tx_en, pin_signal: PIO4_17, ibena: Enables}
+  - {pin_num: A16, peripheral: COMM__ENET_QOS, signal: enet_tx_clk, pin_signal: PIO4_14, ibena: Enables, slewrate: MediumSpeedMode}
+  - {pin_num: B16, peripheral: COMM__ENET_QOS, signal: 'enet_tx_data, 0', pin_signal: PIO4_15, ibena: Enables, slewrate: MediumSpeedMode}
+  - {pin_num: E14, peripheral: COMM__ENET_QOS, signal: 'enet_tx_data, 1', pin_signal: PIO4_16, ibena: Enables, slewrate: MediumSpeedMode}
+  - {pin_num: C15, peripheral: COMM__ENET_QOS, signal: enet_tx_en, pin_signal: PIO4_17, ibena: Enables, slewrate: MediumSpeedMode}
   - {pin_num: E13, peripheral: COMM__ENET_QOS, signal: 'enet_rx_data, 0', pin_signal: PIO4_18, ibena: Enables}
   - {pin_num: B15, peripheral: COMM__ENET_QOS, signal: 'enet_rx_data, 1', pin_signal: PIO4_19, ibena: Enables}
   - {pin_num: C16, peripheral: COMM__ENET_QOS, signal: enet_mdio, pin_signal: PIO4_20, ibena: Enables, pullena: EnablesPullup}
   - {pin_num: B14, peripheral: COMM__ENET_QOS, signal: enet_mdc, pin_signal: PIO4_21, ibena: Enables}
-  - {pin_num: D13, peripheral: COMM__ENET_QOS, signal: 'enet_tx_data, 2', pin_signal: PIO4_22, ibena: Enables}
-  - {pin_num: D12, peripheral: COMM__ENET_QOS, signal: 'enet_tx_data, 3', pin_signal: PIO4_23, ibena: Enables}
+  - {pin_num: D13, peripheral: COMM__ENET_QOS, signal: 'enet_tx_data, 2', pin_signal: PIO4_22, ibena: Enables, slewrate: MediumSpeedMode}
+  - {pin_num: D12, peripheral: COMM__ENET_QOS, signal: 'enet_tx_data, 3', pin_signal: PIO4_23, ibena: Enables, slewrate: MediumSpeedMode}
   - {pin_num: A15, peripheral: COMM__ENET_QOS, signal: enet_rx_clk, pin_signal: PIO4_24, ibena: Enables}
   - {pin_num: A14, peripheral: COMM__ENET_QOS, signal: 'enet_rx_data, 2', pin_signal: PIO4_25, ibena: Enables}
   - {pin_num: C14, peripheral: COMM__ENET_QOS, signal: 'enet_rx_data, 3', pin_signal: PIO4_26, ibena: Enables}
@@ -931,47 +930,53 @@ Description   : Configures pin routing and optionally pin electrical features.
  * END ****************************************************************************************************************/
 void BOARD_InitENETQOSPins(void) {
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO4_14_COMM__ENET_QOS_TX_CLK_IO,  /* PIO4_14 is configured as COMM_ENET_QOS_TX_CLK_IO */
-      0x2380U);                               /* 1000M RGMII TX: high-speed slew + 50 ohm drive */
+      IOMUXC_PIO4_14_COMM__ENET_QOS_TX_CLK_IO,  /* PIO4_14 is configured as COMM__ENET_QOS_TX_CLK_IO */
+      0x0180U);                               /* Input Buffer Enable: Enables
+                                                 Slew Rate Control: High-speed mode */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO4_15_COMM__ENET_QOS_TX_DATA0,  /* PIO4_15 is configured as COMM_ENET_QOS_TX_DATA0 */
-      0x2380U);                               /* 1000M RGMII TX: high-speed slew + 50 ohm drive */
+      IOMUXC_PIO4_15_COMM__ENET_QOS_TX_DATA0,  /* PIO4_15 is configured as COMM__ENET_QOS_TX_DATA0 */
+      0x0180U);                               /* Input Buffer Enable: Enables
+                                                 Slew Rate Control: High-speed mode */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO4_16_COMM__ENET_QOS_TX_DATA1,  /* PIO4_16 is configured as COMM_ENET_QOS_TX_DATA1 */
-      0x2380U);                               /* 1000M RGMII TX: high-speed slew + 50 ohm drive */
+      IOMUXC_PIO4_16_COMM__ENET_QOS_TX_DATA1,  /* PIO4_16 is configured as COMM__ENET_QOS_TX_DATA1 */
+      0x0180U);                               /* Input Buffer Enable: Enables
+                                                 Slew Rate Control: High-speed mode */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO4_17_COMM__ENET_QOS_TX_EN,     /* PIO4_17 is configured as COMM_ENET_QOS_TX_EN */
-      0x2380U);                               /* 1000M RGMII TX: high-speed slew + 50 ohm drive */
+      IOMUXC_PIO4_17_COMM__ENET_QOS_TX_EN,    /* PIO4_17 is configured as COMM__ENET_QOS_TX_EN */
+      0x0180U);                               /* Input Buffer Enable: Enables
+                                                 Slew Rate Control: High-speed mode */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO4_18_COMM__ENET_QOS_RX_DATA0,  /* PIO4_18 is configured as COMM_ENET_QOS_RX_DATA0 */
+      IOMUXC_PIO4_18_COMM__ENET_QOS_RX_DATA0,  /* PIO4_18 is configured as COMM__ENET_QOS_RX_DATA0 */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO4_19_COMM__ENET_QOS_RX_DATA1,  /* PIO4_19 is configured as COMM_ENET_QOS_RX_DATA1 */
+      IOMUXC_PIO4_19_COMM__ENET_QOS_RX_DATA1,  /* PIO4_19 is configured as COMM__ENET_QOS_RX_DATA1 */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO4_20_COMM__ENET_QOS_MDIO,      /* PIO4_20 is configured as COMM_ENET_QOS_MDIO */
+      IOMUXC_PIO4_20_COMM__ENET_QOS_MDIO,     /* PIO4_20 is configured as COMM__ENET_QOS_MDIO */
       0xA0U);                                 /* Pullup/Pulldown Enable: Enables pullup
                                                  Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO4_21_COMM__ENET_QOS_MDC,       /* PIO4_21 is configured as COMM_ENET_QOS_MDC */
+      IOMUXC_PIO4_21_COMM__ENET_QOS_MDC,      /* PIO4_21 is configured as COMM__ENET_QOS_MDC */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO4_22_COMM__ENET_QOS_TX_DATA2,  /* PIO4_22 is configured as COMM_ENET_QOS_TX_DATA2 */
-      0x2380U);                               /* 1000M RGMII TX: high-speed slew + 50 ohm drive */
+      IOMUXC_PIO4_22_COMM__ENET_QOS_TX_DATA2,  /* PIO4_22 is configured as COMM__ENET_QOS_TX_DATA2 */
+      0x0180U);                               /* Input Buffer Enable: Enables
+                                                 Slew Rate Control: High-speed mode */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO4_23_COMM__ENET_QOS_TX_DATA3,  /* PIO4_23 is configured as COMM_ENET_QOS_TX_DATA3 */
-      0x2380U);                               /* 1000M RGMII TX: high-speed slew + 50 ohm drive */
+      IOMUXC_PIO4_23_COMM__ENET_QOS_TX_DATA3,  /* PIO4_23 is configured as COMM__ENET_QOS_TX_DATA3 */
+      0x0180U);                               /* Input Buffer Enable: Enables
+                                                 Slew Rate Control: High-speed mode */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO4_24_COMM__ENET_QOS_RX_CLK,    /* PIO4_24 is configured as COMM_ENET_QOS_RX_CLK */
+      IOMUXC_PIO4_24_COMM__ENET_QOS_RX_CLK,   /* PIO4_24 is configured as COMM__ENET_QOS_RX_CLK */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO4_25_COMM__ENET_QOS_RX_DATA2,  /* PIO4_25 is configured as COMM_ENET_QOS_RX_DATA2 */
+      IOMUXC_PIO4_25_COMM__ENET_QOS_RX_DATA2,  /* PIO4_25 is configured as COMM__ENET_QOS_RX_DATA2 */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO4_26_COMM__ENET_QOS_RX_DATA3,  /* PIO4_26 is configured as COMM_ENET_QOS_RX_DATA3 */
+      IOMUXC_PIO4_26_COMM__ENET_QOS_RX_DATA3,  /* PIO4_26 is configured as COMM__ENET_QOS_RX_DATA3 */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO4_27_COMM__ENET_QOS_RX_EN,      /* PIO4_27 is configured as COMM_ENET_QOS_RXEN */
+      IOMUXC_PIO4_27_COMM__ENET_QOS_RX_EN,    /* PIO4_27 is configured as COMM__ENET_QOS_RX_EN */
       0x80U);                                 /* Input Buffer Enable: Enables */
 }
 
@@ -998,25 +1003,25 @@ Description   : Configures pin routing and optionally pin electrical features.
  * END ****************************************************************************************************************/
 void BOARD_InitXSPIPins(void) {
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO6_0_MAIN__XSPI_0_SCKFA,         /* PIO6_0 is configured as MAIN_XSPI0_SCLK0 */
+      IOMUXC_PIO6_0_MAIN__XSPI_0_SCKFA,       /* PIO6_0 is configured as MAIN__XSPI_0_SCKFA */
       0x3000U);                               /* Drive Strength: 33 ohm */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO6_1_MAIN__XSPI_0_PCSFA1,         /* PIO6_1 is configured as MAIN_XSPI0_SS0_N */
+      IOMUXC_PIO6_1_MAIN__XSPI_0_PCSFA1,      /* PIO6_1 is configured as MAIN__XSPI_0_PCSFA1 */
       0x3000U);                               /* Drive Strength: 33 ohm */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO6_2_MAIN__XSPI_0_IOFA0,         /* PIO6_2 is configured as MAIN_XSPI0_DATA0 */
+      IOMUXC_PIO6_2_MAIN__XSPI_0_IOFA0,       /* PIO6_2 is configured as MAIN__XSPI_0_IOFA0 */
       0x3080U);                               /* Input Buffer Enable: Enables
                                                  Drive Strength: 33 ohm */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO6_3_MAIN__XSPI_0_IOFA1,         /* PIO6_3 is configured as MAIN_XSPI0_DATA1 */
+      IOMUXC_PIO6_3_MAIN__XSPI_0_IOFA1,       /* PIO6_3 is configured as MAIN__XSPI_0_IOFA1 */
       0x3080U);                               /* Input Buffer Enable: Enables
                                                  Drive Strength: 33 ohm */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO6_4_MAIN__XSPI_0_IOFA2,         /* PIO6_4 is configured as MAIN_XSPI0_DATA2 */
+      IOMUXC_PIO6_4_MAIN__XSPI_0_IOFA2,       /* PIO6_4 is configured as MAIN__XSPI_0_IOFA2 */
       0x3080U);                               /* Input Buffer Enable: Enables
                                                  Drive Strength: 33 ohm */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO6_5_MAIN__XSPI_0_IOFA3,         /* PIO6_5 is configured as MAIN_XSPI0_DATA3 */
+      IOMUXC_PIO6_5_MAIN__XSPI_0_IOFA3,       /* PIO6_5 is configured as MAIN__XSPI_0_IOFA3 */
       0x3080U);                               /* Input Buffer Enable: Enables
                                                  Drive Strength: 33 ohm */
 }
@@ -1058,104 +1063,104 @@ Description   : Configures pin routing and optionally pin electrical features.
  * END ****************************************************************************************************************/
 void BOARD_InitXSPI1PsRamPins(void) {
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO5_0_MAIN__XSPI_1_PCSFA1,         /* PIO5_0 is configured as MAIN_XSPI1_SS0_N */
+      IOMUXC_PIO5_0_MAIN__XSPI_1_PCSFA1,      /* PIO5_0 is configured as MAIN__XSPI_1_PCSFA1 */
       0x2380U);                               /* Input Buffer Enable: Enables
                                                  Slew Rate Control: High-speed mode
                                                  Drive Strength: 50 ohm */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO5_1_MAIN__XSPI_1_IOFA0,         /* PIO5_1 is configured as MAIN_XSPI1_DATA0 */
+      IOMUXC_PIO5_1_MAIN__XSPI_1_IOFA0,       /* PIO5_1 is configured as MAIN__XSPI_1_IOFA0 */
       0x2380U);                               /* Input Buffer Enable: Enables
                                                  Slew Rate Control: High-speed mode
                                                  Drive Strength: 50 ohm */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO5_10_MAIN__XSPI_1_DQSFA,         /* PIO5_10 is configured as MAIN_XSPI1_DQS0 */
+      IOMUXC_PIO5_10_MAIN__XSPI_1_DQSFA,      /* PIO5_10 is configured as MAIN__XSPI_1_DQSFA */
       0x2390U);                               /* Pullup/Pulldown Enable: Enables pulldown
                                                  Input Buffer Enable: Enables
                                                  Slew Rate Control: High-speed mode
                                                  Drive Strength: 50 ohm */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO5_12_MAIN__XSPI_1_IOFA_X16_0,        /* PIO5_12 is configured as MAIN_XSPI1_DATA8 */
+      IOMUXC_PIO5_12_MAIN__XSPI_1_IOFA_X16_0,  /* PIO5_12 is configured as MAIN__XSPI_1_IOFA_X16_0 */
       0x2380U);                               /* Input Buffer Enable: Enables
                                                  Slew Rate Control: High-speed mode
                                                  Drive Strength: 50 ohm */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO5_13_MAIN__XSPI_1_IOFA_X16_1,        /* PIO5_13 is configured as MAIN_XSPI1_DATA9 */
+      IOMUXC_PIO5_13_MAIN__XSPI_1_IOFA_X16_1,  /* PIO5_13 is configured as MAIN__XSPI_1_IOFA_X16_1 */
       0x2380U);                               /* Input Buffer Enable: Enables
                                                  Slew Rate Control: High-speed mode
                                                  Drive Strength: 50 ohm */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO5_14_MAIN__XSPI_1_IOFA_X16_2,       /* PIO5_14 is configured as MAIN_XSPI1_DATA10 */
+      IOMUXC_PIO5_14_MAIN__XSPI_1_IOFA_X16_2,  /* PIO5_14 is configured as MAIN__XSPI_1_IOFA_X16_2 */
       0x2380U);                               /* Input Buffer Enable: Enables
                                                  Slew Rate Control: High-speed mode
                                                  Drive Strength: 50 ohm */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO5_15_MAIN__XSPI_1_IOFA_X16_3,       /* PIO5_15 is configured as MAIN_XSPI1_DATA11 */
+      IOMUXC_PIO5_15_MAIN__XSPI_1_IOFA_X16_3,  /* PIO5_15 is configured as MAIN__XSPI_1_IOFA_X16_3 */
       0x2380U);                               /* Input Buffer Enable: Enables
                                                  Slew Rate Control: High-speed mode
                                                  Drive Strength: 50 ohm */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO5_16_MAIN__XSPI_1_DQS1FA,         /* PIO5_16 is configured as MAIN_XSPI1_DQS1 */
+      IOMUXC_PIO5_16_MAIN__XSPI_1_DQS1FA,     /* PIO5_16 is configured as MAIN__XSPI_1_DQS1FA */
       0x2390U);                               /* Pullup/Pulldown Enable: Enables pulldown
                                                  Input Buffer Enable: Enables
                                                  Slew Rate Control: High-speed mode
                                                  Drive Strength: 50 ohm */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO5_17_MAIN__XSPI_1_IOFA_X16_4,       /* PIO5_17 is configured as MAIN_XSPI1_DATA12 */
+      IOMUXC_PIO5_17_MAIN__XSPI_1_IOFA_X16_4,  /* PIO5_17 is configured as MAIN__XSPI_1_IOFA_X16_4 */
       0x2380U);                               /* Input Buffer Enable: Enables
                                                  Slew Rate Control: High-speed mode
                                                  Drive Strength: 50 ohm */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO5_18_MAIN__XSPI_1_IOFA_X16_5,       /* PIO5_18 is configured as MAIN_XSPI1_DATA13 */
+      IOMUXC_PIO5_18_MAIN__XSPI_1_IOFA_X16_5,  /* PIO5_18 is configured as MAIN__XSPI_1_IOFA_X16_5 */
       0x2380U);                               /* Input Buffer Enable: Enables
                                                  Slew Rate Control: High-speed mode
                                                  Drive Strength: 50 ohm */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO5_19_MAIN__XSPI_1_IOFA_X16_6,       /* PIO5_19 is configured as MAIN_XSPI1_DATA14 */
+      IOMUXC_PIO5_19_MAIN__XSPI_1_IOFA_X16_6,  /* PIO5_19 is configured as MAIN__XSPI_1_IOFA_X16_6 */
       0x2380U);                               /* Input Buffer Enable: Enables
                                                  Slew Rate Control: High-speed mode
                                                  Drive Strength: 50 ohm */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO5_2_MAIN__XSPI_1_IOFA1,         /* PIO5_2 is configured as MAIN_XSPI1_DATA1 */
+      IOMUXC_PIO5_2_MAIN__XSPI_1_IOFA1,       /* PIO5_2 is configured as MAIN__XSPI_1_IOFA1 */
       0x2380U);                               /* Input Buffer Enable: Enables
                                                  Slew Rate Control: High-speed mode
                                                  Drive Strength: 50 ohm */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO5_20_MAIN__XSPI_1_IOFA_X16_7,       /* PIO5_20 is configured as MAIN_XSPI1_DATA15 */
+      IOMUXC_PIO5_20_MAIN__XSPI_1_IOFA_X16_7,  /* PIO5_20 is configured as MAIN__XSPI_1_IOFA_X16_7 */
       0x2380U);                               /* Input Buffer Enable: Enables
                                                  Slew Rate Control: High-speed mode
                                                  Drive Strength: 50 ohm */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO5_3_MAIN__XSPI_1_IOFA2,         /* PIO5_3 is configured as MAIN_XSPI1_DATA2 */
+      IOMUXC_PIO5_3_MAIN__XSPI_1_IOFA2,       /* PIO5_3 is configured as MAIN__XSPI_1_IOFA2 */
       0x2380U);                               /* Input Buffer Enable: Enables
                                                  Slew Rate Control: High-speed mode
                                                  Drive Strength: 50 ohm */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO5_4_MAIN__XSPI_1_IOFA3,         /* PIO5_4 is configured as MAIN_XSPI1_DATA3 */
+      IOMUXC_PIO5_4_MAIN__XSPI_1_IOFA3,       /* PIO5_4 is configured as MAIN__XSPI_1_IOFA3 */
       0x2380U);                               /* Input Buffer Enable: Enables
                                                  Slew Rate Control: High-speed mode
                                                  Drive Strength: 50 ohm */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO5_5_MAIN__XSPI_1_SCKFA,         /* PIO5_5 is configured as MAIN_XSPI1_SCLK0 */
+      IOMUXC_PIO5_5_MAIN__XSPI_1_SCKFA,       /* PIO5_5 is configured as MAIN__XSPI_1_SCKFA */
       0x2380U);                               /* Input Buffer Enable: Enables
                                                  Slew Rate Control: High-speed mode
                                                  Drive Strength: 50 ohm */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO5_6_MAIN__XSPI_1_IOFA4,         /* PIO5_6 is configured as MAIN_XSPI1_DATA4 */
+      IOMUXC_PIO5_6_MAIN__XSPI_1_IOFA4,       /* PIO5_6 is configured as MAIN__XSPI_1_IOFA4 */
       0x2380U);                               /* Input Buffer Enable: Enables
                                                  Slew Rate Control: High-speed mode
                                                  Drive Strength: 50 ohm */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO5_7_MAIN__XSPI_1_IOFA5,         /* PIO5_7 is configured as MAIN_XSPI1_DATA5 */
+      IOMUXC_PIO5_7_MAIN__XSPI_1_IOFA5,       /* PIO5_7 is configured as MAIN__XSPI_1_IOFA5 */
       0x2380U);                               /* Input Buffer Enable: Enables
                                                  Slew Rate Control: High-speed mode
                                                  Drive Strength: 50 ohm */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO5_8_MAIN__XSPI_1_IOFA6,         /* PIO5_8 is configured as MAIN_XSPI1_DATA6 */
+      IOMUXC_PIO5_8_MAIN__XSPI_1_IOFA6,       /* PIO5_8 is configured as MAIN__XSPI_1_IOFA6 */
       0x2380U);                               /* Input Buffer Enable: Enables
                                                  Slew Rate Control: High-speed mode
                                                  Drive Strength: 50 ohm */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO5_9_MAIN__XSPI_1_IOFA7,         /* PIO5_9 is configured as MAIN_XSPI1_DATA7 */
+      IOMUXC_PIO5_9_MAIN__XSPI_1_IOFA7,       /* PIO5_9 is configured as MAIN__XSPI_1_IOFA7 */
       0x2380U);                               /* Input Buffer Enable: Enables
                                                  Slew Rate Control: High-speed mode
                                                  Drive Strength: 50 ohm */
@@ -1180,10 +1185,10 @@ Description   : Configures pin routing and optionally pin electrical features.
  * END ****************************************************************************************************************/
 void BOARD_InitALT_UARTPins(void) {
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_8_HSP__LPUART_1_TXD,          /* PIO3_8 is configured as HSP_LPUART1_TXD */
+      IOMUXC_PIO3_8_HSP__LPUART_1_TXD,        /* PIO3_8 is configured as HSP__LPUART_1_TXD */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_9_HSP__LPUART_1_RXD,          /* PIO3_9 is configured as HSP_LPUART1_RXD */
+      IOMUXC_PIO3_9_HSP__LPUART_1_RXD,        /* PIO3_9 is configured as HSP__LPUART_1_RXD */
       0x80U);                                 /* Input Buffer Enable: Enables */
 }
 
@@ -1214,35 +1219,35 @@ Description   : Configures pin routing and optionally pin electrical features.
  * END ****************************************************************************************************************/
 void BOARD_InitSAIPins(void) {
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO2_0_AUDIO__SAI_0_TX_DATA0,      /* PIO2_0 is configured as AUDIO_SAI0_TX_DATA0 */
+      IOMUXC_PIO2_0_AUDIO__SAI_0_TX_DATA0,    /* PIO2_0 is configured as AUDIO__SAI_0_TX_DATA0 */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO2_1_AUDIO__SAI_0_RX_DATA0,      /* PIO2_1 is configured as AUDIO_SAI0_RX_DATA0 */
+      IOMUXC_PIO2_1_AUDIO__SAI_0_RX_DATA0,    /* PIO2_1 is configured as AUDIO__SAI_0_RX_DATA0 */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO2_2_AUDIO__SAI_0_TX_BCLK,       /* PIO2_2 is configured as AUDIO_SAI0_TX_BCLK */
+      IOMUXC_PIO2_2_AUDIO__SAI_0_TX_BCLK,     /* PIO2_2 is configured as AUDIO__SAI_0_TX_BCLK */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO2_24_HSP__LPI2C_1_SDA,          /* PIO2_24 is configured as HSP_LPI2C1_SDA */
+      IOMUXC_PIO2_24_HSP__LPI2C_1_SDA,        /* PIO2_24 is configured as HSP__LPI2C_1_SDA */
       0x0480U);                               /* Input Buffer Enable: Enables
                                                  Open-drain Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO2_25_HSP__LPI2C_1_SCL,          /* PIO2_25 is configured as HSP_LPI2C1_SCL */
+      IOMUXC_PIO2_25_HSP__LPI2C_1_SCL,        /* PIO2_25 is configured as HSP__LPI2C_1_SCL */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO2_3_AUDIO__SAI_0_TX_SYNC,       /* PIO2_3 is configured as AUDIO_SAI0_TX_SYNC */
+      IOMUXC_PIO2_3_AUDIO__SAI_0_TX_SYNC,     /* PIO2_3 is configured as AUDIO__SAI_0_TX_SYNC */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO2_4_AUDIO__SAI_0_MCLK,          /* PIO2_4 is configured as AUDIO_SAI0_MCLK */
+      IOMUXC_PIO2_4_AUDIO__SAI_0_MCLK,        /* PIO2_4 is configured as AUDIO__SAI_0_MCLK */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO2_5_AUDIO__SAI_0_RX_BCLK,       /* PIO2_5 is configured as AUDIO_SAI0_RX_BCLK */
+      IOMUXC_PIO2_5_AUDIO__SAI_0_RX_BCLK,     /* PIO2_5 is configured as AUDIO__SAI_0_RX_BCLK */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO2_6_AUDIO__SAI_0_RX_SYNC,       /* PIO2_6 is configured as AUDIO_SAI0_RX_SYNC */
+      IOMUXC_PIO2_6_AUDIO__SAI_0_RX_SYNC,     /* PIO2_6 is configured as AUDIO__SAI_0_RX_SYNC */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO2_7_HSP__GPIO_0_GPIO7,          /* PIO2_7 is configured as HSP_GPIO0_GPIO7 */
+      IOMUXC_PIO2_7_HSP__GPIO_0_GPIO7,        /* PIO2_7 is configured as HSP__GPIO_0_GPIO7 */
       0x80U);                                 /* Input Buffer Enable: Enables */
 }
 
@@ -1264,7 +1269,7 @@ Description   : Configures pin routing and optionally pin electrical features.
  * END ****************************************************************************************************************/
 void BOARD_InitCMPPins(void) {
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_4_HSP__GPIO_1_GPIO4,          /* PIO3_4 is configured as HSP_GPIO1_GPIO4 */
+      IOMUXC_PIO3_4_HSP__GPIO_1_GPIO4,        /* PIO3_4 is configured as HSP__GPIO_1_GPIO4 */
       0x00U);                                 /* pad configuration */
 }
 
@@ -1272,7 +1277,7 @@ void BOARD_InitCMPPins(void) {
 /*
  * TEXT BELOW IS USED AS SETTING FOR TOOLS *************************************
 BOARD_InitMIPIPanelPins:
-- options: {callFromInitBoot: 'false', coreID: cm85, enableClock: 'true'}
+- options: {callFromInitBoot: 'false', coreID: cm85, enableClock: 'false'}
 - pin_list:
   - {pin_num: E16, peripheral: HSP__GPIO_2, signal: 'GPIO, 0', pin_signal: PIO4_0, direction: OUTPUT, ibena: Enables, pullena: EnablesPullup, gpio_init_state: 'true'}
   - {pin_num: K14, peripheral: HSP__LPI2C_0, signal: SDA, pin_signal: PIO2_12, ibena: Enables, odena: Enables}
@@ -1287,6 +1292,7 @@ Description   : Configures pin routing and optionally pin electrical features.
  *
  * END ****************************************************************************************************************/
 void BOARD_InitMIPIPanelPins(void) {
+
   /* GPIO configuration on HSP__GPIO_2 pin 0 */
   gpio_pin_config_t gpio_hsp_gpio_2_pin0_config = {
       .pinDirection = kGPIO_DigitalOutput,
@@ -1295,15 +1301,15 @@ void BOARD_InitMIPIPanelPins(void) {
   /* Initialize GPIO on HSP__GPIO_2 pin 0 */
   GPIO_PinInit(HSP__GPIO_2, 0U, &gpio_hsp_gpio_2_pin0_config);
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO2_12_HSP__LPI2C_0_SDA,          /* PIO2_12 is configured as HSP_LPI2C0_SDA */
+      IOMUXC_PIO2_12_HSP__LPI2C_0_SDA,        /* PIO2_12 is configured as HSP__LPI2C_0_SDA */
       0x0480U);                               /* Input Buffer Enable: Enables
                                                  Open-drain Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO2_13_HSP__LPI2C_0_SCL,          /* PIO2_13 is configured as HSP_LPI2C0_SCL */
+      IOMUXC_PIO2_13_HSP__LPI2C_0_SCL,        /* PIO2_13 is configured as HSP__LPI2C_0_SCL */
       0x0480U);                               /* Input Buffer Enable: Enables
                                                  Open-drain Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO4_0_HSP__GPIO_2_GPIO0,          /* PIO4_0 is configured as HSP_GPIO2_GPIO0 */
+      IOMUXC_PIO4_0_HSP__GPIO_2_GPIO0,        /* PIO4_0 is configured as HSP__GPIO_2_GPIO0 */
       0xA0U);                                 /* Pullup/Pulldown Enable: Enables pullup
                                                  Input Buffer Enable: Enables */
 }
@@ -1327,10 +1333,10 @@ Description   : Configures pin routing and optionally pin electrical features.
  * END ****************************************************************************************************************/
 void BOARD_InitADCPin(void) {
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_0_HSP__GPIO_1_GPIO0,          /* PIO3_0 is configured as HSP_GPIO1_GPIO0 */
+      IOMUXC_PIO3_0_HSP__GPIO_1_GPIO0,        /* PIO3_0 is configured as HSP__GPIO_1_GPIO0 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_3_HSP__GPIO_1_GPIO3,          /* PIO3_3 is configured as HSP_GPIO1_GPIO3 */
+      IOMUXC_PIO3_3_HSP__GPIO_1_GPIO3,        /* PIO3_3 is configured as HSP__GPIO_1_GPIO3 */
       0x00U);                                 /* pad configuration */
 }
 
@@ -1338,11 +1344,11 @@ void BOARD_InitADCPin(void) {
 /*
  * TEXT BELOW IS USED AS SETTING FOR TOOLS *************************************
 BOARD_InitEQDCPins:
-- options: {callFromInitBoot: 'false', coreID: cm85, enableClock: 'false'}
+- options: {callFromInitBoot: 'false', coreID: cm85, enableClock: 'true'}
 - pin_list:
-  - {pin_num: R2, peripheral: HSP__XBAR_0, signal: 'IN, 0', pin_signal: PIO3_0, identifier: '', ibena: Enables}
-  - {pin_num: R1, peripheral: HSP__XBAR_0, signal: 'IN, 1', pin_signal: PIO3_1, identifier: '', ibena: Enables}
-  - {pin_num: R5, peripheral: HSP__XBAR_0, signal: 'IN, 2', pin_signal: PIO3_2, identifier: '', ibena: Enables}
+  - {pin_num: R2, peripheral: HSP__EQDC_0, signal: 'PHASE, A', pin_signal: PIO3_0, ibena: Enables}
+  - {pin_num: R1, peripheral: HSP__EQDC_0, signal: 'PHASE, B', pin_signal: PIO3_1, ibena: Enables}
+  - {pin_num: R5, peripheral: HSP__EQDC_0, signal: INDEX, pin_signal: PIO3_2, ibena: Enables}
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
  */
 
@@ -1353,26 +1359,35 @@ Description   : Configures pin routing and optionally pin electrical features.
  *
  * END ****************************************************************************************************************/
 void BOARD_InitEQDCPins(void) {
+  CLOCK_EnableClock(kCLOCK_MAIN_hsp_xbar0);   /* Enable HSP XBAR0 clock gate */
+  CLOCK_EnableClock(kCLOCK_MAIN_iomuxc);      /* Enable MAIN IOMUXC clock gate */
+  XBAR_SetSignalsConnection(kHSP__XBAR_0_InputHspXbar0In0, kHSP__XBAR_0_OutputHspEqdc0PhaseAIn); /* HSP__XBAR_0_IN0 output assigned to HSP__XBAR_0_IN86 input is connected to HSP__XBAR_0_OUT123 output assigned to HSP__EQDC_0_PHASE_A_IN */
+  XBAR_SetSignalsConnection(kHSP__XBAR_0_InputHspXbar0In1, kHSP__XBAR_0_OutputHspEqdc0PhaseBIn); /* HSP__XBAR_0_IN1 output assigned to HSP__XBAR_0_IN87 input is connected to HSP__XBAR_0_OUT124 output assigned to HSP__EQDC_0_PHASE_B_IN */
+  XBAR_SetSignalsConnection(kHSP__XBAR_0_InputHspXbar0In2, kHSP__XBAR_0_OutputHspEqdc0IndexIn); /* HSP__XBAR_0_IN2 output assigned to HSP__XBAR_0_IN88 input is connected to HSP__XBAR_0_OUT125 output assigned to HSP__EQDC_0_INDEX_IN */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_0_HSP__XBAR_0_INOUT00,        /* PIO3_0 is configured as HSP_XBAR0_INOUT00 */
+      IOMUXC_PIO3_0_HSP__XBAR_0_INOUT00,      /* PIO3_0 is configured as HSP__XBAR_0_INOUT00 */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_1_HSP__XBAR_0_INOUT01,        /* PIO3_1 is configured as HSP_XBAR0_INOUT01 */
+      IOMUXC_PIO3_1_HSP__XBAR_0_INOUT01,      /* PIO3_1 is configured as HSP__XBAR_0_INOUT01 */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_2_HSP__XBAR_0_INOUT02,        /* PIO3_2 is configured as HSP_XBAR0_INOUT02 */
+      IOMUXC_PIO3_2_HSP__XBAR_0_INOUT02,      /* PIO3_2 is configured as HSP__XBAR_0_INOUT02 */
       0x80U);                                 /* Input Buffer Enable: Enables */
+  MAIN__MODCON->IP[51].CFG[0] = ((MAIN__MODCON->IP[51].CFG[0] &
+    (~(MODCON_CFG_DIR_MASK)))                 /* Mask bits to zero which are setting */
+      | MODCON_CFG_DIR(0x07U)                 /* Direction: 0x07U */
+    );
 }
 
 
 /*
  * TEXT BELOW IS USED AS SETTING FOR TOOLS *************************************
 BOARD_InitEVTGPins:
-- options: {callFromInitBoot: 'false', coreID: cm85, enableClock: 'false'}
+- options: {callFromInitBoot: 'false', coreID: cm85, enableClock: 'true'}
 - pin_list:
-  - {pin_num: H13, peripheral: HSP__XBAR_0, signal: 'OUT, 26', pin_signal: PIO2_26, ibena: Enables}
-  - {pin_num: R2, peripheral: HSP__XBAR_1, signal: 'IN, 0', pin_signal: PIO3_0, identifier: '', ibena: Enables}
-  - {pin_num: R1, peripheral: HSP__XBAR_1, signal: 'IN, 1', pin_signal: PIO3_1, identifier: '', ibena: Enables}
+  - {pin_num: R2, peripheral: HSP__EVTG_0, signal: 'SM_INA, 0', pin_signal: PIO3_0, ibena: Enables}
+  - {pin_num: R1, peripheral: HSP__EVTG_0, signal: 'SM_INB, 0', pin_signal: PIO3_1, ibena: Enables}
+  - {pin_num: H13, peripheral: HSP__EVTG_0, signal: 'SM_OUTA, 0', pin_signal: PIO2_26, ibena: Enables}
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
  */
 
@@ -1383,25 +1398,40 @@ Description   : Configures pin routing and optionally pin electrical features.
  *
  * END ****************************************************************************************************************/
 void BOARD_InitEVTGPins(void) {
+  CLOCK_EnableClock(kCLOCK_MAIN_hsp_xbar0);   /* Enable HSP XBAR0 clock gate */
+  CLOCK_EnableClock(kCLOCK_MAIN_hsp_xbar1);   /* Enable HSP XBAR1 clock gate */
+  CLOCK_EnableClock(kCLOCK_MAIN_iomuxc);      /* Enable MAIN IOMUXC clock gate */
+  XBAR_SetSignalsConnection(kHSP__XBAR_0_InputHspEvtg0Outa0, kHSP__XBAR_0_OutputHspXbar0Out26); /* HSP__EVTG_0_OUTA0 output assigned to HSP__XBAR_0_IN42 input is connected to HSP__XBAR_0_OUT247 output assigned to HSP__XBAR_0_OUT26 */
+  XBAR_SetSignalsConnection(kHSP__XBAR_1_InputHspXbar1In0, kHSP__XBAR_1_OutputHspEvtg0Ina0); /* HSP__XBAR_1_IN0 output assigned to HSP__XBAR_1_IN54 input is connected to HSP__XBAR_1_OUT0 output assigned to HSP__EVTG_0_INA0 */
+  XBAR_SetSignalsConnection(kHSP__XBAR_1_InputHspXbar1In1, kHSP__XBAR_1_OutputHspEvtg0Inb0); /* HSP__XBAR_1_IN1 output assigned to HSP__XBAR_1_IN55 input is connected to HSP__XBAR_1_OUT1 output assigned to HSP__EVTG_0_INB0 */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO2_26_HSP__XBAR_0_INOUT26,       /* PIO2_26 is configured as HSP_XBAR0_INOUT26 */
+      IOMUXC_PIO2_26_HSP__XBAR_0_INOUT26,     /* PIO2_26 is configured as HSP__XBAR_0_INOUT26 */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_0_HSP__XBAR_1_INOUT00,        /* PIO3_0 is configured as HSP_XBAR1_INOUT00 */
+      IOMUXC_PIO3_0_HSP__XBAR_1_INOUT00,      /* PIO3_0 is configured as HSP__XBAR_1_INOUT00 */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_1_HSP__XBAR_1_INOUT01,        /* PIO3_1 is configured as HSP_XBAR1_INOUT01 */
+      IOMUXC_PIO3_1_HSP__XBAR_1_INOUT01,      /* PIO3_1 is configured as HSP__XBAR_1_INOUT01 */
       0x80U);                                 /* Input Buffer Enable: Enables */
+  MAIN__MODCON->IP[51].CFG[0] = ((MAIN__MODCON->IP[51].CFG[0] &
+    (~(MODCON_CFG_DIR_MASK)))                 /* Mask bits to zero which are setting */
+      | MODCON_CFG_DIR(0x00U)                 /* Direction: Output, from XBAR0 to IOMUX. */
+    );
+  MAIN__MODCON->IP[51].CFG[1] = ((MAIN__MODCON->IP[51].CFG[1] &
+    (~(MODCON_CFG_DIR_MASK)))                 /* Mask bits to zero which are setting */
+      | MODCON_CFG_DIR(0x03U)                 /* Direction: 0x03U */
+    );
 }
 
 
 /*
  * TEXT BELOW IS USED AS SETTING FOR TOOLS *************************************
 BOARD_InitQTMRPins:
-- options: {callFromInitBoot: 'false', coreID: cm85, enableClock: 'false'}
+- options: {callFromInitBoot: 'false', coreID: cm85, enableClock: 'true'}
 - pin_list:
-  - {pin_num: R2, peripheral: HSP__XBAR_0, signal: 'IN, 0', pin_signal: PIO3_0, identifier: '', ibena: Enables}
-  - {pin_num: R1, peripheral: HSP__XBAR_0, signal: 'OUT, 1', pin_signal: PIO3_1, identifier: '', ibena: Enables}
+  - {pin_num: R2, peripheral: HSP__QTMR_0, signal: 'TIMER_CNT_IN, 0', pin_signal: PIO3_0, ibena: Enables}
+  - {peripheral: HSP__XBAR_0, signal: 'XBAR_IN, 3', pin_signal: HSP__QTMR_0_OUT1}
+  - {pin_num: R1, peripheral: HSP__XBAR_0, signal: 'OUT, 1', pin_signal: PIO3_1, ibena: Enables}
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
  */
 
@@ -1412,12 +1442,21 @@ Description   : Configures pin routing and optionally pin electrical features.
  *
  * END ****************************************************************************************************************/
 void BOARD_InitQTMRPins(void) {
+  CLOCK_EnableClock(kCLOCK_MAIN_hsp_xbar0);   /* Enable HSP XBAR0 clock gate */
+  CLOCK_EnableClock(kCLOCK_MAIN_hsp_xbar2);   /* Enable HSP XBAR2 clock gate */
+  CLOCK_EnableClock(kCLOCK_MAIN_iomuxc);      /* Enable MAIN IOMUXC clock gate */
+  XBAR_SetSignalsConnection(kHSP__XBAR_0_InputHspXbar0In0, kHSP__XBAR_0_OutputHspQtmr0In0); /* HSP__XBAR_0_IN0 output assigned to HSP__XBAR_0_IN86 input is connected to HSP__XBAR_0_OUT107 output assigned to HSP__QTMR_0_IN0 */
+  XBAR_SetSignalsConnection(kHSP__XBAR_2_InputHspQtmr0Out1, kHSP__XBAR_2_OutputHspXbar0Xbar1In3); /* HSP__QTMR_0_OUT1 output assigned to HSP__XBAR_2_IN107 input is connected to HSP__XBAR_2_OUT1 output assigned to HSP__XBAR_0_XBAR_1_IN3 */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_0_HSP__XBAR_0_INOUT00,        /* PIO3_0 is configured as HSP_XBAR0_INOUT00 */
+      IOMUXC_PIO3_0_HSP__XBAR_0_INOUT00,      /* PIO3_0 is configured as HSP__XBAR_0_INOUT00 */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_1_HSP__XBAR_0_INOUT01,        /* PIO3_1 is configured as HSP_XBAR0_INOUT01 */
+      IOMUXC_PIO3_1_HSP__XBAR_0_INOUT01,      /* PIO3_1 is configured as HSP__XBAR_0_INOUT01 */
       0x80U);                                 /* Input Buffer Enable: Enables */
+  MAIN__MODCON->IP[51].CFG[0] = ((MAIN__MODCON->IP[51].CFG[0] &
+    (~(MODCON_CFG_DIR_MASK)))                 /* Mask bits to zero which are setting */
+      | MODCON_CFG_DIR(0x01U)                 /* Direction: Input, from IOMUX to XBAR0. */
+    );
 }
 
 
@@ -1439,10 +1478,10 @@ Description   : Configures pin routing and optionally pin electrical features.
  * END ****************************************************************************************************************/
 void BOARD_InitSINCPins(void) {
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO4_0_HSP__SINC_1_MBIT0,          /* PIO4_0 is configured as HSP_SINC1_MBIT0 */
+      IOMUXC_PIO4_0_HSP__SINC_1_MBIT0,        /* PIO4_0 is configured as HSP__SINC_1_MBIT0 */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO4_1_HSP__SINC_1_MCLK_OUT0,      /* PIO4_1 is configured as HSP_SINC1_MCLK_OUT0 */
+      IOMUXC_PIO4_1_HSP__SINC_1_MCLK_OUT0,    /* PIO4_1 is configured as HSP__SINC_1_MCLK_OUT0 */
       0x80U);                                 /* Input Buffer Enable: Enables */
 }
 
@@ -1465,10 +1504,10 @@ Description   : Configures pin routing and optionally pin electrical features.
  * END ****************************************************************************************************************/
 void BOARD_InitI2CPins(void) {
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO2_24_HSP__LPI2C_1_SDA,          /* PIO2_24 is configured as HSP_LPI2C1_SDA */
+      IOMUXC_PIO2_24_HSP__LPI2C_1_SDA,        /* PIO2_24 is configured as HSP__LPI2C_1_SDA */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO2_25_HSP__LPI2C_1_SCL,          /* PIO2_25 is configured as HSP_LPI2C1_SCL */
+      IOMUXC_PIO2_25_HSP__LPI2C_1_SCL,        /* PIO2_25 is configured as HSP__LPI2C_1_SCL */
       0x80U);                                 /* Input Buffer Enable: Enables */
 }
 
@@ -1498,81 +1537,81 @@ void BOARD_InitOM13790HOST_GPIOPins(void) {
   CLOCK_EnableClock(kCLOCK_MAIN_hsp_rgpio1);  /* Enable HSP GPIO1 clock gate */
   CLOCK_EnableClock(kCLOCK_MAIN_iomuxc);      /* Enable MAIN IOMUXC clock gate */
 
-  /* GPIO configuration of DP4LANE (HSP__GPIO_1 pin 0) */
-  gpio_pin_config_t DP4LANE_config = {
+  /* GPIO configuration on HSP__GPIO_1 pin 0 */
+  gpio_pin_config_t gpio_hsp_gpio_1_pin0_config = {
       .pinDirection = kGPIO_DigitalOutput,
       .outputLogic = 0U,
   };
   /* Initialize GPIO on HSP__GPIO_1 pin 0 */
-  GPIO_PinInit(HSP__GPIO_1, 0U, &DP4LANE_config);
+  GPIO_PinInit(HSP__GPIO_1, 0U, &gpio_hsp_gpio_1_pin0_config);
 
-  /* GPIO configuration of DP_HPD (HSP__GPIO_1 pin 1) */
-  gpio_pin_config_t DP_HPD_config = {
+  /* GPIO configuration on HSP__GPIO_1 pin 1 */
+  gpio_pin_config_t gpio_hsp_gpio_1_pin1_config = {
       .pinDirection = kGPIO_DigitalOutput,
       .outputLogic = 0U,
   };
   /* Initialize GPIO on HSP__GPIO_1 pin 1 */
-  GPIO_PinInit(HSP__GPIO_1, 1U, &DP_HPD_config);
+  GPIO_PinInit(HSP__GPIO_1, 1U, &gpio_hsp_gpio_1_pin1_config);
 
-  /* GPIO configuration of EXTRA_EN_SRCn (HSP__GPIO_1 pin 2) */
-  gpio_pin_config_t EXTRA_EN_SRCn_config = {
+  /* GPIO configuration on HSP__GPIO_1 pin 2 */
+  gpio_pin_config_t gpio_hsp_gpio_1_pin2_config = {
       .pinDirection = kGPIO_DigitalOutput,
       .outputLogic = 0U,
   };
   /* Initialize GPIO on HSP__GPIO_1 pin 2 */
-  GPIO_PinInit(HSP__GPIO_1, 2U, &EXTRA_EN_SRCn_config);
+  GPIO_PinInit(HSP__GPIO_1, 2U, &gpio_hsp_gpio_1_pin2_config);
 
-  /* GPIO configuration of PD_XSD (HSP__GPIO_1 pin 3) */
-  gpio_pin_config_t PD_XSD_config = {
+  /* GPIO configuration on HSP__GPIO_1 pin 3 */
+  gpio_pin_config_t gpio_hsp_gpio_1_pin3_config = {
       .pinDirection = kGPIO_DigitalOutput,
       .outputLogic = 0U,
   };
   /* Initialize GPIO on HSP__GPIO_1 pin 3 */
-  GPIO_PinInit(HSP__GPIO_1, 3U, &PD_XSD_config);
+  GPIO_PinInit(HSP__GPIO_1, 3U, &gpio_hsp_gpio_1_pin3_config);
 
-  /* GPIO configuration of DC_BARREL_PRES (HSP__GPIO_1 pin 4) */
-  gpio_pin_config_t DC_BARREL_PRES_config = {
+  /* GPIO configuration on HSP__GPIO_1 pin 4 */
+  gpio_pin_config_t gpio_hsp_gpio_1_pin4_config = {
       .pinDirection = kGPIO_DigitalInput,
       .outputLogic = 0U,
   };
   /* Initialize GPIO on HSP__GPIO_1 pin 4 */
-  GPIO_PinInit(HSP__GPIO_1, 4U, &DC_BARREL_PRES_config);
+  GPIO_PinInit(HSP__GPIO_1, 4U, &gpio_hsp_gpio_1_pin4_config);
 
-  /* GPIO configuration of nALERT (HSP__GPIO_1 pin 6) */
-  gpio_pin_config_t nALERT_config = {
+  /* GPIO configuration on HSP__GPIO_1 pin 6 */
+  gpio_pin_config_t gpio_hsp_gpio_1_pin6_config = {
       .pinDirection = kGPIO_DigitalInput,
       .outputLogic = 0U,
   };
   /* Initialize GPIO on HSP__GPIO_1 pin 6 */
-  GPIO_PinInit(HSP__GPIO_1, 6U, &nALERT_config);
+  GPIO_PinInit(HSP__GPIO_1, 6U, &gpio_hsp_gpio_1_pin6_config);
 
-  /* GPIO configuration of ORIENT (HSP__GPIO_1 pin 7) */
-  gpio_pin_config_t ORIENT_config = {
+  /* GPIO configuration on HSP__GPIO_1 pin 7 */
+  gpio_pin_config_t gpio_hsp_gpio_1_pin7_config = {
       .pinDirection = kGPIO_DigitalOutput,
       .outputLogic = 0U,
   };
   /* Initialize GPIO on HSP__GPIO_1 pin 7 */
-  GPIO_PinInit(HSP__GPIO_1, 7U, &ORIENT_config);
+  GPIO_PinInit(HSP__GPIO_1, 7U, &gpio_hsp_gpio_1_pin7_config);
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_0_HSP__GPIO_1_GPIO0,          /* PIO3_0 is configured as HSP_GPIO1_GPIO0 */
+      IOMUXC_PIO3_0_HSP__GPIO_1_GPIO0,        /* PIO3_0 is configured as HSP__GPIO_1_GPIO0 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_1_HSP__GPIO_1_GPIO1,          /* PIO3_1 is configured as HSP_GPIO1_GPIO1 */
+      IOMUXC_PIO3_1_HSP__GPIO_1_GPIO1,        /* PIO3_1 is configured as HSP__GPIO_1_GPIO1 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_2_HSP__GPIO_1_GPIO2,          /* PIO3_2 is configured as HSP_GPIO1_GPIO2 */
+      IOMUXC_PIO3_2_HSP__GPIO_1_GPIO2,        /* PIO3_2 is configured as HSP__GPIO_1_GPIO2 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_3_HSP__GPIO_1_GPIO3,          /* PIO3_3 is configured as HSP_GPIO1_GPIO3 */
+      IOMUXC_PIO3_3_HSP__GPIO_1_GPIO3,        /* PIO3_3 is configured as HSP__GPIO_1_GPIO3 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_4_HSP__GPIO_1_GPIO4,          /* PIO3_4 is configured as HSP_GPIO1_GPIO4 */
+      IOMUXC_PIO3_4_HSP__GPIO_1_GPIO4,        /* PIO3_4 is configured as HSP__GPIO_1_GPIO4 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_6_HSP__GPIO_1_GPIO6,          /* PIO3_6 is configured as HSP_GPIO1_GPIO6 */
+      IOMUXC_PIO3_6_HSP__GPIO_1_GPIO6,        /* PIO3_6 is configured as HSP__GPIO_1_GPIO6 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_7_HSP__GPIO_1_GPIO7,          /* PIO3_7 is configured as HSP_GPIO1_GPIO7 */
+      IOMUXC_PIO3_7_HSP__GPIO_1_GPIO7,        /* PIO3_7 is configured as HSP__GPIO_1_GPIO7 */
       0x00U);                                 /* pad configuration */
 }
 
@@ -1596,10 +1635,10 @@ Description   : Configures pin routing and optionally pin electrical features.
 void BOARD_InitOM13790HOST_I2CPins(void) {
   CLOCK_EnableClock(kCLOCK_MAIN_iomuxc);      /* Enable MAIN IOMUXC clock gate */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO2_24_HSP__LPI2C_1_SDA,          /* PIO2_24 is configured as HSP_LPI2C1_SDA */
+      IOMUXC_PIO2_24_HSP__LPI2C_1_SDA,        /* PIO2_24 is configured as HSP__LPI2C_1_SDA */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO2_25_HSP__LPI2C_1_SCL,          /* PIO2_25 is configured as HSP_LPI2C1_SCL */
+      IOMUXC_PIO2_25_HSP__LPI2C_1_SCL,        /* PIO2_25 is configured as HSP__LPI2C_1_SCL */
       0x00U);                                 /* pad configuration */
 }
 
@@ -1607,7 +1646,7 @@ void BOARD_InitOM13790HOST_I2CPins(void) {
 /*
  * TEXT BELOW IS USED AS SETTING FOR TOOLS *************************************
 BOARD_InitDcifDbiPins:
-- options: {callFromInitBoot: 'false', coreID: cm85, enableClock: 'true'}
+- options: {callFromInitBoot: 'false', coreID: cm85, enableClock: 'false'}
 - pin_list:
   - {pin_num: R2, peripheral: MEDIA__DCIF, signal: 'DBI_AB_DATA, 0', pin_signal: PIO3_0}
   - {pin_num: R1, peripheral: MEDIA__DCIF, signal: 'DBI_AB_DATA, 1', pin_signal: PIO3_1}
@@ -1643,6 +1682,7 @@ Description   : Configures pin routing and optionally pin electrical features.
  *
  * END ****************************************************************************************************************/
 void BOARD_InitDcifDbiPins(void) {
+
   /* GPIO configuration on HSP__GPIO_1 pin 20 */
   gpio_pin_config_t gpio_hsp_gpio_1_pin20_config = {
       .pinDirection = kGPIO_DigitalInput,
@@ -1675,76 +1715,76 @@ void BOARD_InitDcifDbiPins(void) {
   /* Initialize GPIO on HSP__GPIO_1 pin 23 */
   GPIO_PinInit(HSP__GPIO_1, 23U, &gpio_hsp_gpio_1_pin23_config);
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_0_MEDIA__DCIF_DBI_AB_DATA00,  /* PIO3_0 is configured as MEDIA_DCIF_DBI_AB_DATA00 */
+      IOMUXC_PIO3_0_MEDIA__DCIF_DBI_AB_DATA00,  /* PIO3_0 is configured as MEDIA__DCIF_DBI_AB_DATA00 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_1_MEDIA__DCIF_DBI_AB_DATA01,  /* PIO3_1 is configured as MEDIA_DCIF_DBI_AB_DATA01 */
+      IOMUXC_PIO3_1_MEDIA__DCIF_DBI_AB_DATA01,  /* PIO3_1 is configured as MEDIA__DCIF_DBI_AB_DATA01 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_10_MEDIA__DCIF_DBI_AB_DATA10,  /* PIO3_10 is configured as MEDIA_DCIF_DBI_AB_DATA10 */
+      IOMUXC_PIO3_10_MEDIA__DCIF_DBI_AB_DATA10,  /* PIO3_10 is configured as MEDIA__DCIF_DBI_AB_DATA10 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_11_MEDIA__DCIF_DBI_AB_DATA11,  /* PIO3_11 is configured as MEDIA_DCIF_DBI_AB_DATA11 */
+      IOMUXC_PIO3_11_MEDIA__DCIF_DBI_AB_DATA11,  /* PIO3_11 is configured as MEDIA__DCIF_DBI_AB_DATA11 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_12_MEDIA__DCIF_DBI_AB_DATA12,  /* PIO3_12 is configured as MEDIA_DCIF_DBI_AB_DATA12 */
+      IOMUXC_PIO3_12_MEDIA__DCIF_DBI_AB_DATA12,  /* PIO3_12 is configured as MEDIA__DCIF_DBI_AB_DATA12 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_13_MEDIA__DCIF_DBI_AB_DATA13,  /* PIO3_13 is configured as MEDIA_DCIF_DBI_AB_DATA13 */
+      IOMUXC_PIO3_13_MEDIA__DCIF_DBI_AB_DATA13,  /* PIO3_13 is configured as MEDIA__DCIF_DBI_AB_DATA13 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_14_MEDIA__DCIF_DBI_AB_DATA14,  /* PIO3_14 is configured as MEDIA_DCIF_DBI_AB_DATA14 */
+      IOMUXC_PIO3_14_MEDIA__DCIF_DBI_AB_DATA14,  /* PIO3_14 is configured as MEDIA__DCIF_DBI_AB_DATA14 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_15_MEDIA__DCIF_DBI_AB_DATA15,  /* PIO3_15 is configured as MEDIA_DCIF_DBI_AB_DATA15 */
+      IOMUXC_PIO3_15_MEDIA__DCIF_DBI_AB_DATA15,  /* PIO3_15 is configured as MEDIA__DCIF_DBI_AB_DATA15 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_16_MEDIA__DCIF_DBI_AB_CSX,   /* PIO3_16 is configured as MEDIA_DCIF_DBI_CSX_AB */
+      IOMUXC_PIO3_16_MEDIA__DCIF_DBI_AB_CSX,  /* PIO3_16 is configured as MEDIA__DCIF_DBI_AB_CSX */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_17_MEDIA__DCIF_DBI_AB_DCS,   /* PIO3_17 is configured as MEDIA_DCIF_DBI_AB_DCS */
+      IOMUXC_PIO3_17_MEDIA__DCIF_DBI_AB_DCS,  /* PIO3_17 is configured as MEDIA__DCIF_DBI_AB_DCS */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_18_MEDIA__DCIF_DBI_B_RDX,    /* PIO3_18 is configured as MEDIA_DCIF_DBI_B_RDX */
+      IOMUXC_PIO3_18_MEDIA__DCIF_DBI_B_RDX,   /* PIO3_18 is configured as MEDIA__DCIF_DBI_B_RDX */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_19_MEDIA__DCIF_DBI_A_RWX_OR_B_WRX,  /* PIO3_19 is configured as MEDIA_DCIF_DBI_A_RWX_OR_B_WRX */
+      IOMUXC_PIO3_19_MEDIA__DCIF_DBI_A_RWX_OR_B_WRX,  /* PIO3_19 is configured as MEDIA__DCIF_DBI_A_RWX_OR_B_WRX */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_2_MEDIA__DCIF_DBI_AB_DATA02,  /* PIO3_2 is configured as MEDIA_DCIF_DBI_AB_DATA02 */
+      IOMUXC_PIO3_2_MEDIA__DCIF_DBI_AB_DATA02,  /* PIO3_2 is configured as MEDIA__DCIF_DBI_AB_DATA02 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_20_HSP__GPIO_1_GPIO20,        /* PIO3_20 is configured as HSP_GPIO1_GPIO20 */
+      IOMUXC_PIO3_20_HSP__GPIO_1_GPIO20,      /* PIO3_20 is configured as HSP__GPIO_1_GPIO20 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_21_HSP__GPIO_1_GPIO21,        /* PIO3_21 is configured as HSP_GPIO1_GPIO21 */
+      IOMUXC_PIO3_21_HSP__GPIO_1_GPIO21,      /* PIO3_21 is configured as HSP__GPIO_1_GPIO21 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_22_HSP__GPIO_1_GPIO22,        /* PIO3_22 is configured as HSP_GPIO1_GPIO22 */
+      IOMUXC_PIO3_22_HSP__GPIO_1_GPIO22,      /* PIO3_22 is configured as HSP__GPIO_1_GPIO22 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_23_HSP__GPIO_1_GPIO23,        /* PIO3_23 is configured as HSP_GPIO1_GPIO23 */
+      IOMUXC_PIO3_23_HSP__GPIO_1_GPIO23,      /* PIO3_23 is configured as HSP__GPIO_1_GPIO23 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_3_MEDIA__DCIF_DBI_AB_DATA03,  /* PIO3_3 is configured as MEDIA_DCIF_DBI_AB_DATA03 */
+      IOMUXC_PIO3_3_MEDIA__DCIF_DBI_AB_DATA03,  /* PIO3_3 is configured as MEDIA__DCIF_DBI_AB_DATA03 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_4_MEDIA__DCIF_DBI_AB_DATA04,  /* PIO3_4 is configured as MEDIA_DCIF_DBI_AB_DATA04 */
+      IOMUXC_PIO3_4_MEDIA__DCIF_DBI_AB_DATA04,  /* PIO3_4 is configured as MEDIA__DCIF_DBI_AB_DATA04 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_5_MEDIA__DCIF_DBI_AB_DATA05,  /* PIO3_5 is configured as MEDIA_DCIF_DBI_AB_DATA05 */
+      IOMUXC_PIO3_5_MEDIA__DCIF_DBI_AB_DATA05,  /* PIO3_5 is configured as MEDIA__DCIF_DBI_AB_DATA05 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_6_MEDIA__DCIF_DBI_AB_DATA06,  /* PIO3_6 is configured as MEDIA_DCIF_DBI_AB_DATA06 */
+      IOMUXC_PIO3_6_MEDIA__DCIF_DBI_AB_DATA06,  /* PIO3_6 is configured as MEDIA__DCIF_DBI_AB_DATA06 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_7_MEDIA__DCIF_DBI_AB_DATA07,  /* PIO3_7 is configured as MEDIA_DCIF_DBI_AB_DATA07 */
+      IOMUXC_PIO3_7_MEDIA__DCIF_DBI_AB_DATA07,  /* PIO3_7 is configured as MEDIA__DCIF_DBI_AB_DATA07 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_8_MEDIA__DCIF_DBI_AB_DATA08,  /* PIO3_8 is configured as MEDIA_DCIF_DBI_AB_DATA08 */
+      IOMUXC_PIO3_8_MEDIA__DCIF_DBI_AB_DATA08,  /* PIO3_8 is configured as MEDIA__DCIF_DBI_AB_DATA08 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_9_MEDIA__DCIF_DBI_AB_DATA09,  /* PIO3_9 is configured as MEDIA_DCIF_DBI_AB_DATA09 */
+      IOMUXC_PIO3_9_MEDIA__DCIF_DBI_AB_DATA09,  /* PIO3_9 is configured as MEDIA__DCIF_DBI_AB_DATA09 */
       0x00U);                                 /* pad configuration */
 }
 
@@ -1773,29 +1813,29 @@ Description   : Configures pin routing and optionally pin electrical features.
  * END ****************************************************************************************************************/
 void BOARD_InitPDMPins(void) {
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO2_0_AUDIO__SAI_0_TX_DATA0,      /* PIO2_0 is configured as AUDIO_SAI0_TX_DATA0 */
+      IOMUXC_PIO2_0_AUDIO__SAI_0_TX_DATA0,    /* PIO2_0 is configured as AUDIO__SAI_0_TX_DATA0 */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO2_14_AUDIO__MICFIL_PDM_CLK,    /* PIO2_14 is configured as AUDIO_MICFIL_PDM_CLK */
+      IOMUXC_PIO2_14_AUDIO__MICFIL_PDM_CLK,   /* PIO2_14 is configured as AUDIO__MICFIL_PDM_CLK */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO2_17_AUDIO__MICFIL_PDM_DATA01,  /* PIO2_17 is configured as AUDIO_MICFIL_PDM_DATA01 */
+      IOMUXC_PIO2_17_AUDIO__MICFIL_PDM_DATA01,  /* PIO2_17 is configured as AUDIO__MICFIL_PDM_DATA01 */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO2_2_AUDIO__SAI_0_TX_BCLK,       /* PIO2_2 is configured as AUDIO_SAI0_TX_BCLK */
+      IOMUXC_PIO2_2_AUDIO__SAI_0_TX_BCLK,     /* PIO2_2 is configured as AUDIO__SAI_0_TX_BCLK */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO2_24_HSP__LPI2C_1_SDA,          /* PIO2_24 is configured as HSP_LPI2C1_SDA */
+      IOMUXC_PIO2_24_HSP__LPI2C_1_SDA,        /* PIO2_24 is configured as HSP__LPI2C_1_SDA */
       0x0480U);                               /* Input Buffer Enable: Enables
                                                  Open-drain Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO2_25_HSP__LPI2C_1_SCL,          /* PIO2_25 is configured as HSP_LPI2C1_SCL */
+      IOMUXC_PIO2_25_HSP__LPI2C_1_SCL,        /* PIO2_25 is configured as HSP__LPI2C_1_SCL */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO2_3_AUDIO__SAI_0_TX_SYNC,       /* PIO2_3 is configured as AUDIO_SAI0_TX_SYNC */
+      IOMUXC_PIO2_3_AUDIO__SAI_0_TX_SYNC,     /* PIO2_3 is configured as AUDIO__SAI_0_TX_SYNC */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO2_4_AUDIO__SAI_0_MCLK,          /* PIO2_4 is configured as AUDIO_SAI0_MCLK */
+      IOMUXC_PIO2_4_AUDIO__SAI_0_MCLK,        /* PIO2_4 is configured as AUDIO__SAI_0_MCLK */
       0x80U);                                 /* Input Buffer Enable: Enables */
 }
 
@@ -1821,16 +1861,16 @@ Description   : Configures pin routing and optionally pin electrical features.
 void BOARD_InitM2UARTPins(void) {
   CLOCK_EnableClock(kCLOCK_MAIN_iomuxc);      /* Enable MAIN IOMUXC clock gate */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO2_10_HSP__LPUART_2_CTS_B,       /* PIO2_10 is configured as HSP_LPUART2_CTS_B */
+      IOMUXC_PIO2_10_HSP__LPUART_2_CTS_B,     /* PIO2_10 is configured as HSP__LPUART_2_CTS_B */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO2_11_HSP__LPUART_2_RTS_B,       /* PIO2_11 is configured as HSP_LPUART2_RTS_B */
+      IOMUXC_PIO2_11_HSP__LPUART_2_RTS_B,     /* PIO2_11 is configured as HSP__LPUART_2_RTS_B */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO2_8_HSP__LPUART_2_TXD,          /* PIO2_8 is configured as HSP_LPUART2_TXD */
+      IOMUXC_PIO2_8_HSP__LPUART_2_TXD,        /* PIO2_8 is configured as HSP__LPUART_2_TXD */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO2_9_HSP__LPUART_2_RXD,          /* PIO2_9 is configured as HSP_LPUART2_RXD */
+      IOMUXC_PIO2_9_HSP__LPUART_2_RXD,        /* PIO2_9 is configured as HSP__LPUART_2_RXD */
       0x80U);                                 /* Input Buffer Enable: Enables */
 }
 
@@ -1857,19 +1897,19 @@ Description   : Configures pin routing and optionally pin electrical features.
 void BOARD_InitM2ScoPins(void) {
   CLOCK_EnableClock(kCLOCK_MAIN_iomuxc);      /* Enable MAIN IOMUXC clock gate */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO2_18_AUDIO__SAI_1_TX_BCLK,      /* PIO2_18 is configured as AUDIO_SAI1_TX_BCLK */
+      IOMUXC_PIO2_18_AUDIO__SAI_1_TX_BCLK,    /* PIO2_18 is configured as AUDIO__SAI_1_TX_BCLK */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO2_19_AUDIO__SAI_1_TX_SYNC,      /* PIO2_19 is configured as AUDIO_SAI1_TX_SYNC */
+      IOMUXC_PIO2_19_AUDIO__SAI_1_TX_SYNC,    /* PIO2_19 is configured as AUDIO__SAI_1_TX_SYNC */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO2_20_AUDIO__SAI_1_TX_DATA0,     /* PIO2_20 is configured as AUDIO_SAI1_TX_DATA0 */
+      IOMUXC_PIO2_20_AUDIO__SAI_1_TX_DATA0,   /* PIO2_20 is configured as AUDIO__SAI_1_TX_DATA0 */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO2_21_AUDIO__SAI_1_RX_DATA0,     /* PIO2_21 is configured as AUDIO_SAI1_RX_DATA0 */
+      IOMUXC_PIO2_21_AUDIO__SAI_1_RX_DATA0,   /* PIO2_21 is configured as AUDIO__SAI_1_RX_DATA0 */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO2_22_AUDIO__SAI_1_MCLK,         /* PIO2_22 is configured as AUDIO_SAI1_MCLK */
+      IOMUXC_PIO2_22_AUDIO__SAI_1_MCLK,       /* PIO2_22 is configured as AUDIO__SAI_1_MCLK */
       0x80U);                                 /* Input Buffer Enable: Enables */
 }
 
@@ -1896,27 +1936,27 @@ Description   : Configures pin routing and optionally pin electrical features.
  * END ****************************************************************************************************************/
 void BOARD_InitUSDHC1Pins(void) {
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO7_0_COMM__USDHC_1_DAT0,         /* PIO7_0 is configured as COMM_uSDHC1_DAT0 */
+      IOMUXC_PIO7_0_COMM__USDHC_1_DAT0,       /* PIO7_0 is configured as COMM__USDHC_1_DAT0 */
       0xA0U);                                 /* Pullup/Pulldown Enable: Enables pullup
                                                  Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO7_1_COMM__USDHC_1_DAT1,         /* PIO7_1 is configured as COMM_uSDHC1_DAT1 */
+      IOMUXC_PIO7_1_COMM__USDHC_1_DAT1,       /* PIO7_1 is configured as COMM__USDHC_1_DAT1 */
       0xA0U);                                 /* Pullup/Pulldown Enable: Enables pullup
                                                  Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO7_2_COMM__USDHC_1_DAT2,         /* PIO7_2 is configured as COMM_uSDHC1_DAT2 */
+      IOMUXC_PIO7_2_COMM__USDHC_1_DAT2,       /* PIO7_2 is configured as COMM__USDHC_1_DAT2 */
       0xA0U);                                 /* Pullup/Pulldown Enable: Enables pullup
                                                  Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO7_3_COMM__USDHC_1_DAT3,         /* PIO7_3 is configured as COMM_uSDHC1_DAT3 */
+      IOMUXC_PIO7_3_COMM__USDHC_1_DAT3,       /* PIO7_3 is configured as COMM__USDHC_1_DAT3 */
       0xA0U);                                 /* Pullup/Pulldown Enable: Enables pullup
                                                  Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO7_4_COMM__USDHC_1_CMD,          /* PIO7_4 is configured as COMM_uSDHC1_CMD */
+      IOMUXC_PIO7_4_COMM__USDHC_1_CMD,        /* PIO7_4 is configured as COMM__USDHC_1_CMD */
       0xA0U);                                 /* Pullup/Pulldown Enable: Enables pullup
                                                  Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO7_5_COMM__USDHC_1_CLK,          /* PIO7_5 is configured as COMM_uSDHC1_CLK */
+      IOMUXC_PIO7_5_COMM__USDHC_1_CLK,        /* PIO7_5 is configured as COMM__USDHC_1_CLK */
       0x80U);                                 /* Input Buffer Enable: Enables */
 }
 
@@ -1926,28 +1966,28 @@ void BOARD_InitUSDHC1Pins(void) {
 BOARD_InitXSPIFLRPins:
 - options: {callFromInitBoot: 'false', coreID: cm85, enableClock: 'true', fullInit: 'true'}
 - pin_list:
-  - {pin_num: H2, peripheral: COMM__FLEXSPI_FLR, signal: CLK, pin_signal: PIO5_11, direction: INPUT, drive: Ohm100, gpio_mon_ena: Disables, ibena: Enables, lock: DoesNotLock,
+  - {pin_num: H2, peripheral: COMM__XSPI_FLR, signal: CLK, pin_signal: PIO5_11, direction: INPUT, drive: Ohm100, gpio_mon_ena: Disables, ibena: Enables, lock: DoesNotLock,
     pullena: DisablesPullupPulldown, slewrate: LowSpeedMode}
-  - {pin_num: H5, peripheral: COMM__FLEXSPI_FLR, signal: 'DATA, 0', pin_signal: PIO5_12, direction: INPUT, drive: Ohm100, gpio_mon_ena: Disables, ibena: Enables,
-    lock: DoesNotLock, pullena: DisablesPullupPulldown, slewrate: LowSpeedMode}
-  - {pin_num: H4, peripheral: COMM__FLEXSPI_FLR, signal: 'DATA, 1', pin_signal: PIO5_13, direction: INPUT, drive: Ohm100, gpio_mon_ena: Disables, ibena: Enables,
-    lock: DoesNotLock, pullena: DisablesPullupPulldown, slewrate: LowSpeedMode}
-  - {pin_num: F1, peripheral: COMM__FLEXSPI_FLR, signal: 'DATA, 2', pin_signal: PIO5_14, direction: INPUT, drive: Ohm100, gpio_mon_ena: Disables, ibena: Enables,
-    lock: DoesNotLock, pullena: DisablesPullupPulldown, slewrate: LowSpeedMode}
-  - {pin_num: F2, peripheral: COMM__FLEXSPI_FLR, signal: 'DATA, 3', pin_signal: PIO5_15, direction: INPUT, drive: Ohm100, gpio_mon_ena: Disables, ibena: Enables,
-    lock: DoesNotLock, pullena: DisablesPullupPulldown, slewrate: LowSpeedMode}
-  - {pin_num: F3, peripheral: COMM__FLEXSPI_FLR, signal: 'DATA, 4', pin_signal: PIO5_17, direction: INPUT, drive: Ohm100, gpio_mon_ena: Disables, ibena: Enables,
-    lock: DoesNotLock, pullena: DisablesPullupPulldown, slewrate: LowSpeedMode}
-  - {pin_num: F5, peripheral: COMM__FLEXSPI_FLR, signal: 'DATA, 5', pin_signal: PIO5_18, direction: INPUT, drive: Ohm100, gpio_mon_ena: Disables, ibena: Enables,
-    lock: DoesNotLock, pullena: DisablesPullupPulldown, slewrate: LowSpeedMode}
-  - {pin_num: G5, peripheral: COMM__FLEXSPI_FLR, signal: 'DATA, 6', pin_signal: PIO5_19, direction: INPUT, drive: Ohm100, gpio_mon_ena: Disables, ibena: Enables,
-    lock: DoesNotLock, pullena: DisablesPullupPulldown, slewrate: LowSpeedMode}
-  - {pin_num: G4, peripheral: COMM__FLEXSPI_FLR, signal: 'DATA, 7', pin_signal: PIO5_20, direction: INPUT, drive: Ohm100, gpio_mon_ena: Disables, ibena: Enables,
-    lock: DoesNotLock, pullena: DisablesPullupPulldown, slewrate: LowSpeedMode}
-  - {pin_num: B10, peripheral: COMM__FLEXSPI_FLR, signal: CS, pin_signal: PIO7_6, direction: INPUT, drive: Ohm100, gpio_mon_ena: Disables, ibena: Enables, lock: DoesNotLock,
+  - {pin_num: H5, peripheral: COMM__XSPI_FLR, signal: 'DATA, 0', pin_signal: PIO5_12, direction: INPUT, drive: Ohm100, gpio_mon_ena: Disables, ibena: Enables, lock: DoesNotLock,
+    pullena: DisablesPullupPulldown, slewrate: LowSpeedMode}
+  - {pin_num: H4, peripheral: COMM__XSPI_FLR, signal: 'DATA, 1', pin_signal: PIO5_13, direction: INPUT, drive: Ohm100, gpio_mon_ena: Disables, ibena: Enables, lock: DoesNotLock,
+    pullena: DisablesPullupPulldown, slewrate: LowSpeedMode}
+  - {pin_num: F1, peripheral: COMM__XSPI_FLR, signal: 'DATA, 2', pin_signal: PIO5_14, direction: INPUT, drive: Ohm100, gpio_mon_ena: Disables, ibena: Enables, lock: DoesNotLock,
+    pullena: DisablesPullupPulldown, slewrate: LowSpeedMode}
+  - {pin_num: F2, peripheral: COMM__XSPI_FLR, signal: 'DATA, 3', pin_signal: PIO5_15, direction: INPUT, drive: Ohm100, gpio_mon_ena: Disables, ibena: Enables, lock: DoesNotLock,
+    pullena: DisablesPullupPulldown, slewrate: LowSpeedMode}
+  - {pin_num: G3, peripheral: COMM__XSPI_FLR, signal: DQS, pin_signal: PIO5_16, direction: INPUT, drive: Ohm100, gpio_mon_ena: Disables, ibena: Enables, lock: DoesNotLock,
+    pullena: DisablesPullupPulldown, slewrate: LowSpeedMode}
+  - {pin_num: F3, peripheral: COMM__XSPI_FLR, signal: 'DATA, 4', pin_signal: PIO5_17, direction: INPUT, drive: Ohm100, gpio_mon_ena: Disables, ibena: Enables, lock: DoesNotLock,
+    pullena: DisablesPullupPulldown, slewrate: LowSpeedMode}
+  - {pin_num: F5, peripheral: COMM__XSPI_FLR, signal: 'DATA, 5', pin_signal: PIO5_18, direction: INPUT, drive: Ohm100, gpio_mon_ena: Disables, ibena: Enables, lock: DoesNotLock,
+    pullena: DisablesPullupPulldown, slewrate: LowSpeedMode}
+  - {pin_num: G5, peripheral: COMM__XSPI_FLR, signal: 'DATA, 6', pin_signal: PIO5_19, direction: INPUT, drive: Ohm100, gpio_mon_ena: Disables, ibena: Enables, lock: DoesNotLock,
+    pullena: DisablesPullupPulldown, slewrate: LowSpeedMode}
+  - {pin_num: G4, peripheral: COMM__XSPI_FLR, signal: 'DATA, 7', pin_signal: PIO5_20, direction: INPUT, drive: Ohm100, gpio_mon_ena: Disables, ibena: Enables, lock: DoesNotLock,
+    pullena: DisablesPullupPulldown, slewrate: LowSpeedMode}
+  - {pin_num: B10, peripheral: COMM__XSPI_FLR, signal: CS, pin_signal: PIO7_6, direction: INPUT, drive: Ohm100, gpio_mon_ena: Disables, ibena: Enables, lock: DoesNotLock,
     pullena: EnablesPullup, slewrate: LowSpeedMode}
-  - {pin_num: G3, peripheral: COMM__FLEXSPI_FLR, signal: DQS, pin_signal: PIO5_16, direction: INPUT, drive: Ohm100, gpio_mon_ena: Disables, ibena: Enables, lock: DoesNotLock,
-    pullena: DisablesPullupPulldown, slewrate: LowSpeedMode}
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
  */
 
@@ -1960,37 +2000,37 @@ Description   : Configures pin routing and optionally pin electrical features.
 void BOARD_InitXSPIFLRPins(void) {
   CLOCK_EnableClock(kCLOCK_MAIN_iomuxc);      /* Enable MAIN IOMUXC clock gate */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO5_11_COMM__XSPI_FLR_XSPI_FLR_CLK,  /* PIO5_11 is configured as COMM_XSPI_FLR_XSPI_FLR_CLK */
+      IOMUXC_PIO5_11_COMM__XSPI_FLR_XSPI_FLR_CLK,  /* PIO5_11 is configured as COMM__XSPI_FLR_XSPI_FLR_CLK */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO5_12_COMM__XSPI_FLR_XSPI_FLR_DATA0,  /* PIO5_12 is configured as COMM_XSPI_FLR_XSPI_FLR_DATA0 */
+      IOMUXC_PIO5_12_COMM__XSPI_FLR_XSPI_FLR_DATA0,  /* PIO5_12 is configured as COMM__XSPI_FLR_XSPI_FLR_DATA0 */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO5_13_COMM__XSPI_FLR_XSPI_FLR_DATA1,  /* PIO5_13 is configured as COMM_XSPI_FLR_XSPI_FLR_DATA1 */
+      IOMUXC_PIO5_13_COMM__XSPI_FLR_XSPI_FLR_DATA1,  /* PIO5_13 is configured as COMM__XSPI_FLR_XSPI_FLR_DATA1 */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO5_14_COMM__XSPI_FLR_XSPI_FLR_DATA2,  /* PIO5_14 is configured as COMM_XSPI_FLR_XSPI_FLR_DATA2 */
+      IOMUXC_PIO5_14_COMM__XSPI_FLR_XSPI_FLR_DATA2,  /* PIO5_14 is configured as COMM__XSPI_FLR_XSPI_FLR_DATA2 */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO5_15_COMM__XSPI_FLR_XSPI_FLR_DATA3,  /* PIO5_15 is configured as COMM_XSPI_FLR_XSPI_FLR_DATA3 */
+      IOMUXC_PIO5_15_COMM__XSPI_FLR_XSPI_FLR_DATA3,  /* PIO5_15 is configured as COMM__XSPI_FLR_XSPI_FLR_DATA3 */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO5_16_COMM__XSPI_FLR_XSPI_FLR_DQS,  /* PIO5_16 is configured as COMM_XSPI_FLR_XSPI_FLR_DQS */
+      IOMUXC_PIO5_16_COMM__XSPI_FLR_XSPI_FLR_DQS,  /* PIO5_16 is configured as COMM__XSPI_FLR_XSPI_FLR_DQS */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO5_17_COMM__XSPI_FLR_XSPI_FLR_DATA4,  /* PIO5_17 is configured as COMM_XSPI_FLR_XSPI_FLR_DATA4 */
+      IOMUXC_PIO5_17_COMM__XSPI_FLR_XSPI_FLR_DATA4,  /* PIO5_17 is configured as COMM__XSPI_FLR_XSPI_FLR_DATA4 */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO5_18_COMM__XSPI_FLR_XSPI_FLR_DATA5,  /* PIO5_18 is configured as COMM_XSPI_FLR_XSPI_FLR_DATA5 */
+      IOMUXC_PIO5_18_COMM__XSPI_FLR_XSPI_FLR_DATA5,  /* PIO5_18 is configured as COMM__XSPI_FLR_XSPI_FLR_DATA5 */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO5_19_COMM__XSPI_FLR_XSPI_FLR_DATA6,  /* PIO5_19 is configured as COMM_XSPI_FLR_XSPI_FLR_DATA6 */
+      IOMUXC_PIO5_19_COMM__XSPI_FLR_XSPI_FLR_DATA6,  /* PIO5_19 is configured as COMM__XSPI_FLR_XSPI_FLR_DATA6 */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO5_20_COMM__XSPI_FLR_XSPI_FLR_DATA7,  /* PIO5_20 is configured as COMM_XSPI_FLR_XSPI_FLR_DATA7 */
+      IOMUXC_PIO5_20_COMM__XSPI_FLR_XSPI_FLR_DATA7,  /* PIO5_20 is configured as COMM__XSPI_FLR_XSPI_FLR_DATA7 */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO7_6_COMM__XSPI_FLR_XSPI_FLR_CS,  /* PIO7_6 is configured as COMM_XSPI_FLR_XSPI_FLR_CS */
+      IOMUXC_PIO7_6_COMM__XSPI_FLR_XSPI_FLR_CS,  /* PIO7_6 is configured as COMM__XSPI_FLR_XSPI_FLR_CS */
       0xA0U);                                 /* Pullup/Pulldown Enable: Enables pullup
                                                  Input Buffer Enable: Enables */
 }
@@ -2035,58 +2075,58 @@ Description   : Configures pin routing and optionally pin electrical features.
 void BOARD_InitXSPILeaderPins(void) {
   CLOCK_EnableClock(kCLOCK_MAIN_iomuxc);      /* Enable MAIN IOMUXC clock gate */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO5_0_MAIN__XSPI_1_PCSFA1,       /* PIO5_0 is configured as MAIN_XSPI_1_PCSFA1 */
+      IOMUXC_PIO5_0_MAIN__XSPI_1_PCSFA1,      /* PIO5_0 is configured as MAIN__XSPI_1_PCSFA1 */
       0x33A0U);                               /* Pullup/Pulldown Enable: Enables pullup
                                                  Input Buffer Enable: Enables
                                                  Slew Rate Control: High-speed mode
                                                  Drive Strength: 33 ohm */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO5_1_MAIN__XSPI_1_IOFA0,        /* PIO5_1 is configured as MAIN_XSPI_1_IOFA0 */
+      IOMUXC_PIO5_1_MAIN__XSPI_1_IOFA0,       /* PIO5_1 is configured as MAIN__XSPI_1_IOFA0 */
       0x3380U);                               /* Input Buffer Enable: Enables
                                                  Slew Rate Control: High-speed mode
                                                  Drive Strength: 33 ohm */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO5_10_MAIN__XSPI_1_DQSFA,       /* PIO5_10 is configured as MAIN_XSPI_1_DQSFA */
+      IOMUXC_PIO5_10_MAIN__XSPI_1_DQSFA,      /* PIO5_10 is configured as MAIN__XSPI_1_DQSFA */
       0x3380U);                               /* Input Buffer Enable: Enables
                                                  Slew Rate Control: High-speed mode
                                                  Drive Strength: 33 ohm */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO5_2_MAIN__XSPI_1_IOFA1,        /* PIO5_2 is configured as MAIN_XSPI_1_IOFA1 */
+      IOMUXC_PIO5_2_MAIN__XSPI_1_IOFA1,       /* PIO5_2 is configured as MAIN__XSPI_1_IOFA1 */
       0x3380U);                               /* Input Buffer Enable: Enables
                                                  Slew Rate Control: High-speed mode
                                                  Drive Strength: 33 ohm */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO5_3_MAIN__XSPI_1_IOFA2,        /* PIO5_3 is configured as MAIN_XSPI_1_IOFA2 */
+      IOMUXC_PIO5_3_MAIN__XSPI_1_IOFA2,       /* PIO5_3 is configured as MAIN__XSPI_1_IOFA2 */
       0x3380U);                               /* Input Buffer Enable: Enables
                                                  Slew Rate Control: High-speed mode
                                                  Drive Strength: 33 ohm */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO5_4_MAIN__XSPI_1_IOFA3,        /* PIO5_4 is configured as MAIN_XSPI_1_IOFA3 */
+      IOMUXC_PIO5_4_MAIN__XSPI_1_IOFA3,       /* PIO5_4 is configured as MAIN__XSPI_1_IOFA3 */
       0x3380U);                               /* Input Buffer Enable: Enables
                                                  Slew Rate Control: High-speed mode
                                                  Drive Strength: 33 ohm */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO5_5_MAIN__XSPI_1_SCKFA,        /* PIO5_5 is configured as MAIN_XSPI_1_SCKFA */
+      IOMUXC_PIO5_5_MAIN__XSPI_1_SCKFA,       /* PIO5_5 is configured as MAIN__XSPI_1_SCKFA */
       0x3380U);                               /* Input Buffer Enable: Enables
                                                  Slew Rate Control: High-speed mode
                                                  Drive Strength: 33 ohm */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO5_6_MAIN__XSPI_1_IOFA4,        /* PIO5_6 is configured as MAIN_XSPI_1_IOFA4 */
+      IOMUXC_PIO5_6_MAIN__XSPI_1_IOFA4,       /* PIO5_6 is configured as MAIN__XSPI_1_IOFA4 */
       0x3380U);                               /* Input Buffer Enable: Enables
                                                  Slew Rate Control: High-speed mode
                                                  Drive Strength: 33 ohm */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO5_7_MAIN__XSPI_1_IOFA5,        /* PIO5_7 is configured as MAIN_XSPI_1_IOFA5 */
+      IOMUXC_PIO5_7_MAIN__XSPI_1_IOFA5,       /* PIO5_7 is configured as MAIN__XSPI_1_IOFA5 */
       0x3380U);                               /* Input Buffer Enable: Enables
                                                  Slew Rate Control: High-speed mode
                                                  Drive Strength: 33 ohm */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO5_8_MAIN__XSPI_1_IOFA6,        /* PIO5_8 is configured as MAIN_XSPI_1_IOFA6 */
+      IOMUXC_PIO5_8_MAIN__XSPI_1_IOFA6,       /* PIO5_8 is configured as MAIN__XSPI_1_IOFA6 */
       0x3380U);                               /* Input Buffer Enable: Enables
                                                  Slew Rate Control: High-speed mode
                                                  Drive Strength: 33 ohm */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO5_9_MAIN__XSPI_1_IOFA7,        /* PIO5_9 is configured as MAIN_XSPI_1_IOFA7 */
+      IOMUXC_PIO5_9_MAIN__XSPI_1_IOFA7,       /* PIO5_9 is configured as MAIN__XSPI_1_IOFA7 */
       0x3380U);                               /* Input Buffer Enable: Enables
                                                  Slew Rate Control: High-speed mode
                                                  Drive Strength: 33 ohm */
