@@ -5,8 +5,10 @@ rsource "${SdkRootDirPath}/Kconfig.mcuxpresso"
 
 mainmenu "EL2GO Import Blob Configuration"
 
+# RW61x default follows the TF-M v2.3.1 flash layout
+# (TFM_EL2GO_NV_DATA_IMPORT_ADDR moved 0x084A0000 -> 0x088A0000).
 config BLOB_AREA
-    default 0x084B0000
+    default 0x088B0000
     hex "The start address of the area where the blobs should be read from"
     help
         No prefix in generated macro

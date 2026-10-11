@@ -152,12 +152,15 @@ The log below shows the output of the application in the terminal window.
 Booting the S project (TF-M initialization):
 
 ```
-Booting TF-M v2.1.1
+[NOT] Booting TF-M vx.y.z
+[NOT] Built <build date and time> UTC
+[INF] Beginning TF-M provisioning
+[WRN] TFM_DUMMY_PROVISIONING is not suitable for production! This device is NOT SECURE
 [WRN] This device was provisioned with dummy keys. This device is NOT SECURE
-[Sec Thread] Secure image initializing!
-TF-M Float ABI: Hard
-Lazy stacking enabled
-[INF][PS] Encryption alg: 0x5500100
+[INF] Float ABI: Hard, Lazy stacking enabled
+Creating an empty ITS flash layout.
+Creating an empty PS flash layout.
+[INF] [PS] Encryption alg: 0x5500100
 ```
 
 Jumping to the NS project, running the blob test suite:

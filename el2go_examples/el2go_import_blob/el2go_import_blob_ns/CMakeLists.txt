@@ -15,17 +15,26 @@ mcux_add_source(
     BASE_PATH ${SdkRootDirPath}
     SOURCES middleware/nxp_iot_agent/ex/src/apps/psa_examples/el2go_import_blob/*.h
             middleware/nxp_iot_agent/ex/src/apps/psa_examples/el2go_import_blob/*.c
-            middleware/nxp_iot_agent/port/el2go_mbedtls_user_config_bare_metal.h
+            middleware/nxp_iot_agent/port/el2go_mbedtls4x_user_config.h
+            middleware/nxp_iot_agent/port/tf_psa_crypto_config/crypto_config_user_x509_common.h
+            middleware/nxp_iot_agent/port/tf_psa_crypto_config/crypto_config_user_common.h
+            middleware/nxp_iot_agent/port/tf_psa_crypto_config/crypto_config_user_bare_metal.h
 )
 
 mcux_add_include(
     BASE_PATH ${SdkRootDirPath}
     INCLUDES middleware/nxp_iot_agent/ex/src/apps/psa_examples/el2go_import_blob
              middleware/nxp_iot_agent/port
+             middleware/nxp_iot_agent/port/tf_psa_crypto_config
 )
 
 mcux_add_macro(
-    CC "MBEDTLS_USER_CONFIG_FILE=\\\"el2go_mbedtls_user_config_bare_metal.h\\\"\
+    CC "TF_PSA_CRYPTO_USER_CONFIG_FILE=\\\"crypto_config_user_bare_metal.h\\\"\
+        "
+)
+
+mcux_add_macro(
+    CC "MBEDTLS_USER_CONFIG_FILE=\\\"el2go_mbedtls4x_user_config.h\\\"\
         PRINTF_ADVANCED_ENABLE=1"
 )
 

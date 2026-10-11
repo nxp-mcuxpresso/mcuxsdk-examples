@@ -24,7 +24,7 @@ mcux_add_macro(
 )
 
 mcux_add_iar_configuration(
-    CC "--diag_suppress=Pe546"
+    CC "--diag_suppress=Pa084,Pe188,Pe546"
 )
 
 # TF-M linker file preprocessing

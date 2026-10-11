@@ -16,7 +16,10 @@ mcux_add_source(
             examples/el2go_examples/common/wifi/lwippools.h
             examples/el2go_examples/common/wifi/wifi_config.h
             middleware/nxp_iot_agent/ex/src/iot_agent_demo.c
-            middleware/nxp_iot_agent/port/el2go_mbedtls_user_config.h
+            middleware/nxp_iot_agent/port/el2go_mbedtls4x_user_config.h
+            middleware/nxp_iot_agent/port/tf_psa_crypto_config/crypto_config_user_x509_common.h
+            middleware/nxp_iot_agent/port/tf_psa_crypto_config/crypto_config_user_common.h
+            middleware/nxp_iot_agent/port/tf_psa_crypto_config/crypto_config_user_freertos.h
 )
 
 mcux_add_include(
@@ -25,11 +28,17 @@ mcux_add_include(
              examples/el2go_examples/common/freertos
              examples/el2go_examples/common/wifi
              middleware/nxp_iot_agent/port
+             middleware/nxp_iot_agent/port/tf_psa_crypto_config
+)
+
+mcux_add_macro(
+    CC "TF_PSA_CRYPTO_USER_CONFIG_FILE=\\\"crypto_config_user_freertos.h\\\"\
+        "
 )
 
 mcux_add_macro(
     CC "AX_EMBEDDED=1\
-        MBEDTLS_USER_CONFIG_FILE=\\\"el2go_mbedtls_user_config.h\\\"\
+        MBEDTLS_USER_CONFIG_FILE=\\\"el2go_mbedtls4x_user_config.h\\\"\
         NXP_IOT_AGENT_USE_COREJSON\
         NXP_IOT_AGENT_USE_MBEDTLS_TRANSPORT_FOR_MQTT\
         PRINTF_ADVANCED_ENABLE=1\

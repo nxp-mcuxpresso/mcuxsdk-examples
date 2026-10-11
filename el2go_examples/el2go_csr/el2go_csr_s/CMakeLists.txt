@@ -21,6 +21,22 @@ mcux_add_macro(
         -DNS_STACK_SIZE=0x00004000"
 )
 
+mcux_add_source(
+    BASE_PATH ${SdkRootDirPath}
+    SOURCES middleware/nxp_iot_agent/port/tf_psa_crypto_config/crypto_config_user_x509_common.h
+            middleware/nxp_iot_agent/port/tf_psa_crypto_config/el2go_csr_crypto_config_user_bare_metal.h
+)
+
+mcux_add_include(
+    BASE_PATH ${SdkRootDirPath}
+    INCLUDES middleware/nxp_iot_agent/port/tf_psa_crypto_config
+)
+
+mcux_add_macro(
+    CC "TF_PSA_CRYPTO_USER_CONFIG_FILE=\\\"el2go_csr_crypto_config_user_bare_metal.h\\\"\
+        "
+)
+
 # Create directory for CMSE import library to stay compatible with IDE builds
 file(MAKE_DIRECTORY ${APPLICATION_BINARY_DIR}/${CONFIG_TOOLCHAIN})
 

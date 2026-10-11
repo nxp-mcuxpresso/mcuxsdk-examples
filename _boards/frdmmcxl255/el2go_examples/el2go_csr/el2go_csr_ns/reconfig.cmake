@@ -4,6 +4,9 @@
 # SPDX-License-Identifier: BSD-3-Clause
 include(${SdkRootDirPath}/${board_root}/${board}/el2go_examples/reconfig.cmake OPTIONAL)
 
+# Select Mbed TLS 4.x compat shim for this board.
+set(EL2GO_CSR_MBEDTLS_VERSION "4")
+
 #armgcc configurations
 mcux_remove_armgcc_configuration(
     TARGETS debug
@@ -65,5 +68,5 @@ mcux_add_macro(
 )
 
 mcux_set_list(
-    TFM_LINKER_DEFINES_IMPORT "-DNS_HEAP_SIZE=0x00004000 -DNS_STACK_SIZE=0x00004000"
+    TFM_LINKER_DEFINES_IMPORT "-DMCU_SDK_REGRESSION -DNS_HEAP_SIZE=0x00004000 -DNS_STACK_SIZE=0x00004000"
 )

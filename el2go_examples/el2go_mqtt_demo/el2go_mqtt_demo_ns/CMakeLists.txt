@@ -13,7 +13,10 @@ mcux_add_source(
     SOURCES examples/el2go_examples/common/freertos/core_mqtt_config.h
             examples/el2go_examples/common/freertos/hooks.c
             middleware/nxp_iot_agent/ex/src/apps/el2go_mqtt_client.c
-            middleware/nxp_iot_agent/port/el2go_mbedtls_user_config.h
+            middleware/nxp_iot_agent/port/el2go_mbedtls4x_user_config.h
+            middleware/nxp_iot_agent/port/tf_psa_crypto_config/crypto_config_user_x509_common.h
+            middleware/nxp_iot_agent/port/tf_psa_crypto_config/crypto_config_user_common.h
+            middleware/nxp_iot_agent/port/tf_psa_crypto_config/crypto_config_user_freertos.h
 )
 
 mcux_add_include(
@@ -21,11 +24,17 @@ mcux_add_include(
     INCLUDES ${board_root}/${board}
              examples/el2go_examples/common/freertos
              middleware/nxp_iot_agent/port
+             middleware/nxp_iot_agent/port/tf_psa_crypto_config
+)
+
+mcux_add_macro(
+    CC "TF_PSA_CRYPTO_USER_CONFIG_FILE=\\\"crypto_config_user_freertos.h\\\"\
+        "
 )
 
 mcux_add_macro(
     CC "AX_EMBEDDED=1\
-        MBEDTLS_USER_CONFIG_FILE=\\\"el2go_mbedtls_user_config.h\\\"\
+        MBEDTLS_USER_CONFIG_FILE=\\\"el2go_mbedtls4x_user_config.h\\\"\
         NXP_IOT_AGENT_USE_COREJSON\
         NXP_IOT_AGENT_USE_MBEDTLS_TRANSPORT_FOR_MQTT\
         PRINTF_ADVANCED_ENABLE=1\

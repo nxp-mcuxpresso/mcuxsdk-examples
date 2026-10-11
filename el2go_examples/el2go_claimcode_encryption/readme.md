@@ -52,7 +52,7 @@ No special settings are required.
 
 3.  **[OPTIONAL]** Set the flash location of the claim code:
 
-    By default, the encrypted claim code will be written to `0x084A0000`. This can be changed by adjusting a varibale.
+    By default, the encrypted claim code will be written to `0x088A0000`. This can be changed by adjusting a varibale.
 
     [middleware/nxp_iot_agent/ex/src/apps/el2go_claimcode_encryption.c](../../../middleware/nxp_iot_agent/ex/src/apps/el2go_claimcode_encryption.c)
 

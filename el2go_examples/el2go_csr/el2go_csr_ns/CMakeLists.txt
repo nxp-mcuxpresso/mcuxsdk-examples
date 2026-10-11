@@ -27,6 +27,23 @@ else()
     message(STATUS "csr_mbedtls_compat: using Mbed TLS v3 implementation")
 endif()
 
+mcux_add_source(
+    BASE_PATH ${SdkRootDirPath}
+    SOURCES middleware/nxp_iot_agent/port/tf_psa_crypto_config/crypto_config_user_x509_common.h
+            middleware/nxp_iot_agent/port/tf_psa_crypto_config/el2go_csr_crypto_config_user_bare_metal.h
+)
+
+mcux_add_include(
+    BASE_PATH ${SdkRootDirPath}
+    INCLUDES middleware/nxp_iot_agent/port/tf_psa_crypto_config
+)
+
+mcux_add_macro(
+    CC "TF_PSA_CRYPTO_USER_CONFIG_FILE=\\\"el2go_csr_crypto_config_user_bare_metal.h\\\"\
+        "
+)
+
+
 # ------- OS configs ------- (default: baremetal)
 set(EL2GO_CSR_OS "baremetal" CACHE STRING "Target OS (baremetal, zephyr)")
 set_property(CACHE EL2GO_CSR_OS PROPERTY STRINGS "baremetal" "zephyr")
@@ -73,7 +90,11 @@ mcux_add_include(
 
 mcux_add_macro(
     CC "PRINTF_ADVANCED_ENABLE=1\
-        MBEDTLS_USER_CONFIG_FILE=\\\"el2go_csr_mbedtls_user_config.h\\\""
+        MBEDTLS_USER_CONFIG_FILE=\\\"el2go_csr_mbedtls4x_user_config.h\\\""
+)
+
+mcux_add_iar_configuration(
+    CC "--diag_suppress=Pa084,Pe188,Pe546"
 )
 
 # TF-M linker file preprocessing

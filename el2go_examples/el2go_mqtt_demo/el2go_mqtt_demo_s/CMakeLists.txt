@@ -16,13 +16,30 @@ mcux_add_macro(
         ENABLE_HEAP"
 )
 
+mcux_add_source(
+    BASE_PATH ${SdkRootDirPath}
+    SOURCES middleware/nxp_iot_agent/port/tf_psa_crypto_config/crypto_config_user_x509_common.h
+            middleware/nxp_iot_agent/port/tf_psa_crypto_config/crypto_config_user_common.h
+            middleware/nxp_iot_agent/port/tf_psa_crypto_config/crypto_config_user_freertos.h
+)
+
+mcux_add_include(
+    BASE_PATH ${SdkRootDirPath}
+    INCLUDES middleware/nxp_iot_agent/port/tf_psa_crypto_config
+)
+
+mcux_add_macro(
+    CC "TF_PSA_CRYPTO_USER_CONFIG_FILE=\\\"crypto_config_user_freertos.h\\\"\
+        "
+)
+
 # Create directory for CMSE import library to stay compatible with IDE builds
 file(MAKE_DIRECTORY ${APPLICATION_BINARY_DIR}/${CONFIG_TOOLCHAIN})
 
 # CMSE config
 mcux_add_armgcc_configuration(
     CC "-mcmse\
-        -Wno-unused-but-set-variable -Wno-unused-value"
+        -Wno-unused-but-set-variable -Wno-unused-value -Wno-format"
     LD "-Wl,--cmse-implib\
         -Wl,--out-implib=${APPLICATION_BINARY_DIR}/${CONFIG_TOOLCHAIN}/el2go_mqtt_demo_s${core_id_suffix_name}_CMSE_lib.o"
 )

@@ -25,7 +25,7 @@ Additional information about EdgeLock 2GO Provisioning for MCUs can be found in 
 - EdgeLock 2GO secure object blobs stored in the devices flash memory
   - This can be achieved via the [SPSDK](https://www.nxp.com/design/design-center/software/development-software/secure-provisioning-sdk-spsdk:SPSDK)
   - The following default flash location should be used to store the EdgeLock 2GO blobs:
-    - **[RW61X]** `0x084B0000`
+    - **[RW61X]** `0x088B0000`
 	- **[MCX-N5XX-EVK]** `0x001C0000`
 	- **[MCX-N9XX-EVK]** `0x001C0000`
 	- **[FRDM-MCXN947]** `0x001C0000`
@@ -120,7 +120,7 @@ No special settings are required.
     [middleware/tfm/tf-m/platform/ext/target/nxp/[BOARD]/partition/flash_layout.h](../../../../middleware/tfm/tf-m/platform/ext/target/nxp/frdmrw612/partition/flash_layout.h)
 
     ```c
-    #define TFM_EL2GO_NV_DATA_IMPORT_ADDR (0x084A0000)
+    #define TFM_EL2GO_NV_DATA_IMPORT_ADDR (0x088A0000)
     #define TFM_EL2GO_NV_DATA_IMPORT_SIZE (0x00060000)
     ```
 
@@ -155,12 +155,15 @@ The log below shows the output of the application in the terminal window.
 Booting the S project (TF-M initialization):
 
 ```
-Booting TF-M v2.1.1
+[NOT] Booting TF-M vx.y.z
+[NOT] Built <build date and time> UTC
+[INF] Beginning TF-M provisioning
+[WRN] TFM_DUMMY_PROVISIONING is not suitable for production! This device is NOT SECURE
 [WRN] This device was provisioned with dummy keys. This device is NOT SECURE
-[Sec Thread] Secure image initializing!
-TF-M Float ABI: Hard
-Lazy stacking enabled
-[INF][PS] Encryption alg: 0x5500100
+[INF] Float ABI: Hard, Lazy stacking enabled
+Creating an empty ITS flash layout.
+Creating an empty PS flash layout.
+[INF] [PS] Encryption alg: 0x5500100
 ```
 
 Jumping to the NS project, importing the blobs from flash into TF-M ITS:
