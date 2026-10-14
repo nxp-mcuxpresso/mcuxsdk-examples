@@ -59,6 +59,7 @@
 #define DEMO_PDM_CIC_OVERSAMPLE_RATE  (0U)
 #define DEMO_PDM_ENABLE_CHANNEL_LEFT  (0U)
 #define DEMO_PDM_ENABLE_CHANNEL_RIGHT (1U)
+#define DEMO_PDM_CHANNEL_GAIN         kPDM_DfOutputGain5
 #define DEMO_PDM_SAMPLE_CLOCK_RATE    (2048000U)
 
 #define DEMO_MIC_CHANNEL_NUM 2
@@ -67,7 +68,7 @@
 #define DEMO_MIC_FRAME_SIZE  30
 #define DEMO_CODEC_CHANNEL   (kCODEC_PlayChannelHeadphoneLeft | kCODEC_PlayChannelHeadphoneRight)
 
-#define DEMO_VOLUME (60)
+#define DEMO_VOLUME (75)
 #define DEMO_CHANNEL_NUM 2
 
 /*${macro:end}*/

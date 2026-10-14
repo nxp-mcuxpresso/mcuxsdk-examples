@@ -31,23 +31,6 @@ extern codec_handle_t codecHandle;
 
 AT_NONCACHEABLE_SECTION_INIT(static pcm_rtos_t pcmHandle) = {0};
 
-/* fsl_llc.h defines a non-static function in the header, so it cannot be
- * included from a second translation unit; forward-declare the one entry point
- * used here. 128 B is the sole LLC line size (kLLC_CacheLineSize128B). */
-extern status_t LLC_CleanInvalidateCacheAtAddressRange(LLC_Type *base, uint32_t address, uint16_t sizeInCacheLines);
-#define PCM_LLC_LINE_BYTES (128U)
-
-/* Write back the LLC lines backing [address, address+sizeByte). The driver's
- * LLC_CleanInvalidateCacheByRange() cannot resolve the 0x88000000 PSRAM alias
- * on RT2663 (LLC_PHYMEM_BASE_ALIAS_COUNT undefined), so drive the address-range
- * primitive directly. */
-static void pcm_llc_writeback(uint32_t address, uint32_t sizeByte)
-{
-    uint32_t start = address & ~(PCM_LLC_LINE_BYTES - 1U);
-    uint32_t end   = (address + sizeByte - 1U) & ~(PCM_LLC_LINE_BYTES - 1U);
-    (void)LLC_CleanInvalidateCacheAtAddressRange(CMPT__LLC, start,
-                                                 (uint16_t)((end - start) / PCM_LLC_LINE_BYTES + 1U));
-}
 
 /*! @brief SAI transmit FIFO-error handler.
  *
@@ -89,6 +72,12 @@ void streamer_pcm_init(void)
     EDMA_GetDefaultConfig(&dmaConfig);
     EDMA_Init(DEMO_DMA, &dmaConfig);
     EDMA_CreateHandle(&(pcmHandle.dmaTxHandle), DEMO_DMA, DEMO_TX_EDMA_CHANNEL);
+
+    /* EDMA_CreateHandle() leaves the completion IRQ at priority 0, but its
+     * callback (saiTxCallback) posts a FreeRTOS semaphore and so must run at a
+     * syscall-safe priority (>= configMAX_SYSCALL_INTERRUPT_PRIORITY) or the
+     * first post traps in vPortValidateInterruptPriority(). */
+    NVIC_SetPriority(AUDIO_EDMA3_CH0_IRQn, 4); /* DEMO_TX_EDMA_CHANNEL: SAI0 TX */
 #if defined(FSL_FEATURE_EDMA_HAS_CHANNEL_MUX) && FSL_FEATURE_EDMA_HAS_CHANNEL_MUX
     EDMA_SetChannelMux(DEMO_DMA, DEMO_TX_EDMA_CHANNEL, DEMO_SAI_TX_EDMA_CHANNEL);
 #endif
@@ -130,18 +119,18 @@ int streamer_pcm_write(uint8_t *data, uint32_t size)
     pcmHandle.saiTx.dataSize = size - remainder;
     pcmHandle.saiTx.data     = data;
 
+#if (defined(__DCACHE_PRESENT) && (__DCACHE_PRESENT == 1U))
+    /* The TX buffer is CPU-written in the cacheable PSRAM heap; write the L1
+     * D-cache lines back before the EDMA reads it. Clean the whole buffer
+     * before the first-transfer split below, so both halves are covered. */
+    DCACHE_CleanByRange((uint32_t)(pcmHandle.saiTx.data), pcmHandle.saiTx.dataSize);
+#endif
+
     /* Split the first transfer into two to ensure the continuity. */
     if (pcmHandle.isFirstTx)
     {
         pcmHandle.saiTx.dataSize /= 2U;
     }
-
-#if (defined(__DCACHE_PRESENT) && (__DCACHE_PRESENT == 1U))
-    DCACHE_CleanByRange((uint32_t)(pcmHandle.saiTx.data), pcmHandle.saiTx.dataSize);
-#endif
-    /* TX buffers are in LLC-cached PSRAM but the EDMA master bypasses the LLC;
-     * write each back before queuing or the DMA replays stale PSRAM (90 ms tick). */
-    pcm_llc_writeback((uint32_t)(pcmHandle.saiTx.data), pcmHandle.saiTx.dataSize);
     while (SAI_TransferSendEDMA(DEMO_SAI, &(pcmHandle.saiTxHandle), &(pcmHandle.saiTx)) == kStatus_SAI_QueueFull)
     {
         if (xSemaphoreTake(pcmHandle.semaphoreTX, portMAX_DELAY) != pdTRUE)
@@ -153,7 +142,6 @@ int streamer_pcm_write(uint8_t *data, uint32_t size)
     if (pcmHandle.isFirstTx)
     {
         pcmHandle.saiTx.data += pcmHandle.saiTx.dataSize;
-        pcm_llc_writeback((uint32_t)(pcmHandle.saiTx.data), pcmHandle.saiTx.dataSize);
         SAI_TransferSendEDMA(DEMO_SAI, &(pcmHandle.saiTxHandle), &(pcmHandle.saiTx));
         pcmHandle.isFirstTx = 0U;
     }

@@ -176,9 +176,6 @@ int streamer_pcm_read(uint8_t *data, uint32_t size)
         xfer.data = audioPlayDMATempBuff;
     }
 
-#if (defined(__DCACHE_PRESENT) && (__DCACHE_PRESENT == 1U))
-    DCACHE_InvalidateByRange((uint32_t)data, size);
-#endif
     memcpy(data, xfer.data, size);
 
     return 0;

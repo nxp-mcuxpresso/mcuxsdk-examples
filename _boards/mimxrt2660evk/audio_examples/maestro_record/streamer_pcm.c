@@ -41,23 +41,6 @@ AT_NONCACHEABLE_SECTION_ALIGN(static uint8_t s_buffer[BUFFER_SIZE], 32);
 extern codec_config_t boardCodecConfig;
 extern codec_handle_t codecHandle;
 
-/* fsl_llc.h defines a non-static function in the header, so it cannot be
- * included from a second translation unit; forward-declare the one entry point
- * used here. 128 B is the sole LLC line size (kLLC_CacheLineSize128B). */
-extern status_t LLC_CleanInvalidateCacheAtAddressRange(LLC_Type *base, uint32_t address, uint16_t sizeInCacheLines);
-#define PCM_LLC_LINE_BYTES (128U)
-
-/* Write back the LLC lines backing [address, address+sizeByte). The driver's
- * LLC_CleanInvalidateCacheByRange() cannot resolve the 0x88000000 PSRAM alias
- * on RT2663 (LLC_PHYMEM_BASE_ALIAS_COUNT undefined), so drive the address-range
- * primitive directly. */
-static void pcm_llc_writeback(uint32_t address, uint32_t sizeByte)
-{
-    uint32_t start = address & ~(PCM_LLC_LINE_BYTES - 1U);
-    uint32_t end   = (address + sizeByte - 1U) & ~(PCM_LLC_LINE_BYTES - 1U);
-    (void)LLC_CleanInvalidateCacheAtAddressRange(CMPT__LLC, start,
-                                                 (uint16_t)((end - start) / PCM_LLC_LINE_BYTES + 1U));
-}
 
 /* Queue for streamer-provided read buffer addresses. */
 typedef struct
@@ -93,7 +76,7 @@ static const pdm_channel_config_t channelConfig = {
 #else
     .cutOffFreq = kPDM_DcRemoverCutOff152Hz,
 #endif
-    .gain = kPDM_DfOutputGain1,
+    .gain = DEMO_PDM_CHANNEL_GAIN,
 };
 
 int Streamer_buff_addr_Push(uint8_t *buff_addr)
@@ -259,9 +242,12 @@ int streamer_pcm_write(uint8_t *data, uint32_t size)
     pcmHandle.saiTx.dataSize = size - (size % ((pcmHandle.bit_width == 16U) ? 32U : 64U));
     pcmHandle.saiTx.data     = data;
 
-    /* TX buffers are in LLC-cached PSRAM but the EDMA master bypasses the LLC;
-     * write each back before queuing or the DMA replays stale PSRAM (90 ms tick). */
-    pcm_llc_writeback((uint32_t)(pcmHandle.saiTx.data), pcmHandle.saiTx.dataSize);
+#if (defined(__DCACHE_PRESENT) && (__DCACHE_PRESENT == 1U))
+    /* The TX buffer is CPU-written in the cacheable PSRAM heap; push the L1
+     * D-cache lines out before the EDMA reads it, otherwise the SAI plays a
+     * mix of stale and fresh samples (heard as clicking / repeated data). */
+    DCACHE_CleanByRange((uint32_t)(pcmHandle.saiTx.data), pcmHandle.saiTx.dataSize);
+#endif
 
     /* Prime the SAI EDMA queue on the first write so the TX FIFO never underruns. */
     if (SAI_started == 0)
