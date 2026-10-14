@@ -17,9 +17,11 @@ usb_pd_alt_mode_dp_host_freertos_om13790host:
       - examples/usb_examples/usb_pd_alt_mode_dp_host_om13790host/ugreen_typec_hdmi.jpg
   boards:
     evkbimxrt1050: []
-    evkbmimxrt1060: []
+    evkbmimxrt1060:
+    - -armgcc@debug
     evkbmimxrt1170@cm7: []
-    evkcmimxrt1060: []
+    evkcmimxrt1060:
+    - -armgcc@debug
     evkmimxrt1015:
     - -armgcc@debug
     - -armgcc@release
@@ -27,7 +29,8 @@ usb_pd_alt_mode_dp_host_freertos_om13790host:
     - -iar@release
     - -mdk@debug
     - -mdk@release
-    evkmimxrt1040: []
+    evkmimxrt1040:
+    - -armgcc@debug
     evkmimxrt1064: []
     evkmimxrt1160@cm7: []
     evkmimxrt1180@cm33:
