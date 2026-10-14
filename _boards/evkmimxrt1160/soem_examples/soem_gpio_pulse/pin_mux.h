@@ -36,6 +36,8 @@ void BOARD_InitBootPins(void);
  *
  */
 void BOARD_InitPins(void);                    /* Function assigned for the Cortex-M7F */
+void BOARD_ENET_Pins(void);
+void BOARD_ENET_1G_Pins(void);
 
 #if defined(__cplusplus)
 }
