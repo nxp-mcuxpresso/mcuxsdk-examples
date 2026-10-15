@@ -124,3 +124,4 @@ rpmsg_lite_pingpong_rtos_secondary_core:
     mcxw72loc@cm33_core1: []
     frdmmcxw72@cm33_core1: []
     frdmimxrt700@cm33_core1: []
+    imxrtl345mb@cm55_core1: []

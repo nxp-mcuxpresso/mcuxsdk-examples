@@ -52,3 +52,4 @@ west build --sysbuild examples/multicore_examples/rpmsg_lite_pingpong_rtos/prima
 - [FRDM-IMXRT1186](../../_boards/frdmimxrt1186/multicore_examples/rpmsg_lite_pingpong_rtos/example_board_readme.md)
 - [FRDM-IMXRT700](../../_boards/frdmimxrt700/multicore_examples/rpmsg_lite_pingpong_rtos/example_board_readme.md)
 - [FRDM-MCXE32B](../../_boards/frdmmcxe32b/multicore_examples/rpmsg_lite_pingpong_rtos/example_board_readme.md)
+- [IMXRTL345MB](../../_boards/imxrtl345mb/multicore_examples/rpmsg_lite_pingpong_rtos/example_board_readme.md)

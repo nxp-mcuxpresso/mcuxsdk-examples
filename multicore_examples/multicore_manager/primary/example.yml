@@ -149,3 +149,4 @@ multicore_manager_primary_core:
     - +mdk@flash_debug
     - +mdk@flash_release
     - -mdk@release
+    imxrtl345mb@cm55_core0: []

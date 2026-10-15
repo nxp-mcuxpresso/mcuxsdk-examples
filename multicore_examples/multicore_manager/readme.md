@@ -50,3 +50,4 @@ west build --sysbuild examples/multicore_manager/hello_world/primary --toolchain
 - [FRDM-IMXRT1186](../../_boards/frdmimxrt1186/multicore_examples/multicore_manager/example_board_readme.md)
 - [FRDM-IMXRT700](../../_boards/frdmimxrt700/multicore_examples/multicore_manager/example_board_readme.md)
 - [FRDM-MCXE32B](../../_boards/frdmmcxe32b/multicore_examples/multicore_manager/example_board_readme.md)
+- [IMXRTL345MB](../../_boards/imxrtl345mb/multicore_examples/multicore_manager/example_board_readme.md)

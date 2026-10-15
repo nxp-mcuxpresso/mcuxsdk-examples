@@ -131,3 +131,4 @@ rpmsg_lite_pingpong_secondary_core:
     - +iar@release
     frdmmcxe32b@core1: []
     frdmimxrt700@cm33_core1: []
+    imxrtl345mb@cm55_core1: []

@@ -1,6 +1,6 @@
 /*
  * Copyright (c) 2016, Freescale Semiconductor, Inc.
- * Copyright 2016-2025 NXP
+ * Copyright 2016-2026 NXP
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
@@ -12,10 +12,18 @@
 #include "rpmsg_queue.h"
 #include "rpmsg_ns.h"
 #include "board.h"
-#include "fsl_debug_console.h"
 #include "FreeRTOS.h"
 #include "task.h"
 #include "app.h"
+
+#if defined(APP_NO_DEBUG_CONSOLE) && (APP_NO_DEBUG_CONSOLE == 1)
+/* This core has no UART available to back a debug console (e.g. imxrtl345mb cm55_core1).
+ * Drop all console output instead of pulling in fsl_debug_console.h. */
+#define PRINTF(...) ((void)0)
+#else
+#include "fsl_debug_console.h"
+#endif
+
 
 /*******************************************************************************
  * Definitions

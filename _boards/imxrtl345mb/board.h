@@ -7,12 +7,12 @@
 #ifndef _BOARD_H_
 #define _BOARD_H_
 
+#include "fsl_common.h"
 #if (IMXRTL3459AAA_cm55_core0_SERIES)
 #include "clock_config.h"
 #include "pin_mux.h"
 #include "fsl_swm.h"
 #include "fsl_gpio.h"
-#include "fsl_common.h"
 
 /*******************************************************************************
  * Definitions
