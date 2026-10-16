@@ -140,12 +140,15 @@ ota_mcuboot_client_enet:
     - -mdk@flash_debug
     - -mdk@flash_release
     mcxn5xxevk@cm33_core0:
+    - -armgcc@debug
     - -mdk@debug
     - -mdk@release
     mcxn9xxevk@cm33_core0:
+    - -armgcc@debug
     - -mdk@debug
     - -mdk@release
     frdmmcxn947@cm33_core0:
+    - -armgcc@debug
     - -mdk@debug
     - -mdk@release
 ota_mcuboot_client_enet@mcxn_encrypted_xip:
@@ -156,12 +159,15 @@ ota_mcuboot_client_enet@mcxn_encrypted_xip:
       - -DCONF_FILE=examples/ota_examples/_custom_cfg/mcxn/ota_mcuboot_client_enet.conf
   boards:
     mcxn5xxevk@cm33_core0:
+    - -armgcc@debug
     - -mdk@release
     - -mdk@debug
     mcxn9xxevk@cm33_core0:
+    - -armgcc@debug
     - -mdk@release
     - -mdk@debug
     frdmmcxn947@cm33_core0:
+    - -armgcc@debug
     - -mdk@release
     - -mdk@debug
 ota_mcuboot_client_enet@rw61x_encrypted_xip:
