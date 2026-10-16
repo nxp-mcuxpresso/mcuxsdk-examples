@@ -1,0 +1,48 @@
+# Replace Linker File Configurations
+mcux_remove_iar_linker_script(
+    BASE_PATH ${SdkRootDirPath}
+    TARGETS flexspi_nor_debug flexspi_nor_release
+    LINKER ${device_root}/RT/RT1160/MIMXRT1166/iar/MIMXRT1166xxxxx_cm4_flexspi_nor.icf
+)
+mcux_remove_mdk_linker_script(
+    BASE_PATH ${SdkRootDirPath}
+    TARGETS flexspi_nor_debug flexspi_nor_release
+    LINKER ${device_root}/RT/RT1160/MIMXRT1166/arm/MIMXRT1166xxxxx_cm4_flexspi_nor.scf
+)
+mcux_remove_armgcc_linker_script(
+    BASE_PATH ${SdkRootDirPath}
+    TARGETS flexspi_nor_debug flexspi_nor_release
+    LINKER ${device_root}/RT/RT1160/MIMXRT1166/gcc/MIMXRT1166xxxxx_cm4_flexspi_nor.ld
+)
+
+# Add or remove Linker File Configurations
+mcux_add_iar_linker_script(
+    BASE_PATH ${SdkRootDirPath}
+    TARGETS flexspi_nor_debug flexspi_nor_release
+    LINKER ${board_root}/${board}/mbedtls_examples/linker/MIMXRT1166xxxxx_cm4_flexspi_nor_ocram.icf
+)
+mcux_add_mdk_linker_script(
+    BASE_PATH ${SdkRootDirPath}
+    TARGETS flexspi_nor_debug flexspi_nor_release
+    LINKER ${board_root}/${board}/mbedtls_examples/linker/MIMXRT1166xxxxx_cm4_flexspi_nor_ocram.scf
+)
+mcux_add_armgcc_linker_script(
+    BASE_PATH ${SdkRootDirPath}
+    TARGETS flexspi_nor_debug flexspi_nor_release
+    LINKER ${board_root}/${board}/mbedtls_examples/linker/MIMXRT1166xxxxx_cm4_flexspi_nor_ocram.ld
+)
+
+mcux_remove_linker_symbol(
+    SYMBOLS
+        "__stack_size__=0x4000"
+)
+
+mcux_add_linker_symbol(
+    SYMBOLS
+        "__stack_size__=0x2000"
+)
+
+mcux_remove_macro(
+    TARGETS flexspi_nor_debug flexspi_nor_release
+    AS "-D__STARTUP_INITIALIZE_RAMFUNCTION"
+)

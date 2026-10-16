@@ -8,6 +8,8 @@
 #include "pin_mux.h"
 #include "clock_config.h"
 #include "board.h"
+#include "fsl_common.h"
+#include "app.h"
 /*${header:end}*/
 
 /*${function:start}*/

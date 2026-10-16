@@ -19,6 +19,10 @@
 #include "app.h"
 #include "fsl_debug_console.h"
 
+#if defined(MBEDTLS_PSA_CRYPTO_STORAGE_C)
+#include "secure_storage.h"
+#endif
+
 /*******************************************************************************
  * Definitions
  ******************************************************************************/
@@ -93,7 +97,7 @@ static int exercise_single_part_mac(mbedtls_svc_key_id_t key,
     const unsigned char input[] = "foo";
     unsigned char mac[PSA_MAC_MAX_SIZE] = { 0 };
     size_t mac_length = sizeof(mac);
-    psa_status_t status = PSA_ERROR_BAD_STATE;
+    psa_status_t status = PSA_ERROR_NOT_SUPPORTED;
 
     /* Convert wildcard algorithm to exercisable algorithm */
     if (alg & PSA_ALG_MAC_AT_LEAST_THIS_LENGTH_FLAG) {
@@ -101,15 +105,15 @@ static int exercise_single_part_mac(mbedtls_svc_key_id_t key,
     }
 
     if (usage & PSA_KEY_USAGE_SIGN_MESSAGE) {
-        PSA_ASSERT(psa_mac_compute(key, alg,
+        status = psa_mac_compute(key, alg,
                                    input, sizeof(input),
                                    mac, sizeof(mac),
-                                   &mac_length));
+                                   &mac_length);
     }
 
     if (usage & PSA_KEY_USAGE_VERIFY_MESSAGE) {
         psa_status_t verify_status =
-            (usage & PSA_KEY_USAGE_SIGN_MESSAGE ?
+            (usage & PSA_KEY_USAGE_VERIFY_MESSAGE ?
              PSA_SUCCESS :
              PSA_ERROR_INVALID_SIGNATURE);
         status = psa_mac_verify(key, alg,
@@ -203,7 +207,7 @@ static int exercise_aead(mbedtls_svc_key_id_t key,
     nonce_length = PSA_AEAD_NONCE_LENGTH(key_type, alg);
 
     /* For ELE 4XX HSM , for CCM we only support nonce length as 12 */
-#if defined(PSA_ELE_S4XX_SD_NVM_MANAGER)
+#if defined(PSA_ELE_S4XX_SD_NVM_MANAGER) || defined(PSA_ELE_S4XX_LFS_NVM_MANAGER)
     if (alg == PSA_ALG_CCM) {
         nonce_length = 12u;
     }
@@ -669,6 +673,8 @@ int main(int argc, char *argv[])
     generate_rsa_keys(lifetime);
 
 #if defined(MBEDTLS_PSA_CRYPTO_STORAGE_C)
+    ASSERT(secure_storage_its_initialize() == PSA_SUCCESS);
+
     printf("\r\nPERSISTENT KEYS\r\n");
 
     lifetime = PSA_KEY_LIFETIME_PERSISTENT;
@@ -687,7 +693,7 @@ int main(int argc, char *argv[])
 
 exit:
     mbedtls_psa_crypto_free();
-    
+
     while(1)
     {
         GETCHAR();

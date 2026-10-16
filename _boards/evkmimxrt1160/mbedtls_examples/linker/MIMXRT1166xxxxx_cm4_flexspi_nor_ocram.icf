@@ -82,7 +82,15 @@ define block RW        { readwrite };
 define block ZI        { zi };
 define block NCACHE_VAR    { section NonCacheable , section NonCacheable.init };
 
-initialize by copy { readwrite, section .textrw };
+initialize by copy {
+  readwrite,
+  /* Place in RAM flash and performance dependent functions */
+  object mflash_drv.o,
+  object fsl_flexspi.o,
+  object fsl_clock.o,
+  section .textrw
+};
+
 do not initialize  { section .noinit };
 if (isdefinedsymbol(__use_shmem__)) {
   do not initialize  { section rpmsg_sh_mem_section };

@@ -23,6 +23,26 @@ psa_crypto_opaque_key_examples:
     mcxw72loc@cm33_core0: []
     kw47evk@cm33_core0: []
     kw47loc@cm33_core0: []
+    frdmrw612:
+    - -iar@debug
+    - -iar@release
+    - -armgcc@release
+    - -armgcc@debug
+    - -mdk@debug
+    - -mdk@release
+    rdrw612bga:
+    - -iar@debug
+    - -iar@release
+    - -armgcc@release
+    - -armgcc@debug
+    - -mdk@debug
+    - -mdk@release
+    frdmmcxn236: []
+    frdmmcxn947@cm33_core0: []
+    mcxn9xxevk@cm33_core0: []
+    mcxn5xxevk@cm33_core0: []
+    mimxrt700evk@cm33_core0: []
+    frdmimxrt700@cm33_core0: []
     evkbmimxrt1170@cm4:
     - -iar@debug
     - -iar@release
@@ -88,3 +108,29 @@ psa_crypto_opaque_key_examples:
     - -mdk@release
     - -mdk@hyperram_debug
     - -mdk@hyperram_release
+    frdmimxrt1186@cm33:
+    - -armgcc@debug
+    - -armgcc@hyperram_debug
+    - -armgcc@hyperram_release
+    - -armgcc@release
+    - -iar@debug
+    - -iar@hyperram_debug
+    - -iar@hyperram_release
+    - -iar@release
+    - -mdk@debug
+    - -mdk@hyperram_debug
+    - -mdk@hyperram_release
+    - -mdk@release
+    evkmimxrt1180@cm33:
+    - -armgcc@debug
+    - -armgcc@hyperram_debug
+    - -armgcc@hyperram_release
+    - -armgcc@release
+    - -iar@debug
+    - -iar@hyperram_debug
+    - -iar@hyperram_release
+    - -iar@release
+    - -mdk@debug
+    - -mdk@hyperram_debug
+    - -mdk@hyperram_release
+    - -mdk@release
