@@ -47,7 +47,7 @@ static void SAI_UserTxIRQHandler(void)
 }
 
 /*! @brief RT2660 AUDIO__SAI_0 interrupt handler. */
-void AUDIO_SAI0_IRQHandler(void)
+void AUDIO__SAI_0_IRQHandler(void)
 {
     if ((DEMO_SAI->TCSR & kSAI_FIFOErrorFlag) != 0U)
     {

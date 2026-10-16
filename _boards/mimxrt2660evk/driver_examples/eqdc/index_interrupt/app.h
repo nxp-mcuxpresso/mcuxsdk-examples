@@ -11,8 +11,8 @@
  ******************************************************************************/
 /*${macro:start}*/
 #define DEMO_EQDC              HSP__EQDC_0
-#define DEMO_EQDC_INDEX_IRQ_ID HSP_EQDC0_IRQn
-#define ENC_INDEX_IRQHandler   HSP_EQDC0_IRQHandler
+#define DEMO_EQDC_INDEX_IRQ_ID HSP__EQDC_0_IRQn
+#define ENC_INDEX_IRQHandler   HSP__EQDC_0_IRQHandler
 /*${macro:end}*/
 
 /*******************************************************************************

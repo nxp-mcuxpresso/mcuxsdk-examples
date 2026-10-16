@@ -36,7 +36,7 @@ void BOARD_InitHardware(void)
     BOARD_CommonSetting();
     BOARD_InitOM13790HOST_GPIOPins();
     HW_I2CReleaseBus();
-    NVIC_SetPriority(HSP_LPUART0_IRQn, 5);
+    NVIC_SetPriority(HSP__LPUART_0_IRQn, 5);
 }
 
 uint32_t HW_TimerGetFreq(void)

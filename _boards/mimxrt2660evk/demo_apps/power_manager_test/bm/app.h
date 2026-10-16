@@ -30,8 +30,8 @@
  * Reuses the same VBAT LPTMR already proven by power_mode_switch_rt2660's app.h.
  */
 #define APP_VBAT_LPTMR_BASE        VBAT__LPTMR
-#define APP_VBAT_LPTMR_IRQ         VBAT_LPTMR_IRQn
-#define APP_VBAT_LPTMR_IRQ_HANDLER VBAT_LPTMR_IRQHandler
+#define APP_VBAT_LPTMR_IRQ         VBAT__LPTMR_IRQn
+#define APP_VBAT_LPTMR_IRQ_HANDLER VBAT__LPTMR_IRQHandler
 #define APP_LPTMR_CLK_HZ           32768U /* ULP32K count rate */
 #define APP_LPTMR_TIMEOUT_MS       5000U  /* 5 second wakeup timeout */
 

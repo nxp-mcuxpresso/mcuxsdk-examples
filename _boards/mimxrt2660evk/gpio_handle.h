@@ -36,19 +36,19 @@
 #endif
 
 #define BOARD_GPIO0      HSP__GPIO_0
-#define BOARD_GPIO0_IRQ  HSP_GPIO0_CH0_IRQn
+#define BOARD_GPIO0_IRQ  HSP__GPIO_0_CH0_IRQn
 #define BOARD_GPIO1      HSP__GPIO_1
-#define BOARD_GPIO1_IRQ  HSP_GPIO1_CH0_IRQn
+#define BOARD_GPIO1_IRQ  HSP__GPIO_1_CH0_IRQn
 #define BOARD_GPIO2      HSP__GPIO_2
-#define BOARD_GPIO2_IRQ  HSP_GPIO2_CH0_IRQn
+#define BOARD_GPIO2_IRQ  HSP__GPIO_2_CH0_IRQn
 #define BOARD_GPIO3      HSP__GPIO_3
-#define BOARD_GPIO3_IRQ  HSP_GPIO3_CH0_IRQn
+#define BOARD_GPIO3_IRQ  HSP__GPIO_3_CH0_IRQn
 #define BOARD_GPIO4      HSP__GPIO_4
-#define BOARD_GPIO4_IRQ  HSP_GPIO4_CH0_IRQn
+#define BOARD_GPIO4_IRQ  HSP__GPIO_4_CH0_IRQn
 #define BOARD_GPIO5      VBAT__GPIO
-#define BOARD_GPIO5_IRQ  VBAT_GPIO_CH0_IRQn
+#define BOARD_GPIO5_IRQ  VBAT__GPIO_CH0_IRQn
 #define BOARD_GPIO6      WAKE__GPIO
-#define BOARD_GPIO6_IRQ  WAKE_GPIO_CH0_IRQn
+#define BOARD_GPIO6_IRQ  WAKE__GPIO_CH0_IRQn
 
 /*******************************************************************************
  * Variables

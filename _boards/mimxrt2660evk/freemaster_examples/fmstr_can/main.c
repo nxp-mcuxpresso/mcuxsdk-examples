@@ -26,8 +26,8 @@
 // Defines
 ////////////////////////////////////////////////////////////////////////////////
 #define EXAMPLE_CAN_BASE                      HSP__FLEXCAN_1
-#define EXAMPLE_CAN_INTERRUPT                 HSP_FLEXCAN1_IRQn
-#define EXAMPLE_CAN_INTERRUPT_HANDLER         HSP_FLEXCAN1_IRQHandler
+#define EXAMPLE_CAN_INTERRUPT                 HSP__FLEXCAN_1_IRQn
+#define EXAMPLE_CAN_INTERRUPT_HANDLER         HSP__FLEXCAN_1_IRQHandler
 #define EXAMPLE_CAN_CLOCK_FREQUENCY           CLOCK_GetRootClockFreq(kCLOCK_Root_MAIN_flexcan1_fclk)
 #define EXAMPLE_CAN_BITRATE                   500000U
 #define EXAMPLE_CAN_FD_BITRATE                2000000U

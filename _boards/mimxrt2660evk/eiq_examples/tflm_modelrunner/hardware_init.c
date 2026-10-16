@@ -81,7 +81,7 @@ void BOARD_InitHardware(void)
      * NPU: grant TRDC domain 0 to the Neutron master, enable power domain,
      * clocks, and the NPU MPU region used by the driver.
      * ------------------------------------------------------------------ */
-    CMPT__TRDC->MDA_DFMT1[kTRDC_CMPT_MasterNPU].MDA_W_DFMT1[0] =
+    CMPT__TRDC_MGR->MDA_DFMT1[kTRDC_CMPT_MasterNPU].MDA_W_DFMT1[0] =
         TRDC_MDA_W_DFMT1_DID(0) | TRDC_MDA_W_DFMT1_VLD_MASK;
 
     POWER_SetDomainRunMode(kPOWER_DomainNpu, kPDCON_EventNoneOrActive);
@@ -111,7 +111,7 @@ void BOARD_InitHardware(void)
      * ------------------------------------------------------------------ */
 
     /* Set UART ISR priority before enabling ENET interrupts. */
-    NVIC_SetPriority(HSP_LPUART0_IRQn, HAL_UART_ISR_PRIORITY);
+    NVIC_SetPriority(HSP__LPUART_0_IRQn, HAL_UART_ISR_PRIORITY);
 
     /* ENET pin mux and PCAL6524 I2C expander (used for PHY reset). */
     BOARD_InitENETPins();
@@ -129,9 +129,9 @@ void BOARD_InitHardware(void)
     }
 
     /* Grant ENET1 DMA masters TRDC domain 0. */
-    COMM__TRDC->MDA_DFMT1[kTRDC_COMM_MasterENET1_M0R].MDA_W_DFMT1[0] =
+    COMM__TRDC_MGR->MDA_DFMT1[kTRDC_COMM_MasterENET1_M0R].MDA_W_DFMT1[0] =
         TRDC_MDA_W_DFMT1_DID(0) | TRDC_MDA_W_DFMT1_VLD_MASK;
-    COMM__TRDC->MDA_DFMT1[kTRDC_COMM_MasterENET1_M0T].MDA_W_DFMT1[0] =
+    COMM__TRDC_MGR->MDA_DFMT1[kTRDC_COMM_MasterENET1_M0T].MDA_W_DFMT1[0] =
         TRDC_MDA_W_DFMT1_DID(0) | TRDC_MDA_W_DFMT1_VLD_MASK;
 
     /* Reset YT8531 PHY via PCAL6524 P2_2 (BOARD_PCAL6524_ETH1_RST_B). */

@@ -16,7 +16,7 @@
  ******************************************************************************/
 /*${macro:start}*/
 
-#define EXAMPLE_TRDC_INSTANCE     MAIN__TRDC
+#define EXAMPLE_TRDC_INSTANCE     MAIN__TRDC_MGR
 #define EXAMPLE_TRDC_DOMAIN_INDEX 0
 
 #define EXAMPLE_TRDC_MRC_INDEX                            kTRDC_MAIN_MrcSRAMC
@@ -30,7 +30,7 @@
 #define EXAMPLE_TRDC_MBC_ACCESS_CONTROL_POLICY_ALL_INDEX  0
 #define EXAMPLE_TRDC_MBC_ACCESS_CONTROL_POLICY_NONE_INDEX 1
 
-#define EXAMPLE_TRDC_DAC_INSTANCE     ((TRDC_Type *)CMPT__TRDC)
+#define EXAMPLE_TRDC_DAC_INSTANCE     ((TRDC_Type *)CMPT__TRDC_MGR)
 #define EXAMPLE_TRDC_DAC_MASTER_AXIM  kTRDC_CMPT_MasterCPU0_AXIM
 #define EXAMPLE_TRDC_DAC_MASTER_AHBP  kTRDC_CMPT_MasterCPU0_AHBP
 

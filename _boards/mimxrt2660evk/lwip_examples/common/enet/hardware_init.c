@@ -59,7 +59,7 @@ void BOARD_InitHardware(void)
     /* Board common setting: MPU, Power and Clock Tree, TRDC, and Debug Console init. */
     BOARD_CommonSetting();
 
-    NVIC_SetPriority(HSP_LPUART0_IRQn, HAL_UART_ISR_PRIORITY);
+    NVIC_SetPriority(HSP__LPUART_0_IRQn, HAL_UART_ISR_PRIORITY);
 #if BOARD_NETWORK_USE_TENBASET_PHY
     BOARD_InitTenBaseT1S1Pins();
 #else
@@ -76,8 +76,8 @@ void BOARD_InitHardware(void)
     }
 
     /* Grant the ENET1 masters TRDC domain 0; without this the ENET DMA bus accesses fault. */
-    COMM__TRDC->MDA_DFMT1[kTRDC_COMM_MasterENET1_M0R].MDA_W_DFMT1[0] = TRDC_MDA_W_DFMT1_DID(0) | TRDC_MDA_W_DFMT1_VLD_MASK;
-    COMM__TRDC->MDA_DFMT1[kTRDC_COMM_MasterENET1_M0T].MDA_W_DFMT1[0] = TRDC_MDA_W_DFMT1_DID(0) | TRDC_MDA_W_DFMT1_VLD_MASK;
+    COMM__TRDC_MGR->MDA_DFMT1[kTRDC_COMM_MasterENET1_M0R].MDA_W_DFMT1[0] = TRDC_MDA_W_DFMT1_DID(0) | TRDC_MDA_W_DFMT1_VLD_MASK;
+    COMM__TRDC_MGR->MDA_DFMT1[kTRDC_COMM_MasterENET1_M0T].MDA_W_DFMT1[0] = TRDC_MDA_W_DFMT1_DID(0) | TRDC_MDA_W_DFMT1_VLD_MASK;
 
 #if BOARD_NETWORK_USE_TENBASET_PHY
 
@@ -88,7 +88,7 @@ void BOARD_InitHardware(void)
     CLOCK_EnableClock(kCLOCK_COMM_xenophy1);
 
     /* Enable the TENBASET_PHY1 interrupt */
-    EnableIRQ(COMM_TENBASET_PHY1_IRQn);
+    EnableIRQ(COMM__TENBASET_PHY1_IRQn);
 
     /* Configure TENBASET_PHY1 */
     memset(&g_phy_resource, 0, sizeof(phy_tenbaset_resource_t));

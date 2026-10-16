@@ -348,7 +348,7 @@ void BOARD_DisableUart(void)
 /*
  * VBAT IRTC alarm wakeup.  On arm: init the IRTC, set a fixed base datetime
  * (midnight) and an alarm APP_RTC_ALARM_OFFSET_S seconds later, and enable the
- * alarm interrupt.  On disarm: disable it.  The alarm asserts VBAT_RTC_IRQn (an
+ * alarm interrupt.  On disarm: disable it.  The alarm asserts VBAT__RTC_IRQn (an
  * NVIC IRQ for Sleep/DS/PD; the VBATCON wakeup request for DPD).
  * [hw-defer] pending silicon confirmation of the VBAT IRTC clock source.
  */

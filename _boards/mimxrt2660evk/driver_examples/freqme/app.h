@@ -11,7 +11,7 @@
  ******************************************************************************/
 /*${macro:start}*/
 #define INPUTMUX    SYSCON__INPUTMUX
-#define Freqme_IRQn SYSCON_FREQME_IRQn
+#define Freqme_IRQn SYSCON__FREQME_IRQn
 
 #define DEMO_FREQ_TAR_CLOCK_SOURCE_NAME \
     {                                   \
@@ -44,7 +44,7 @@
 #define DEMO_FREQ_REF_CLK_SOURCE  kINPUTMUX_SYSCON_base_clk_ref
 #define DEMO_PULSE_REF_CLK_SOURCE kINPUTMUX_SYSCON_ulp32k_rootclk_ref
 #define DEMO_FREQME               SYSCON__FREQME
-#define FREQME_IRQHANDLER         SYSCON_FREQME_IRQHandler
+#define FREQME_IRQHANDLER         SYSCON__FREQME_IRQHandler
 #define DEMO_MAXEXPECTVALUE       (0x6FFFFFFFUL)
 #define DEMO_MINEXPECTVALUE       (0xFUL)
 #define DEMO_REF_CLK_FREQ         CLOCK_GetRootClockFreq(kCLOCK_Root_CGU_BASE_CLK)

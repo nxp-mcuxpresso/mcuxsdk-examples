@@ -15,8 +15,8 @@
 /*${macro:start}*/
 #define EXAMPLE_DMA_BASEADDR MAIN__EDMA3
 #define DEMO_DMA_CHANNEL_0   0U
-#define APP_DMA_IRQ          MAIN_EDMA3_CH0_IRQn
-#define APP_DMA_IRQ_HANDLER  MAIN_EDMA3_CH0_IRQHandler
+#define APP_DMA_IRQ          MAIN__EDMA3_CH0_IRQn
+#define APP_DMA_IRQ_HANDLER  MAIN__EDMA3_CH0_IRQHandler
 /*${macro:end}*/
 
 /*******************************************************************************

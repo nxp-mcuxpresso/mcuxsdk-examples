@@ -14,15 +14,15 @@
 
 /*
  * Debug UART: HSP domain LPUART0.
- * IRQ = HSP_LPUART0_IRQn (184). Used as UART RX wakeup source.
+ * IRQ = HSP__LPUART_0_IRQn (184). Used as UART RX wakeup source.
  */
 #define APP_UART_BASEADDR       HSP__LPUART_0
-#define APP_UART_IRQ            HSP_LPUART0_IRQn
-#define APP_UART_IRQ_HANDLER    HSP_LPUART0_IRQHandler
+#define APP_UART_IRQ            HSP__LPUART_0_IRQn
+#define APP_UART_IRQ_HANDLER    HSP__LPUART_0_IRQHandler
 
 /*
  * WAKE domain GPIO wakeup button - SW6 = PIO1_0 (WAKE domain, VDD_0V8/VDDIO1).
- * Muxed to the WAKE GPIO function; pin 0 -> channel 0 -> WAKE_GPIO_CH0_IRQn (240).
+ * Muxed to the WAKE GPIO function; pin 0 -> channel 0 -> WAKE__GPIO_CH0_IRQn (240).
  * The WAKE domain stays powered when PD_MAIN is OFF (Power Down), so SW6 wakes
  * Sleep (sync) and Deep Sleep / Power Down (async).  Routes through the CMC0
  * IRQ_WAKEUP_MASK, applied by POWER_Enter*().  Not available in Deep Power Down
@@ -30,8 +30,8 @@
  */
 #define APP_WAKE_GPIO           WAKE__GPIO
 #define APP_WAKE_GPIO_PIN       0U
-#define APP_WAKE_GPIO_IRQ       WAKE_GPIO_CH0_IRQn  /* 240 */
-#define APP_WAKE_GPIO_IRQ_HANDLER WAKE_GPIO_CH0_IRQHandler
+#define APP_WAKE_GPIO_IRQ       WAKE__GPIO_CH0_IRQn  /* 240 */
+#define APP_WAKE_GPIO_IRQ_HANDLER WAKE__GPIO_CH0_IRQHandler
 #define APP_WAKE_GPIO_NAME      "SW6"
 
 /*
@@ -42,13 +42,13 @@
  * where VDD_CORE and the WAKE domain are off.  On compare it drives the VBATCON
  * battery-domain wakeup request (PMIC power-on) for DPD, and a normal NVIC IRQ
  * for the returning / PoR modes.  See REQ-006.
- * VBAT_LPTMR_IRQn = 250.  Wakeup timeout: APP_LPTMR_TIMEOUT_MS milliseconds.
+ * VBAT__LPTMR_IRQn = 250.  Wakeup timeout: APP_LPTMR_TIMEOUT_MS milliseconds.
  * APP_LPTMR_CLK_HZ is the ULP32K count rate used to convert the timeout to LPTMR
  * counts (prescaler bypassed).
  */
 #define APP_VBAT_LPTMR_BASE        VBAT__LPTMR
-#define APP_VBAT_LPTMR_IRQ         VBAT_LPTMR_IRQn  /* 250 */
-#define APP_VBAT_LPTMR_IRQ_HANDLER VBAT_LPTMR_IRQHandler
+#define APP_VBAT_LPTMR_IRQ         VBAT__LPTMR_IRQn  /* 250 */
+#define APP_VBAT_LPTMR_IRQ_HANDLER VBAT__LPTMR_IRQHandler
 #define APP_LPTMR_CLK_HZ           32768U           /* ULP32K count rate */
 #define APP_LPTMR_TIMEOUT_MS       5000U            /* 5 second wakeup timeout */
 
@@ -57,22 +57,22 @@
  * demo (kPOWER_WakeupWakeDma_Lptmr0), which inherently needs a WAKE-domain
  * timer.  It is NOT used as a CPU/PMIC timer wakeup source - that role moved to
  * the VBAT LPTMR above.
- * WAKE_LPTMR0_IRQn = 222.
+ * WAKE__LPTMR_0_IRQn = 222.
  */
 #define APP_WAKE_LPTMR_BASE     WAKE__LPTMR_0
-#define APP_WAKE_LPTMR_IRQ      WAKE_LPTMR0_IRQn    /* 222 */
-#define APP_WAKE_LPTMR_IRQ_HANDLER WAKE_LPTMR0_IRQHandler
+#define APP_WAKE_LPTMR_IRQ      WAKE__LPTMR_0_IRQn    /* 222 */
+#define APP_WAKE_LPTMR_IRQ_HANDLER WAKE__LPTMR_0_IRQHandler
 
 /*
  * VBAT RTC: IRTC (fsl_irtc) in the VBAT domain, used as wakeup source for
  * Sleep/DS/PD via NVIC IRQ (kPOWER_WakeupIrq_VbatRtc with APP_RTC_IRQ).  For Deep
  * Power Down, the RTC is a VBAT-domain peripheral whose alarm drives the VBATCON
- * wakeup request; no per-source enable bit exists (see REQ-006). VBAT_RTC_IRQn = 251.
+ * wakeup request; no per-source enable bit exists (see REQ-006). VBAT__RTC_IRQn = 251.
  * The demo arms an IRTC alarm APP_RTC_ALARM_OFFSET_S seconds ahead.
  */
 #define APP_RTC_BASE            VBAT__RTC
-#define APP_RTC_IRQ             VBAT_RTC_IRQn       /* 251 */
-#define APP_RTC_IRQ_HANDLER     VBAT_RTC_IRQHandler
+#define APP_RTC_IRQ             VBAT__RTC_IRQn       /* 251 */
+#define APP_RTC_IRQ_HANDLER     VBAT__RTC_IRQHandler
 #define APP_RTC_ALARM_OFFSET_S  10U                 /* 10 second alarm offset */
 
 /*
@@ -87,13 +87,13 @@
  *
  * Two wakeup sources must be armed together: kPOWER_WakeupWakeDma_Lptmr0 wakes
  * CMC2 so WAKE_LPTMR_0 can run and drive the DMA; kPOWER_WakeupIrq_WakeEdma3Ch0
- * wakes CMC0 (CPU) via WAKE_EDMA3_CH0_IRQn once the transfer completes. Arming
+ * wakes CMC0 (CPU) via WAKE__EDMA3_CH0_IRQn once the transfer completes. Arming
  * only one leaves either the DMA never running, or the CPU never woken.
  */
 #define APP_WAKE_EDMA_BASE      WAKE__EDMA3
 #define APP_WAKE_EDMA_CHANNEL   0U
-#define APP_WAKE_EDMA_IRQ       WAKE_EDMA3_CH0_IRQn /* 208 */
-#define APP_WAKE_EDMA_IRQ_HANDLER WAKE_EDMA3_CH0_IRQHandler
+#define APP_WAKE_EDMA_IRQ       WAKE__EDMA3_CH0_IRQn /* 208 */
+#define APP_WAKE_EDMA_IRQ_HANDLER WAKE__EDMA3_CH0_IRQHandler
 #define APP_WAKE_EDMA_REQ_LPTMR0  7U              /* WAKE_EDMA3 channel-mux slot for WAKE_LPTMR_0 */
 
 /* m2m buffers inside WAKE_SS_SRAM (src in the first 4 KB, dst in the second). */
@@ -105,7 +105,7 @@
 
 /*
  * AON GPIO wakeup button - SW5 = PIO0_4 (VBAT/AON domain, VDD_CORE_AON/VDD_1V8_AON).
- * Muxed to the VBAT GPIO function; pin 4 -> channel 0 -> VBAT_GPIO_CH0_IRQn (252).
+ * Muxed to the VBAT GPIO function; pin 4 -> channel 0 -> VBAT__GPIO_CH0_IRQn (252).
  * PIO0_4 also carries the PMIC ON_OFF function, so SW5 doubles as the DPD wake
  * button.
  *   Sleep / Deep Sleep / Power Down: a normal NVIC IRQ (arm the VBAT GPIO pin +
@@ -117,8 +117,8 @@
  */
 #define APP_AON_GPIO           VBAT__GPIO
 #define APP_AON_GPIO_PIN       4U
-#define APP_AON_GPIO_IRQ        VBAT_GPIO_CH0_IRQn  /* 252 */
-#define APP_AON_GPIO_IRQ_HANDLER VBAT_GPIO_CH0_IRQHandler
+#define APP_AON_GPIO_IRQ        VBAT__GPIO_CH0_IRQn  /* 252 */
+#define APP_AON_GPIO_IRQ_HANDLER VBAT__GPIO_CH0_IRQHandler
 #define APP_AON_GPIO_NAME       "SW5"
 
 /*

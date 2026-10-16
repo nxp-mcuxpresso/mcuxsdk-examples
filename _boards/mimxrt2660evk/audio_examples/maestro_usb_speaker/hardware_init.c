@@ -74,7 +74,7 @@ int BOARD_CODEC_Init(void)
     return 0;
 }
 
-/* RT2660 EHCI uses COMM_USB0_IRQn (vector COMM_USB0_IRQHandler, aliased by
+/* RT2660 EHCI uses COMM__USBHS_IRQn (vector COMM__USBHS_IRQHandler, aliased by
  * USBHS_IRQHandler). The shared app only defines the RT1170 USB_OTG* handlers,
  * so route the ISR here or enumeration never starts. */
 extern usb_audio_speaker_struct_t g_UsbDeviceAudioSpeaker;

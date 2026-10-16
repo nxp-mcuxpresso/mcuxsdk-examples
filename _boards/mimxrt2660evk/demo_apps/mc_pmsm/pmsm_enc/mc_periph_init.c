@@ -194,8 +194,8 @@ void InitADC(void)
 
     /* Enable the watermark interrupt */
     LPADC_EnableInterrupts(HSP__ADC_1, kLPADC_FIFO1WatermarkInterruptEnable);
-    EnableIRQ(HSP_ADC1_IRQn);
-    NVIC_SetPriority(HSP_ADC1_IRQn, 1U);
+    EnableIRQ(HSP__ADC_1_IRQn);
+    NVIC_SetPriority(HSP__ADC_1_IRQn, 1U);
 }
 
 /*!
@@ -240,8 +240,8 @@ void InitQTMR1(void)
     HSP__QTMR_1->CHANNEL[0].CTRL |= TMR_CTRL_CM(0x01);
 
     /* Enable & setup interrupt from TMR1 */
-    EnableIRQ(HSP_QTMR1_IRQn);
-    NVIC_SetPriority(HSP_QTMR1_IRQn, 2U);
+    EnableIRQ(HSP__QTMR_1_IRQn);
+    NVIC_SetPriority(HSP__QTMR_1_IRQn, 2U);
 }
 
 /*!
@@ -259,7 +259,7 @@ void M1_InitPWM(void)
     CLOCK_EnableClock(kCLOCK_MAIN_hsp_flexpwm1);
 
     /* PWM base pointer (affects the entire initialization) */
-    PWM_Type *PWMBase = (PWM_Type *)HSP__FLEXPWM_1;
+    PWM_Type *PWMBase = (PWM_Type *)HSP__EFLEXPWM_1;
 
     /* Full and Half cycle reload */
     PWMBase->SM[0].CTRL |= PWM_CTRL_FULL_MASK | PWM_CTRL_HALF_MASK;

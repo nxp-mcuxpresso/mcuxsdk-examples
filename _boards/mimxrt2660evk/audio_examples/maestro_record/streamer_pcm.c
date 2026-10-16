@@ -147,8 +147,8 @@ void streamer_pcm_init(void)
      * callbacks post a FreeRTOS semaphore and so must run at a syscall-safe
      * priority (>= configMAX_SYSCALL_INTERRUPT_PRIORITY) or the first post
      * traps in vPortValidateInterruptPriority(). */
-    NVIC_SetPriority(AUDIO_EDMA3_CH0_IRQn, 4); /* DEMO_TX_CHANNEL: SAI0 TX */
-    NVIC_SetPriority(AUDIO_EDMA3_CH1_IRQn, 4); /* DEMO_RX_CHANNEL: MICFIL RX */
+    NVIC_SetPriority(AUDIO__EDMA3_CH0_IRQn, 4); /* DEMO_TX_CHANNEL: SAI0 TX */
+    NVIC_SetPriority(AUDIO__EDMA3_CH1_IRQn, 4); /* DEMO_RX_CHANNEL: MICFIL RX */
 #if defined(FSL_FEATURE_EDMA_HAS_CHANNEL_MUX) && FSL_FEATURE_EDMA_HAS_CHANNEL_MUX
     EDMA_SetChannelMux(DEMO_EDMA, DEMO_TX_CHANNEL, DEMO_SAI_TX_SOURCE);
     EDMA_SetChannelMux(DEMO_EDMA, DEMO_RX_CHANNEL, DEMO_SAI_RX_SOURCE);

@@ -170,7 +170,7 @@ void BOARD_ConfigTRDC(void)
         {
             continue;
         }
-        MAIN__TRDC->MDA_DFMT1[i].MDA_W_DFMT1[0] =
+        MAIN__TRDC_MGR->MDA_DFMT1[i].MDA_W_DFMT1[0] =
             TRDC_MDA_W_DFMT1_DID(0) | TRDC_MDA_W_DFMT1_VLD_MASK;
     }
     /* Skip kTRDC_CMPT_MasterCPU0_AXIM (0), kTRDC_CMPT_MasterCPU0_AHBP (1)
@@ -178,50 +178,50 @@ void BOARD_ConfigTRDC(void)
     for (uint32_t i = (uint32_t)kTRDC_CMPT_MasterLLC_RD;
          i <= (uint32_t)kTRDC_CMPT_MasterNPU; i++)
     {
-        CMPT__TRDC->MDA_DFMT1[i].MDA_W_DFMT1[0] =
+        CMPT__TRDC_MGR->MDA_DFMT1[i].MDA_W_DFMT1[0] =
             TRDC_MDA_W_DFMT1_DID(0) | TRDC_MDA_W_DFMT1_VLD_MASK;
     }
     for (uint32_t i = 0U; i <= (uint32_t)kTRDC_WAKE_MasterWEDMA3Ch0_4; i++)
     {
-        WAKE__TRDC->MDA_DFMT1[i].MDA_W_DFMT1[0] =
+        WAKE__TRDC_MGR->MDA_DFMT1[i].MDA_W_DFMT1[0] =
             TRDC_MDA_W_DFMT1_DID(0) | TRDC_MDA_W_DFMT1_VLD_MASK;
     }
     for (uint32_t i = 0U; i <= (uint32_t)kTRDC_AUDIO_MasterAEDMA3Ch0_4; i++)
     {
-        AUDIO__TRDC->MDA_DFMT1[i].MDA_W_DFMT1[0] =
+        AUDIO__TRDC_MGR->MDA_DFMT1[i].MDA_W_DFMT1[0] =
             TRDC_MDA_W_DFMT1_DID(0) | TRDC_MDA_W_DFMT1_VLD_MASK;
     }
     for (uint32_t i = 0U; i <= (uint32_t)kTRDC_COMM_MasterXSPI_RESP; i++)
     {
-        COMM__TRDC->MDA_DFMT1[i].MDA_W_DFMT1[0] =
+        COMM__TRDC_MGR->MDA_DFMT1[i].MDA_W_DFMT1[0] =
             TRDC_MDA_W_DFMT1_DID(0) | TRDC_MDA_W_DFMT1_VLD_MASK;
     }
     for (uint32_t i = 0U; i <= (uint32_t)kTRDC_MEDIA_MasterJPEG; i++)
     {
-        MEDIA__TRDC->MDA_DFMT1[i].MDA_W_DFMT1[0] =
+        MEDIA__TRDC_MGR->MDA_DFMT1[i].MDA_W_DFMT1[0] =
             TRDC_MDA_W_DFMT1_DID(0) | TRDC_MDA_W_DFMT1_VLD_MASK;
     }
 #else
     /* CM85 bus ports: explicitly place both in domain 0 (processor
      * masters use the DFMT0 word layout: VLD | DID=0). */
-    //CMPT__TRDC->MDA_DFMT1[kTRDC_CMPT_MasterCPU0_AXIM].MDA_W_DFMT1[0] =
+    //CMPT__TRDC_MGR->MDA_DFMT1[kTRDC_CMPT_MasterCPU0_AXIM].MDA_W_DFMT1[0] =
     //    TRDC_MDA_W_DFMT0_VLD_MASK;
-    //CMPT__TRDC->MDA_DFMT1[kTRDC_CMPT_MasterCPU0_AHBP].MDA_W_DFMT1[0] =
+    //CMPT__TRDC_MGR->MDA_DFMT1[kTRDC_CMPT_MasterCPU0_AHBP].MDA_W_DFMT1[0] =
     //    TRDC_MDA_W_DFMT0_VLD_MASK;
 
     /* Assign MAIN non-processor masters to domain 0 so EDMA5 / MEDMA3
      * initiator transfers see the same access-control view as the CPU. */
-    MAIN__TRDC->MDA_DFMT1[kTRDC_MAIN_MasterEDMA5Ch0_1].MDA_W_DFMT1[0]  =
+    MAIN__TRDC_MGR->MDA_DFMT1[kTRDC_MAIN_MasterEDMA5Ch0_1].MDA_W_DFMT1[0]  =
         TRDC_MDA_W_DFMT1_DID(0) | TRDC_MDA_W_DFMT1_VLD_MASK;
-    MAIN__TRDC->MDA_DFMT1[kTRDC_MAIN_MasterMEDMA3Ch0_1].MDA_W_DFMT1[0] =
-        TRDC_MDA_W_DFMT1_DID(0) | TRDC_MDA_W_DFMT1_VLD_MASK;
-
-    COMM__TRDC->MDA_DFMT1[kTRDC_COMM_MasterUSB0].MDA_W_DFMT1[0] =
-        TRDC_MDA_W_DFMT1_DID(0) | TRDC_MDA_W_DFMT1_VLD_MASK;
-    COMM__TRDC->MDA_DFMT1[kTRDC_COMM_MasterUSB1].MDA_W_DFMT1[0] =
+    MAIN__TRDC_MGR->MDA_DFMT1[kTRDC_MAIN_MasterMEDMA3Ch0_1].MDA_W_DFMT1[0] =
         TRDC_MDA_W_DFMT1_DID(0) | TRDC_MDA_W_DFMT1_VLD_MASK;
 
-    COMM__TRDC->MDA_DFMT1[kTRDC_COMM_MasterSDHC0].MDA_W_DFMT1[0] =
+    COMM__TRDC_MGR->MDA_DFMT1[kTRDC_COMM_MasterUSB0].MDA_W_DFMT1[0] =
+        TRDC_MDA_W_DFMT1_DID(0) | TRDC_MDA_W_DFMT1_VLD_MASK;
+    COMM__TRDC_MGR->MDA_DFMT1[kTRDC_COMM_MasterUSB1].MDA_W_DFMT1[0] =
+        TRDC_MDA_W_DFMT1_DID(0) | TRDC_MDA_W_DFMT1_VLD_MASK;
+
+    COMM__TRDC_MGR->MDA_DFMT1[kTRDC_COMM_MasterSDHC0].MDA_W_DFMT1[0] =
         TRDC_MDA_W_DFMT1_DID(0) | TRDC_MDA_W_DFMT1_VLD_MASK;
 #endif
 }

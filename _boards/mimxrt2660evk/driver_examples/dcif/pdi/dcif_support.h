@@ -13,8 +13,8 @@
  * Definitions
  ******************************************************************************/
 #define DEMO_DCIF            MEDIA__DCIF
-#define DEMO_DCIF_IRQn       MEDIA_DCIF_CH0_IRQn
-#define DEMO_DCIF_IRQHandler MEDIA_DCIF_CH0_IRQHandler
+#define DEMO_DCIF_IRQn       MEDIA__DCIF_CH0_IRQn
+#define DEMO_DCIF_IRQHandler MEDIA__DCIF_CH0_IRQHandler
 #define DEMO_DOMAIN          0
 #define DEMO_FRAME_RATE      30
 

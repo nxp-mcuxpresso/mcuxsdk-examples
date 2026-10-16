@@ -24,8 +24,8 @@
 #define DEMO_SAI              AUDIO__SAI_0
 #define DEMO_SAI_CHANNEL      (0)
 #define DEMO_SAI_BITWIDTH     (kSAI_WordWidth16bits)
-#define DEMO_SAI_IRQ          AUDIO_SAI0_IRQn
-#define DEMO_SAI_IRQHANDLER   AUDIO_SAI0_IRQHandler
+#define DEMO_SAI_IRQ          AUDIO__SAI_0_IRQn
+#define DEMO_SAI_IRQHANDLER   AUDIO__SAI_0_IRQHandler
 #define DEMO_SAI_TX_SYNC_MODE kSAI_ModeAsync
 #define DEMO_SAI_MASTER_SLAVE kSAI_Master
 

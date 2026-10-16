@@ -11,8 +11,8 @@
  *     streamer_pcm_setparams — RT2660 uses clock_cguana_avpll_config_t and
  *     the AUDIOPLL is already brought up by BOARD_InitBootClocks; only the
  *     SAI root divider needs adjustment.
- *  2. Replaced SAI1_IRQHandler with AUDIO_SAI0_IRQHandler — RT2660 routes SAI0
- *     to AUDIO_SAI0_IRQn; the TX FIFO-error interrupt armed in
+ *  2. Replaced SAI1_IRQHandler with AUDIO__SAI_0_IRQHandler — RT2660 routes SAI0
+ *     to AUDIO__SAI_0_IRQn; the TX FIFO-error interrupt armed in
  *     streamer_pcm_setparams() needs a handler that clears FEF, otherwise a TX
  *     underrun storms the interrupt and permanently stalls playback.
  */
@@ -47,12 +47,12 @@ static void saiTxCallback(I2S_Type *base, sai_edma_handle_t *handle, status_t st
 
 /*! @brief SAI TX error IRQ handler.
  *
- * RT2660 routes SAI0 to AUDIO_SAI0_IRQn, which streamer_pcm_init() enables and
+ * RT2660 routes SAI0 to AUDIO__SAI_0_IRQn, which streamer_pcm_init() enables and
  * streamer_pcm_setparams() arms via kSAI_FIFOErrorInterruptEnable. A TX FIFO
  * underrun (FEF) sets an error flag that this handler must clear; otherwise the
  * interrupt re-asserts continuously, the SAI TX never recovers, and audio stops
  * after the first few buffers. Mirrors the RX handler in maestro_usb_mic. */
-void AUDIO_SAI0_IRQHandler(void)
+void AUDIO__SAI_0_IRQHandler(void)
 {
     if (DEMO_SAI->TCSR & kSAI_FIFOErrorFlag)
     {

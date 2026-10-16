@@ -16,7 +16,7 @@
 #define TRANSFER_BAUDRATE 150000U /*! Transfer baudrate - 150k */
 
 #define MASTER_FLEXIO_SPI_BASEADDR        (HSP__FLEXIO_1)
-#define MASTER_FLEXIO_SPI_IRQ             HSP_FLEXIO1_IRQn
+#define MASTER_FLEXIO_SPI_IRQ             HSP__FLEXIO_1_IRQn
 #define MASTER_FLEXIO_SPI_CLOCK_FREQUENCY CLOCK_GetRootClockFreq(kCLOCK_Root_MAIN_flexio1_fclk)
 #define EXAMPLE_TX_DMA_SOURCE             kDmaRequestMux1HspFlexIO1Request0Request8
 #define EXAMPLE_RX_DMA_SOURCE             kDmaRequestMux1HspFlexIO1Request2Request10
@@ -35,7 +35,7 @@
 /*Slave related*/
 #define SLAVE_LPSPI_BASEADDR   (HSP__LPSPI_1)
 #define SLAVE_LPSPI_IRQ_HANDLE (LPSPI1_DriverIRQHandler)
-#define SLAVE_LPSPI_IRQN       (HSP_LPSPI1_IRQn)
+#define SLAVE_LPSPI_IRQN       (HSP__LPSPI_1_IRQn)
 
 #define SLAVE_LPSPI_PCS_FOR_INIT     (kLPSPI_Pcs0)
 #define SLAVE_LPSPI_PCS_FOR_TRANSFER (kLPSPI_SlavePcs0)

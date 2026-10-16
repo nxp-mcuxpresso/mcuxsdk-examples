@@ -34,9 +34,9 @@
 #define DEMO_AUDIO_BIT_WIDTH kSAI_WordWidth32bits
 #define DEMO_CODEC_VOLUME    75
 
-#define PDM_EVENT_IRQHandler AUDIO_PDM_EVENT_IRQHandler
-#define PDM_ERROR_IRQHandler AUDIO_PDM_ERROR_IRQHandler
-#define PDM_EVENT_IRQn       AUDIO_PDM_EVENT_IRQn
+#define PDM_EVENT_IRQHandler AUDIO__MICFIL_EVENT_IRQHandler
+#define PDM_ERROR_IRQHandler AUDIO__MICFIL_ERROR_IRQHandler
+#define PDM_EVENT_IRQn       AUDIO__MICFIL_EVENT_IRQn
 /*${macro:end}*/
 
 /*******************************************************************************

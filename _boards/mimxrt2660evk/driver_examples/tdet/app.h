@@ -11,7 +11,7 @@
  * Definitions
  ******************************************************************************/
 /*${macro:start}*/
-#define TAMPER_INTERRUPT VBAT_TDET_IRQn
+#define TAMPER_INTERRUPT VBAT__TDET_IRQn
 
 #define TAMPER_PASSIVE        kTDET_TamperTamperPin0
 #define TAMPER_PASSIVE_STATUS kTDET_StatusTamperPinTamper0

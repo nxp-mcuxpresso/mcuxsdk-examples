@@ -248,10 +248,10 @@ void BOARD_InitSPIPins(void) {
 BOARD_InitPWMPins:
 - options: {callFromInitBoot: 'false', coreID: cm85, enableClock: 'false'}
 - pin_list:
-  - {pin_num: R2, peripheral: HSP__FLEXPWM_1, signal: 'A, 0', pin_signal: PIO3_0, identifier: '', ibena: Enables, iiena: Disables}
-  - {pin_num: R1, peripheral: HSP__FLEXPWM_1, signal: 'B, 0', pin_signal: PIO3_1, identifier: '', ibena: Enables, iiena: Disables}
-  - {pin_num: R5, peripheral: HSP__FLEXPWM_1, signal: 'A, 1', pin_signal: PIO3_2, identifier: '', ibena: Enables, iiena: Disables}
-  - {pin_num: L2, peripheral: HSP__FLEXPWM_1, signal: 'A, 2', pin_signal: PIO3_4, identifier: '', ibena: Enables, iiena: Disables}
+  - {pin_num: R2, peripheral: HSP__EFLEXPWM_1, signal: 'A, 0', pin_signal: PIO3_0, identifier: '', ibena: Enables, iiena: Disables}
+  - {pin_num: R1, peripheral: HSP__EFLEXPWM_1, signal: 'B, 0', pin_signal: PIO3_1, identifier: '', ibena: Enables, iiena: Disables}
+  - {pin_num: R5, peripheral: HSP__EFLEXPWM_1, signal: 'A, 1', pin_signal: PIO3_2, identifier: '', ibena: Enables, iiena: Disables}
+  - {pin_num: L2, peripheral: HSP__EFLEXPWM_1, signal: 'A, 2', pin_signal: PIO3_4, identifier: '', ibena: Enables, iiena: Disables}
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
  */
 

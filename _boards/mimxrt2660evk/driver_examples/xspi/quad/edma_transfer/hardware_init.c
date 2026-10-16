@@ -200,6 +200,6 @@ void BOARD_InitHardware(void)
 
     TRDC_GetDefaultNonProcessorDomainAssignment(&eDma3Ch0_1_assignment);
     eDma3Ch0_1_assignment.domainId = 1U;
-    TRDC_SetNonProcessorDomainAssignment(MAIN__TRDC, kTRDC_MAIN_MasterMEDMA3Ch0_1, &eDma3Ch0_1_assignment);
+    TRDC_SetNonProcessorDomainAssignment(MAIN__TRDC_MGR, kTRDC_MAIN_MasterMEDMA3Ch0_1, &eDma3Ch0_1_assignment);
 }
 /*${function:end}*/

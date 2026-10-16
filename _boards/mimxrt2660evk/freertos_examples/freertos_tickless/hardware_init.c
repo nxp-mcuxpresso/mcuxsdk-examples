@@ -26,8 +26,8 @@ void BOARD_InitHardware(void)
     POWER_ApplyWakeupSources();
 #else
     uint32_t wakeupMask[12]             = {0U};
-    wakeupMask[VBAT_LPTMR_IRQn / 32U] |= (1UL << (VBAT_LPTMR_IRQn % 32U));
-    wakeupMask[VBAT_GPIO_CH0_IRQn / 32U] |= (1UL << (VBAT_GPIO_CH0_IRQn % 32U));
+    wakeupMask[VBAT__LPTMR_IRQn / 32U] |= (1UL << (VBAT__LPTMR_IRQn % 32U));
+    wakeupMask[VBAT__GPIO_CH0_IRQn / 32U] |= (1UL << (VBAT__GPIO_CH0_IRQn % 32U));
     POWERCON_EnableWakeupIRQ(SYSCON__POWERCON_CMC0_CTRL, wakeupMask);
 #endif
 }

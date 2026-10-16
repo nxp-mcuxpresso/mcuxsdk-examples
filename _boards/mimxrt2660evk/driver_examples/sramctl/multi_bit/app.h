@@ -18,13 +18,13 @@
 #define SRAMCTL_BASE CMPT__SRAMCTL_0
 
 /* IRQ for SRAMCTL0 on RT2660. */
-#define SRAMCTL_IRQ_ID      CMPT_SRAMCTL_0_IRQn
-#define SRAMCTL_IRQ_HANDLER CMPT_SRAMCTL_0_IRQHandler
+#define SRAMCTL_IRQ_ID      CMPT__SRAMCTL_0_IRQn
+#define SRAMCTL_IRQ_HANDLER CMPT__SRAMCTL_0_IRQHandler
 
 /*
  * RT2660 RM Table 55:
  *   - MLTERR/AERR (uncorrectable): generates bus error response to CPU → BusFault,
- *     AND fires CMPT_SRAMCTL_0_IRQn ("ORed uncorrectable errors interrupt").
+ *     AND fires CMPT__SRAMCTL_0_IRQn ("ORed uncorrectable errors interrupt").
  *   - The BusFault is synchronous and preempts the SRAMCTL peripheral interrupt.
  *
  * The multi-bit test installs a BusFault handler to capture the MLTERR event and

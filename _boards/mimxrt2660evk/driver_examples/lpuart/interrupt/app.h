@@ -14,8 +14,8 @@
 /*${macro:start}*/
 #define DEMO_LPUART            HSP__LPUART_0
 #define DEMO_LPUART_CLK_FREQ   BOARD_DEBUG_UART_CLK_FREQ
-#define DEMO_LPUART_IRQn       HSP_LPUART0_IRQn
-#define DEMO_LPUART_IRQHandler HSP_LPUART0_IRQHandler
+#define DEMO_LPUART_IRQn       HSP__LPUART_0_IRQn
+#define DEMO_LPUART_IRQHandler HSP__LPUART_0_IRQHandler
 /*${macro:end}*/
 
 /*******************************************************************************

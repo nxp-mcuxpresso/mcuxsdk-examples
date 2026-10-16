@@ -12,8 +12,8 @@
  ******************************************************************************/
 /*${macro:start}*/
 #define DEMO_LPTMR_BASE   VBAT__LPTMR
-#define DEMO_LPTMR_IRQn   VBAT_LPTMR_IRQn
-#define LPTMR_LED_HANDLER VBAT_LPTMR_IRQHandler
+#define DEMO_LPTMR_IRQn   VBAT__LPTMR_IRQn
+#define LPTMR_LED_HANDLER VBAT__LPTMR_IRQHandler
 /* Get source clock for LPTMR driver */
 #define LPTMR_SOURCE_CLOCK (32u * 1000u)
 /* Define LPTMR microseconds counts value */

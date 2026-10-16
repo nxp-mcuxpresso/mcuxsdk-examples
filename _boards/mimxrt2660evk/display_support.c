@@ -30,7 +30,7 @@
  ******************************************************************************/
 /* Macros for DCIF and interrupt. */
 #define DEMO_DCIF        MEDIA__DCIF
-#define DEMO_DCIF_IRQn   MEDIA_DCIF_CH0_IRQn
+#define DEMO_DCIF_IRQn   MEDIA__DCIF_CH0_IRQn
 #define DEMO_DCIF_DOMAIN 0
 
 /*******************************************************************************
@@ -261,7 +261,7 @@ status_t BOARD_PrepareDisplayController(void)
     return status;
 }
 
-void MEDIA_DCIF_CH0_IRQHandler(void)
+void MEDIA__DCIF_CH0_IRQHandler(void)
 {
     DBI_DCIF_IRQHandler(&(s_dcDbiHandle.dbiIface));
 }
@@ -524,8 +524,8 @@ status_t BOARD_PrepareDisplayController(void)
 
     if (kStatus_Success == status)
     {
-        NVIC_SetPriority(MEDIA_DCIF_CH0_IRQn, 3);
-        EnableIRQ(MEDIA_DCIF_CH0_IRQn);
+        NVIC_SetPriority(MEDIA__DCIF_CH0_IRQn, 3);
+        EnableIRQ(MEDIA__DCIF_CH0_IRQn);
     }
 
     /* 5. Improve lcdif bandwidth. */
@@ -534,7 +534,7 @@ status_t BOARD_PrepareDisplayController(void)
     return kStatus_Success;
 }
 
-void MEDIA_DCIF_CH0_IRQHandler(void)
+void MEDIA__DCIF_CH0_IRQHandler(void)
 {
     DC_FB_DCIF_IRQHandler(&g_dc);
 }
@@ -631,13 +631,13 @@ status_t BOARD_PrepareDisplayController(void)
 
     BOARD_ImproveLcdifBandwidth();
 
-    NVIC_SetPriority(MEDIA_DCIF_CH0_IRQn, 3);
-    EnableIRQ(MEDIA_DCIF_CH0_IRQn);
+    NVIC_SetPriority(MEDIA__DCIF_CH0_IRQn, 3);
+    EnableIRQ(MEDIA__DCIF_CH0_IRQn);
 
     return kStatus_Success;
 }
 
-void MEDIA_DCIF_CH0_IRQHandler(void)
+void MEDIA__DCIF_CH0_IRQHandler(void)
 {
     DC_FB_DCIF_IRQHandler(&g_dc);
 }

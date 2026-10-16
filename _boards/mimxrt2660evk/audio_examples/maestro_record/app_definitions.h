@@ -24,8 +24,8 @@
 #define DEMO_SAI              AUDIO__SAI_0
 #define DEMO_SAI_CHANNEL      (0)
 #define DEMO_SAI_BITWIDTH     (kSAI_WordWidth32bits)
-#define DEMO_SAI_IRQ          AUDIO_SAI0_IRQn
-#define DEMO_SAI_IRQHANDLER   AUDIO_SAI0_IRQHandler
+#define DEMO_SAI_IRQ          AUDIO__SAI_0_IRQn
+#define DEMO_SAI_IRQHANDLER   AUDIO__SAI_0_IRQHandler
 #define DEMO_SAI_TX_SYNC_MODE kSAI_ModeAsync
 #define DEMO_SAI_MASTER_SLAVE kSAI_Master
 #define DEMO_SAI_CLOCK_SOURCE (kSAI_BclkSourceMclkDiv)
@@ -51,8 +51,8 @@
 
 /* PDM (MICFIL) */
 #define DEMO_PDM                      AUDIO__MICFIL
-#define DEMO_PDM_ERROR_IRQn           AUDIO_PDM_ERROR_IRQn
-#define DEMO_PDM_EVENT_IRQn           AUDIO_PDM_EVENT_IRQn
+#define DEMO_PDM_ERROR_IRQn           AUDIO__MICFIL_ERROR_IRQn
+#define DEMO_PDM_EVENT_IRQn           AUDIO__MICFIL_EVENT_IRQn
 #define DEMO_PDM_CLK_FREQ             24576000U
 #define DEMO_PDM_FIFO_WATERMARK       (FSL_FEATURE_PDM_FIFO_DEPTH - 1U)
 #define DEMO_PDM_QUALITY_MODE         kPDM_QualityModeHigh

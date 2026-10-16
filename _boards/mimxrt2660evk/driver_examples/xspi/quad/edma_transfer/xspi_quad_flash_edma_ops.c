@@ -576,7 +576,7 @@ status_t xspi_quad_flash_page_program(XSPI_Type *base, uint32_t dstAddr, const u
     }
 
     /* Wait for the EDMA TX major-loop completion callback. The custom
-     * MAIN_EDMA3_CH0_IRQHandler fires when EDMA finishes, clears CH_INT,
+     * MAIN__EDMA3_CH0_IRQHandler fires when EDMA finishes, clears CH_INT,
      * disables TX DMA, resets the handle state, and calls xspi_callback()
      * which sets g_completionFlag. Polling the CH_CSR DONE bit directly
      * is racy with the IRQ clearing EARQ/DONE before the main thread

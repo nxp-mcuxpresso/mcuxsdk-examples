@@ -11,8 +11,8 @@
  ******************************************************************************/
 /*${macro:start}*/
 #define DEMO_LPADC_BASE             HSP__ADC_0
-#define DEMO_LPADC_IRQn             HSP_ADC0_IRQn
-#define DEMO_LPADC_IRQ_HANDLER_FUNC HSP_ADC0_IRQHandler
+#define DEMO_LPADC_IRQn             HSP__ADC_0_IRQn
+#define DEMO_LPADC_IRQ_HANDLER_FUNC HSP__ADC_0_IRQHandler
 #define DEMO_LPADC_USER_CHANNEL     0U  /* CH0A: PIO3_0 (J94-13) */
 #define DEMO_LPADC_USER_CMDID       1U
 #define DEMO_LPADC_VREF_SOURCE             kLPADC_ReferenceVoltageAlt1

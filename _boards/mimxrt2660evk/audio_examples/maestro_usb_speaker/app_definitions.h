@@ -18,7 +18,7 @@
 #define DEMO_SAI              AUDIO__SAI_0
 #define DEMO_SAI_CHANNEL      (0)
 #define DEMO_SAI_BITWIDTH     (kSAI_WordWidth16bits)
-#define DEMO_SAI_IRQ          AUDIO_SAI0_IRQn
+#define DEMO_SAI_IRQ          AUDIO__SAI_0_IRQn
 #define DEMO_SAI_TX_SYNC_MODE kSAI_ModeAsync
 #define DEMO_SAI_MASTER_SLAVE kSAI_Master
 /* Bit clock derived from the SAI MCLK divider (maestro_record aligned). */
@@ -30,12 +30,12 @@
 #define DEMO_AUDIO_MASTER_CLOCK DEMO_SAI_CLK_FREQ
 
 /* IRQ (used only for NVIC priority set). Codec I2C is LPI2C1 in HSP domain. */
-#define DEMO_I2C_IRQ    HSP_LPI2C1_IRQn
+#define DEMO_I2C_IRQ    HSP__LPI2C_1_IRQn
 
 /* EDMA on AUDIO__EDMA3 — TX only for the speaker path. Channel mux via edma4. */
 #define DEMO_DMA            AUDIO__EDMA3
 #define DEMO_DMA_TX_CHANNEL (0U)
-#define DEMO_DMA_TX_IRQ     AUDIO_EDMA3_CH0_IRQn
+#define DEMO_DMA_TX_IRQ     AUDIO__EDMA3_CH0_IRQn
 #define DEMO_SAI_TX_SOURCE  kDmaRequestMux2AudioSAI0Tx
 
 /* Root clock: SAI0 MCLK0 derived from AUDIOPLL/2 (~24.576 MHz). */

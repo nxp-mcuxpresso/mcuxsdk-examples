@@ -28,7 +28,7 @@ void BOARD_InitHardware(void)
      * causing CH0_ES[SBE] when EDMA3 reads the FlexCAN Enhanced Rx FIFO.
      * SA=0b00 (Force Secure) + PA=0b01 (Force Privileged) matches the policy.
      */
-    MAIN__TRDC->MDA_DFMT1[kTRDC_MAIN_MasterMEDMA3Ch0_1].MDA_W_DFMT1[0] =
+    MAIN__TRDC_MGR->MDA_DFMT1[kTRDC_MAIN_MasterMEDMA3Ch0_1].MDA_W_DFMT1[0] =
         TRDC_MDA_W_DFMT1_DID(0) | TRDC_MDA_W_DFMT1_SA(0U) | TRDC_MDA_W_DFMT1_PA(1U) | TRDC_MDA_W_DFMT1_VLD_MASK;
 }
 /*${function:end}*/

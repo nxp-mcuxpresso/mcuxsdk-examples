@@ -32,12 +32,12 @@
  * SD1_*, but the controller is USDHC0 in chip nomenclature.
  */
 #define BOARD_SDMMC_SD_HOST_BASEADDR   COMM__USDHC_0
-#define BOARD_SDMMC_SD_HOST_IRQ        COMM_USDHC0_IRQn
+#define BOARD_SDMMC_SD_HOST_IRQ        COMM__USDHC_0_IRQn
 #define BOARD_SDMMC_MMC_HOST_BASEADDR  COMM__USDHC_0
-#define BOARD_SDMMC_MMC_HOST_IRQ       COMM_USDHC0_IRQn
+#define BOARD_SDMMC_MMC_HOST_IRQ       COMM__USDHC_0_IRQn
 /* WiFi M.2 SDIO is on USDHC1 (not the uSD slot's USDHC0). */
 #define BOARD_SDMMC_SDIO_HOST_BASEADDR COMM__USDHC_1
-#define BOARD_SDMMC_SDIO_HOST_IRQ      COMM_USDHC1_IRQn
+#define BOARD_SDMMC_SDIO_HOST_IRQ      COMM__USDHC_1_IRQn
 
 /* @brief card detect configuration
  *

@@ -12,8 +12,8 @@
  ******************************************************************************/
 /*${macro:start}*/
 #define DEMO_LPIT_BASE       HSP__LPIT_0
-#define DEMO_LPIT_IRQn       HSP_LPIT0_IRQn
-#define DEMO_LPIT_IRQHandler HSP_LPIT0_IRQHandler
+#define DEMO_LPIT_IRQn       HSP__LPIT_0_IRQn
+#define DEMO_LPIT_IRQHandler HSP__LPIT_0_IRQHandler
 
 /* Get source clock for LPIT driver */
 #define LPIT_SOURCECLOCK 12000000

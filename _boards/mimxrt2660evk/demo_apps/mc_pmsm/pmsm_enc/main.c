@@ -63,10 +63,10 @@
 static void BOARD_Init(void);
 /* ADC COCO interrupt */
 RAM_FUNC_LIB
-void HSP_ADC1_IRQHandler(void);
+void HSP__ADC_1_IRQHandler(void);
 /* TMR1 reload ISR called with 1ms period */
 RAM_FUNC_LIB
-void HSP_QTMR1_IRQHandler(void);
+void HSP__QTMR_1_IRQHandler(void);
 /* SW5 Button interrupt handler */
 RAM_FUNC_LIB
 void BOARD_USER_BUTTON_IRQ_HANDLER(void);
@@ -199,7 +199,7 @@ int main(void)
  * @return  none
  */
 RAM_FUNC_LIB
-void HSP_ADC1_IRQHandler(void)
+void HSP__ADC_1_IRQHandler(void)
 {
     /* Start CPU tick number counting */
     SYSTICK_START_COUNT();
@@ -251,7 +251,7 @@ void HSP_ADC1_IRQHandler(void)
  * @return  none
  */
 RAM_FUNC_LIB
-void HSP_QTMR1_IRQHandler(void)
+void HSP__QTMR_1_IRQHandler(void)
 {
     static int16_t ui16i = 0;
 

@@ -24,7 +24,7 @@
 
 /*Slave related*/
 #define SLAVE_LPSPI_BASEADDR (HSP__LPSPI_1)
-#define SLAVE_LPSPI_IRQN     (HSP_LPSPI1_IRQn)
+#define SLAVE_LPSPI_IRQN     (HSP__LPSPI_1_IRQn)
 
 #define SLAVE_LPSPI_PCS_FOR_INIT     (kLPSPI_Pcs0)
 #define SLAVE_LPSPI_PCS_FOR_TRANSFER (kLPSPI_SlavePcs0)

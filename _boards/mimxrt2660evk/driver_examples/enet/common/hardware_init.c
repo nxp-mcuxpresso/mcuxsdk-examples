@@ -75,8 +75,8 @@ void BOARD_InitHardware(void)
 
     /* Grant the ENET1 masters TRDC domain 0; without this the ENET DMA bus accesses fault
      * (the MAC never reclaims TX descriptors and the tx ring stalls once full). */
-    COMM__TRDC->MDA_DFMT1[kTRDC_COMM_MasterENET1_M0R].MDA_W_DFMT1[0] = TRDC_MDA_W_DFMT1_DID(0) | TRDC_MDA_W_DFMT1_VLD_MASK;
-    COMM__TRDC->MDA_DFMT1[kTRDC_COMM_MasterENET1_M0T].MDA_W_DFMT1[0] = TRDC_MDA_W_DFMT1_DID(0) | TRDC_MDA_W_DFMT1_VLD_MASK;
+    COMM__TRDC_MGR->MDA_DFMT1[kTRDC_COMM_MasterENET1_M0R].MDA_W_DFMT1[0] = TRDC_MDA_W_DFMT1_DID(0) | TRDC_MDA_W_DFMT1_VLD_MASK;
+    COMM__TRDC_MGR->MDA_DFMT1[kTRDC_COMM_MasterENET1_M0T].MDA_W_DFMT1[0] = TRDC_MDA_W_DFMT1_DID(0) | TRDC_MDA_W_DFMT1_VLD_MASK;
 #if BOARD_NETWORK_USE_TENBASET_PHY
     /* Route ENET_1G MAC to XENOPHY1 internally */
     MODCON_SetCFG((uint32_t)kModCon_COMM_ETH0, 0, MODCON_CFG_ENET1G_2_XENO_PINSEL(1));
@@ -85,7 +85,7 @@ void BOARD_InitHardware(void)
     CLOCK_EnableClock(kCLOCK_COMM_xenophy1);
 
     /* Enable the TENBASET_PHY1 interrupt */
-    EnableIRQ(COMM_TENBASET_PHY1_IRQn);
+    EnableIRQ(COMM__TENBASET_PHY1_IRQn);
 
     /* Configure TENBASET_PHY1 */
     memset(&g_phy_resource, 0, sizeof(phy_tenbaset_resource_t));

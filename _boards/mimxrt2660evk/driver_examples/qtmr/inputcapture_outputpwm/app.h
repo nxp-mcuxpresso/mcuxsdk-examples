@@ -17,8 +17,8 @@
 #define QTMR_DUTYCYCLE_PERCENT           50
 #define QTMR_CounterInputPin             kQTMR_Counter0InputPin
 
-#define QTMR_IRQ_ID      HSP_QTMR0_IRQn
-#define QTMR_IRQ_HANDLER HSP_QTMR0_IRQHandler
+#define QTMR_IRQ_ID      HSP__QTMR_0_IRQn
+#define QTMR_IRQ_HANDLER HSP__QTMR_0_IRQHandler
 
 #define QTMR_PRIMARY_SOURCE       (kQTMR_ClockDivide_128)
 #define QTMR_CLOCK_SOURCE_DIVIDER (128U)

@@ -13,7 +13,7 @@
  ******************************************************************************/
 /*${macro:start}*/
 #define BOARD_LPI2C_SLAVE_BASE HSP__LPI2C_1
-#define BOARD_LPI2C_SLAVE_IRQn HSP_LPI2C1_IRQn
+#define BOARD_LPI2C_SLAVE_IRQn HSP__LPI2C_1_IRQn
 
 /* Get frequency of lpi2c clock */
 #define LPI2C_CLOCK_FREQUENCY CLOCK_GetRootClockFreq(kCLOCK_Root_MAIN_lpi2c1_fclk)

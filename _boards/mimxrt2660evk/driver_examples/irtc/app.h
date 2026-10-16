@@ -13,8 +13,8 @@
 /*${macro:start}*/
 /* RT2660 exposes the iRTC instance and its interrupt through the VBAT domain. */
 #define RTC            VBAT__RTC
-#define RTC_IRQn       VBAT_RTC_IRQn
-#define RTC_IRQHandler VBAT_RTC_IRQHandler
+#define RTC_IRQn       VBAT__RTC_IRQn
+#define RTC_IRQHandler VBAT__RTC_IRQHandler
 /*${macro:end}*/
 
 /*******************************************************************************

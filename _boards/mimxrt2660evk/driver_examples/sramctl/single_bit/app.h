@@ -18,8 +18,8 @@
 #define SRAMCTL_BASE CMPT__SRAMCTL_0
 
 /* IRQ for SRAMCTL0 on RT2660. */
-#define SRAMCTL_IRQ_ID      CMPT_SRAMCTL_0_IRQn
-#define SRAMCTL_IRQ_HANDLER CMPT_SRAMCTL_0_IRQHandler
+#define SRAMCTL_IRQ_ID      CMPT__SRAMCTL_0_IRQn
+#define SRAMCTL_IRQ_HANDLER CMPT__SRAMCTL_0_IRQHandler
 
 /*
  * RT2660 RM Table 55: A single-bit correctable error (SGLERR) generates

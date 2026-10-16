@@ -14,8 +14,8 @@
 #define SWT_BASE WAKE__SWT_0
 /* Timeout half second */
 #define SWT_TIMEOUT       (1000U * 1000U)
-#define SWT_IRQ_ID        WAKE_SWT0_IRQn
-#define SWT_HANDLER       WAKE_SWT0_IRQHandler
+#define SWT_IRQ_ID        WAKE__SWT_0_IRQn
+#define SWT_HANDLER       WAKE__SWT_0_IRQHandler
 #define SWT_REFRESH_COUNT 3U
 /* SWT initial service key for keyed service mode */
 #define SWT_SERVICE_KEY 100U

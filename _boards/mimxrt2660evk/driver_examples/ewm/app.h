@@ -13,8 +13,8 @@
 /*${macro:start}*/
 
 #define EXAMPLE_EWM         WAKE__EWM
-#define WDOG_EWM_IRQn       WAKE_EWM_IRQn
-#define WDOG_EWM_IRQHandler WAKE_EWM_IRQHandler
+#define WDOG_EWM_IRQn       WAKE__EWM_IRQn
+#define WDOG_EWM_IRQHandler WAKE__EWM_IRQHandler
 
 #if 0
 #define SW_GPIO               BOARD_USER_BUTTON_6_GPIO

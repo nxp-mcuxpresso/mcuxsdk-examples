@@ -41,7 +41,7 @@ void BOARD_Init()
     BOARD_CommonSetting();
 
     // TRDC config for NPU
-    CMPT__TRDC->MDA_DFMT1[kTRDC_CMPT_MasterNPU].MDA_W_DFMT1[0] = TRDC_MDA_W_DFMT1_DID(0) | TRDC_MDA_W_DFMT1_VLD_MASK;
+    CMPT__TRDC_MGR->MDA_DFMT1[kTRDC_CMPT_MasterNPU].MDA_W_DFMT1[0] = TRDC_MDA_W_DFMT1_DID(0) | TRDC_MDA_W_DFMT1_VLD_MASK;
 
     POWER_SetDomainRunMode(kPOWER_DomainNpu, kPDCON_EventNoneOrActive);
     CLOCK_EnableClock(kCLOCK_CMPT_npu_core);

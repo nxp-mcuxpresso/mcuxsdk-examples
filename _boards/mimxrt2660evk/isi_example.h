@@ -18,8 +18,8 @@
 
 #define APP_MIPI_CSI_ISI_PORT    2U
 
-#define APP_ISI_IRQn             MEDIA_ISI_IRQn
-#define APP_ISI_IRQHandler       MEDIA_ISI_IRQHandler
+#define APP_ISI_IRQn             MEDIA__ISI_IRQn
+#define APP_ISI_IRQHandler       MEDIA__ISI_IRQHandler
 
 #define APP_FB_ALIGN_BYTE        16U
 

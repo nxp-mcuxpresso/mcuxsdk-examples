@@ -18,8 +18,8 @@
 #define QTMR_ClockCounterOutput   kQTMR_ClockCounter0Output
 
 /* Interrupt number and interrupt handler for the QTMR instance used */
-#define QTMR_IRQ_ID      HSP_QTMR0_IRQn
-#define QTMR_IRQ_HANDLER HSP_QTMR0_IRQHandler
+#define QTMR_IRQ_ID      HSP__QTMR_0_IRQn
+#define QTMR_IRQ_HANDLER HSP__QTMR_0_IRQHandler
 
 /* QTMR Clock source divider for Ipg clock source, the value of two macros below should be aligned. */
 #define QTMR_PRIMARY_SOURCE       (kQTMR_ClockDivide_128)

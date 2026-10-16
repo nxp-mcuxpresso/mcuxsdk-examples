@@ -19,8 +19,8 @@
 #define DEMO_SAI_RX_SYNC_MODE kSAI_ModeSync
 #define DEMO_SAI_MASTER_SLAVE kSAI_Master
 #define DEMO_SAI_CLK_FREQ     CLOCK_GetRootClockFreq(kCLOCK_Root_AUDIO_sai0_mclk0)
-#define DEMO_SAI_IRQ          AUDIO_SAI0_IRQn
-#define DEMO_SAITxIRQHandler  AUDIO_SAI0_IRQHandler
+#define DEMO_SAI_IRQ          AUDIO__SAI_0_IRQn
+#define DEMO_SAITxIRQHandler  AUDIO__SAI_0_IRQHandler
 
 #define DEMO_AUDIO_DATA_CHANNEL (2U)
 #define DEMO_AUDIO_BIT_WIDTH    kSAI_WordWidth16bits

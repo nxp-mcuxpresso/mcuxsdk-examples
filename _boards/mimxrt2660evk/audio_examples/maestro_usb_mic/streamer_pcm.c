@@ -13,7 +13,7 @@
  *     SAI root divider needs adjustment (BOARD_MASTER_CLOCK_CONFIG / bit
  *     clock rate calls handle that).
  *  2. Removed SAI1_IRQHandler — RT2660's SAI0 error IRQ (if wired) would use
- *     AUDIO_SAI0_IRQHandler, but the maestro USB mic path does not need a
+ *     AUDIO__SAI_0_IRQHandler, but the maestro USB mic path does not need a
  *     custom error handler.
  */
 
@@ -58,13 +58,13 @@ static void saiRxCallback(I2S_Type *base, sai_edma_handle_t *handle, status_t st
 
 /*! @brief SAI RX error IRQ handler.
  *
- * RT2660 routes SAI0 to AUDIO_SAI0_IRQn, which streamer_pcm_init() enables. The
+ * RT2660 routes SAI0 to AUDIO__SAI_0_IRQn, which streamer_pcm_init() enables. The
  * RX FIFO error interrupt therefore needs a handler that clears the error flag;
  * without it the interrupt re-asserts continuously and starves every task, so
  * the USB device never gets a chance to run and the board fails to enumerate.
  * This mirrors SAI1_IRQHandler in the shared RT/streamer_pcm.c (reference board
  * uses SAI1; RT2660 uses SAI0). */
-void AUDIO_SAI0_IRQHandler(void)
+void AUDIO__SAI_0_IRQHandler(void)
 {
     if (DEMO_SAI->RCSR & kSAI_FIFOErrorFlag)
     {
