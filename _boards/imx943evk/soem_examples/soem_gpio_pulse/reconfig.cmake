@@ -3,9 +3,13 @@
 mcux_add_macro(
     CC "-DSDK_DEBUGCONSOLE_UART\
         -DSERIAL_PORT_TYPE_UART=1\
-        -DEC_MAXSLAVE=32\
        -DPRINTF_ADVANCED_ENABLE=1"
 )
+
+mcux_add_macro(
+    CC "-DEC_MAXSLAVE=8"
+)
+
 
 mcux_add_armgcc_configuration(
     TARGETS debug release 

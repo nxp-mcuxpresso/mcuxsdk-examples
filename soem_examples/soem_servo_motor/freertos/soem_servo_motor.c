@@ -43,7 +43,7 @@
 #define MAX_AXIS 	2
 
 #define EC_TIMEOUTMON 500
-#define RT_TASK_STACK_SIZE 4096
+#define RT_TASK_STACK_SIZE 1024
 
 /*******************************************************************************
  * Variables

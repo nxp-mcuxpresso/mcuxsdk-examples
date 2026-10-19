@@ -9,7 +9,7 @@ include(${SdkRootDirPath}/CMakeLists.txt)
 mcux_add_source(
     BASE_PATH ${SdkRootDirPath}
     SOURCES examples/soem_examples/soem_gpio_pulse/freertos/soem_gpio_pulse.c
-    SOURCES ${board_root}/${board}/FreeRTOSConfigBoard.h
+  #  SOURCES ${board_root}/${board}/FreeRTOSConfigBoard.h
 )
 
 mcux_add_include(
@@ -19,5 +19,7 @@ mcux_add_include(
 )
 
 include(${SdkRootDirPath}/${board_root}/${board}/soem_examples/soem_gpio_pulse/reconfig.cmake OPTIONAL)
+include(${SdkRootDirPath}/${board_root}/${board}/soem_examples/soem_gpio_pulse/freertos/reconfig.cmake OPTIONAL)
+include(${SdkRootDirPath}/${board_root}/${board}/soem_examples/soem_gpio_pulse/freertos/${core_id}/reconfig.cmake OPTIONAL)
 
 mcux_convert_binary(BINARY ${APPLICATION_BINARY_DIR}/${MCUX_SDK_PROJECT_NAME}.bin)
