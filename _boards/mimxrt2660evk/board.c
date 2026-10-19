@@ -349,6 +349,22 @@ void BOARD_ConfigMPU(void)
         ARM_MPU_SetRegion(6U,
             ARM_MPU_RBAR(ncache_start, ARM_MPU_SH_NON, 0U, 1U, 1U),
             ARM_MPU_RLAR(ncache_end, 1U));
+
+        /* PSRAM may still be used here (e.g. a heap placed in PSRAM by an
+         * xspi_nor_psram build whose NCACHE stays in SRAM). Map the populated
+         * PSRAM explicitly on both XSPI1 paths; without these regions the
+         * window falls back to the default map (Normal, cacheable) and is only
+         * bounded by the Device/XN holes below. */
+
+        /* R7: PSRAM direct path (0x80M, LLC-bypass) -- Attr2 cacheable, RW+exec. */
+        ARM_MPU_SetRegion(7U,
+            ARM_MPU_RBAR(0x80000000UL, ARM_MPU_SH_NON, 0U, 1U, 0U),
+            ARM_MPU_RLAR(0x80000000UL + BOARD_PSRAM_SIZE - 1U, 2U));
+
+        /* R8: PSRAM LLC-cached path (0x88M) -- Attr2 cacheable, RW+exec. */
+        ARM_MPU_SetRegion(8U,
+            ARM_MPU_RBAR(0x88000000UL, ARM_MPU_SH_NON, 0U, 1U, 0U),
+            ARM_MPU_RLAR(0x88000000UL + BOARD_PSRAM_SIZE - 1U, 2U));
     }
     else
     {
@@ -391,6 +407,21 @@ void BOARD_ConfigMPU(void)
             ARM_MPU_RBAR(ncache_start, ARM_MPU_SH_NON, 0U, 1U, 1U),
             ARM_MPU_RLAR(ncache_end, 3U));
     }
+
+    /* R10/R11: unpopulated remainder of the two 128M XSPI1 windows -- Device,
+     * XN. Under the default memory map these addresses are Normal memory, so
+     * the CM85 may issue speculative reads to them (e.g. through a stale
+     * pointer in a not-taken branch). On the 0x88M path such a read becomes an
+     * LLC line fill beyond the end of the PSRAM, the XSPI returns an AXI read
+     * error (CCUUESR UERRTYPE=3) and the LLC state is left corrupted, so later
+     * accesses to valid PSRAM data take a precise BusFault. Device memory is
+     * never accessed speculatively. */
+    ARM_MPU_SetRegion(10U,
+        ARM_MPU_RBAR(0x80000000UL + BOARD_PSRAM_SIZE, ARM_MPU_SH_NON, 0U, 1U, 1U),
+        ARM_MPU_RLAR(0x87FFFFFFUL, 0U));
+    ARM_MPU_SetRegion(11U,
+        ARM_MPU_RBAR(0x88000000UL + BOARD_PSRAM_SIZE, ARM_MPU_SH_NON, 0U, 1U, 1U),
+        ARM_MPU_RLAR(0x8FFFFFFFUL, 0U));
 
     /*
      * Enable MPU with PRIVDEFENA + HFNMIENA:

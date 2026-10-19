@@ -27,6 +27,11 @@
 /*! @brief The board name */
 #define BOARD_NAME "MIMXRT2660-EVK"
 
+/*! @brief Size of the on-board XSPI1 PSRAM (APS256XXN / W958D6, 256 Mbit). */
+#ifndef BOARD_PSRAM_SIZE
+#define BOARD_PSRAM_SIZE (0x02000000UL)
+#endif
+
 /*! @brief Route every TRDC master to the privileged (domain 0) view.
  *  Selects the exhaustive branch of BOARD_ConfigTRDC() which walks every
  *  MAIN / CMPT / WAKE / AUDIO / COMM / MEDIA master and pins its MDA to
