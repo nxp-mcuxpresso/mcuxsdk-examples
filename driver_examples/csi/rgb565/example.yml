@@ -121,7 +121,11 @@ csi_rgb565:
     - +armgcc@xspi_nor_psram_release
     - +iar@xspi_nor_psram_debug
     - +iar@xspi_nor_psram_release
+#    - +mdk@xspi_nor_psram_debug
+#    - +mdk@xspi_nor_psram_release
     - -armgcc@xspi_nor_debug
     - -armgcc@xspi_nor_release
     - -iar@xspi_nor_debug
     - -iar@xspi_nor_release
+    - -mdk@xspi_nor_debug
+    - -mdk@xspi_nor_release

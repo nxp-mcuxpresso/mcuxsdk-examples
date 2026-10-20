@@ -25,7 +25,16 @@ if (CONFIG_MCUX_PRJSEG_module.board.suite)
                 psram_debug                  psram_release
                 psram_txt_debug              psram_txt_release
                 xspi_nor_psram_debug         xspi_nor_psram_release
-        LD "--predefine=\"-D__xip_boot_header_enable__=1\""
+        LD "--predefine=\"-DXIP_BOOT_HEADER_ENABLE=1\""
+    )
+
+    mcux_add_mdk_configuration(
+        TARGETS debug                        release
+                xspi_nor_debug               xspi_nor_release
+                psram_debug                  psram_release
+                psram_txt_debug              psram_txt_release
+                xspi_nor_psram_debug         xspi_nor_psram_release
+        LD "--keep=xspi_nor_qspi_probe_config --keep=xmcd_data --keep=container_data"
     )
 
     mcux_add_configuration(
@@ -36,7 +45,8 @@ if (CONFIG_MCUX_PRJSEG_module.board.suite)
     #mcux_add_mdk_configuration(
     #    TARGETS ram_only_debug               ram_only_release
     #            psram_only_debug             psram_only_release
-    #    LD "--predefine=\"-D__usdhc_boot_header_enable__=1\""
+    #    LD "--predefine=\"-D__usdhc_boot_header_enable__=1\" \
+    #        --keep=xmcd_data --keep=container_data"
     #)
     #mcux_add_iar_configuration(
     #    TARGETS ram_only_debug               ram_only_release

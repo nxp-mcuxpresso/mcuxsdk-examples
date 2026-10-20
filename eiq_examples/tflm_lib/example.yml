@@ -60,6 +60,10 @@ tflm_lib:
     - +armgcc@release
     - +iar@debug
     - +iar@release
+    - -mdk@xspi_nor_debug
+    - -mdk@xspi_nor_release
+    - +mdk@debug
+    - +mdk@release
     frdmmcxn947@cm33_core0:
     - +armgcc@debug
     - +armgcc@release

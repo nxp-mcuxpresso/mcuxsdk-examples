@@ -29,3 +29,9 @@ card_freertos:
     - -armgcc@xspi_nor_release
     - -iar@xspi_nor_debug
     - -iar@xspi_nor_release
+    - -mdk@xspi_nor_debug
+    - -mdk@xspi_nor_release
+#    - +mdk@psram_debug
+#    - +mdk@psram_release
+#    - +mdk@debug
+#    - +mdk@release

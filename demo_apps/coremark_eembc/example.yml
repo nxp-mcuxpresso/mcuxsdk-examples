@@ -34,4 +34,12 @@ coremark_eembc:
     - +iar@psram_txt_release
     - +iar@xspi_nor_psram_debug
     - +iar@xspi_nor_psram_release
+    - +mdk@debug
+    - +mdk@release
+    - +mdk@psram_debug
+    - +mdk@psram_release
+    - +mdk@psram_txt_debug
+    - +mdk@psram_txt_release
+    - +mdk@xspi_nor_psram_debug
+    - +mdk@xspi_nor_psram_release
     imxrtl345mb@cm55_core0: []

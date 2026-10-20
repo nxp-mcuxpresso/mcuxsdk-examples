@@ -21,7 +21,7 @@ config MCUX_HW_BOARD_mimxrt2660evk
     select MCUX_COMPONENT_component.lpuart_adapter  if MCUX_COMPONENT_component.serial_manager_uart
     select MCUX_COMPONENT_component.lpuart_adapter  if MCUX_COMPONENT_utility.debug_console_lite
 
-config MCUX_BOARD_USE_PF9453
+config MCUX_PRJSEG_BOARD_USE_PF9453
     bool "Supply VDD_CORE (and other rails) from the on-board PF9453 PMIC instead of the on-chip regulators"
     depends on MCUX_HW_BOARD_mimxrt2660evk
     default n

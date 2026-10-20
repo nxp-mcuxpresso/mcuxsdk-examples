@@ -11,8 +11,27 @@ iar:
 
 mdk:
   project-templates:
-  - scripts/guigenerator/templates/mdk/app_evkcmimxrt1060_m7/app_evkcmimxrt1060_m7.uvprojx
-  - scripts/guigenerator/templates/mdk/app_evkcmimxrt1060_m7/app_evkcmimxrt1060_m7.uvoptx
+  - scripts/guigenerator/templates/mdk/app_mimxrt2660evk/app_mimxrt2660evk.uvprojx
+  - scripts/guigenerator/templates/mdk/app_mimxrt2660evk/app_mimxrt2660evk.uvoptx
   config:
+    ram_only_debug:
+      update-before-debug: false
+    ram_only_release:
+      update-before-debug: false
+    psram_only_debug:
+      update-before-debug: false
+    psram_only_release:
+      update-before-debug: false
     __common__:
-      update-before-debug: true
+      load_application: true
+
+initialization_file:
+  files:
+    - source: ${board_root}/mimxrt2660evk/mimxrt2660evk_ram_only_cm85.ini
+      attribute: initialization_file
+      toolchains: mdk
+      targets: ram_only_debug ram_only_release
+    - source: ${board_root}/mimxrt2660evk/mimxrt2660evk_psram_only_cm85.ini
+      attribute: initialization_file
+      toolchains: mdk
+      targets: psram_only_debug psram_only_release

@@ -264,16 +264,16 @@ void BOARD_ConfigMPU(void)
     uint32_t ncache_size;
     uint32_t ncache_end;
 
-#if defined(__ICCARM__) || defined(__GNUC__)
-    extern uint32_t __NCACHE_REGION_START[];
-    extern uint32_t __NCACHE_REGION_SIZE[];
-    ncache_start = (uint32_t)__NCACHE_REGION_START;
-    ncache_size  = (uint32_t)__NCACHE_REGION_SIZE;
-#elif defined(__CC_ARM) || defined(__ARMCC_VERSION)
+#if defined(__CC_ARM) || defined(__ARMCC_VERSION)
     extern uint32_t Image$$RW_m_ncache$$Base[];
     extern uint32_t Image$$RW_m_ncache_aux$$Base[];
     ncache_start = (uint32_t)Image$$RW_m_ncache$$Base;
     ncache_size  = (uint32_t)Image$$RW_m_ncache_aux$$Base - ncache_start;
+#elif defined(__ICCARM__) || defined(__GNUC__)
+    extern uint32_t __NCACHE_REGION_START[];
+    extern uint32_t __NCACHE_REGION_SIZE[];
+    ncache_start = (uint32_t)__NCACHE_REGION_START;
+    ncache_size  = (uint32_t)__NCACHE_REGION_SIZE;
 #else
     #error "Unsupported toolchain: need __NCACHE_REGION_START / __NCACHE_REGION_SIZE"
 #endif

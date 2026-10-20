@@ -37,3 +37,11 @@ auxiliary:
     - +iar@psram_only_release
     - +iar@ram_only_debug
     - +iar@ram_only_release
+    - +mdk@xspi_nor_debug
+    - +mdk@xspi_nor_release
+    - +mdk@xspi_nor_psram_debug
+    - +mdk@xspi_nor_psram_release
+    - +mdk@psram_only_debug
+    - +mdk@psram_only_release
+    - +mdk@ram_only_debug
+    - +mdk@ram_only_release

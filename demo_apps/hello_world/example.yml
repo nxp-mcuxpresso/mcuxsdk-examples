@@ -428,5 +428,17 @@ hello_world:
     - +iar@ram_only_release
     - +iar@psram_only_debug
     - +iar@psram_only_release
+    - +mdk@debug
+    - +mdk@release
+    - +mdk@psram_debug
+    - +mdk@psram_release
+    - +mdk@psram_txt_debug
+    - +mdk@psram_txt_release
+    - +mdk@xspi_nor_psram_debug
+    - +mdk@xspi_nor_psram_release
+    - +mdk@ram_only_debug
+    - +mdk@ram_only_release
+    - +mdk@psram_only_debug
+    - +mdk@psram_only_release
     frdmmcxc353: []
     imxrtl345mb@cm55_core0: []
