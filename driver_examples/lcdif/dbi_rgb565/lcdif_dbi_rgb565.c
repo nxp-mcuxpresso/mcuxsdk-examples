@@ -1,5 +1,5 @@
 /*
- * Copyright 2023,2024 NXP
+ * Copyright 2023,2024,2026 NXP
  * All rights reserved.
  *
  * SPDX-License-Identifier: BSD-3-Clause
@@ -8,9 +8,6 @@
 #include "app.h"
 #include "fsl_lcdif.h"
 #include "lcdif_support.h"
-#if (USE_DBI_PANEL != PANEL_TFT_PROTO_5)
-#include "fsl_mipi_dsi.h"
-#endif
 #include "fsl_debug_console.h"
 #include "pin_mux.h"
 #include "board.h"
@@ -22,12 +19,6 @@
 #define DEMO_IMG_HEIGHT         (DEMO_BUFFER_END_Y - DEMO_BUFFER_START_Y + 1U)
 #define DEMO_IMG_WIDTH          (DEMO_BUFFER_END_X - DEMO_BUFFER_START_X + 1U)
 #define DEMO_IMG_BYTES_PER_LINE LCDIF_ALIGN_ADDR((DEMO_IMG_WIDTH * DEMO_BYTE_PER_PIXEL), LCDIF_FB_ALIGN)
-
-#if (USE_DBI_PANEL == PANEL_TFT_PROTO_5)
-#define DEMO_PIXEL_HEIGHT_EACH_TIME DEMO_PANEL_HEIGHT /* For DBI interface panel, no need to seperate the data. */
-#else
-#define DEMO_PIXEL_HEIGHT_EACH_TIME 64U /* For MIPI interface panel, send 64 lines of the area each time. */
-#endif
 
 #define DBI_CMD_WRITE_MEMORY_START    0x2CU
 #define DBI_CMD_WRITE_MEMORY_CONTINUE 0x3CU
@@ -168,14 +159,8 @@ void DEMO_LCDIF_Init(void)
 #if (defined(FSL_FEATURE_LCDIF_HAS_DBIX_POLARITY) && FSL_FEATURE_LCDIF_HAS_DBIX_POLARITY)
     dbiConfig.reversePolarity = true;
 #endif
-    dbiConfig.writeWRPeriod = 14;
-#if (USE_DBI_PANEL == PANEL_TFT_PROTO_5)
-    dbiConfig.format = kLCDIF_DbiOutD8RGB888;
-#else
-    /* With 279.53MHz source and 16bpp format, a 14 cycle period requires a 279.53MHz / 14 * 16 = 319.46Mhz DPHY clk
-     * source. */
-    dbiConfig.format = kLCDIF_DbiOutD16RGB565;
-#endif
+    dbiConfig.writeWRPeriod   = 14;
+    dbiConfig.format          = DEMO_DBI_OUT_FORMAT;
     dbiConfig.type            = kLCDIF_DbiTypeB;
     dbiConfig.writeCSAssert   = 1;
     dbiConfig.writeCSDeassert = 4;
@@ -214,15 +199,9 @@ void DEMO_SendFrameBuffer(
     uint16_t cmd        = DBI_CMD_WRITE_MEMORY_START;
     uint16_t line       = 0;
 
-    LCDIF_SetFrameBufferStride(LCDIF, 0, strideBytes);
+    LCDIF_SetFrameBufferStride(DEMO_LCDIF, 0, strideBytes);
 
-#if (USE_DBI_PANEL != PANEL_TFT_PROTO_5)
-    /* Every time buffer 64 pixels first then begin the send. */
-    DSI_SetDbiPixelFifoSendLevel(MIPI_DSI_HOST, 64);
-
-    /* Set payload size. Send DEMO_PIXEL_HEIGHT_EACH_TIME lines of pixels each time. */
-    DSI_SetDbiPixelPayloadSize(MIPI_DSI_HOST, DEMO_PIXEL_HEIGHT_EACH_TIME * DEMO_IMG_WIDTH);
-#endif
+    DEMO_DBI_SetMipiPayloadSize(DEMO_PIXEL_HEIGHT_EACH_TIME * DEMO_IMG_WIDTH);
 
     /* Only one layer is used, so for each memory write the select area's size shall be the same as the buffer. */
     LCDIF_SetFrameBufferPosition(DEMO_LCDIF, 0U, 0U, 0U, DEMO_IMG_WIDTH, DEMO_PIXEL_HEIGHT_EACH_TIME);
@@ -256,10 +235,8 @@ void DEMO_SendFrameBuffer(
     if (leftHeight > 0u)
     {
         s_frameDone = false;
-#if (USE_DBI_PANEL != PANEL_TFT_PROTO_5)
         /* Set payload size for the remaining pixels. */
-        DSI_SetDbiPixelPayloadSize(MIPI_DSI_HOST, leftHeight * DEMO_IMG_WIDTH);
-#endif
+        DEMO_DBI_SetMipiPayloadSize(leftHeight * DEMO_IMG_WIDTH);
 
         /* Only one layer is used, so for each memory write the select area's size shall be the same as the buffer. */
         LCDIF_SetFrameBufferPosition(DEMO_LCDIF, 0U, 0U, 0U, DEMO_IMG_WIDTH, leftHeight);

@@ -8,8 +8,6 @@ include(${SdkRootDirPath}/CMakeLists.txt)
 mcux_add_source(
     BASE_PATH ${SdkRootDirPath}
     SOURCES examples/driver_examples/lcdif/dbi_rgb565/lcdif_dbi_rgb565.c
-            components/video/display/dbi/fsl_dbi.c
-            components/video/display/dbi/fsl_dbi.h
             ${board_root}/${board}/driver_examples/lcdif/lcdif_support.h
             ${board_root}/${board}/driver_examples/lcdif/lcdif_support.c
             ${board_root}/${board}/driver_examples/lcdif/pin_mux.c
@@ -24,10 +22,6 @@ mcux_add_include(
              ${board_root}/${board}/driver_examples/lcdif/${multicore_foldername}
              ${board_root}/${board}/driver_examples/lcdif/dbi_rgb565/${core_id}
              components/video/display/dbi
-)
-
-mcux_add_macro(
-    CC "-DMCUX_DBI_LEGACY=1"
 )
 
 include(${SdkRootDirPath}/${board_root}/${board}/driver_examples/lcdif/dbi_rgb565/reconfig.cmake OPTIONAL)

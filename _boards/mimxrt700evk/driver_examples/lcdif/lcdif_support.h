@@ -1,10 +1,14 @@
 /*
- * Copyright 2023,2024 NXP
+ * Copyright 2023,2024,2026 NXP
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
 #ifndef _LCDIF_SUPPORT_H_
 #define _LCDIF_SUPPORT_H_
+
+#if (USE_DBI_PANEL != PANEL_TFT_PROTO_5)
+#include "fsl_mipi_dsi.h"
+#endif
 
 /*******************************************************************************
  * Definitions
@@ -28,6 +32,8 @@
 
 #if (USE_DBI_PANEL == PANEL_TFT_PROTO_5)
 /* Definitions for PANEL_TFT_PROTO_5 */
+#define DEMO_DBI_OUT_FORMAT kLCDIF_DbiOutD8RGB888
+#define DEMO_PIXEL_HEIGHT_EACH_TIME DEMO_PANEL_HEIGHT /* For DBI interface panel, no need to seperate the data. */
 /* SSD1963 XTAL_IN clock frequency, decided by the LCD board, don't change. */
 #define DEMO_SSD1963_XTAL_FREQ 10000000U
 /* Configures the SSD1963 output PCLK frequency, for 60Hz frame rate,
@@ -48,6 +54,11 @@
 #define DEMO_BUFFER_END_X   799U
 #define DEMO_BUFFER_END_Y   479U
 #else
+/* With 279.53MHz source and 16bpp format, a 14 cycle period requires a 279.53MHz / 14 * 16 = 319.46Mhz DPHY clk
+ * source. */
+#define DEMO_DBI_OUT_FORMAT kLCDIF_DbiOutD16RGB565
+/* For MIPI interface panel, send 64 lines of the area each time. */
+#define DEMO_PIXEL_HEIGHT_EACH_TIME 64U
 #define DEMO_BUFFER_PIXEL_FORMAT kVIDEO_PixelFormatRGB565
 #define DEMO_MIPI_DSI_LANE_NUM   1
 #define DEMO_HSW                 0U
@@ -156,5 +167,8 @@
  ******************************************************************************/
 status_t BOARD_InitDisplayInterface(void);
 void BOARD_InitLcdifClock(void);
+#if USE_DBI
+void DEMO_DBI_SetMipiPayloadSize(uint32_t pixelCount);
+#endif
 
 #endif /* _LCDIF_SUPPORT_H_ */

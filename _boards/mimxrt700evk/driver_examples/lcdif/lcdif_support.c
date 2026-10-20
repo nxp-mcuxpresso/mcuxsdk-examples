@@ -1,5 +1,5 @@
 /*
- * Copyright 2023,2024 NXP
+ * Copyright 2023,2024,2026 NXP
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
@@ -264,6 +264,12 @@ void BOARD_InitLcdifClock(void)
 }
 
 #if ((USE_DBI) && (USE_DBI_PANEL == PANEL_TFT_PROTO_5))
+void DEMO_DBI_SetMipiPayloadSize(uint32_t pixelCount)
+{
+    /* Empty implementation for non mipi panel. */
+    (void)pixelCount;
+}
+
 status_t BOARD_InitDisplayInterface(void)
 {
     status_t status;
@@ -300,6 +306,15 @@ status_t BOARD_InitDisplayInterface(void)
     return kStatus_Success;
 }
 #else
+
+#if USE_DBI
+void DEMO_DBI_SetMipiPayloadSize(uint32_t pixelCount)
+{
+    DSI_SetDbiPixelFifoSendLevel(DEMO_MIPI_DSI, 64);
+    DSI_SetDbiPixelPayloadSize(DEMO_MIPI_DSI, (pixelCount));
+}
+#endif
+
 static status_t BOARD_InitLcdPanel(void)
 {
     status_t status;
