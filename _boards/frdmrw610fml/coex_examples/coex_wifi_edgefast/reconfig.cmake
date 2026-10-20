@@ -10,6 +10,7 @@ mcux_add_source(
             middleware/wireless/coex/src/configs/rw61x/wifi/wifi_config.h
             middleware/wireless/coex/src/configs/rw61x/lwip/lwipopts.h
             middleware/wireless/coex/src/configs/rw61x/mbedtls/mbedtls_config_client.h
+            middleware/wireless/coex/src/configs/rw61x/mbedtls/psa_crypto_config_client.h
             middleware/wireless/coex/src/configs/rw61x/edgefast/edgefast_open_app.h
             middleware/wireless/coex/src/edgefast/coex_shell.c
             middleware/wireless/coex/src/edgefast/coex_shell.h
@@ -67,6 +68,7 @@ mcux_add_macro(
        -DCONFIG_WPA_SUPP_CRYPTO_MBEDTLS_PSA\
        -DLWIP_HOOK_FILENAME=\\\"lwip_default_hooks.h\\\"\
        -DMBEDTLS_USER_CONFIG_FILE=\\\"mbedtls_config_client.h\\\"\
+       -DTF_PSA_CRYPTO_USER_CONFIG_FILE=\\\"psa_crypto_config_client.h\\\"\
        -DMBEDTLS_WPA_SUPPLICANT_CONFIG_FILE=\\\"wpa_supp_els_pkc_mbedtls_config.h\\\"\
        -DGATT_CLIENT\
        -DGATT_DB\
@@ -155,9 +157,9 @@ mcux_add_armgcc_configuration(
         -Xlinker --defsym=__heap_size__=0x400"
 )
 if(${CONFIG_TOOLCHAIN} STREQUAL "armgcc")
-if(EXISTS "${SdkRootDirPath}/middleware/mbedtls3x/library/bignum.c")
+if(EXISTS "${SdkRootDirPath}/middleware/mbedtls/tf-psa-crypto/drivers/builtin/src/bignum.c")
 set_source_files_properties(
-    ${SdkRootDirPath}/middleware/mbedtls3x/library/bignum.c
+    ${SdkRootDirPath}/middleware/mbedtls/tf-psa-crypto/drivers/builtin/src/bignum.c
     PROPERTIES
     COMPILE_FLAGS "-O2"
 )
