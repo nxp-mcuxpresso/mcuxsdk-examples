@@ -18,7 +18,6 @@
 #include "serial_socket.h"
 #include "serial_httpc.h"
 #include "cli_utils.h"
-#include "wm_mbedtls_helper_api.h"
 #include "serial_errno.h"
 
 #define HTTP_RETRY_CNT 3

@@ -13,7 +13,7 @@
 #include "ncp_cmd_system.h"
 #include "ncp_tlv_adapter.h"
 #if CONFIG_NCP_USE_ENCRYPT
-#include "mbedtls_common.h"
+#include "ncp_mbedtls_common.h"
 #include "fsl_trng.h"
 #include "key_cert.h"
 #include "ncp_cmd_common.h"
@@ -191,8 +191,8 @@ int ncp_encrypt_init_mbedtls(void)
     mbedtls_ssl_init(&_mbedtls->ssl);
 #ifdef MBEDTLS_DEBUG_C
     mbedtls_debug_set_threshold(CONFIG_NCP_MBEDTLS_DBG_LEVEL);
-#endif
     mbedtls_ssl_conf_dbg(&_mbedtls->conf, port_mbedtls_dbgmsg_output, NULL);
+#endif
 #ifdef MBEDTLS_PLATFORM_MEMORY
     mbedtls_platform_set_calloc_free(&port_mbedtls_calloc, &port_mbedtls_free);
 #endif
@@ -204,12 +204,13 @@ int ncp_encrypt_init_mbedtls(void)
         ncp_e("mbedtls_ssl_config_defaults err %d\n", ret);
         return -TLS_ERR_SSL_INIT;
     }
+    mbedtls_ssl_conf_min_tls_version(&_mbedtls->conf, MBEDTLS_SSL_VERSION_TLS1_2);
+    mbedtls_ssl_conf_max_tls_version(&_mbedtls->conf, MBEDTLS_SSL_VERSION_TLS1_2);
 #if !defined(MBEDTLS_SSL_CLI_ALLOW_WEAK_CERTIFICATE_VERIFICATION_WITHOUT_HOSTNAME)
     mbedtls_ssl_set_hostname(&_mbedtls->ssl, "localhost");
 #endif
     mbedtls_ssl_set_export_keys_cb(&_mbedtls->ssl, &port_mbedtls_export_keys, NULL);
-    port_mbedtls_rng(NULL, (unsigned char *)(_mbedtls->entropy_buf), sizeof(_mbedtls->entropy_buf));
-    mbedtls_ssl_conf_rng(&_mbedtls->conf, port_mbedtls_rng, &_mbedtls->ctr_drbg);
+    /* mbedtls 4.x: mbedtls_ssl_conf_rng() removed; RNG is now internal via PSA */
 
     /* Initialization of Cert and Key */
     mbedtls_x509_crt_init(&_mbedtls->ca_cert);
@@ -231,8 +232,7 @@ int ncp_encrypt_init_mbedtls(void)
                                (const unsigned char *)OWN_PVTKEY,
                                sizeof(OWN_PVTKEY),
                                TLS_KEY_PASSWORD,
-                               TLS_KEY_PASSWORD_LEN,
-                               NULL, NULL);
+                               TLS_KEY_PASSWORD_LEN);
     if (ret != 0) {
         ncp_e("mbedtls_pk_parse_key pkey err %d\n", ret);
         return -TLS_ERR_PARSE_KEY;
@@ -303,8 +303,6 @@ int ncp_encrypt_teardown(void)
     {
         mbedtls_ssl_free(&_mbedtls->ssl);
         mbedtls_ssl_config_free(&_mbedtls->conf);
-        mbedtls_ctr_drbg_free(&_mbedtls->ctr_drbg);
-        mbedtls_entropy_free(&_mbedtls->entropy);
         mbedtls_x509_crt_free(&_mbedtls->ca_cert);
         mbedtls_x509_crt_free(&_mbedtls->own_cert);
         mbedtls_pk_free(&_mbedtls->pkey);

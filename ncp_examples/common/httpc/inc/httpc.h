@@ -79,11 +79,10 @@
 #include <wmtime.h>
 #endif /* CONFIG_ENABLE_HTTPC_MODIFY_TIME	*/
 #include <wm_net.h>
-#if CONFIG_ENABLE_TLS
-#include <wm_mbedtls_helper_api.h>
-#else
+#if CONFIG_ENABLE_HTTPC_SECURE
+#include <mbedtls/ssl.h>
+#endif /* CONFIG_ENABLE_HTTPC_SECURE */
 typedef void wm_mbedtls_cert_t;
-#endif /* CONFIG_ENABLE_TLS */
 
 typedef int http_session_t;
 
@@ -901,15 +900,6 @@ int httpc_validate_url(const char *url_str);
 int httpc_get(const char *url_str, http_session_t *handle, http_resp_t **http_resp, const httpc_cfg_t *httpc_cfg);
 
 #if CONFIG_ENABLE_HTTPC_SECURE
-/**
- * Get TLS context for the given session.
- *
- * @param[in] handle Handle returned from the previous call to
- * http_open_session().
- *
- * @return Returns the same mbedtls_ssl_config parameter from httpc_cfg passed in call
- * to http_open_session().
- */
 mbedtls_ssl_config *http_get_tls_context_from_handle(http_session_t handle);
 #endif /* ENABLE_HTTPC_SECURE */
 #define wmprintf(...) PRINTF(__VA_ARGS__)

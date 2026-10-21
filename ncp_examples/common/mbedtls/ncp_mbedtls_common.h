@@ -8,11 +8,9 @@
  *
  */
 
-#ifndef __MBEDTLS_COMMON_H__
-#define __MBEDTLS_COMMON_H__
+#ifndef __NCP_MBEDTLS_COMMON_H__
+#define __NCP_MBEDTLS_COMMON_H__
 #include "stdint.h"
-#include "mbedtls/entropy.h"
-#include "mbedtls/ctr_drbg.h"
 #include "mbedtls/x509.h"
 #include "mbedtls/x509_crt.h"
 #include "mbedtls/ssl.h"
@@ -69,14 +67,11 @@ typedef struct {
 #pragma pack()
 typedef /*NCP_TLV_PACK_START*/ struct __attribute__((aligned(4))){
     mbedtls_ssl_context      ssl;
-    mbedtls_entropy_context  entropy;
-    mbedtls_ctr_drbg_context ctr_drbg;
     mbedtls_ssl_config       conf;
     mbedtls_x509_crt         ca_cert;
     mbedtls_x509_crt         own_cert;
     mbedtls_pk_context       pkey;
     uint8_t                  is_server;
-    uint8_t                  entropy_buf[MBEDTLS_ENTROPY_BLOCK_SIZE];
     ringbuf_t                ringbuf;
 } /*NCP_TLV_PACK_END*/ mbedtls_ctx_t;
 
@@ -93,4 +88,4 @@ int ncp_encrypt_teardown(void);
 int ncp_encrypt_process_handshake_data(uint8_t *data, uint16_t len);
 int ncp_cmd_is_data_cmd(uint32_t cmd);
 
-#endif /* __MBEDTLS_COMMON_H__ */
+#endif /* __NCP_MBEDTLS_COMMON_H__ */

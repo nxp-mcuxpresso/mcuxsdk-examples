@@ -23,7 +23,7 @@
 
 #if CONFIG_NCP_USE_ENCRYPT
 
-#include "mbedtls_common.h"
+#include "ncp_mbedtls_common.h"
 
 #define CONFIG_SYS_DATE_TIME        { 2025, 12, 31, 1, 1, 1 }
 

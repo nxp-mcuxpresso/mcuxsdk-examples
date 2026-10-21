@@ -115,7 +115,7 @@ mcux_add_source(
             common/crc/ncp_crc_hw.c
             common/crc/ncp_crc.h
             common/mbedtls/mbedtls_common.c
-            common/mbedtls/mbedtls_common.h
+            common/mbedtls/ncp_mbedtls_common.h
             common/mbedtls/mbedtls_config_client.h
             common/ncp_debug/ncp_debug.h
             common/ncp_log/ncp_log.h

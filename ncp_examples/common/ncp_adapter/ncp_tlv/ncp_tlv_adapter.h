@@ -25,7 +25,7 @@
 /* define whether use encryption communication, temporarily locate it here */
 #define CONFIG_NCP_USE_ENCRYPT                    1
 #if CONFIG_NCP_USE_ENCRYPT
-#define CONFIG_NCP_MBEDTLS_DBG_LEVEL              3   /* 0-4, higher means more log output */
+#define CONFIG_NCP_MBEDTLS_DBG_LEVEL              0   /* 0-4, higher means more log output; 0 disables mbedtls internal handshake debug log */
 #define CONFIG_NCP_IS_PVTKEY_ENCRYPTED            0
 #define CONFIG_NCP_HOST_AUTO_TRIG_ENCRYPT         0
 #endif

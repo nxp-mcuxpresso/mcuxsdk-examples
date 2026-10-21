@@ -140,7 +140,9 @@ typedef struct
     bool read_till_server_close;
     /* Local copy of the structure passed by user */
     httpc_cfg_t httpc_cfg;
+#if CONFIG_ENABLE_HTTPC_SECURE
     https_ssl *ssl;
+#endif
 } session_t;
 
 static bool is_proxy_on = false;

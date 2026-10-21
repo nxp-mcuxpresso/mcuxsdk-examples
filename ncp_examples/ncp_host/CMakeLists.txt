@@ -69,7 +69,7 @@ mcux_add_source(
             common/ncp_utils.h
             common/crc/ncp_crc.h
             common/mbedtls/mbedtls_common.c
-            common/mbedtls/mbedtls_common.h
+            common/mbedtls/ncp_mbedtls_common.h
             common/ncp_adapter/ncp_tlv/ncp_tlv_adapter.c
             common/ncp_adapter/ncp_tlv/ncp_tlv_adapter.h
             common/ncp_adapter/ncp_adapter.h

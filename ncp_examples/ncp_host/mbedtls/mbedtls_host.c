@@ -21,7 +21,7 @@
 
 #if CONFIG_NCP_USE_ENCRYPT
 
-#include "mbedtls_common.h"
+#include "ncp_mbedtls_common.h"
 
 static void ncp_encrypt_handshake_task(void *pvParameters);
 #define NCP_HOST_ENCRYPT_HANDSHAKE_TASK_PRIO   PRIORITY_RTOS_TO_OSA((configMAX_PRIORITIES - 2))
@@ -113,7 +113,7 @@ static void ncp_encrypt_handshake_task(void *pvParameters)
     {
         ncp_e("mbedtls mbedtls_ssl_handshake fail %d", ret);
 #if defined(MBEDTLS_ERROR_C)
-        ncp_e("%s", mbedtls_high_level_strerr(ret));
+        ncp_e("mbedtls_ssl_handshake fail -0x%04X", -ret);
 #endif
         goto exit;
     }

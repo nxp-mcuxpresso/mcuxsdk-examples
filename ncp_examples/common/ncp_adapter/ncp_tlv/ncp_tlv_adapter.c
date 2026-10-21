@@ -10,9 +10,8 @@
 #include "ncp_adapter.h"
 #include "fsl_os_abstraction.h"
 #if CONFIG_NCP_USE_ENCRYPT
-#include "mbedtls/gcm.h"
 #include "ncp_cmd_common.h"
-#include "mbedtls_common.h"
+#include "ncp_mbedtls_common.h"
 #endif
 #include "ncp_cmd_system.h"
 #include "ncp_utils.h"

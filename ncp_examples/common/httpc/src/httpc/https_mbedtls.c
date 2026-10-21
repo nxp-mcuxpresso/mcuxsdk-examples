@@ -190,9 +190,7 @@ int https_bio_write(void *ctx, const unsigned char *buf, size_t len)
 
 int https_mbedtls_setup(https_ssl *h_ssl)
 {
-    int ret                          = 0;
-    const unsigned char *custom_name = (const unsigned char *)"NCP_HTTPS";
-    size_t custom_name_len           = strlen((const char *)custom_name);
+    int ret = 0;
 
     https_mbedtls_d("*** https mbedtls init start\n");
     mbedtls_ssl_init(&h_ssl->ssl);
@@ -228,20 +226,7 @@ int https_mbedtls_setup(https_ssl *h_ssl)
     }
     mbedtls_ssl_conf_ca_chain(&h_ssl->conf, &h_ssl->ca_cert, NULL);
 
-    /* drbg configuration */
-    mbedtls_entropy_init(&h_ssl->entropy);
-    mbedtls_ctr_drbg_init(&h_ssl->ctr_drbg);
-    if ((ret = mbedtls_ctr_drbg_seed(&h_ssl->ctr_drbg, mbedtls_entropy_func, &h_ssl->entropy,
-                                     custom_name, custom_name_len)) != 0)
-    {
-        https_mbedtls_e(
-            "mbedtls_ctr_drbg_seed returned, "
-            "ret = -0x%02X",
-            -ret);
-        return -1;
-    }
-    /* set ssl conf random generator */
-    mbedtls_ssl_conf_rng(&h_ssl->conf, mbedtls_ctr_drbg_random, &h_ssl->ctr_drbg);
+    /* mbedtls 4.x: mbedtls_ssl_conf_rng() removed; RNG is now internal via PSA */
 
     /* Setup a TLS context */
     ret = mbedtls_ssl_setup(&h_ssl->ssl, &h_ssl->conf);
@@ -260,7 +245,7 @@ int https_mbedtls_setup(https_ssl *h_ssl)
     else
     {
         https_mbedtls_d("https Negotiated SSL protocol is %s and SSL cipher suite is %s\r\n",
-                mbedtls_ssl_get_version(s->ssl), mbedtls_ssl_get_ciphersuite(s->ssl));
+                mbedtls_ssl_get_version(&h_ssl->ssl), mbedtls_ssl_get_ciphersuite(&h_ssl->ssl));
         https_mbedtls_d("SSL Connect success");
     }
 #if defined(MBEDTLS_X509_CRT_PARSE_C)
@@ -284,8 +269,6 @@ int https_mbedtls_setup(https_ssl *h_ssl)
     {
         mbedtls_ssl_free(&h_ssl->ssl);
         mbedtls_ssl_config_free(&h_ssl->conf);
-        mbedtls_ctr_drbg_free(&h_ssl->ctr_drbg);
-        mbedtls_entropy_free(&h_ssl->entropy);
         mbedtls_x509_crt_free(&h_ssl->ca_cert);
     }
     https_mbedtls_d("*** https mbedtls init exit with %d\n", ret);
@@ -294,13 +277,9 @@ int https_mbedtls_setup(https_ssl *h_ssl)
 
 int https_mbedtls_teardown(https_ssl *h_ssl)
 {
-    https_mbedtls_d("*** https mbedtls teardown enter with %d\n", ret);
     mbedtls_ssl_free(&h_ssl->ssl);
     mbedtls_ssl_config_free(&h_ssl->conf);
-    mbedtls_ctr_drbg_free(&h_ssl->ctr_drbg);
-    mbedtls_entropy_free(&h_ssl->entropy);
     mbedtls_x509_crt_free(&h_ssl->ca_cert);
-    https_mbedtls_d("*** https mbedtls teardown exit with %d\n", ret);
     return 0;
 }
 
