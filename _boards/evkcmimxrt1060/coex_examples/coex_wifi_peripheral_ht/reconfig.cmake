@@ -13,11 +13,11 @@ mcux_add_source(
             middleware/wireless/coex/src/common/coex_nb_uart_fw_download.c
             examples/coex_examples/coex_wifi_peripheral_ht/app_config.cmake
             middleware/wireless/coex/src/configs/mimxrt1062/mbedtls/mbedtls_config_client.h
+            middleware/wireless/coex/src/configs/mimxrt1062/mbedtls/psa_crypto_config_client.h
             middleware/wireless/coex/src/configs/mimxrt1062/wifi/wifi_config.h
             middleware/wireless/coex/src/configs/mimxrt1062/lwip/lwippools.h
             middleware/wireless/coex/src/configs/mimxrt1062/lwip/lwiphooks.h
             middleware/wireless/coex/src/configs/mimxrt1062/lwip/lwipopts.h
-            middleware/edgefast_open/examples/_boards/${board}/configs/mbedtls/mbedtls_user_config.h
 )
 
 mcux_add_include(
@@ -68,6 +68,7 @@ mcux_add_macro(
        -DCONFIG_WPA_SUPP_CRYPTO_MBEDTLS_PSA\
        -DMBEDTLS_USER_CONFIG_FILE=\\\"mbedtls_config_client.h\\\"\
        -DMBEDTLS_WPA_SUPPLICANT_CONFIG_FILE=\\\"wpa_supp_mbedtls_config.h\\\"\
+       -DTF_PSA_CRYPTO_USER_CONFIG_FILE=\\\"psa_crypto_config_client.h\\\"\
        -DCONFIG_HOSTAPD=0"
 )
 
