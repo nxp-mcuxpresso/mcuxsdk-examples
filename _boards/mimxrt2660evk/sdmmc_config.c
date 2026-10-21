@@ -144,7 +144,7 @@ void BOARD_SDCardDAT3PullFunction(uint32_t status)
          * is device-specific and must be verified against the RT2660 IOMUXC
          * reference). Mux+config are in one register on RT2660, so
          * IOMUXC_SetPin_Mux_Config re-applies both. */
-        IOMUXC_SetPin_Mux_Config(IOMUXC_PIO7_11_COMM_uSDHC0_DAT3, 0U);
+        IOMUXC_SetPin_Mux_Config(IOMUXC_PIO7_11_COMM__USDHC_0_DAT3, 0U);
         BOARD_SDCardPowerControl(false);
         SDK_DelayAtLeastUs(1000U, SDK_DEVICE_MAXIMUM_CPU_CLOCK_FREQUENCY);
         BOARD_SDCardPowerControl(true);
@@ -153,7 +153,7 @@ void BOARD_SDCardDAT3PullFunction(uint32_t status)
     else
     {
         /* TODO: set DAT3 pad config for pull-up (default DAT3 line state). */
-        IOMUXC_SetPin_Mux_Config(IOMUXC_PIO7_11_COMM_uSDHC0_DAT3, 0U);
+        IOMUXC_SetPin_Mux_Config(IOMUXC_PIO7_11_COMM__USDHC_0_DAT3, 0U);
     }
 }
 

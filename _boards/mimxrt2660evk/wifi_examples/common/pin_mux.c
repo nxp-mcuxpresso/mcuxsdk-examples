@@ -68,8 +68,8 @@ BOARD_InitDEBUG_UARTPins:
  * END ****************************************************************************************************************/
 void BOARD_InitDEBUG_UARTPins(void)
 {
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_30_HSP_LPUART0_TXD, IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_31_HSP_LPUART0_RXD, IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_30_HSP__LPUART_0_TXD, IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_31_HSP__LPUART_0_RXD, IOMUXC_PIO_IBENA_MASK);
 }
 
 
@@ -97,7 +97,7 @@ BOARD_InitLEDsPins:
  * END ****************************************************************************************************************/
 void BOARD_InitLEDsPins(void)
 {
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_5_HSP_GPIO1_GPIO5, IOMUXC_PIO_IBENA_MASK);   // Blue
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_5_HSP__GPIO_1_GPIO5, IOMUXC_PIO_IBENA_MASK);   // Blue
 }
 
 /* clang-format off */
@@ -122,7 +122,7 @@ BOARD_InitBUTTONsPins:
  * END ****************************************************************************************************************/
 void BOARD_InitBUTTONsPins(void)
 {
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_4_HSP_GPIO1_GPIO4, IOMUXC_PIO_IBENA_MASK);   // Blue
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_4_HSP__GPIO_1_GPIO4, IOMUXC_PIO_IBENA_MASK);   // Blue
 }
 
 /* clang-format off */
@@ -153,8 +153,8 @@ BOARD_InitI2CPins:
  * END ****************************************************************************************************************/
 void BOARD_InitI2CPins(void)
 {
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_20_HSP_LPI2C0_SCL, IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_21_HSP_LPI2C0_SDA, IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_20_HSP__LPI2C_0_SCL, IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_21_HSP__LPI2C_0_SDA, IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA_MASK);
 }
 
 /* FUNCTION ************************************************************************************************************
@@ -167,8 +167,8 @@ void BOARD_InitI2CPins(void)
  * END ****************************************************************************************************************/
 void BOARD_InitI3CPins(void)
 {
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO2_25_HSP_I3C_SCL, IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO2_24_HSP_I3C_SDA, IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO2_25_HSP__I3C_SCL, IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO2_24_HSP__I3C_SDA, IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA_MASK);
 }
 
 /* clang-format off */
@@ -202,9 +202,9 @@ BOARD_Init6524Pins:
  * END ****************************************************************************************************************/
 void BOARD_Init6524Pins(void)
 {
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO2_12_HSP_LPI2C0_SDA, IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO2_13_HSP_LPI2C0_SCL, IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO2_27_HSP_GPIO0_GPIO27, IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO2_12_HSP__LPI2C_0_SDA, IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO2_13_HSP__LPI2C_0_SCL, IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO2_27_HSP__GPIO_0_GPIO27, IOMUXC_PIO_IBENA_MASK);
 }
 
 /* FUNCTION ************************************************************************************************************
@@ -221,9 +221,9 @@ void BOARD_Init6524Pins(void)
  * END ****************************************************************************************************************/
 void BOARD_InitPCA9555Pins(void)
 {
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO2_12_HSP_LPI2C0_SDA, IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO2_13_HSP_LPI2C0_SCL, IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_29_HSP_GPIO1_GPIO29, IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO2_12_HSP__LPI2C_0_SDA, IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO2_13_HSP__LPI2C_0_SCL, IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_29_HSP__GPIO_1_GPIO29, IOMUXC_PIO_IBENA_MASK);
 }
 
 /* clang-format off */
@@ -264,10 +264,10 @@ BOARD_InitSPIPins:
  * END ****************************************************************************************************************/
 void BOARD_InitSPIPins(void)
 {
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_20_HSP_LPSPI0_SCK, IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_21_HSP_LPSPI0_SOUT, IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_22_HSP_LPSPI0_SIN, IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_23_HSP_LPSPI0_PCS0, IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_20_HSP__LPSPI_0_SCK, IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_21_HSP__LPSPI_0_SOUT, IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_22_HSP__LPSPI_0_SIN, IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_23_HSP__LPSPI_0_PCS0, IOMUXC_PIO_IBENA_MASK);
 }
 
 /*
@@ -289,10 +289,10 @@ BOARD_InitPWMPins:
  *
  * END ****************************************************************************************************************/
 void BOARD_InitPWMPins(void) {
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_0_HSP_eFlexPWM1_PWM_A0, IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_1_HSP_eFlexPWM1_PWM_B0, IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_2_HSP_eFlexPWM1_PWM_A1, IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_3_HSP_eFlexPWM1_PWM_B1, IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_0_HSP__EFLEXPWM_1_PWM_A0, IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_1_HSP__EFLEXPWM_1_PWM_B0, IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_2_HSP__EFLEXPWM_1_PWM_A1, IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_3_HSP__EFLEXPWM_1_PWM_B1, IOMUXC_PIO_IBENA_MASK);
 }
 /* clang-format off */
 /*
@@ -316,8 +316,8 @@ BOARD_InitCANPins:
  * END ****************************************************************************************************************/
 void BOARD_InitCANPins(void)
 {
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_17_HSP_FlexCAN2_CAN_TX, IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_18_HSP_FlexCAN2_CAN_RX, IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_17_HSP__FLEXCAN_2_CAN_TX, IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_18_HSP__FLEXCAN_2_CAN_RX, IOMUXC_PIO_IBENA_MASK);
 }
 
 /* clang-format off */
@@ -342,8 +342,8 @@ BOARD_InitFLEXIO_UARTPins:
  * END ****************************************************************************************************************/
 void BOARD_InitFLEXIO_UARTPins(void)
 {
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_0_HSP_FLEXIO1_FXIO_D00, IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_1_HSP_FLEXIO1_FXIO_D01, IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_0_HSP__FLEXIO_1_FXIO_D00, IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_1_HSP__FLEXIO_1_FXIO_D01, IOMUXC_PIO_IBENA_MASK);
 }
 
 /* FUNCTION ************************************************************************************************************
@@ -356,8 +356,8 @@ void BOARD_InitFLEXIO_UARTPins(void)
  * END ****************************************************************************************************************/
 void BOARD_InitFLEXIO_I2CPins(void)
 {
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_0_HSP_FLEXIO1_FXIO_D00, IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_1_HSP_FLEXIO1_FXIO_D01, IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_0_HSP__FLEXIO_1_FXIO_D00, IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_1_HSP__FLEXIO_1_FXIO_D01, IOMUXC_PIO_IBENA_MASK);
 }
 
 /* FUNCTION ************************************************************************************************************
@@ -369,7 +369,7 @@ void BOARD_InitFLEXIO_I2CPins(void)
  * END ****************************************************************************************************************/
 void BOARD_InitFLEXIO_PININPUTPins(void)
 {
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_0_HSP_FLEXIO1_FXIO_D00, IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_0_HSP__FLEXIO_1_FXIO_D00, IOMUXC_PIO_IBENA_MASK);
 }
 
 /* FUNCTION ************************************************************************************************************
@@ -381,7 +381,7 @@ void BOARD_InitFLEXIO_PININPUTPins(void)
  * END ****************************************************************************************************************/
 void BOARD_InitFLEXIO_PINOUTPUTPins(void)
 {
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_0_HSP_FLEXIO1_FXIO_D00, IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_0_HSP__FLEXIO_1_FXIO_D00, IOMUXC_PIO_IBENA_MASK);
 }
 
 /* FUNCTION ************************************************************************************************************
@@ -393,7 +393,7 @@ void BOARD_InitFLEXIO_PINOUTPUTPins(void)
  * END ****************************************************************************************************************/
 void BOARD_InitFLEXIO_PWMPins(void)
 {
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_0_HSP_FLEXIO1_FXIO_D00, IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_0_HSP__FLEXIO_1_FXIO_D00, IOMUXC_PIO_IBENA_MASK);
 }
 
 /* FUNCTION ************************************************************************************************************
@@ -408,10 +408,10 @@ void BOARD_InitFLEXIO_PWMPins(void)
  * END ****************************************************************************************************************/
 void BOARD_InitFLEXIO_SPIPins(void)
 {
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_0_HSP_FLEXIO1_FXIO_D00, IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_1_HSP_FLEXIO1_FXIO_D01, IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_2_HSP_FLEXIO1_FXIO_D02, IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_3_HSP_FLEXIO1_FXIO_D03, IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_0_HSP__FLEXIO_1_FXIO_D00, IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_1_HSP__FLEXIO_1_FXIO_D01, IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_2_HSP__FLEXIO_1_FXIO_D02, IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_3_HSP__FLEXIO_1_FXIO_D03, IOMUXC_PIO_IBENA_MASK);
 }
 
 /* FUNCTION ************************************************************************************************************
@@ -428,28 +428,28 @@ void BOARD_InitFLEXIO_SPIPins(void)
  * END ****************************************************************************************************************/
 void BOARD_InitDcifDpiPins(void)
 {
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_0_MEDIA_DCIF_DATA00,    IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_1_MEDIA_DCIF_DATA01,    IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_2_MEDIA_DCIF_DATA02,    IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_3_MEDIA_DCIF_DATA03,    IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_4_MEDIA_DCIF_DATA04,    IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_5_MEDIA_DCIF_DATA05,    IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_6_MEDIA_DCIF_DATA06,    IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_7_MEDIA_DCIF_DATA07,    IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_8_MEDIA_DCIF_DATA08,    IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_9_MEDIA_DCIF_DATA09,    IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_10_MEDIA_DCIF_DATA10,   IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_11_MEDIA_DCIF_DATA11,   IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_12_MEDIA_DCIF_DATA12,   IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_13_MEDIA_DCIF_DATA13,   IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_14_MEDIA_DCIF_DATA14,   IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_15_MEDIA_DCIF_DATA15,   IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_0_MEDIA__DCIF_DATA00,    IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_1_MEDIA__DCIF_DATA01,    IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_2_MEDIA__DCIF_DATA02,    IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_3_MEDIA__DCIF_DATA03,    IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_4_MEDIA__DCIF_DATA04,    IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_5_MEDIA__DCIF_DATA05,    IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_6_MEDIA__DCIF_DATA06,    IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_7_MEDIA__DCIF_DATA07,    IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_8_MEDIA__DCIF_DATA08,    IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_9_MEDIA__DCIF_DATA09,    IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_10_MEDIA__DCIF_DATA10,   IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_11_MEDIA__DCIF_DATA11,   IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_12_MEDIA__DCIF_DATA12,   IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_13_MEDIA__DCIF_DATA13,   IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_14_MEDIA__DCIF_DATA14,   IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_15_MEDIA__DCIF_DATA15,   IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
 
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_0_HSP_GPIO2_GPIO0,      IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_24_MEDIA_DCIF_DE,       IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_25_MEDIA_DCIF_PIXEL_CLK,IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_26_MEDIA_DCIF_HSYNC,    IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_27_MEDIA_DCIF_VSYNC,    IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_0_HSP__GPIO_2_GPIO0,      IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_24_MEDIA__DCIF_DE,       IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_25_MEDIA__DCIF_PIXEL_CLK,IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_26_MEDIA__DCIF_HSYNC,    IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_27_MEDIA__DCIF_VSYNC,    IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
 }
 
 /* FUNCTION ************************************************************************************************************
@@ -464,23 +464,23 @@ void BOARD_InitDcifDpiPins(void)
  * END ****************************************************************************************************************/
 void BOARD_InitCSIPins(void)
 {
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_14_MEDIA_CSI_DATA09, IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_15_MEDIA_CSI_DATA08, IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_16_MEDIA_CSI_DATA07, IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_17_MEDIA_CSI_DATA06, IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_18_MEDIA_CSI_DATA05, IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_19_MEDIA_CSI_DATA04, IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_20_MEDIA_CSI_DATA03, IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_21_MEDIA_CSI_DATA02, IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_14_MEDIA__CSI_DATA09, IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_15_MEDIA__CSI_DATA08, IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_16_MEDIA__CSI_DATA07, IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_17_MEDIA__CSI_DATA06, IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_18_MEDIA__CSI_DATA05, IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_19_MEDIA__CSI_DATA04, IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_20_MEDIA__CSI_DATA03, IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_21_MEDIA__CSI_DATA02, IOMUXC_PIO_IBENA_MASK);
 
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_16_MEDIA_CSI_MCLK,   IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_17_MEDIA_CSI_HSYNC,  IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_18_MEDIA_CSI_VSYNC,  IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_19_MEDIA_CSI_PIXCLK, IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_20_MEDIA_CSI_FIELD,  IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_16_MEDIA__CSI_MCLK,   IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_17_MEDIA__CSI_HSYNC,  IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_18_MEDIA__CSI_VSYNC,  IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_19_MEDIA__CSI_PIXCLK, IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_20_MEDIA__CSI_FIELD,  IOMUXC_PIO_IBENA_MASK);
 
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO2_12_HSP_LPI2C0_SDA,   IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO2_13_HSP_LPI2C0_SCL,   IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO2_12_HSP__LPI2C_0_SDA,   IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO2_13_HSP__LPI2C_0_SCL,   IOMUXC_PIO_IBENA_MASK);
 }
 
 /* FUNCTION ************************************************************************************************************
@@ -494,10 +494,10 @@ void BOARD_InitCSIPins(void)
  * END ****************************************************************************************************************/
 void BOARD_InitTouchPins(void)
 {
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO1_8_WAKE_LPI2C1_SDA,  IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO1_9_WAKE_LPI2C1_SCL,  IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_1_HSP_GPIO2_GPIO1,  IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_2_HSP_GPIO2_GPIO2,  IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO1_8_WAKE__LPI2C_1_SDA,  IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO1_9_WAKE__LPI2C_1_SCL,  IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_1_HSP__GPIO_2_GPIO1,  IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_2_HSP__GPIO_2_GPIO2,  IOMUXC_PIO_IBENA_MASK);
 }
 
 /* FUNCTION ************************************************************************************************************
@@ -512,15 +512,15 @@ void BOARD_InitTouchPins(void)
  * END ****************************************************************************************************************/
 void BOARD_InitUSDHC0Pins(void)
 {
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO7_6_COMM_uSDHC0_CMD,   IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO7_7_COMM_uSDHC0_CLK,   IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO7_8_COMM_uSDHC0_DAT0,  IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO7_9_COMM_uSDHC0_DAT1,  IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO7_10_COMM_uSDHC0_DAT2, IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO7_11_COMM_uSDHC0_DAT3, IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO7_6_COMM__USDHC_0_CMD,   IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO7_7_COMM__USDHC_0_CLK,   IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO7_8_COMM__USDHC_0_DAT0,  IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO7_9_COMM__USDHC_0_DAT1,  IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO7_10_COMM__USDHC_0_DAT2, IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO7_11_COMM__USDHC_0_DAT3, IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
 
     /* VSELECT driven as a plain GPIO output (HSP_GPIO4_11). */
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO6_11_HSP_GPIO4_GPIO11, 0U);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO6_11_HSP__GPIO_4_GPIO11, 0U);
 }
 
 /* FUNCTION ************************************************************************************************************
@@ -531,12 +531,12 @@ void BOARD_InitUSDHC0Pins(void)
  * END ****************************************************************************************************************/
 void BOARD_InitUSDHC1Pins(void)
 {
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO7_4_COMM_uSDHC1_CMD,  IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO7_5_COMM_uSDHC1_CLK,  IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO7_0_COMM_uSDHC1_DAT0, IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO7_1_COMM_uSDHC1_DAT1, IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO7_2_COMM_uSDHC1_DAT2, IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO7_3_COMM_uSDHC1_DAT3, IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO7_4_COMM__USDHC_1_CMD,  IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO7_5_COMM__USDHC_1_CLK,  IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO7_0_COMM__USDHC_1_DAT0, IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO7_1_COMM__USDHC_1_DAT1, IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO7_2_COMM__USDHC_1_DAT2, IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO7_3_COMM__USDHC_1_DAT3, IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
 }
 
 /* FUNCTION ************************************************************************************************************
@@ -553,25 +553,25 @@ void BOARD_InitUSDHC1Pins(void)
  * END ****************************************************************************************************************/
 void BOARD_InitENETPins(void)
 {
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_0_COMM_ENET_TX_CLK_IO, IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_1_COMM_ENET_TXD0,      IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_2_COMM_ENET_TXD1,      IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_3_COMM_ENET_TX_EN,     IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_4_COMM_ENET_RXD0,      IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_5_COMM_ENET_RXD1,      IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_6_COMM_ENET_MDIO,      IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_7_COMM_ENET_MDC,       IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_8_COMM_ENET_TXD2,      IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_9_COMM_ENET_TXD3,      IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_10_COMM_ENET_RX_CLK,   IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_11_COMM_ENET_RXD2,     IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_12_COMM_ENET_RXD3,     IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_13_COMM_ENET_RX_EN,    IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_0_COMM__ENET_TX_CLK_IO, IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_1_COMM__ENET_TXD0,      IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_2_COMM__ENET_TXD1,      IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_3_COMM__ENET_TX_EN,     IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_4_COMM__ENET_RXD0,      IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_5_COMM__ENET_RXD1,      IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_6_COMM__ENET_MDIO,      IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_7_COMM__ENET_MDC,       IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_8_COMM__ENET_TXD2,      IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_9_COMM__ENET_TXD3,      IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_10_COMM__ENET_RX_CLK,   IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_11_COMM__ENET_RXD2,     IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_12_COMM__ENET_RXD3,     IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_13_COMM__ENET_RX_EN,    IOMUXC_PIO_IBENA_MASK);
 
     /* PHY reset on HSP__GPIO_0 pin 2 (PIO2_2): output, input buffer not needed. */
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO2_2_HSP_GPIO0_GPIO2, 0U);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO2_2_HSP__GPIO_0_GPIO2, 0U);
     /* PHY interrupt on VBAT__GPIO_0 pin 2 (PIO0_2): input, input buffer enabled. */
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO0_2_VBAT_GPIO0_GPIO2, IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO0_2_VBAT__GPIO_GPIO2, IOMUXC_PIO_IBENA_MASK);
 }
 
 /* FUNCTION ************************************************************************************************************
@@ -586,25 +586,25 @@ void BOARD_InitENETPins(void)
  * END ****************************************************************************************************************/
 void BOARD_InitENETQOSPins(void)
 {
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_14_COMM_ENET_QOS_TX_CLK_IO, IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_15_COMM_ENET_QOS_TX_DATA0,  IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_16_COMM_ENET_QOS_TX_DATA1,  IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_17_COMM_ENET_QOS_TX_EN,     IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_18_COMM_ENET_QOS_RX_DATA0,  IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_19_COMM_ENET_QOS_RX_DATA1,  IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_20_COMM_ENET_QOS_MDIO,      IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_21_COMM_ENET_QOS_MDC,       IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_22_COMM_ENET_QOS_TX_DATA2,  IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_23_COMM_ENET_QOS_TX_DATA3,  IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_24_COMM_ENET_QOS_RX_CLK,    IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_25_COMM_ENET_QOS_RX_DATA2,  IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_26_COMM_ENET_QOS_RX_DATA3,  IOMUXC_PIO_IBENA_MASK);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_27_COMM_ENET_QOS_RXEN,     IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_14_COMM__ENET_QOS_TX_CLK_IO, IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_15_COMM__ENET_QOS_TX_DATA0,  IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_16_COMM__ENET_QOS_TX_DATA1,  IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_17_COMM__ENET_QOS_TX_EN,     IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_18_COMM__ENET_QOS_RX_DATA0,  IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_19_COMM__ENET_QOS_RX_DATA1,  IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_20_COMM__ENET_QOS_MDIO,      IOMUXC_PIO_IBENA_MASK | IOMUXC_PIO_PULLENA(2U));
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_21_COMM__ENET_QOS_MDC,       IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_22_COMM__ENET_QOS_TX_DATA2,  IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_23_COMM__ENET_QOS_TX_DATA3,  IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_24_COMM__ENET_QOS_RX_CLK,    IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_25_COMM__ENET_QOS_RX_DATA2,  IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_26_COMM__ENET_QOS_RX_DATA3,  IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO4_27_COMM__ENET_QOS_RX_EN,     IOMUXC_PIO_IBENA_MASK);
 
     /* PHY reset on HSP__GPIO_0 pin 1 (PIO2_1): output, input buffer not needed. */
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO2_1_HSP_GPIO0_GPIO1, 0U);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO2_1_HSP__GPIO_0_GPIO1, 0U);
     /* PHY interrupt on VBAT__GPIO_0 pin 1 (PIO0_1): input, input buffer enabled. */
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO0_1_VBAT_GPIO0_GPIO1, IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO0_1_VBAT__GPIO_GPIO1, IOMUXC_PIO_IBENA_MASK);
 }
 
 /***********************************************************************************************************************

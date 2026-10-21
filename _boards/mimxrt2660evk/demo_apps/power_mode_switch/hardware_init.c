@@ -213,7 +213,7 @@ void BOARD_InitHardware(void)
 
 void BOARD_EnableWakeGpio(void)
 {
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO1_0_WAKE_GPIO0_GPIO0, 0xA0U);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO1_0_WAKE__GPIO_GPIO0, 0xA0U);
 
     /* Configure both wakeup buttons as GPIO inputs (SW6 = WAKE pin 0).
       GPIO_PinInit also enables the WAKE GPIO port clock. */
@@ -238,12 +238,12 @@ void BOARD_DisableWakeGpio(void)
     GPIO_SetPinInterruptConfig(APP_WAKE_GPIO, APP_WAKE_GPIO_PIN, kGPIO_InterruptStatusFlagDisabled);
     GPIO_PortDenit(APP_WAKE_GPIO);
 
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO1_0_WAKE_GPIO0_GPIO0, 0x00);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO1_0_WAKE__GPIO_GPIO0, 0x00);
 }
 
 void BOARD_EnableAonGpio(void)
 {
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO0_4_VBAT_GPIO0_GPIO4, 0xA0U);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO0_4_VBAT__GPIO_GPIO4, 0xA0U);
 
     /* Configure both wakeup buttons as GPIO inputs (SW5 = VBAT pin 4).
      * GPIO_PinInit also enables the WAKE GPIO port clock. */
@@ -268,7 +268,7 @@ void BOARD_DisableAonGpio(void)
     GPIO_SetPinInterruptConfig(APP_AON_GPIO, APP_AON_GPIO_PIN, kGPIO_InterruptStatusFlagDisabled);
     GPIO_PortDenit(APP_AON_GPIO);
 
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO0_4_VBAT_GPIO0_GPIO4, 0x00);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO0_4_VBAT__GPIO_GPIO4, 0x00);
 }
 
 /*

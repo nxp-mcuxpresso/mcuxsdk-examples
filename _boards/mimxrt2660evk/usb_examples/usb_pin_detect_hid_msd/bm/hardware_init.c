@@ -37,7 +37,7 @@ void BOARD_InitHardware(void)
      * the input buffer is enabled here.
      * NOTE: PIO2_22 is shared between COMM_USB0_ID and AUDIO_SAI1_MCLK through a 3-pin 0402
      * jumper. The board must be strapped to USB0_ID for role detection to work. */
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO2_22_COMM_USB0_ID, IOMUXC_PIO_IBENA_MASK);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO2_22_COMM__USBHS_ID, IOMUXC_PIO_IBENA_MASK);
 }
 
 static void USB_ClockInit(void)

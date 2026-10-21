@@ -71,8 +71,8 @@ void HW_I2CReleaseBus(void)
     /* Config pin mux as gpio */
     CLOCK_EnableClock(kCLOCK_MAIN_iomuxc);
 
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO2_25_HSP_GPIO0_GPIO25, 0x00U);
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO2_24_HSP_GPIO0_GPIO24, 0x00U);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO2_25_HSP__GPIO_0_GPIO25, 0x00U);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO2_24_HSP__GPIO_0_GPIO24, 0x00U);
 
     /* Init I2C GPIO */
 

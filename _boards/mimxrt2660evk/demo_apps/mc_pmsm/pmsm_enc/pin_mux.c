@@ -68,10 +68,10 @@ Description   : Configures pin routing and optionally pin electrical features.
  * END ****************************************************************************************************************/
 void BOARD_InitDEBUG_UARTPins(void) {
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_30_HSP_LPUART0_TXD,         /* PIO3_30 is configured as HSP_LPUART0_TXD */
+      IOMUXC_PIO3_30_HSP__LPUART_0_TXD,         /* PIO3_30 is configured as HSP_LPUART0_TXD */
       0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_31_HSP_LPUART0_RXD,         /* PIO3_31 is configured as HSP_LPUART0_RXD */
+      IOMUXC_PIO3_31_HSP__LPUART_0_RXD,         /* PIO3_31 is configured as HSP_LPUART0_RXD */
       0x80U);                                 /* Input Buffer Enable: Enables */
 }
 
@@ -93,7 +93,7 @@ Description   : Configures pin routing and optionally pin electrical features.
  * END ****************************************************************************************************************/
 void BOARD_InitLEDsPins(void) {
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO2_26_HSP_GPIO0_GPIO26,        /* PIO2_26 is configured as HSP_GPIO0_GPIO26 */
+      IOMUXC_PIO2_26_HSP__GPIO_0_GPIO26,        /* PIO2_26 is configured as HSP_GPIO0_GPIO26 */
       0x80U);                                 /* Input Buffer Enable: Enables */
 }
 
@@ -116,11 +116,11 @@ Description   : Configures pin routing and optionally pin electrical features.
  * END ****************************************************************************************************************/
 void BOARD_InitBUTTONsPins(void) {
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO0_4_VBAT_GPIO0_GPIO4,         /* PIO0_4 is configured as VBAT_GPIO0_GPIO4 */
+      IOMUXC_PIO0_4_VBAT__GPIO_GPIO4,         /* PIO0_4 is configured as VBAT_GPIO0_GPIO4 */
       0xC0U);                                 /* Pullup/Pulldown Disable: Disable pulldown
                                                  Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO1_0_WAKE_GPIO0_GPIO0,         /* PIO1_0 is configured as WAKE_GPIO0_GPIO0 */
+      IOMUXC_PIO1_0_WAKE__GPIO_GPIO0,         /* PIO1_0 is configured as WAKE_GPIO0_GPIO0 */
       0x80U);                                 /* Input Buffer Enable: Enables */
 }
 
@@ -148,22 +148,22 @@ void BOARD_InitPWMPins(void) {
   CLOCK_EnableClock(kCLOCK_MAIN_iomuxc);          /* Enable MAIN IOMUXC clock gate */
   
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_0_HSP_eFlexPWM1_PWM_A0,     /* PIO3_0 is configured as HSP_eFlexPWM1_PWM_A0 */
+      IOMUXC_PIO3_0_HSP__EFLEXPWM_1_PWM_A0,     /* PIO3_0 is configured as HSP_eFlexPWM1_PWM_A0 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_1_HSP_eFlexPWM1_PWM_B0,     /* PIO3_1 is configured as HSP_eFlexPWM1_PWM_B0 */
+      IOMUXC_PIO3_1_HSP__EFLEXPWM_1_PWM_B0,     /* PIO3_1 is configured as HSP_eFlexPWM1_PWM_B0 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_2_HSP_eFlexPWM1_PWM_A1,     /* PIO3_2 is configured as HSP_eFlexPWM1_PWM_A1 */
+      IOMUXC_PIO3_2_HSP__EFLEXPWM_1_PWM_A1,     /* PIO3_2 is configured as HSP_eFlexPWM1_PWM_A1 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_3_HSP_eFlexPWM1_PWM_B1,     /* PIO3_3 is configured as HSP_eFlexPWM1_PWM_B1 */
+      IOMUXC_PIO3_3_HSP__EFLEXPWM_1_PWM_B1,     /* PIO3_3 is configured as HSP_eFlexPWM1_PWM_B1 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_4_HSP_eFlexPWM1_PWM_A2,     /* PIO3_4 is configured as HSP_eFlexPWM1_PWM_A2 */
+      IOMUXC_PIO3_4_HSP__EFLEXPWM_1_PWM_A2,     /* PIO3_4 is configured as HSP_eFlexPWM1_PWM_A2 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_5_HSP_eFlexPWM1_PWM_B2,     /* PIO3_5 is configured as HSP_eFlexPWM1_PWM_B2 */
+      IOMUXC_PIO3_5_HSP__EFLEXPWM_1_PWM_B2,     /* PIO3_5 is configured as HSP_eFlexPWM1_PWM_B2 */
       0x00U);                                 /* pad configuration */
 
   
@@ -203,7 +203,7 @@ void BOARD_InitACMPPins(void) {
   CLOCK_EnableClock(kCLOCK_MAIN_iomuxc);          /* Enable MAIN IOMUXC clock gate */
   
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_18_HSP_GPIO1_GPIO18,          /* PIO3_18 is configured as HSP_GPIO1_GPIO18 */
+      IOMUXC_PIO3_18_HSP__GPIO_1_GPIO18,          /* PIO3_18 is configured as HSP_GPIO1_GPIO18 */
       0x00U);                                 /* pad configuration */
   
   
@@ -237,16 +237,16 @@ void BOARD_InitADCPin(void) {
   CLOCK_EnableClock(kCLOCK_MAIN_iomuxc);          /* Enable MAIN IOMUXC clock gate */
   
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_6_HSP_GPIO1_GPIO6,          /* PIO3_6 is configured as HSP_GPIO1_GPIO6 */
+      IOMUXC_PIO3_6_HSP__GPIO_1_GPIO6,          /* PIO3_6 is configured as HSP_GPIO1_GPIO6 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_21_HSP_GPIO1_GPIO21,        /* PIO3_21 is configured as HSP_GPIO1_GPIO21 */
+      IOMUXC_PIO3_21_HSP__GPIO_1_GPIO21,        /* PIO3_21 is configured as HSP_GPIO1_GPIO21 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_22_HSP_GPIO1_GPIO22,        /* PIO3_22 is configured as HSP_GPIO1_GPIO22 */
+      IOMUXC_PIO3_22_HSP__GPIO_1_GPIO22,        /* PIO3_22 is configured as HSP_GPIO1_GPIO22 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_19_HSP_GPIO1_GPIO19,        /* PIO3_19 is configured as HSP_GPIO1_GPIO19 */
+      IOMUXC_PIO3_19_HSP__GPIO_1_GPIO19,        /* PIO3_19 is configured as HSP_GPIO1_GPIO19 */
       0x00U);                                 /* pad configuration */
 }
 

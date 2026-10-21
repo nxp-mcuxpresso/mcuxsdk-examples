@@ -36,7 +36,7 @@ void BOARD_InitHardware(void)
 
     /* PIO3_1 is configured as HSP_GPIO1_GPIO1 */
     /* Input Buffer Enable: Enables */
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_1_HSP_GPIO1_GPIO1, 0x80U);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO3_1_HSP__GPIO_1_GPIO1, 0x80U);
 
     CLOCK_SetRootClockDiv(kCLOCK_Root_MAIN_flexio1_fclk, 10U);
 
