@@ -23,7 +23,7 @@ mcux_add_source(
     middleware/edgefast_open/examples/_boards/${board}/unicast_media_receiver/${core_id}/pin_mux.c
     middleware/edgefast_open/examples/_boards/${board}/unicast_media_receiver/${core_id}/pin_mux.h
     middleware/edgefast_open/source/bluetooth/hci/configs/mbedtls/mbedtls_config_client.h
-    middleware/edgefast_open/examples/_boards/${board}/configs/mbedtls/mbedtls_user_config.h
+    middleware/edgefast_open/examples/_boards/${board}/configs/mbedtls/tf_psa_crypto_user_config.h
     middleware/wireless/coex/src/common/coex_nb_uart_fw_download.h
     middleware/wireless/coex/src/common/coex_nb_uart_fw_download.c
 )
@@ -37,7 +37,7 @@ mcux_add_source(
 
 # wifi
 mcux_add_macro(
-    CC "-DFSL_FEATURE_PHYKSZ8081_USE_RMII50M_MODE       -DMBEDTLS_USER_CONFIG_FILE=\\\"mbedtls_user_config.h\\\""
+    CC "-DFSL_FEATURE_PHYKSZ8081_USE_RMII50M_MODE       -DTF_PSA_CRYPTO_USER_CONFIG_FILE=\\\"tf_psa_crypto_user_config.h\\\""
 )
 
 mcux_add_include(
