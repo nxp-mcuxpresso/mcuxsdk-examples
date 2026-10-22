@@ -3,6 +3,7 @@
 This is a test suite which imports and validates EL2GO blobs and their usage with PSA.
 
 Workspace structure:
+
 - *tfm_s_crypto_client*: Project creating the static library required by the secure processing environment (S)
 - *el2go_blob_test_s*: Project running in the secure processing environment (S)
 - *el2go_blob_test_ns*: Project running in the non-secure processing environment (NS)
@@ -27,8 +28,8 @@ Additional information about EdgeLock 2GO Provisioning for MCUs can be found in 
 
 ## Hardware requirements
 
-- FRDM-RW612, RD-RW612-BGA, MCX-N5XX-EVK, MCX-N9XX-EVK or FRDM-MCXN947 or FRDM-MCXN236 board
-- USB-C (FRDM-RW612, FRDM-MCXN947, FRDM-MCXN236) or Micro-USB (RD-RW612-BGA, MCX-N5XX-EVK or MCX-N9XX-EVK) cable
+- FRDM-RW612, RD-RW612-BGA, MCX-N5XX-EVK, MCX-N9XX-EVK or FRDM-MCXN947, FRDM-MCXN947T or FRDM-MCXN236 board
+- USB-C (FRDM-RW612, FRDM-MCXN947, FRDM-MCXN947T FRDM-MCXN236) or Micro-USB (RD-RW612-BGA, MCX-N5XX-EVK or MCX-N9XX-EVK) cable
 - Personal Computer
 
 ## Board settings
@@ -38,105 +39,104 @@ Additional information about EdgeLock 2GO Provisioning for MCUs can be found in 
 
 ## Preparing the application
 
-1.  Create device specific blobs:
+1. Create device specific blobs:
 
-    - Inline mode:
-        1. Obtain a RTP JSON file from EdgeLock 2GO containing the desired blobs for your board
-        2. **[MCXN]** Connect your board and rewrap all the blobs in the RTP JSON file:
-            ```sh
-            el2go_blob_rewrap.py [RAW_RTP_JSON_PATH] [PROVISIONING_FIRMWARE_PATH] [COM_PORT] [RTP_JSON_PATH] [DEVICE_NAME]
-            ```
-        2. Run the file trough the preprocessor:
-            ```sh
-            el2go_blob_test_pre.py [RTP_JSON_PATH]
-            ```
-    - **[MCXN]** Memory mode:
-        1. Create a device group in EdgeLock 2GO containing the desired blobs for your board
-        2. Provision the blobs to your board via the `el2go-host` app from SPSDK (set the `secure_objects_address` property of the config file to `0x001C0000` or '' for FRDM-MCXN236 use `0x000C4000`):
-            ```sh
-            el2go-host provision-device -p [COM_PORT] --config [CONFIG_PATH] --workspace [WORKSPACE_PATH]
-            ```
-        3. Run the RTP JSON file downloaded by `el2go-host` trough the preprocessor, specifying the memory location method and address:
-            ```sh
-            el2go_blob_test_pre.py [WORKSPACE_PATH]/provisionings.json --storage_mode memory --blob_address 0x001C0000
-            ```
-            For FRDM-MCXN236:
-            ```sh
-            el2go_blob_test_pre.py [WORKSPACE_PATH]/provisionings.json --storage_mode memory --blob_address 0x000C4000
-            ```
-        *NOTE: This method only works for a maximum of 16 blobs, not exceeding 16KB in total.*
+   - Inline mode:
 
-    *ATTENTION: Make sure the lifecycle and OEM Auth Key Hash of your blobs match the one provisioned to the board. Attempting to rewrap/provision blobs with an OEM CLOSED lifecycle to an OEM OPEN board will change the lifecycle!*
+     1. Obtain a RTP JSON file from EdgeLock 2GO containing the desired blobs for your board
+     2. **[MCXN]** Connect your board and rewrap all the blobs in the RTP JSON file:
+        ```sh
+        el2go_blob_rewrap.py [RAW_RTP_JSON_PATH] [PROVISIONING_FIRMWARE_PATH] [COM_PORT] [RTP_JSON_PATH] [DEVICE_NAME]
+        ```
+     3. Run the file trough the preprocessor:
+        ```sh
+        el2go_blob_test_pre.py [RTP_JSON_PATH]
+        ```
+   - **[MCXN]** Memory mode:
 
-2.  **[OPTIONAL]** Enable all possible variations:
+     1. Create a device group in EdgeLock 2GO containing the desired blobs for your board
+     2. Provision the blobs to your board via the `el2go-host` app from SPSDK (set the `secure_objects_address` property of the config file to `0x001C0000` or '' for FRDM-MCXN236 use `0x000C4000`):
 
-    By default, the test suite only runs variations that are expected to pass for a given board. If you want to run all possible tests instead, you can specify that:
+        ```sh
+        el2go-host provision-device -p [COM_PORT] --config [CONFIG_PATH] --workspace [WORKSPACE_PATH]
+        ```
+     3. Run the RTP JSON file downloaded by `el2go-host` trough the preprocessor, specifying the memory location method and address:
 
-    - **[GITHUB]** By disabling the Kconfig symbol `RUN_VERIFIED_ONLY`
-    - **[ZIP]** By defining `RUN_VERIFIED_ONLY` as `0` in `mcux_config.h`
+        ```sh
+        el2go_blob_test_pre.py [WORKSPACE_PATH]/provisionings.json --storage_mode memory --blob_address 0x001C0000
+        ```
 
-    *Note: If you input an entirely unsupported blob, the testcase will still run and fail, even if `RUN_VERIFIED_ONLY` is enabled.*
+        For FRDM-MCXN236:
 
-3.  Enable secure boot:
+        ```sh
+        el2go_blob_test_pre.py [WORKSPACE_PATH]/provisionings.json --storage_mode memory --blob_address 0x000C4000
+        ```
 
-    To correctly run the application on RW61X, the secure boot mode on the device needs to be enabled. **For MCXN, this is optional**.
+     *NOTE: This method only works for a maximum of 16 blobs, not exceeding 16KB on FRDM-MCXN236 and FRDM-MCXN947 or 28kB FRDM-MCXN947T in total.*
 
-    The bootheader needs to be removed from the S image, it has to be merged with the NS image and the resulting image must be signed with the OEM key. Additionaly, if the application is supposed to run in the OEM CLOSED life cycle, the image needs to be encrypted with the OEM FW encryption key and loaded as an SB3.1 container.
+   *ATTENTION: Make sure the lifecycle and OEM Auth Key Hash of your blobs match the one provisioned to the board. Attempting to rewrap/provision blobs with an OEM CLOSED lifecycle to an OEM OPEN board will change the lifecycle!*
+2. **[OPTIONAL]** Enable all possible variations:
 
-    Details on how to execute these steps can be found in the following documents:
-    - **[RW61X]** Application note [AN13813 "Secure boot on RW61x"](https://www.nxp.com/products/wireless-connectivity/wi-fi-plus-bluetooth-plus-802-15-4/wireless-mcu-with-integrated-tri-radio-1x1-wi-fi-6-plus-bluetooth-low-energy-5-3-802-15-4:RW612) ("Documentation->Secure Files" section).
-    - **[MCXN]** Application note [AN14148 "Enabling Secure boot and Trust Provisioning on MCX N series"](https://www.nxp.com/products/MCX-N94-N54-N53-N52-N24) ("Documentation->Secure Files" section).
+   By default, the test suite only runs variations that are expected to pass for a given board. If you want to run all possible tests instead, you can specify that:
 
-4.  **[OPTIONAL]** Enable support for large blobs:
+   - **[GITHUB]** By disabling the Kconfig symbol `RUN_VERIFIED_ONLY`
+   - **[ZIP]** By defining `RUN_VERIFIED_ONLY` as `0` in `mcux_config.h`
 
-    In order to maximize the TF-M ITS performance, the maximum supported blob size is set to 2908 bytes. In case you want to support larger blobs (8K is the maximum size supported by PSA), you need to adjust four TF-M parameters.
+   *Note: If you input an entirely unsupported blob, the testcase will still run and fail, even if `RUN_VERIFIED_ONLY` is enabled.*
+3. Enable secure boot:
 
-    [middleware/tfm/tf-m/platform/ext/target/nxp/[BOARD]/config_tfm_target.h](../../../../middleware/tfm/tf-m/platform/ext/target/nxp/frdmrw612/config_tfm_target.h)
+   To correctly run the application on RW61X, the secure boot mode on the device needs to be enabled. **For MCXN, this is optional**.
 
-    ```c
-    #define ITS_MAX_ASSET_SIZE 3 * 0xC00
-    #define CRYPTO_ENGINE_BUF_SIZE 0x4500
-    ```
+   The bootheader needs to be removed from the S image, it has to be merged with the NS image and the resulting image must be signed with the OEM key. Additionaly, if the application is supposed to run in the OEM CLOSED life cycle, the image needs to be encrypted with the OEM FW encryption key and loaded as an SB3.1 container.
 
-    [middleware/tfm/tf-m/platform/ext/target/nxp/[BOARD]/partition/flash_layout.h](../../../../middleware/tfm/tf-m/platform/ext/target/nxp/frdmrw612/partition/flash_layout.h)
+   Details on how to execute these steps can be found in the following documents:
 
-    ```c
-    #define TFM_HAL_ITS_SECTORS_PER_BLOCK (3)
-    ```
+   - **[RW61X]** Application note [AN13813 &#34;Secure boot on RW61x&#34;](https://www.nxp.com/products/wireless-connectivity/wi-fi-plus-bluetooth-plus-802-15-4/wireless-mcu-with-integrated-tri-radio-1x1-wi-fi-6-plus-bluetooth-low-energy-5-3-802-15-4:RW612) ("Documentation->Secure Files" section).
+   - **[MCXN]** Application note [AN14148 &#34;Enabling Secure boot and Trust Provisioning on MCX N series&#34;](https://www.nxp.com/products/MCX-N94-N54-N53-N52-N24) ("Documentation->Secure Files" section).
+4. **[OPTIONAL]** Enable support for large blobs:
 
-    [middleware/tfm/tf-m/platform/ext/target/nxp/[BOARD]/partition/region_defs.h](../../../../middleware/tfm/tf-m/platform/ext/target/nxp/frdmrw612/partition/region_defs.h)
+   In order to maximize the TF-M ITS performance, the maximum supported blob size is set to 2908 bytes. In case you want to support larger blobs (8K is the maximum size supported by PSA), you need to adjust four TF-M parameters.
 
-    ```c
-    #define NS_HEAP_SIZE (0x6000)
-    ```
+   [middleware/tfm/tf-m/platform/ext/target/nxp/[BOARD]/config_tfm_target.h](../../../../middleware/tfm/tf-m/platform/ext/target/nxp/frdmrw612/config_tfm_target.h)
 
-    After that, you can enable the testing of large blobs:
+   ```c
+   #define ITS_MAX_ASSET_SIZE 3 * 0xC00
+   #define CRYPTO_ENGINE_BUF_SIZE 0x4500
+   ```
 
-    - **[GITHUB]** By enabling the Kconfig symbol `LARGE_BLOBS_ENABLED`
-    - **[ZIP]** By defining `LARGE_BLOBS_ENABLED` as `1` in `mcux_config.h`
+   [middleware/tfm/tf-m/platform/ext/target/nxp/[BOARD]/partition/flash_layout.h](../../../../middleware/tfm/tf-m/platform/ext/target/nxp/frdmrw612/partition/flash_layout.h)
 
-5.  Build the application:
+   ```c
+   #define TFM_HAL_ITS_SECTORS_PER_BLOCK (3)
+   ```
 
-    - **[GITHUB]** Compile the *el2go_blob_test_ns* project with your desired toolchain using `--sysbuild`.
-    - **[ZIP]** First compile the *el2go_blob_test_s* project and then the *el2go_blob_test_ns* project.
+   [middleware/tfm/tf-m/platform/ext/target/nxp/[BOARD]/partition/region_defs.h](../../../../middleware/tfm/tf-m/platform/ext/target/nxp/frdmrw612/partition/region_defs.h)
 
-6.  Connect the USB-C (FRDM-RW612, FRDM-MCXN947, FRDM-MCXN236) or Micro-USB (RD-RW612-BGA, MCX-N5XX-EVK or MCX-N9XX-EVK) cable to the PC host and the MCU-Link USB port (J10 [FRDM-RW612], J7 [RD-RW612-BGA], J5 [MCX-N5XX-EVK or MCX-N9XX-EVK] or J17 [FRDM-MCXN947]) on the board.
+   ```c
+   #define NS_HEAP_SIZE (0x6000)
+   ```
 
-7.  Open a serial terminal with the following settings:
+   After that, you can enable the testing of large blobs:
 
-    - 115200 baud rate
-    - 8 data bits
-    - No parity
-    - One stop bit
-    - No flow control
+   - **[GITHUB]** By enabling the Kconfig symbol `LARGE_BLOBS_ENABLED`
+   - **[ZIP]** By defining `LARGE_BLOBS_ENABLED` as `1` in `mcux_config.h`
+5. Build the application:
 
-8.  Download the application to the target board:
+   - **[GITHUB]** Compile the *el2go_blob_test_ns* project with your desired toolchain using `--sysbuild`.
+   - **[ZIP]** First compile the *el2go_blob_test_s* project and then the *el2go_blob_test_ns* project.
+6. Connect the USB-C (FRDM-RW612, FRDM-MCXN947, FRDM-MCXN947T, FRDM-MCXN236) or Micro-USB (RD-RW612-BGA, MCX-N5XX-EVK or MCX-N9XX-EVK) cable to the PC host and the MCU-Link USB port (J10 [FRDM-RW612], J7 [RD-RW612-BGA], J5 [MCX-N5XX-EVK or MCX-N9XX-EVK], J17 [FRDM-MCXN947T] or J17 [FRDM-MCXN947]) on the board.
+7. Open a serial terminal with the following settings:
 
-    - **[GITHUB]** `west flash` will download both the S and the NS image.
-    - **[ZIP]** Downloading the S image will also download the NS image.
+   - 115200 baud rate
+   - 8 data bits
+   - No parity
+   - One stop bit
+   - No flow control
+8. Download the application to the target board:
 
-9.  Press the reset button on the board or launch the debugger in your IDE to run the application.
-
+   - **[GITHUB]** `west flash` will download both the S and the NS image.
+   - **[ZIP]** Downloading the S image will also download the NS image.
+9. Press the reset button on the board or launch the debugger in your IDE to run the application.
 10. **[OPTIONAL]** Convert results to JUnit:
 
     If you capure the console output of the application, you can feed it into the postprocessor to recieve the results in the JUnit format:
@@ -144,7 +144,6 @@ Additional information about EdgeLock 2GO Provisioning for MCUs can be found in 
     ```sh
     el2go_blob_test_post.py [CONSOLE_OUTPUT_PATH] [JUNIT_OUT_PATH]
     ```
-
 
 ## Running the application
 
@@ -209,9 +208,11 @@ Test suite GENERIC (EL2GO_BLOB_TEST_GENERIC_XXXX) - FAILED (926 ms)
 ```
 
 ## Supported Boards
+
 - FRDM-MCXN236
 - FRDM-RW612
 - MCX-N5XX-EVK
 - RD-RW612-BGA
 - FRDM-MCXN947
+- FRDM-MCXN947T
 - MCX-N9XX-EVK
