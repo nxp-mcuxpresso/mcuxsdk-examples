@@ -1,5 +1,5 @@
 /*
- * Copyright 2021 NXP
+ * Copyright 2021, 2026 NXP
  * All rights reserved.
  *
  * SPDX-License-Identifier: BSD-3-Clause
@@ -80,8 +80,13 @@ int main(void)
     edma_config_t sEdmaConfig;
     edma_channel_transfer_config_t sTransferConfig;
 
+#if defined(FSL_FEATURE_SOC_DMAMUX_COUNT) && FSL_FEATURE_SOC_DMAMUX_COUNT
     /* Configure DMAMUX */
     DMAMUX_ConnectChannelToTriggerSource(EXAMPLE_QTMR_DMA_MUX, DEMO_DMAMUX_CHANNEL, QTMR_EDMA_REQUEST_CMPLD_SOURCE);
+#else
+    /* Configure the channel mux integrated in eDMA */
+    EDMA_SetChannelMux(DEMO_EDMA_BASEADDR, DEMO_EDMA_CHANNEL, QTMR_EDMA_REQUEST_CMPLD_SOURCE);
+#endif
     EDMA_GetChannelDefaultTransferConfig(&sTransferConfig,
                                          TMR_GetCaptureRegAddr(BOARD_QTMR_BASEADDR, BOARD_QTMR_CHANNEL),
                                          (uint32_t)(uint8_t *)&g_u16CaptureValue, 2, 2,
