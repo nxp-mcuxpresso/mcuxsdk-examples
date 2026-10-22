@@ -64,6 +64,12 @@ struct servo_t servo[MAX_SERVO] = {
 };
 
 struct axis_t axis[MAX_AXIS];
+/*
+* The scale value indicates how many encoder counts increase for each degree of rotation.
+* For example, if a encoder has a 16-bit resolution, meaning they provide 65,536 counts per revolution.
+* Therefore, the scale value can be calculated as 65,536 counts divided by 360 degrees, which is approximately
+* 182 counts per degree.
+*/
 
 static char *tp[MAX_AXIS] = {
 // sv680, Scale = sv680_resolution / 360

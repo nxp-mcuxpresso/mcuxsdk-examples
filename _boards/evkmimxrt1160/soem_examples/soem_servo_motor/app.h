@@ -27,6 +27,7 @@
 #include "ethercatconfig.h"
 #include "ethercatprint.h"
 /*${header:end}*/
+#define ENET_PORTS {ENET, ENET_1G}
 
 #define ENET_INDEX 0
 #define ENET_1G_INDEX 1

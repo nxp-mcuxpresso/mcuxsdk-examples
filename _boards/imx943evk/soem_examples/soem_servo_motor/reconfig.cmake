@@ -7,7 +7,8 @@ mcux_add_macro(
 )
 
 mcux_add_macro(
-    CC "-DEC_MAXSLAVE=8"
+    CC "-DEC_MAXSLAVE=8\
+        -DEC_MAXBUF=8"
 )
 
 

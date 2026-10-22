@@ -28,11 +28,13 @@
 #include "ethercatprint.h"
 /*${header:end}*/
 
+#define ENET_PORTS {ENET, ENET_1G}
+
 #define ENET_INDEX 0
 #define ENET_1G_INDEX 1
 
-#define ENET_PORT  ENET_INDEX
-#define ENET_1G_PORT  ENET_1G_INDEX
+#define ENET_PORT ENET_INDEX 
+#define ENET_1G_PORT  ENET_1G_INDEX 
 
 #define ENET_NAME    "ENET"
 #define ENET_1G_NAME "ENET_1G"

@@ -12,7 +12,7 @@
 /*${header:end}*/
 
 /*${variable:start}*/
-typedef uint8_t rx_buffer_t[NETC_EP_RXBUFF_SIZE_ALIGN];
+
 #define NETC_PORT_NUM (NETC_EP_MAX_NUM + NETC_SWT_MAX_PORT_NUM)
 
 static netc_mdio_handle_t s_emdio_handle;
@@ -31,85 +31,11 @@ static phy_handle_t s_phy_handle[NETC_PORT_NUM];
 #if defined(NETC_EP_MAX_NUM) && NETC_EP_MAX_NUM
 static netc_hw_si_idx_t g_siIndex[NETC_EP_MAX_NUM] = NETC_EP_SI;
 #endif
-
-#define SOEM_PRI_PORT          0U
-#define SOEM_RED_PORT          1U
-#define NETC_FRAME_FID         1U
-
-/* ENTC Switch is enabled */
-#ifdef NETC_SWT_ENABLED
-#define NETC_SWT_MGMT_BD_NUM      8U
-static swt_config_t g_swt_config;
-static swt_transfer_config_t swtTxRxConfig;
-AT_NONCACHEABLE_SECTION_ALIGN(static netc_tx_bd_t g_mgmtTxBuffDescrip[NETC_SWT_MGMT_BD_NUM], NETC_EP_BD_ALIGN);
-AT_NONCACHEABLE_SECTION_ALIGN(static netc_cmd_bd_t g_cmdBuffDescrip[NETC_SWT_MGMT_BD_NUM], NETC_EP_BD_ALIGN);
-static netc_tx_frame_info_t g_mgmtTxDirty[NETC_SWT_MGMT_BD_NUM];
-static ep_handle_t g_ep3_handle;
-static swt_handle_t g_swt_handle;
-static swt_config_t g_swt_config;
-static swt_transfer_config_t swtTxRxConfig;
-#endif
-
-#ifdef NETC_EP0_ENABLED
-static ep_handle_t g_ep0_handle;
-#endif
-
-#ifdef NETC_EP1_ENABLED
-static ep_handle_t g_ep2_handle;
-#endif
-
-#ifdef SOEM_PRIMARY_PORT
-#if (SOEM_PRIMARY_PORT == NETC_EP0_PORT)
-struct netc_ep_if_port if_pri_port = {
-    .g_ep_handle    = &g_ep0_handle,
-    .s_emdio_handle = &s_emdio_handle,
-    .phy_handle     = &s_phy_handle[SOEM_PRIMARY_PORT],
-};
-#elif (SOEM_PRIMARY_PORT == NETC_EP1_PORT)
-struct netc_ep_if_port if_pri_port = {
-    .g_ep_handle    = &g_ep1_handle,
-    .s_emdio_handle = &s_emdio_handle,
-    .phy_handle     = &s_phy_handle[SOEM_PRIMARY_PORT],
-};
-#else
-struct netc_swt_if_port if_pri_port = {
-    .g_ep_handle    = &g_ep3_handle,
-    .s_emdio_handle = &s_emdio_handle,
-    .phy_handle     = &s_phy_handle[SOEM_PRIMARY_PORT],
-    .g_swt_handle = &g_swt_handle,
-};
-#endif
-#endif
-
-#ifdef SOEM_SECONDARY_PORT
-#if (SOEM_SECONDARY_PORT == NETC_EP0_PORT)
-struct netc_ep_if_port if_red_port = {
-    .g_ep_handle    = &g_ep0_handle,
-    .s_emdio_handle = &s_emdio_handle,
-    .phy_handle     = &s_phy_handle[SOEM_SECONDARY_PORT],
-};
-#elif (SOEM_SECONDARY_PORT == NETC_EP1_PORT)
-struct netc_ep_if_port if_red_port = {
-    .g_ep_handle    = &g_ep1_handle,
-    .s_emdio_handle = &s_emdio_handle,
-    .phy_handle     = &s_phy_handle[SOEM_SECONDARY_PORT],
-};
-#else
-struct netc_swt_if_port if_red_port = {
-    .g_ep_handle    = &g_ep3_handle,
-    .s_emdio_handle = &s_emdio_handle,
-    .phy_handle     = &s_phy_handle[SOEM_SECONDARY_PORT],
-    .g_swt_handle = &g_swt_handle,
-};
-#endif
-#endif
-
-
 /* Buffer descriptor resource. */
 AT_NONCACHEABLE_SECTION_ALIGN(static netc_rx_bd_t g_rxBuffDescrip[SOEM_PORT_NUM][NETC_RXBD_NUM],
                               NETC_EP_BD_ALIGN);
 
-AT_NONCACHEABLE_SECTION_ALIGN(static rx_buffer_t g_rxDataBuff[SOEM_PORT_NUM][NETC_RXBD_NUM],
+AT_NONCACHEABLE_SECTION_ALIGN(static uint8_t g_rxDataBuff[SOEM_PORT_NUM][NETC_RXBD_NUM][NETC_EP_RXBUFF_SIZE_ALIGN],
                               NETC_EP_BUFF_SIZE_ALIGN);
 
 AT_NONCACHEABLE_SECTION_ALIGN(static netc_tx_bd_t g_txBuffDescrip[SOEM_PORT_NUM][NETC_RXBD_NUM],
@@ -118,285 +44,93 @@ AT_NONCACHEABLE_SECTION_ALIGN(static uint8_t g_txFrame[SOEM_PORT_NUM][NETC_EP_TX
                               NETC_EP_BUFF_SIZE_ALIGN);
 static netc_tx_frame_info_t g_txDirty[SOEM_PORT_NUM][NETC_RXBD_NUM];
 
-static uint64_t rxBuffAddrArray[SOEM_PORT_NUM][NETC_RXBD_NUM];
+/* ENTC Switch is enabled */
+#ifdef NETC_SWT_ENABLED
+#define NETC_SWT_CMD_BD_NUM      8U
+
+AT_NONCACHEABLE_SECTION_ALIGN(static netc_cmd_bd_t g_cmdBuffDescrip[NETC_SWT_CMD_BD_NUM], NETC_EP_BD_ALIGN);
+struct netc_swt_if_handle_t swt_if_handle = {
+    .si = NETC_SWT_SI,
+    .cmdBdNum = NETC_SWT_CMD_BD_NUM,
+    .g_cmdBuffDescrip = &g_cmdBuffDescrip[0],
+};
+#endif
+
+#ifdef SOEM_PRIMARY_PORT
+#if (SOEM_PRIMARY_PORT == NETC_EP0_PORT || SOEM_PRIMARY_PORT == NETC_EP1_PORT)
+struct netc_ep_if_port if_pri_port = {
+    .rxBdNum = NETC_RXBD_NUM,
+    .rxBuffSize = NETC_EP_RXBUFF_SIZE_ALIGN,
+    .g_rxBuffDescrip = &g_rxBuffDescrip[0][0],
+    .g_rxFrame = &g_rxDataBuff[0][0][0],
+    .txBdNum = NETC_TXBD_NUM,
+    .g_txBuffDescrip = &g_txBuffDescrip[0][0],
+    .g_txFrame = &g_txFrame[0][0],
+    .g_txDirty = &g_txDirty[0][0],
+    .phy_handle = &s_phy_handle[SOEM_PRIMARY_PORT],
+
+};
+#else
+struct netc_swt_if_port if_red_port = {
+    .hw_port = (netc_hw_port_idx_t)(SOEM_PRIMARY_PORT - NETC_SWT_PORT0),
+    .rxBdNum = NETC_RXBD_NUM,
+    .rxBuffSize = NETC_EP_RXBUFF_SIZE_ALIGN,
+    .g_rxBuffDescrip = &g_rxBuffDescrip[0][0],
+    .g_rxFrame = &g_rxDataBuff[0][0][0],
+    .txBdNum = NETC_TXBD_NUM,
+    .g_txBuffDescrip = &g_txBuffDescrip[0][0],
+    .g_txFrame = &g_txFrame[0][0],
+    .g_txDirty = &g_txDirty[0][0],
+    .phy_handle = &s_phy_handle[SOEM_PRIMARY_PORT],
+};
+
+#endif
+#endif
+
+#ifdef SOEM_SECONDARY_PORT
+#if (SOEM_SECONDARY_PORT == NETC_EP0_PORT || SOEM_SECONDARY_PORT == NETC_EP1_PORT)
+struct netc_ep_if_port if_red_port = {
+    .rxBdNum = NETC_RXBD_NUM,
+    .rxBuffSize = NETC_EP_RXBUFF_SIZE_ALIGN,
+    .g_rxBuffDescrip = &g_rxBuffDescrip[1][0],
+    .g_rxFrame = &g_rxDataBuff[1][0][0],
+    .txBdNum = NETC_TXBD_NUM,
+    .g_txBuffDescrip = &g_txBuffDescrip[1][0],
+    .g_txFrame = &g_txFrame[1][0],
+    .g_txDirty = &g_txDirty[1][0],
+    .phy_handle = &s_phy_handle[SOEM_SECONDARY_PORT], 
+};
+#else
+struct netc_swt_if_port if_red_port = {
+    .hw_port = (netc_hw_port_idx_t)(SOEM_SECONDARY_PORT - NETC_SWT_PORT0),
+    .rxBdNum = NETC_RXBD_NUM,
+    .rxBuffSize = NETC_EP_RXBUFF_SIZE_ALIGN,
+    .g_rxBuffDescrip = &g_rxBuffDescrip[1][0],
+    .g_rxFrame = &g_rxDataBuff[1][0][0],
+    .txBdNum = NETC_TXBD_NUM,
+    .g_txBuffDescrip = &g_txBuffDescrip[1][0],
+    .g_txFrame = &g_txFrame[1][0],
+    .g_txDirty = &g_txDirty[1][0],
+    .phy_handle = &s_phy_handle[SOEM_SECONDARY_PORT],
+};
+#endif
+#endif
 
 volatile uint64_t system_time_nsec = 0;
 uint32_t system_time_cycle_nsec = 0;
 uint32_t system_time_granularity_nsec = 0;
-void NETC_PHY_GetLinkMode(uint32_t port, netc_hw_mii_mode_t *mode);
-#if defined(NETC_SWT_PORT0_ENABLED) || defined(NETC_SWT_PORT1_ENABLED)
-static status_t NETC_EP_Init(int isRedPort, int port, uint8_t *macAddr)
-{
-    int buffIndex = isRedPort ? 1 : 0;
-    assert(buffIndex < SOEM_PORT_NUM);
-    status_t result                  = kStatus_Success;
-    netc_rx_bdr_config_t rxBdrConfig = {0};
-    netc_tx_bdr_config_t txBdrConfig = {0};
-    netc_bdr_config_t bdrConfig      = {.rxBdrConfig = &rxBdrConfig, .txBdrConfig = &txBdrConfig};
-    netc_hw_mii_mode_t phyMode;
-    netc_hw_mii_speed_t phySpeed = kNETC_MiiSpeed100M;
-    netc_hw_mii_duplex_t phyDuplex = kNETC_MiiFullDuplex;
-    ep_config_t ep_config;
-    static ep_handle_t *g_ep_handle;
 
-    /* BD ring configuration. */
-    bdrConfig.rxBdrConfig[0].bdArray       = &g_rxBuffDescrip[buffIndex][0];
-    bdrConfig.rxBdrConfig[0].len           = NETC_RXBD_NUM;
-    bdrConfig.rxBdrConfig[0].buffAddrArray = &rxBuffAddrArray[buffIndex][0];
-    bdrConfig.rxBdrConfig[0].buffSize      = NETC_EP_RXBUFF_SIZE_ALIGN;
-    bdrConfig.rxBdrConfig[0].extendDescEn  = false;
-    bdrConfig.rxBdrConfig[0].enThresIntr   = false;
-    bdrConfig.rxBdrConfig[0].enCoalIntr    = false;
-
-    bdrConfig.txBdrConfig[0].bdArray      = &g_txBuffDescrip[buffIndex][0];
-    bdrConfig.txBdrConfig[0].len          = NETC_TXBD_NUM;
-    bdrConfig.txBdrConfig[0].dirtyArray   = &g_txDirty[buffIndex][0];
-    bdrConfig.txBdrConfig[0].enIntr       = false;
-
-    NETC_PHY_GetLinkMode(NETC_EP0_PORT, &phyMode);
-
-    /* Endpoint configuration. */
-    (void)EP_GetDefaultConfig(&ep_config);
-    ep_config.si                    = g_siIndex[port];
-    ep_config.siConfig.txRingUse    = 1;
-    ep_config.siConfig.rxRingUse    = 1;
-    ep_config.port.ethMac.miiMode   = phyMode;
-    ep_config.port.ethMac.miiSpeed  = phySpeed;
-    ep_config.port.ethMac.miiDuplex = phyDuplex;
-#ifdef NETC_ENABLE_CACHE_MAINTAIN
-    ep_config.rxCacheMaintain = true;
-    ep_config.txCacheMaintain = true;
-#endif
-#if (defined(FSL_FEATURE_NETC_HAS_ERRATA_052167) && FSL_FEATURE_NETC_HAS_ERRATA_052167)
-    /* ERR052167: Actual MAC Tx IPG is longer than configured when transmitting back-to-back packets in MII half duplex
-    mode by approximately 15 extra bytes. For NETC, when configured for IPG=12, the actual IPG will be
-    approximately 27. The net result is that maximum throughput will be reduced also in the absence of half-duplex
-    collision/retry events. When using MII protocol, using full-duplex mode is recommended instead of half-duplex. If
-    using MII half-duplex mode, additional bandwidth loss should be expected and accounted for due to extended IPG. */
-    assert(!((phyMode == kNETC_MiiMode) && (phyDuplex == kNETC_MiiHalfDuplex)));
-#endif
-
-#ifdef NETC_EP0_ENABLED
-    if (port == NETC_EP0_PORT)
-        g_ep_handle = &g_ep0_handle;
-#endif
-
-#ifdef NETC_EP1_ENABLED
-    if (port == NETC_EP0_PORT)
-        g_ep_handle = &g_ep1_handle;
-#endif
-
-    result = EP_Init(g_ep_handle, macAddr, &ep_config, &bdrConfig);
-    if (result != kStatus_Success)
-    {
-        return result;
-    }
-    return kStatus_Success;
-}
-#endif
-
-#ifdef NETC_SWT_ENABLED
-static status_t NETC_SWT_AddTableEntry(uint32_t swtPortBitMap)
-{
-    status_t result = kStatus_Success;
-    uint32_t entryID;
-
-#if defined(NETC_SWT_USE_IPF) && NETC_SWT_USE_IPF
-    netc_tb_ipf_config_t ipfEntryCfg;
-
-    memset(&ipfEntryCfg, 0U, sizeof(netc_tb_ipf_config_t));
-    ipfEntryCfg.keye.srcPortMask = swtPortBitMap;
-    ipfEntryCfg.cfge.hr          = kNETC_SoftwareDefHR0;
-    ipfEntryCfg.cfge.fltfa       = kNETC_IPFRedirectToMgmtPort;
-
-    /* Frame from used port redirect to management port. */
-    for (uint32_t i = 0; i < NETC_SWT_MAX_PORT_NUM; i++)
-    {
-        /* Only check the enabled port. */
-        if (((1U << i) & swtPortBitMap) == 0U)
-        {
-            continue;
-        }
-
-        ipfEntryCfg.keye.srcPort = i;
-        result                   = SWT_RxIPFAddTableEntry(&g_swt_handle, &ipfEntryCfg, &entryID);
-        if ((kStatus_Success != result) && (entryID != 0xFFFFFFFF))
-        {
-            PRINTF("\r\n%s: %d, Failed to add IPF table!, result = %u\r\n, entryID = %u", __func__, __LINE__, result,
-                   entryID);
-            return kStatus_Fail;
-        }
-    }
-#else
-    /* Set FDB table, input frame only forwards to pseudo MAC port. */
-    netc_tb_fdb_config_t fdbEntryCfg = {
-        .keye.fid = NETC_FRAME_FID, .cfge.portBitmap = (1U << NETC_SWT_PSEUDO_PORT), .cfge.dynamic = 1};
-    memset(&fdbEntryCfg.keye.macAddr[0], 0xFF, 6U);
-    result = SWT_BridgeAddFDBTableEntry(&g_swt_handle, &fdbEntryCfg, &entryID);
-    if ((kStatus_Success != result) || (0xFFFFFFFFU == entryID))
-    {
-        PRINTF("\r\n%s: %d, Failed to add FDB table!, result = %d, entryID = %d\r\n", __func__, __LINE__, result,
-               entryID);
-        return kStatus_Fail;
-    }
-#endif
-
-    return result;
-}
-
-static status_t NETC_SWT_Init(uint8_t *macAddr,
-                              bool priUsesSwt, int priSwtPort,
-                              bool redUsesSwt, int redSwtPort)
-{
-
-    status_t result                  = kStatus_Success;
-    netc_rx_bdr_config_t rxBdrConfig = {0};
-    netc_tx_bdr_config_t txBdrConfig = {0};
-    netc_bdr_config_t bdrConfig      = {.rxBdrConfig = &rxBdrConfig, .txBdrConfig = &txBdrConfig};
-    netc_hw_mii_mode_t phyMode;
-    netc_hw_mii_speed_t phySpeed = kNETC_MiiSpeed100M;
-    netc_hw_mii_duplex_t phyDuplex = kNETC_MiiFullDuplex;
-    ep_config_t g_ep_config;
-    uint32_t swtPortBitMap = 0;
-
-    int i = 0;
-    if (priUsesSwt) {
-        swtPortBitMap |= 1U << (priSwtPort - NETC_SWT_PORT0);
-
-        bdrConfig.rxBdrConfig[i].bdArray       = &g_rxBuffDescrip[0][0];
-        bdrConfig.rxBdrConfig[i].len           = NETC_RXBD_NUM;
-        bdrConfig.rxBdrConfig[i].extendDescEn  = false;
-        bdrConfig.rxBdrConfig[i].buffAddrArray = &rxBuffAddrArray[0][0];
-        bdrConfig.rxBdrConfig[i].buffSize      = NETC_EP_RXBUFF_SIZE_ALIGN;
-        bdrConfig.rxBdrConfig[i].enThresIntr   = false;
-        bdrConfig.rxBdrConfig[i].enCoalIntr    = false;
-
-        bdrConfig.txBdrConfig[i].bdArray      = &g_txBuffDescrip[0][0];
-        bdrConfig.txBdrConfig[i].len          = NETC_TXBD_NUM;
-        bdrConfig.txBdrConfig[i].dirtyArray   = &g_txDirty[0][0];
-        bdrConfig.txBdrConfig[i].enIntr       = false;
-        i++;
-    }
-
-    if (redUsesSwt) {
-        swtPortBitMap |= 1U << (redSwtPort - NETC_SWT_PORT0);
-
-        bdrConfig.rxBdrConfig[i].bdArray       = &g_rxBuffDescrip[1][0];
-        bdrConfig.rxBdrConfig[i].len           = NETC_RXBD_NUM;
-        bdrConfig.rxBdrConfig[i].extendDescEn  = false;
-        bdrConfig.rxBdrConfig[i].buffAddrArray = &rxBuffAddrArray[1][0];
-        bdrConfig.rxBdrConfig[i].buffSize      = NETC_EP_RXBUFF_SIZE_ALIGN;
-        bdrConfig.rxBdrConfig[i].enThresIntr   = false;
-        bdrConfig.rxBdrConfig[i].enCoalIntr    = false;
-
-        bdrConfig.txBdrConfig[i].bdArray      = &g_txBuffDescrip[1][0];
-        bdrConfig.txBdrConfig[i].len          = NETC_TXBD_NUM;
-        bdrConfig.txBdrConfig[i].dirtyArray   = &g_txDirty[1][0];
-        bdrConfig.txBdrConfig[i].enIntr       = false;
-    }
-
-    (void)EP_GetDefaultConfig(&g_ep_config);
-    g_ep_config.si                 = NETC_SWT_SI;
-    g_ep_config.siConfig.txRingUse = 1;
-    g_ep_config.siConfig.rxRingUse = 1;
-
-#ifdef NETC_ENABLE_CACHE_MAINTAIN
-    g_ep_config.rxCacheMaintain = true;
-    g_ep_config.txCacheMaintain = true;
-#endif
-    result = EP_Init(&g_ep3_handle, macAddr, &g_ep_config, &bdrConfig);
-    if (result != kStatus_Success)
-    {
-        return result;
-    }
-
-    SWT_GetDefaultConfig(&g_swt_config);
-
-    for (i = 0; i < NETC_SWT_MAX_PORT_NUM; i++) {
-        /* Only check the enabled port. */
-        if (((1U << i) & swtPortBitMap) == 0U)
-        {
-            continue;
-        }
-
-        NETC_PHY_GetLinkMode(NETC_SWT_PORT0 + i, &phyMode);
-
-        g_swt_config.ports[i].ethMac.miiMode   = phyMode;
-        g_swt_config.ports[i].ethMac.miiSpeed  = phySpeed;
-        g_swt_config.ports[i].ethMac.miiDuplex = phyDuplex;
-    }
-
-    g_swt_config.bridgeCfg.dVFCfg.portMembership = (1U << NETC_SWT_MAX_PORT_NUM) | swtPortBitMap;
-#if defined(NETC_SWT_USE_IPF) && NETC_SWT_USE_IPF
-    g_swt_config.ports[0].commonCfg.ipfCfg.enIPFTable = true;
-    g_swt_config.ports[2].commonCfg.ipfCfg.enIPFTable = true;
-#else
-    g_swt_config.bridgeCfg.dVFCfg.enUseFilterID = true;
-    g_swt_config.bridgeCfg.dVFCfg.filterID      = NETC_FRAME_FID;
-    g_swt_config.bridgeCfg.dVFCfg.mfo           = kNETC_FDBLookUpWithDiscard;
-    g_swt_config.bridgeCfg.dVFCfg.mlo           = kNETC_DisableMACLearn;
-#endif
-
-    g_swt_config.cmdRingUse            = 1U;
-    g_swt_config.cmdBdrCfg[0].bdBase   = &g_cmdBuffDescrip[0];
-    g_swt_config.cmdBdrCfg[0].bdLength = NETC_SWT_MGMT_BD_NUM;
-
-    result = SWT_Init(&g_swt_handle, &g_swt_config);
-    if (result != kStatus_Success)
-    {
-        PRINTF("\r\n%s: %d, Failed to initialize switch!\r\n", __func__, __LINE__);
-        return result;
-    }
-
-    /* Configure switch transfer resource. */
-    swtTxRxConfig.enUseMgmtRxBdRing            = false;
-    swtTxRxConfig.enUseMgmtTxBdRing            = true;
-    swtTxRxConfig.mgmtTxBdrConfig.bdArray      = &g_mgmtTxBuffDescrip[0];
-    swtTxRxConfig.mgmtTxBdrConfig.len          = NETC_SWT_MGMT_BD_NUM;
-    swtTxRxConfig.mgmtTxBdrConfig.dirtyArray   = &g_mgmtTxDirty[0];
-
-#ifdef NETC_ENABLE_CACHE_MAINTAIN
-    swtTxRxConfig.rxCacheMaintain = true;
-    swtTxRxConfig.txCacheMaintain = true;
-#endif
-    result = SWT_ManagementTxRxConfig(&g_swt_handle, &g_ep3_handle, &swtTxRxConfig);
-    if (kStatus_Success != result)
-    {
-        PRINTF("\r\n%s: %d, Failed to config TxRx!\r\n", __func__, __LINE__);
-        return result;
-    }
-
-    result = NETC_SWT_AddTableEntry(swtPortBitMap);
-    if (kStatus_Success != result)
-    {
-        return kStatus_Fail;
-    }
-
-    return kStatus_Success;
-}
-#endif
-
-
+netc_hw_mii_mode_t NETC_PHY_GetLinkMode(uint32_t port);
 /* OSHW: register enet port to SOEM stack */
 status_t if_port_init(void)
 {
     status_t status;
 
     struct soem_if_port soem_port = {0};
-#ifdef NETC_SWT_ENABLED
-    bool priUsesSwt = 0, redUsesSwt = 0;
-    int priSwtPort = 0, redSwtPort = 0;
-#endif
-
-    uint8_t macAddr[6] = { 0x02, 0x03, 0x04, 0x05, 0x06, 0x07 };
 
 #ifdef SOEM_PRIMARY_PORT
 #if (SOEM_PRIMARY_PORT == NETC_EP0_PORT || SOEM_PRIMARY_PORT == NETC_EP1_PORT)
-    status = NETC_EP_Init(SOEM_PRI_PORT, SOEM_PRIMARY_PORT, macAddr);
-    if (status != kStatus_Success)
-    {
-        return status;
-    }
+    if_pri_port.si = g_siIndex[SOEM_PRIMARY_PORT];
     strncpy(soem_port.dev_name, "netc_ep", SOEM_DEV_NAME_MAXLEN);
 	soem_port.port_init = netc_ep_init;
 	soem_port.port_send = netc_ep_send;
@@ -404,31 +138,22 @@ status_t if_port_init(void)
 	soem_port.port_close = netc_ep_close;
 	soem_port.port_link_status= netc_ep_link_status;
 #else
-    priUsesSwt = 1;
-    priSwtPort = SOEM_PRIMARY_PORT;
     strncpy(soem_port.dev_name, "netc_swt", SOEM_DEV_NAME_MAXLEN);
-    soem_port.port_init = netc_swt_init;
-	soem_port.port_send = netc_swt_send;
-	soem_port.port_recv = netc_swt_recv;
-	soem_port.port_close = netc_swt_close;
-	soem_port.port_link_status= netc_swt_link_status;
+    soem_port.port_init = netc_swt_port_init;
+	soem_port.port_send = netc_swt_port_send;
+	soem_port.port_recv = netc_swt_port_recv;
+	soem_port.port_close = netc_swt_port_close;
+	soem_port.port_link_status= netc_swt_port_link_status;
 #endif
-    if_pri_port.g_txFrame = g_txFrame[0];
     soem_port.port_pri = &if_pri_port;
+    if_pri_port.mii_mode = NETC_PHY_GetLinkMode(SOEM_PRIMARY_PORT);
     strncpy(soem_port.ifname, SOEM_PRIMARY_PORT_NAME, SOEM_IF_NAME_MAXLEN);
-
     register_soem_port(&soem_port);
 #endif
 
 #ifdef SOEM_SECONDARY_PORT
-    macAddr[0] = 0x06;
 #if (SOEM_SECONDARY_PORT == NETC_EP0_PORT || SOEM_SECONDARY_PORT == NETC_EP1_PORT)
-
-    status = NETC_EP_Init(SOEM_RED_PORT, SOEM_SECONDARY_PORT, macAddr);
-    if (status != kStatus_Success)
-    {
-        return status;
-    }
+    if_pri_port.si = g_siIndex[SOEM_SECONDARY_PORT];
     strncpy(soem_port.dev_name, "netc_ep", SOEM_DEV_NAME_MAXLEN);
  	soem_port.port_init = netc_ep_init;
 	soem_port.port_send = netc_ep_send;
@@ -436,16 +161,14 @@ status_t if_port_init(void)
 	soem_port.port_close = netc_ep_close;
 	soem_port.port_link_status= netc_ep_link_status;
 #else
-    redUsesSwt = 1;
-    redSwtPort = SOEM_SECONDARY_PORT;
     strncpy(soem_port.dev_name, "netc_swt", SOEM_DEV_NAME_MAXLEN);
-    soem_port.port_init = netc_swt_init;
-	soem_port.port_send = netc_swt_send;
-	soem_port.port_recv = netc_swt_recv;
-	soem_port.port_close = netc_swt_close;
-	soem_port.port_link_status= netc_swt_link_status;
+    soem_port.port_init = netc_swt_port_init;
+	soem_port.port_send = netc_swt_port_send;
+	soem_port.port_recv = netc_swt_port_recv;
+	soem_port.port_close = netc_swt_port_close;
+	soem_port.port_link_status= netc_swt_port_link_status;
 #endif
-    if_red_port.g_txFrame = g_txFrame[1];
+    if_red_port.mii_mode = NETC_PHY_GetLinkMode(SOEM_SECONDARY_PORT);
     soem_port.port_pri = &if_red_port;
     strncpy(soem_port.ifname, SOEM_SECONDARY_PORT_NAME, SOEM_IF_NAME_MAXLEN);
 
@@ -453,15 +176,20 @@ status_t if_port_init(void)
 #endif
 
 #ifdef NETC_SWT_ENABLED
-    if (priUsesSwt == 0) {
-        macAddr[0] = 0x06;
-    }
-
-    status = NETC_SWT_Init(macAddr, priUsesSwt, priSwtPort, redUsesSwt, redSwtPort);
+    struct netc_swt_if_port *pri = NULL;
+    struct netc_swt_if_port *red = NULL;
+#if (defined(SOEM_PRIMARY_PORT) && (SOEM_PRIMARY_PORT != NETC_EP0_PORT && SOEM_PRIMARY_PORT != NETC_EP1_PORT))
+    pri = &if_pri_port;
+#endif
+#if (defined(SOEM_SECONDARY_PORT) && (SOEM_SECONDARY_PORT != NETC_EP0_PORT && SOEM_SECONDARY_PORT != NETC_EP1_PORT))
+    red = &if_red_port;
+#endif
+    status = soem_netc_swt_init(&swt_if_handle, pri, red);
     if (status != kStatus_Success)
     {
         return status;
     }
+
 #endif
 
     return kStatus_Success;
@@ -594,19 +322,17 @@ status_t NETC_PHY_GetLinkStatus(uint32_t port, bool *link)
     return PHY_GetLinkStatus(&s_phy_handle[port], link);
 }
 
-void NETC_PHY_GetLinkMode(uint32_t port, netc_hw_mii_mode_t *mode)
+netc_hw_mii_mode_t NETC_PHY_GetLinkMode(uint32_t port)
 {
     switch (port)
     {
         case NETC_EP0_PORT:
         case NETC_EP1_PORT:
         case NETC_SWT_PORT2:
-            *mode = kNETC_RgmiiMode;
-            break;
+            return kNETC_RgmiiMode;
         case NETC_SWT_PORT0:
         case NETC_SWT_PORT1:
-            *mode = kNETC_MiiMode;
-            break;
+            return kNETC_MiiMode;
         default:
             assert(false);
             break;
@@ -921,14 +647,6 @@ status_t BOARD_InitHardware(void)
     {
         PRINTF("\r\nMDIO Init failed!\r\n");
         return result;
-    }
-
-    for (uint8_t ring = 0U; ring < SOEM_PORT_NUM; ring++)
-    {
-        for (int index = 0U; index < NETC_RXBD_NUM; index++)
-        {
-            rxBuffAddrArray[ring][index] = (uint64_t)(uintptr_t)&g_rxDataBuff[ring][index];
-        }
     }
 
     result = NETC_PHY_Init();
