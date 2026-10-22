@@ -6,37 +6,99 @@ running the included sample application.
 
 ### Hardware requirements
 
-- Micro USB cable
+- Type-C USB cable
 - FRDM-IMXRT1152 board (on-board u-blox MAYA-W276 / IW612 Wi-Fi + BT module)
 - Personal Computer
 
 ### Board settings
 
-The Wi-Fi/BT module is on-board (u-blox MAYA-W276, IW612). It is selected by default in
+The FRDM-IMXRT1152 board has a hard-mounted MAYA-W276 (NXP IW612) Wi-Fi/BT module
+(soldered on-board, no M.2 connector). It is selected by default in
 `_boards/frdmimxrt1152/coex_examples/coex_wifi_edgefast/prj.conf`:
 
 > `CONFIG_MCUX_COMPONENT_component.wifi_bt_module.IW61X=y`
 > `CONFIG_MCUX_COMPONENT_component.wifi_bt_module.board_ubx_maya_w276=y`
 
-BT HCI runs on LPUART8 (with HW flow control). Wi-Fi runs over USDHC1 (SDIO). The BT and
-Wi-Fi reset lines are driven through the on-board PCAL6524 I2C expander.
+Wi-Fi runs over USDHC1 (SDIO). BT HCI runs on LPUART8 (with HW flow control). The
+Wi-Fi/BT reset, power-down and device-wake signals are driven as outputs through
+the on-board PCAL6524 I2C expander; the module's wake-host and reset-indication
+signals are sensed as inputs through the same expander.
+
+#### Power Supply
+
+The board's main 5V rail (5V_SYS) can be sourced from one of three inputs, selected
+by the J15 jumper header (2x4 pin):
+
+| J15 pins      | 5V source                        |
+| ------------- | --------------------------------- |
+| 1-2 (default) | DC barrel connector (J6)          |
+| 3-4           | USB-OTG Type-C port               |
+| 5-6           | MCU-Link debug Type-C port (J13)  |
+
+By default J15 is shorted at 1-2, so 5V_SYS is only powered from the DC barrel
+connector (J6). This example powers and programs the board through the MCU-Link
+USB port (see "Prepare the Demo" below), so **move the J15 jumper from the default
+1-2 position to 5-6** before connecting the Type-C USB cable; otherwise 5V_SYS is
+not powered and the board will not boot, even though the MCU-Link USB port
+enumerates/connects.
 
 #### Hardware Rework Guide for FRDM-IMXRT1152
 
-The on-board Bluetooth/Wi-Fi module requires the following board rework before running the
-coex application (same rework as the edgefast_open `shell` example on this board):
+Because this example uses Wi-Fi together with BLE, **both** the Wi-Fi-side and the
+BT-side board rework below are required (the Wi-Fi-only rework is shared with the
+`wifi_examples`; the BT UART rework is shared with the edgefast_open `shell`
+example on this board):
 
-Bluetooth UART:
-- Short:  SJ3, SJ6, SJ7, SJ10
-- Remove: R470, R471, SJ38, SJ43, SJ46
+**1. Enable the on-board Wi-Fi/BT module (SDIO mux + I/O power):**
+- Wi-Fi SDIO bus routing:
+  - J22: Move jumper from position 1-2 to 2-3 (routes the USDHC1 SDIO bus to the
+    MAYA-W276 module instead of the SD card slot)
+- Module I/O power supply (required for both the Wi-Fi and BT sides of the module):
+  - J19: Place jumper to enable 1.8V I/O power supply for the module
 
-Bluetooth Reset:
-- Short:  SJ12, SJ23, SJ24
+  > The module's main 3.3V power rail (WL_3V3) is hard-wired to the board's main
+  > 3.3V rail through a ferrite bead, so it is always present once the board is
+  > powered - no jumper rework is needed for it. J19 only selects the shared
+  > SDIO/VIO reference voltage (1.8V vs. 3.3V) used by the module's I/O pins.
+
+**2. PCAL6524 control signals (connect the on-board PCAL6524 I2C IO expander to
+the module's reset/wake/control lines):**
+
+Short the following solder jumpers (open by default):
+
+| Type          | Component | Action | Function                                                |
+| ------------- | --------- | ------ | -------------------------------------------------------- |
+| Solder jumper | SJ4       | Short  | Connect BT_DEV_WAKE from the PCAL6524 expander to the module |
+| Solder jumper | SJ12      | Short  | Connect PDn from the PCAL6524 expander to the module         |
+| Solder jumper | SJ19      | Short  | Connect RST_IND from the module to the PCAL6524 expander     |
+| Solder jumper | SJ20      | Short  | Connect BT_WAKE_B from the module to the PCAL6524 expander   |
+| Solder jumper | SJ21      | Short  | Connect WIFI_WAKE_B from the module to the PCAL6524 expander |
+| Solder jumper | SJ22      | Short  | Connect WL_DEV_WAKE from the PCAL6524 expander to the module |
+| Solder jumper | SJ23      | Short  | Connect BT_RST# from the PCAL6524 expander to the module     |
+| Solder jumper | SJ24      | Short  | Connect WL_RST# from the PCAL6524 expander to the module     |
 
 > The BT reset line (BT_RST#, PCAL6524 P0_5) and Wi-Fi reset line (WL_RST#, P0_4) are
 > asserted/de-asserted in software via the on-board PCAL6524 I2C expander
 > (`BOARD_WIFI_BT_Enable()` in `_boards/frdmimxrt1152/wifi_bt_config.c`). The jumper rework
-> above physically routes those reset/UART nets to the module.
+> above physically routes those reset/UART/SDIO nets to the module.
+
+**3. Bluetooth UART (route LPUART8 to the module, free it from the on-board
+RS-485 transceiver):**
+
+Short the following solder jumpers and remove the following components (open/mounted
+by default):
+
+| Type          | Component | Action | Function                                                |
+| ------------- | --------- | ------ | -------------------------------------------------------- |
+| Solder jumper | SJ3       | Short  | Connect LPUART8 (RXD/TXD/RTS/CTS) to the module         |
+| Solder jumper | SJ6       | Short  | Connect LPUART8 (RXD/TXD/RTS/CTS) to the module         |
+| Solder jumper | SJ7       | Short  | Connect LPUART8 (RXD/TXD/RTS/CTS) to the module         |
+| Solder jumper | SJ10      | Short  | Connect LPUART8 (RXD/TXD/RTS/CTS) to the module         |
+| Resistor      | R470      | Remove | Disconnect the on-board RS-485 transceiver from LPUART8 |
+| Resistor      | R471      | Remove | Disconnect the on-board RS-485 transceiver from LPUART8 |
+| Solder jumper | SJ38      | Remove | Disconnect the on-board RS-485 transceiver from LPUART8 |
+| Solder jumper | SJ43      | Remove | Disconnect the on-board RS-485 transceiver from LPUART8 |
+| Solder jumper | SJ46      | Remove | Disconnect the on-board RS-485 transceiver from LPUART8 |
 
 **NOTE:**
 
@@ -107,7 +169,7 @@ J-Link> loadbin C:\xxx\coex_wifi_edgefast.bin, 0x30000000
 
 ### Prepare the Demo
 
-1. Connect a micro USB cable between the PC host and the MCU-Link USB port on the board.
+1. Connect a Type-C USB cable between the PC host and the MCU-Link USB port on the board.
 2. Open a serial terminal with the following settings:
    - 115200 baud rate
    - 8 data bits
