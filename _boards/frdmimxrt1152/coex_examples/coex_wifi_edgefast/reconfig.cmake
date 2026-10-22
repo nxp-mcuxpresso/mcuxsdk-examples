@@ -16,6 +16,7 @@ mcux_add_source(
             ${board_root}/${board}/coex_examples/coex_wifi_edgefast/pin_mux.c
             ${board_root}/${board}/coex_examples/coex_wifi_edgefast/pin_mux.h
             middleware/wireless/coex/src/configs/mimxrt1152/mbedtls/mbedtls_config_client.h
+            middleware/wireless/coex/src/configs/mimxrt1152/mbedtls/psa_crypto_config_client.h
             middleware/wireless/coex/src/configs/mimxrt1152/wifi/wifi_config.h
             middleware/wireless/coex/src/configs/mimxrt1152/lwip/lwippools.h
             middleware/wireless/coex/src/configs/mimxrt1152/lwip/lwiphooks.h
@@ -55,6 +56,7 @@ mcux_add_macro(
     CC "-DFSL_FEATURE_PHYKSZ8081_USE_RMII50M_MODE\
        -DCONFIG_WPA_SUPP_CRYPTO_MBEDTLS_PSA\
        -DMBEDTLS_USER_CONFIG_FILE=\\\"mbedtls_config_client.h\\\"\
+       -DTF_PSA_CRYPTO_USER_CONFIG_FILE=\\\"psa_crypto_config_client.h\\\"\
        -DCONFIG_HOSTAPD=0"
 )
 
