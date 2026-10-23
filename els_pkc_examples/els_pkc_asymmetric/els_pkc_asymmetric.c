@@ -1,5 +1,5 @@
 /*
- * Copyright 2020-2021,2024 NXP
+ * Copyright 2020-2021,2024,2026 NXP
  * All rights reserved.
  *
  * SPDX-License-Identifier: BSD-3-Clause
@@ -9,6 +9,7 @@
 #include "fsl_debug_console.h"
 #include "board.h"
 #include "app.h"
+#include <mcuxClConfig.h> /* Exported CLib feature flags (MCUXCL_FEATURE_*) */
 #include "mcuxCsslExamples.h"
 #include "els_pkc_asymmetric.h"
 #include "mcux_els.h"
@@ -45,7 +46,7 @@ int main(void)
     PRINTF("\r\nELS PKC asymmetric cipher example\r\n");
     PRINTF("\r\n============================\r\n");
 
-    PRINTF("PKC ECC keygen sign verify:");
+    PRINTF("ELS ECC P-256 keygen sign verify:");
     if (mcuxClEls_Ecc_Keygen_Sign_Verify_example() == ELS_PKC_EXAMPLE_STATUS_OK)
     {
         pass++;
@@ -56,6 +57,20 @@ int main(void)
         fail++;
         PRINTF("fail \r\n");
     }
+
+#if defined(MCUXCL_FEATURE_ECC_ECDSA_DETERMINISTIC)
+    PRINTF("PKC ECDSA P-384 sign:");
+    if (mcuxClEcc_ECDSA_Deterministic_NIST_P384_example() == ELS_PKC_EXAMPLE_STATUS_OK)
+    {
+        pass++;
+        PRINTF("pass \r\n");
+    }
+    else
+    {
+        fail++;
+        PRINTF("fail \r\n");
+    }
+#endif /* MCUXCL_FEATURE_ECC_ECDSA_DETERMINISTIC */
 
     PRINTF("PKC RSA no-verify:");
     if (mcuxClRsa_verify_NoVerify_example() == ELS_PKC_EXAMPLE_STATUS_OK)

@@ -1,15 +1,33 @@
 # els_pkc_asymmetric
 
 ## Overview
-The ELS PKC application provides examples which demonstrate usage of most available algorithms and a crypto library lightweight testing:
-- AES-128/192/256 encryption/decryption, modes ECB/CBC/CTR/GCM/CMAC
-- SHA2-224/256/384/512 (including sha-direct mode)
-- KDF: CKDF (NIST SP 800-108 / SP800-56C), HKDF (RFC5869)
-- HMAC
-- ECC Sign/Verify/Keygen/Keyexchange (P-256)
-- RFC3394 key wrapping/unwrapping
-- Key Import/Export/Utilities/Provisioning
-- Random number Generation (DRBG/PRNG)
+The ELS PKC application provides examples which demonstrate usage of asymmetric cryptography algorithms with the ELS PKC crypto library:
+- ECC NIST P-256 key generation, signing and verification (ELS)
+- ECDSA NIST P-384 deterministic signature generation (PKC, RFC 6979 test vector) - only on devices with deterministic ECDSA support (e.g. i.MX RT700)
+- RSA signing without encoding and verification without verification step (PKC)
+- RSA-PSS signing and verification with SHA-256 (PKC)
+- ECC Curve25519 key agreement (PKC)
+- TLS master key and session keys derivation (ELS)
+
+## Running the demo
+The log below shows the output of the demo in the terminal window (example from i.MX RT700, other devices do not run the P-384 test):
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ELS PKC asymmetric cipher example
+
+============================
+ELS ECC P-256 keygen sign verify:pass
+PKC ECDSA P-384 sign:pass
+PKC RSA no-verify:pass
+PKC RSA sign no-encode:pass
+PKC RSA-PSS sign SHA256:pass
+PKC RSA-PSS verify SHA256:pass
+PKC ECC Curve25519:pass
+TLS Master session keys:pass
+
+============================
+RESULT: All 8 test PASS!!
+ELS example END
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 ## Supported Boards
 - [FRDM-MCXN236](../../_boards/frdmmcxn236/els_pkc_examples/els_pkc_asymmetric/example_board_readme.md)
