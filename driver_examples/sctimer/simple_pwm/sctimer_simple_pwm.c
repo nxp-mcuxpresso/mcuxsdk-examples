@@ -51,7 +51,7 @@ int main(void)
     SCTIMER_GetDefaultConfig(&sctimerInfo);
 
     /* Initialize SCTimer module */
-    SCTIMER_Init(SCT0, &sctimerInfo);
+    SCTIMER_Init(DEMO_SCT_BASE_PTR, &sctimerInfo);
 
     /* Both channels run at the same 24 kHz frequency. Each SCTIMER_SetupSharedPeriodPwm() call
      * configures one channel from pwmParam: the first call creates the shared period/limit event and
@@ -61,7 +61,7 @@ int main(void)
     pwmParam.output           = DEMO_FIRST_SCTIMER_OUT;
     pwmParam.level            = kSCTIMER_HighTrue;
     pwmParam.dutyCyclePercent = DUTY_CYCLE_CH1;
-    if (SCTIMER_SetupSharedPeriodPwm(SCT0, &pwmParam, PWM_MODE, 24000U, sctimerClock, &periodEvent,
+    if (SCTIMER_SetupSharedPeriodPwm(DEMO_SCT_BASE_PTR, &pwmParam, PWM_MODE, 24000U, sctimerClock, &periodEvent,
                                      &pulseEvent) != kStatus_Success)
     {
         return -1;
@@ -70,14 +70,14 @@ int main(void)
     pwmParam.output           = DEMO_SECOND_SCTIMER_OUT;
     pwmParam.level            = kSCTIMER_LowTrue;
     pwmParam.dutyCyclePercent = DUTY_CYCLE_CH2;
-    if (SCTIMER_SetupSharedPeriodPwm(SCT0, &pwmParam, PWM_MODE, 24000U, sctimerClock, &periodEvent,
+    if (SCTIMER_SetupSharedPeriodPwm(DEMO_SCT_BASE_PTR, &pwmParam, PWM_MODE, 24000U, sctimerClock, &periodEvent,
                                      &pulseEvent) != kStatus_Success)
     {
         return -1;
     }
 
     /* Start the 32-bit unify timer */
-    SCTIMER_StartTimer(SCT0, kSCTIMER_Counter_U);
+    SCTIMER_StartTimer(DEMO_SCT_BASE_PTR, kSCTIMER_Counter_U);
 
     while (1)
     {

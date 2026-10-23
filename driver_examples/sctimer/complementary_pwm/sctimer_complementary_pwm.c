@@ -59,9 +59,9 @@ void SCTIMER_DUTY_HANDLER(void)
         }
     }
 
-    if (0U != (SCTIMER_GetStatusFlags(SCT0) & (1UL << periodEventNumber)))
+    if (0U != (SCTIMER_GetStatusFlags(DEMO_SCT_BASE_PTR) & (1UL << periodEventNumber)))
     {
-        SCTIMER_ClearStatusFlags(SCT0, (1UL << periodEventNumber));
+        SCTIMER_ClearStatusFlags(DEMO_SCT_BASE_PTR, (1UL << periodEventNumber));
     }
 }
 
@@ -87,11 +87,11 @@ int main(void)
                  (unsigned)DEMO_DUTY_MAX_PERCENT);
 
     SCTIMER_GetDefaultConfig(&sctimerInfo);
-    (void)SCTIMER_Init(SCT0, &sctimerInfo);
+    (void)SCTIMER_Init(DEMO_SCT_BASE_PTR, &sctimerInfo);
 
     /* Two center-aligned complementary pairs on one SCTimer; both share the unified counter, so they use
      * the same frequency and alignment. Pair 2 reuses pair 1's period/limit event. */
-    if (SCTIMER_SetupComplementaryPwm(SCT0, DEMO_PAIR1_OUT_HIGH, DEMO_PAIR1_OUT_LOW, DEMO_DUTY_MIN_PERCENT,
+    if (SCTIMER_SetupComplementaryPwm(DEMO_SCT_BASE_PTR, DEMO_PAIR1_OUT_HIGH, DEMO_PAIR1_OUT_LOW, DEMO_DUTY_MIN_PERCENT,
                                       DEMO_DEADTIME_TICKS, kSCTIMER_CenterAlignedPwm, DEMO_PWM_FREQ_HZ, sctClock,
                                       &handle1) != kStatus_Success)
     {
@@ -99,7 +99,7 @@ int main(void)
         return -1;
     }
 
-    if (SCTIMER_SetupComplementaryPwm(SCT0, DEMO_PAIR2_OUT_HIGH, DEMO_PAIR2_OUT_LOW,
+    if (SCTIMER_SetupComplementaryPwm(DEMO_SCT_BASE_PTR, DEMO_PAIR2_OUT_HIGH, DEMO_PAIR2_OUT_LOW,
                                       (uint8_t)(100U - DEMO_DUTY_MIN_PERCENT), DEMO_DEADTIME_TICKS,
                                       kSCTIMER_CenterAlignedPwm, DEMO_PWM_FREQ_HZ, sctClock, &handle2) != kStatus_Success)
     {
@@ -109,30 +109,30 @@ int main(void)
 
     /* Both pairs share one period event; use it as the per-period interrupt that paces the duty ramp. */
     periodEventNumber = handle1.periodEvent;
-    SCTIMER_SetCallback(SCT0, &SCTIMER_DUTY_HANDLER, periodEventNumber);
-    SCTIMER_EnableInterrupts(SCT0, (1UL << periodEventNumber));
+    SCTIMER_SetCallback(DEMO_SCT_BASE_PTR, &SCTIMER_DUTY_HANDLER, periodEventNumber);
+    SCTIMER_EnableInterrupts(DEMO_SCT_BASE_PTR, (1UL << periodEventNumber));
     (void)EnableIRQ(SCT0_IRQn);
 
-    SCTIMER_StartTimer(SCT0, (uint32_t)kSCTIMER_Counter_U);
+    SCTIMER_StartTimer(DEMO_SCT_BASE_PTR, (uint32_t)kSCTIMER_Counter_U);
 
     while (true)
     {
         if (sctimerIsrFlag)
         {
             /* Freeze the duty value while this step is held by disabling the period interrupt. */
-            SCTIMER_DisableInterrupts(SCT0, (1UL << periodEventNumber));
+            SCTIMER_DisableInterrupts(DEMO_SCT_BASE_PTR, (1UL << periodEventNumber));
             sctimerIsrFlag = false;
 
             /* Update both pairs glitchlessly at the next cycle boundary (reload-only, counter not halted).
              * Pair 2 mirrors pair 1 so the two pairs ramp in opposite directions. */
-            (void)SCTIMER_UpdateComplementaryPwmDutycycle(SCT0, &handle1, pair1DutyPercent,
+            (void)SCTIMER_UpdateComplementaryPwmDutycycle(DEMO_SCT_BASE_PTR, &handle1, pair1DutyPercent,
                                                           kSCTIMER_UpdateOnNextPeriod);
-            (void)SCTIMER_UpdateComplementaryPwmDutycycle(SCT0, &handle2, (uint8_t)(100U - pair1DutyPercent),
+            (void)SCTIMER_UpdateComplementaryPwmDutycycle(DEMO_SCT_BASE_PTR, &handle2, (uint8_t)(100U - pair1DutyPercent),
                                                           kSCTIMER_UpdateOnNextPeriod);
 
             SDK_DelayAtLeastUs(DEMO_DUTY_STEP_HOLD_US, SDK_DEVICE_MAXIMUM_CPU_CLOCK_FREQUENCY);
 
-            SCTIMER_EnableInterrupts(SCT0, (1UL << periodEventNumber));
+            SCTIMER_EnableInterrupts(DEMO_SCT_BASE_PTR, (1UL << periodEventNumber));
         }
     }
 }

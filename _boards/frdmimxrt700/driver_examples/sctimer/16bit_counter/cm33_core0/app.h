@@ -10,6 +10,7 @@
  * Definitions
  ******************************************************************************/
 /*${macro:start}*/
+#define DEMO_SCT_BASE_PTR       SCT0
 #define SCTIMER_CLK_FREQ        CLOCK_GetSctClkFreq()
 #define DEMO_FIRST_SCTIMER_OUT  kSCTIMER_Out_6
 #define DEMO_SECOND_SCTIMER_OUT kSCTIMER_Out_7

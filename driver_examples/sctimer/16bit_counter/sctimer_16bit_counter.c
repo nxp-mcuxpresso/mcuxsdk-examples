@@ -109,42 +109,42 @@ int main(void)
     }
 
     /* Initialize SCTimer module */
-    SCTIMER_Init(SCT0, &sctimerInfo);
+    SCTIMER_Init(DEMO_SCT_BASE_PTR, &sctimerInfo);
 
     /* Schedule a match event for the 16-bit low counter every 0.1 seconds */
-    if (SCTIMER_CreateAndScheduleEvent(SCT0, kSCTIMER_MatchEventOnly, matchValueL, 0, kSCTIMER_Counter_L,
+    if (SCTIMER_CreateAndScheduleEvent(DEMO_SCT_BASE_PTR, kSCTIMER_MatchEventOnly, matchValueL, 0, kSCTIMER_Counter_L,
                                        &eventCounterL) == kStatus_Fail)
     {
         return -1;
     }
 
     /* Toggle first output when the 16-bit low counter event occurs */
-    SCTIMER_SetupOutputToggleAction(SCT0, DEMO_FIRST_SCTIMER_OUT, eventCounterL);
+    SCTIMER_SetupOutputToggleAction(DEMO_SCT_BASE_PTR, DEMO_FIRST_SCTIMER_OUT, eventCounterL);
 
     /* Reset Counter L when the 16-bit low counter event occurs */
-    SCTIMER_SetupCounterLimitAction(SCT0, kSCTIMER_Counter_L, eventCounterL);
+    SCTIMER_SetupCounterLimitAction(DEMO_SCT_BASE_PTR, kSCTIMER_Counter_L, eventCounterL);
 
     /* Setup the 16-bit low counter event active direction */
-    SCTIMER_SetupEventActiveDirection(SCT0, activeDirL, eventCounterL);
+    SCTIMER_SetupEventActiveDirection(DEMO_SCT_BASE_PTR, activeDirL, eventCounterL);
 
     /* Schedule a match event for the 16-bit high counter every 0.2 seconds */
-    if (SCTIMER_CreateAndScheduleEvent(SCT0, kSCTIMER_MatchEventOnly, matchValueH, 0, kSCTIMER_Counter_H,
+    if (SCTIMER_CreateAndScheduleEvent(DEMO_SCT_BASE_PTR, kSCTIMER_MatchEventOnly, matchValueH, 0, kSCTIMER_Counter_H,
                                        &eventCounterH) == kStatus_Fail)
     {
         return -1;
     }
 
     /* Setup the 16-bit high counter event active direction */
-    SCTIMER_SetupEventActiveDirection(SCT0, activeDirH, eventCounterH);
+    SCTIMER_SetupEventActiveDirection(DEMO_SCT_BASE_PTR, activeDirH, eventCounterH);
 
     /* Toggle second output when the 16-bit high counter event occurs */
-    SCTIMER_SetupOutputToggleAction(SCT0, DEMO_SECOND_SCTIMER_OUT, eventCounterH);
+    SCTIMER_SetupOutputToggleAction(DEMO_SCT_BASE_PTR, DEMO_SECOND_SCTIMER_OUT, eventCounterH);
 
     /* Reset Counter H when the 16-bit high counter event occurs */
-    SCTIMER_SetupCounterLimitAction(SCT0, kSCTIMER_Counter_H, eventCounterH);
+    SCTIMER_SetupCounterLimitAction(DEMO_SCT_BASE_PTR, kSCTIMER_Counter_H, eventCounterH);
 
     /* Start the 16-bit low and high counter */
-    SCTIMER_StartTimer(SCT0, kSCTIMER_Counter_L | kSCTIMER_Counter_H);
+    SCTIMER_StartTimer(DEMO_SCT_BASE_PTR, kSCTIMER_Counter_L | kSCTIMER_Counter_H);
 
     while (1)
     {

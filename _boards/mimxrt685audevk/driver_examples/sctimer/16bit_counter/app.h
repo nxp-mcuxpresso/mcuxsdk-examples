@@ -11,6 +11,7 @@
  * Definitions
  ******************************************************************************/
 /*${macro:start}*/
+#define DEMO_SCT_BASE_PTR SCT0
 #define SCTIMER_NEED_CHANGE_CLOCK_SOURCE 1
 #define DEMO_CLOCK_MODE                  kSCTIMER_Input_ClockMode
 #define DEMO_CLOCK_SEL                   kSCTIMER_Clock_On_Rise_Input_7

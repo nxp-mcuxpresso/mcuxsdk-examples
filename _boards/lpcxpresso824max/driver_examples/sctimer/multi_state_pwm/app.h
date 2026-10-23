@@ -12,6 +12,7 @@
  * Definitions
  ******************************************************************************/
 /*${macro:start}*/
+#define DEMO_SCT_BASE_PTR SCT0
 #define SCTIMER_CLK_FREQ        CLOCK_GetFreq(kCLOCK_Irc)
 #define DEMO_FIRST_SCTIMER_OUT  kSCTIMER_Out_4
 #define DEMO_SECOND_SCTIMER_OUT kSCTIMER_Out_2

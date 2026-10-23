@@ -11,6 +11,7 @@
  * Definitions
  ******************************************************************************/
 /*${macro:start}*/
+#define DEMO_SCT_BASE_PTR SCT0
 /* SCTimerClock: 260MHz/(25+1) = 10MHz */
 #define SCTIMER_CLK_PRESCALE    (25U)
 #define SCTIMER_CLK_FREQ        CLOCK_GetCoreSysClkFreq()

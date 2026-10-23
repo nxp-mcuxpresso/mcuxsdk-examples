@@ -69,10 +69,10 @@ void SCTIMER_LED_HANDLER()
         }
     }
 
-    if (SCTIMER_GetStatusFlags(SCT0) & (1 << eventNumberOutput))
+    if (SCTIMER_GetStatusFlags(DEMO_SCT_BASE_PTR) & (1 << eventNumberOutput))
     {
         /* Clear interrupt flag.*/
-        SCTIMER_ClearStatusFlags(SCT0, (1 << eventNumberOutput));
+        SCTIMER_ClearStatusFlags(DEMO_SCT_BASE_PTR, (1 << eventNumberOutput));
     }
 }
 
@@ -99,29 +99,29 @@ int main(void)
     SCTIMER_GetDefaultConfig(&sctimerInfo);
 
     /* Initialize SCTimer module */
-    SCTIMER_Init(SCT0, &sctimerInfo);
+    SCTIMER_Init(DEMO_SCT_BASE_PTR, &sctimerInfo);
 
     /* Configure a single 24 kHz PWM channel. */
     pwmParam.output           = DEMO_SCTIMER_OUT;
     pwmParam.level            = kSCTIMER_HighTrue;
     pwmParam.dutyCyclePercent = updatedDutycycle;
-    if (SCTIMER_SetupSharedPeriodPwm(SCT0, &pwmParam, kSCTIMER_CenterAlignedPwm, 24000U, sctimerClock,
+    if (SCTIMER_SetupSharedPeriodPwm(DEMO_SCT_BASE_PTR, &pwmParam, kSCTIMER_CenterAlignedPwm, 24000U, sctimerClock,
                                      &eventNumberOutput, &pulseEventOutput) != kStatus_Success)
     {
         return -1;
     }
 
     /* Enable the interrupt for the PWM period event; the ISR uses it to update the duty cycle. */
-    SCTIMER_EnableInterrupts(SCT0, (1 << eventNumberOutput));
+    SCTIMER_EnableInterrupts(DEMO_SCT_BASE_PTR, (1 << eventNumberOutput));
 
     /* Receive notification when event is triggered */
-    SCTIMER_SetCallback(SCT0, SCTIMER_LED_HANDLER, eventNumberOutput);
+    SCTIMER_SetCallback(DEMO_SCT_BASE_PTR, SCTIMER_LED_HANDLER, eventNumberOutput);
 
     /* Enable at the NVIC */
     EnableIRQ(SCT0_IRQn);
 
     /* Start the 32-bit unify timer */
-    SCTIMER_StartTimer(SCT0, kSCTIMER_Counter_U);
+    SCTIMER_StartTimer(DEMO_SCT_BASE_PTR, kSCTIMER_Counter_U);
 
     /* Periodically update the PWM duty cycle from the main loop. */
     while (1)
@@ -130,20 +130,20 @@ int main(void)
         if (true == sctimerIsrFlag)
         {
             /* Disable interrupt to retain current dutycycle for a few seconds */
-            SCTIMER_DisableInterrupts(SCT0, (1 << eventNumberOutput));
+            SCTIMER_DisableInterrupts(DEMO_SCT_BASE_PTR, (1 << eventNumberOutput));
 
             sctimerIsrFlag = false;
 
             /* Update PWM duty cycle using the explicit period/pulse events, applied at the next counter
              * cycle (kSCTIMER_UpdateOnNextPeriod) so the counter is not halted and the output is glitchless. */
-            SCTIMER_UpdatePwmDutycycleByEvent(SCT0, DEMO_SCTIMER_OUT, updatedDutycycle, eventNumberOutput,
+            SCTIMER_UpdatePwmDutycycleByEvent(DEMO_SCT_BASE_PTR, DEMO_SCTIMER_OUT, updatedDutycycle, eventNumberOutput,
                                               pulseEventOutput, kSCTIMER_UpdateOnNextPeriod);
 
             /* Delay to view the updated PWM dutycycle */
             delay();
 
             /* Enable interrupt flag to update PWM dutycycle */
-            SCTIMER_EnableInterrupts(SCT0, (1 << eventNumberOutput));
+            SCTIMER_EnableInterrupts(DEMO_SCT_BASE_PTR, (1 << eventNumberOutput));
         }
     }
 }

@@ -12,6 +12,7 @@
  * Definitions
  ******************************************************************************/
 /*${macro:start}*/
+#define DEMO_SCT_BASE_PTR SCT0
 /* Use SCT ASYNC clock as SCTIMER clock source to avoid counter value out of range. */
 #define SCTIMER_NEED_CHANGE_CLOCK_SOURCE
 #define DEMO_CLOCK_MODE  kSCTIMER_Input_ClockMode

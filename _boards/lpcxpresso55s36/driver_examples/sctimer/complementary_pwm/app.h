@@ -10,6 +10,7 @@
  * Definitions
  ******************************************************************************/
 /*${macro:start}*/
+#define DEMO_SCT_BASE_PTR SCT0
 #define SCTIMER_CLK_FREQ CLOCK_GetFreq(kCLOCK_BusClk)
 /* Two complementary output pairs (high side / low side). */
 #define DEMO_PAIR1_OUT_HIGH kSCTIMER_Out_0 /* PIO1_4  - J10-5  */

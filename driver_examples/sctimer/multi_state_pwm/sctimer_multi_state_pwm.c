@@ -52,9 +52,9 @@ int main(void)
     SCTIMER_GetDefaultConfig(&sctimerInfo);
 
     /* Initialize SCTimer module */
-    SCTIMER_Init(SCT0, &sctimerInfo);
+    SCTIMER_Init(DEMO_SCT_BASE_PTR, &sctimerInfo);
 
-    stateNumber = SCTIMER_GetCurrentState(SCT0);
+    stateNumber = SCTIMER_GetCurrentState(DEMO_SCT_BASE_PTR);
 
     /* Configure PWM params with frequency 24kHZ from first output */
     pwmParam.output           = DEMO_FIRST_SCTIMER_OUT;
@@ -64,29 +64,29 @@ int main(void)
     /* Schedule events in current state; State 0. Generate a 24 kHz PWM with 10% duty cycle from the first
      * out in the current state.
      */
-    if (SCTIMER_SetupSharedPeriodPwm(SCT0, &pwmParam, kSCTIMER_EdgeAlignedPwm, 24000U, sctimerClock, &periodEvent,
+    if (SCTIMER_SetupSharedPeriodPwm(DEMO_SCT_BASE_PTR, &pwmParam, kSCTIMER_EdgeAlignedPwm, 24000U, sctimerClock, &periodEvent,
                                      &pulseEventFirst) != kStatus_Success)
     {
         return -1;
     }
 
     /* Schedule an event to look for a rising edge on input 1 in this state */
-    if (SCTIMER_CreateAndScheduleEvent(SCT0, kSCTIMER_InputRiseEvent, 0, kSCTIMER_Input_1, kSCTIMER_Counter_U,
+    if (SCTIMER_CreateAndScheduleEvent(DEMO_SCT_BASE_PTR, kSCTIMER_InputRiseEvent, 0, kSCTIMER_Input_1, kSCTIMER_Counter_U,
                                        &eventNumberInput) == kStatus_Fail)
     {
         return -1;
     }
 
     /* Transition to next state when a rising edge is detected on input 1 */
-    SCTIMER_SetupNextStateActionwithLdMethod(SCT0, stateNumber + 1, eventNumberInput, true);
+    SCTIMER_SetupNextStateActionwithLdMethod(DEMO_SCT_BASE_PTR, stateNumber + 1, eventNumberInput, true);
 
     /* Go to next state; State 1 */
-    SCTIMER_IncreaseState(SCT0);
+    SCTIMER_IncreaseState(DEMO_SCT_BASE_PTR);
 
     /* Schedule events in State 1. Generate a 24 kHz PWM with 50% duty cycle from the second Out in this new state. */
     pwmParam.output           = DEMO_SECOND_SCTIMER_OUT;
     pwmParam.dutyCyclePercent = 50;
-    if (SCTIMER_SetupSharedPeriodPwm(SCT0, &pwmParam, kSCTIMER_EdgeAlignedPwm, 24000U, sctimerClock, &periodEvent,
+    if (SCTIMER_SetupSharedPeriodPwm(DEMO_SCT_BASE_PTR, &pwmParam, kSCTIMER_EdgeAlignedPwm, 24000U, sctimerClock, &periodEvent,
                                      &pulseEventSecond) != kStatus_Success)
     {
         return -1;
@@ -95,11 +95,11 @@ int main(void)
     /* Keep the first Out's PWM active in State 1 too. The shared period event and the first channel's
      * pulse event were enabled in State 0 only; re-schedule both into this state (the period event is
      * shared, so it must be enabled in every state that runs any channel of the group). */
-    SCTIMER_ScheduleEvent(SCT0, periodEvent);
-    SCTIMER_ScheduleEvent(SCT0, pulseEventFirst);
+    SCTIMER_ScheduleEvent(DEMO_SCT_BASE_PTR, periodEvent);
+    SCTIMER_ScheduleEvent(DEMO_SCT_BASE_PTR, pulseEventFirst);
 
     /* Schedule an event to look for a rising edge on input 1 in this state */
-    if (SCTIMER_CreateAndScheduleEvent(SCT0, kSCTIMER_InputRiseEvent, 0, kSCTIMER_Input_1, kSCTIMER_Counter_U,
+    if (SCTIMER_CreateAndScheduleEvent(DEMO_SCT_BASE_PTR, kSCTIMER_InputRiseEvent, 0, kSCTIMER_Input_1, kSCTIMER_Counter_U,
                                        &eventNumberInput) == kStatus_Fail)
     {
         return -1;
@@ -107,10 +107,10 @@ int main(void)
 
     /* Transition back to State 0 when a rising edge is detected on input 1. Back in State 0 only the
      * first output's PWM is active; the second output is off. */
-    SCTIMER_SetupNextStateActionwithLdMethod(SCT0, stateNumber, eventNumberInput, true);
+    SCTIMER_SetupNextStateActionwithLdMethod(DEMO_SCT_BASE_PTR, stateNumber, eventNumberInput, true);
 
     /* Start the 32-bit unify timer */
-    SCTIMER_StartTimer(SCT0, kSCTIMER_Counter_U);
+    SCTIMER_StartTimer(DEMO_SCT_BASE_PTR, kSCTIMER_Counter_U);
 
     while (1)
     {
