@@ -29,6 +29,10 @@
 i3c_slave_edma_handle_t g_i3c_s_handle;
 edma_handle_t g_tx_dma_handle;
 edma_handle_t g_rx_dma_handle;
+#if defined(I3C_EDMA_USE_DSC_EDMA)
+AT_NONCACHEABLE_SECTION_ALIGN(edma_channel_tcd_t g_tx_tcd_pool[3], sizeof(edma_channel_tcd_t));
+AT_NONCACHEABLE_SECTION_ALIGN(edma_channel_tcd_t g_rx_tcd_pool[3], sizeof(edma_channel_tcd_t));
+#endif
 AT_NONCACHEABLE_SECTION(uint8_t g_slave_rxBuff[I3C_PACKET_LENGTH]);
 volatile bool g_slaveCompletionFlag  = false;
 volatile bool g_slaveRequestSentFlag = false;
@@ -101,8 +105,15 @@ int main(void)
     BOARD_GetEDMAConfig(config);
 #endif
     EDMA_Init(EXAMPLE_DMA, &config);
+#if defined(I3C_EDMA_USE_DSC_EDMA)
+    EDMA_TransferCreateHandle(EXAMPLE_DMA, &g_tx_dma_handle, EXAMPLE_I3C_TX_DMA_CHANNEL, g_tx_tcd_pool,
+                              ARRAY_SIZE(g_tx_tcd_pool), NULL, NULL);
+    EDMA_TransferCreateHandle(EXAMPLE_DMA, &g_rx_dma_handle, EXAMPLE_I3C_RX_DMA_CHANNEL, g_rx_tcd_pool,
+                              ARRAY_SIZE(g_rx_tcd_pool), NULL, NULL);
+#else
     EDMA_CreateHandle(&g_tx_dma_handle, EXAMPLE_DMA, EXAMPLE_I3C_TX_DMA_CHANNEL);
     EDMA_CreateHandle(&g_rx_dma_handle, EXAMPLE_DMA, EXAMPLE_I3C_RX_DMA_CHANNEL);
+#endif
     EDMA_SetChannelMux(EXAMPLE_DMA, EXAMPLE_I3C_TX_DMA_CHANNEL, EXAMPLE_I3C_TX_DMA_CHANNEL_MUX);
     EDMA_SetChannelMux(EXAMPLE_DMA, EXAMPLE_I3C_RX_DMA_CHANNEL, EXAMPLE_I3C_RX_DMA_CHANNEL_MUX);
 

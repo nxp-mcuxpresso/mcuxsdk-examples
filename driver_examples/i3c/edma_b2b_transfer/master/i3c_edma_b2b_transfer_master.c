@@ -41,6 +41,10 @@ uint8_t g_master_ibiBuff[10];
 i3c_master_edma_handle_t g_i3c_m_handle;
 edma_handle_t g_tx_edma_handle;
 edma_handle_t g_rx_edma_handle;
+#if defined(I3C_EDMA_USE_DSC_EDMA)
+AT_NONCACHEABLE_SECTION_ALIGN(edma_channel_tcd_t g_tx_tcd_pool[3], sizeof(edma_channel_tcd_t));
+AT_NONCACHEABLE_SECTION_ALIGN(edma_channel_tcd_t g_rx_tcd_pool[3], sizeof(edma_channel_tcd_t));
+#endif
 const i3c_master_edma_callback_t masterCallback = {
     .slave2Master = NULL, .ibiCallback = i3c_master_ibi_callback, .transferComplete = i3c_master_dma_callback};
 volatile bool g_masterCompletionFlag = false;
@@ -137,8 +141,15 @@ int main(void)
     BOARD_GetEDMAConfig(config);
 #endif
     EDMA_Init(EXAMPLE_DMA, &config);
+#if defined(I3C_EDMA_USE_DSC_EDMA)
+    EDMA_TransferCreateHandle(EXAMPLE_DMA, &g_tx_edma_handle, EXAMPLE_I3C_TX_DMA_CHANNEL, g_tx_tcd_pool,
+                              ARRAY_SIZE(g_tx_tcd_pool), NULL, NULL);
+    EDMA_TransferCreateHandle(EXAMPLE_DMA, &g_rx_edma_handle, EXAMPLE_I3C_RX_DMA_CHANNEL, g_rx_tcd_pool,
+                              ARRAY_SIZE(g_rx_tcd_pool), NULL, NULL);
+#else
     EDMA_CreateHandle(&g_tx_edma_handle, EXAMPLE_DMA, EXAMPLE_I3C_TX_DMA_CHANNEL);
     EDMA_CreateHandle(&g_rx_edma_handle, EXAMPLE_DMA, EXAMPLE_I3C_RX_DMA_CHANNEL);
+#endif
     EDMA_SetChannelMux(EXAMPLE_DMA, EXAMPLE_I3C_TX_DMA_CHANNEL, EXAMPLE_I3C_TX_DMA_CHANNEL_MUX);
     EDMA_SetChannelMux(EXAMPLE_DMA, EXAMPLE_I3C_RX_DMA_CHANNEL, EXAMPLE_I3C_RX_DMA_CHANNEL_MUX);
 
