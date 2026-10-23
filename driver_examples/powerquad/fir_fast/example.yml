@@ -68,8 +68,6 @@ powerquad_fir_fast:
     - -armgcc@release
     - -iar@debug
     - -iar@release
-    - -mdk@debug
-    - -mdk@release
     lpcxpresso55s36: []
     lpcxpresso55s69@cm33_core0: []
     mcxn5xxevk@cm33_core0: []

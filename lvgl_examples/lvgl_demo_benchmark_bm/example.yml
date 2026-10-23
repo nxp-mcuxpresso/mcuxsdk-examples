@@ -279,8 +279,6 @@ lvgl_demo_benchmark_bm:
     - -armgcc@release
     - -iar@debug
     - -iar@release
-    - -mdk@debug
-    - -mdk@release
     lpcxpresso54s018: []
     lpcxpresso54s018m: []
     lpcxpresso55s69@cm33_core0:

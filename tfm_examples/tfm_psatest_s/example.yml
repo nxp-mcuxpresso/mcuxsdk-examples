@@ -29,8 +29,6 @@ tfm_psatest_s:
     - -armgcc@flash_release
     - -iar@flash_debug
     - -iar@flash_release
-    - -mdk@flash_debug
-    - -mdk@flash_release
     rdrw612bga:
     - -armgcc@flash_debug
     - -armgcc@flash_release

@@ -31,8 +31,6 @@ ctimer_dma_trigger:
     - -armgcc@release
     - -iar@debug
     - -iar@release
-    - -mdk@debug
-    - -mdk@release
     frdmmcxl255@cm33: []
     frdmmcxa266: []
     frdmmcxa366: []

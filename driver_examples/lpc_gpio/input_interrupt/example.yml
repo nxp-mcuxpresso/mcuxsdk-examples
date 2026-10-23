@@ -41,8 +41,6 @@ lpc_gpio_input_interrupt:
     - -armgcc@release
     - -iar@debug
     - -iar@release
-    - -mdk@debug
-    - -mdk@release
     mimxrt685audevk@cm33:
     - -armgcc@debug
     - -armgcc@release

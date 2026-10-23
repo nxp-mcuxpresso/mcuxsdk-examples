@@ -53,8 +53,6 @@ ostimer_example:
     - -armgcc@release
     - -iar@debug
     - -iar@release
-    - -mdk@debug
-    - -mdk@release
     lpcxpresso55s06: []
     lpcxpresso55s16: []
     lpcxpresso55s28: []

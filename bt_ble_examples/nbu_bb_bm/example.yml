@@ -26,10 +26,6 @@ nbu_bb_bm:
     - -armgcc@release
     - -iar@debug
     - -iar@release
-    - -mdk@debug
-    - -mdk@release
-    - -mdk@flash_debug
-    - -mdk@flash_release
     rdrw612bga:
     - -armgcc@debug
     - -armgcc@release

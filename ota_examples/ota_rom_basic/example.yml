@@ -27,10 +27,6 @@ ota_rom_basic:
     - -armgcc@release
     - -iar@debug
     - -iar@release
-    - -mdk@debug
-    - -mdk@release
-    - -mdk@flash_debug
-    - -mdk@flash_release
     rdrw612bga:
     - -armgcc@debug
     - -armgcc@release

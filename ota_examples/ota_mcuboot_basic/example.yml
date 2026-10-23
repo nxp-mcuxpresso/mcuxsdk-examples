@@ -222,10 +222,6 @@ ota_mcuboot_basic:
     - -armgcc@release
     - -iar@debug
     - -iar@release
-    - -mdk@debug
-    - -mdk@release
-    - -mdk@flash_debug
-    - -mdk@flash_release
     lpcxpresso55s69@cm33_core0:
     - -mdk@debug
     - -mdk@release
@@ -351,10 +347,6 @@ ota_mcuboot_basic@rw61x_encrypted_xip:
     - -armgcc@release
     - -iar@debug
     - -iar@release
-    - -mdk@debug
-    - -mdk@release
-    - -mdk@flash_debug
-    - -mdk@flash_release
     rdrw612bga:
     - -armgcc@debug
     - -armgcc@release

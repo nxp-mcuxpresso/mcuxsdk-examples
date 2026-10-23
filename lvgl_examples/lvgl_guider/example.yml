@@ -332,8 +332,6 @@ lvgl_guider:
     - -armgcc@release
     - -iar@debug
     - -iar@release
-    - -mdk@debug
-    - -mdk@release
     lpcxpresso51u68:
     - -iar@debug
     - -armgcc@debug

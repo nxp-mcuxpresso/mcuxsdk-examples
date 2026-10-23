@@ -57,8 +57,6 @@ usart_dma_double_buffer_transfer:
     - -armgcc@release
     - -iar@debug
     - -iar@release
-    - -mdk@debug
-    - -mdk@release
     lpcxpresso51u68: []
     lpcxpresso54628: []
     lpcxpresso54s018: []

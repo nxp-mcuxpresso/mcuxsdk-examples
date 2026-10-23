@@ -49,10 +49,6 @@ ota_mcuboot_client_wifi:
     - -armgcc@release
     - -iar@debug
     - -iar@release
-    - -mdk@debug
-    - -mdk@release
-    - -mdk@flash_debug
-    - -mdk@flash_release
     rdrw612bga:
     - -armgcc@debug
     - -armgcc@release
@@ -83,10 +79,6 @@ ota_mcuboot_client_wifi@rw61x_encrypted_xip:
     - -armgcc@release
     - -iar@debug
     - -iar@release
-    - -mdk@debug
-    - -mdk@release
-    - -mdk@flash_debug
-    - -mdk@flash_release
     rdrw612bga:
     - -armgcc@debug
     - -armgcc@release

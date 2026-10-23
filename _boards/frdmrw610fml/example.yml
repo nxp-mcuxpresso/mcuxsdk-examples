@@ -7,7 +7,3 @@ board.toolchains:
 - +iar@flash_debug
 - +iar@flash_release
 - +iar@release
-- +mdk@debug
-- +mdk@flash_debug
-- +mdk@flash_release
-- +mdk@release

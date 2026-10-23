@@ -50,8 +50,6 @@ cmsis_lpc_i2c_int_b2b_transfer_slave:
     - -armgcc@release
     - -iar@debug
     - -iar@release
-    - -mdk@debug
-    - -mdk@release
     lpcxpresso51u68: []
     lpcxpresso54628: []
     lpcxpresso54s018: []

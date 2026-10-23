@@ -42,7 +42,3 @@ ncp_device:
     - -iar@release
     - -iar@flash_debug
     - -iar@flash_release
-    - -mdk@debug
-    - -mdk@flash_debug
-    - -mdk@flash_release
-    - -mdk@release

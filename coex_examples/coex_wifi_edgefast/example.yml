@@ -42,10 +42,6 @@ coex_wifi_edgefast:
     - -iar@release
     - -iar@flash_debug
     - -iar@flash_release
-    - -mdk@debug
-    - -mdk@release
-    - -mdk@flash_debug
-    - -mdk@flash_release
     evkcmimxrt1060:
     - -armgcc@debug
     - -armgcc@release

@@ -53,8 +53,6 @@ ctimer_match_interrupt_example:
     - -armgcc@release
     - -iar@debug
     - -iar@release
-    - -mdk@debug
-    - -mdk@release
     lpc845breakout: []
     lpcxpresso51u68: []
     lpcxpresso54628: []

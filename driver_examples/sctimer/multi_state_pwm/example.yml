@@ -48,8 +48,6 @@ sctimer_multi_state_pwm:
     - -armgcc@release
     - -iar@debug
     - -iar@release
-    - -mdk@debug
-    - -mdk@release
     lpc845breakout: []
     lpcxpresso51u68: []
     lpcxpresso54628: []

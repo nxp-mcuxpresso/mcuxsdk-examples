@@ -42,8 +42,6 @@ wifi_httpsrv:
     - -armgcc@release
     - -iar@debug
     - -iar@release
-    - -mdk@debug
-    - -mdk@release
     rdrw612bga:
     - -armgcc@debug
     - -armgcc@release

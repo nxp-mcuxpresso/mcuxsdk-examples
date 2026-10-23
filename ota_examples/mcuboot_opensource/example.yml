@@ -219,10 +219,6 @@ mcuboot_opensource:
     - -armgcc@release
     - -iar@debug
     - -iar@release
-    - -mdk@debug
-    - -mdk@release
-    - -mdk@flash_debug
-    - -mdk@flash_release
     lpcxpresso55s69@cm33_core0:
     - -mdk@release
     - -mdk@debug
@@ -351,10 +347,6 @@ mcuboot_opensource@rw61x_encrypted_xip:
     - -armgcc@release
     - -iar@debug
     - -iar@release
-    - -mdk@debug
-    - -mdk@release
-    - -mdk@flash_debug
-    - -mdk@flash_release
     rdrw612bga:
     - -armgcc@debug
     - -armgcc@release
