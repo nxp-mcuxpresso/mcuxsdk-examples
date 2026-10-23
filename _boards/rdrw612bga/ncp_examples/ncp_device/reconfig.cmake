@@ -22,12 +22,22 @@ mcux_add_armgcc_configuration(
     CX "-g"
 )
 
+mcux_add_source(
+    BASE_PATH ${SdkRootDirPath}/examples/ncp_examples/ncp_device/mbedtls/
+    SOURCES ncp_device_tf_psa_crypto_config.h
+)
+
+mcux_add_include(
+    BASE_PATH ${SdkRootDirPath}/examples/ncp_examples/ncp_device/mbedtls/
+    INCLUDES .
+)
+
 mcux_add_macro(
     CC "-DBT_PLATFORM\
        -DLWIP_HOOK_FILENAME=\\\"lwip_default_hooks.h\\\"\
        -DCONFIG_WPA_SUPP_CRYPTO_MBEDTLS_PSA\
        -DMBEDTLS_USER_CONFIG_FILE=\\\"mbedtls_config_client.h\\\"\
-       -DTF_PSA_CRYPTO_USER_CONFIG_FILE=\\\"wpa_supp_tf_psa_crypto_config.h\\\"\
+       -DTF_PSA_CRYPTO_USER_CONFIG_FILE=\\\"ncp_device_tf_psa_crypto_config.h\\\"\
        -DEDGEFAST_BT_LITTLEFS_MFLASH\
        -DGATT_CLIENT\
        -DGATT_DB\

@@ -31,6 +31,7 @@ mcux_add_macro(
 mcux_add_source(
     BASE_PATH ${SdkRootDirPath}/examples/ncp_examples/ncp_host/mbedtls/
     SOURCES ncp_host_tf_psa_crypto_config.h
+            ncp_host_mbedtls_config.h
 )
 
 mcux_add_include(

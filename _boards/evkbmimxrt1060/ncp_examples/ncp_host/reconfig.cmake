@@ -28,12 +28,23 @@ mcux_add_macro(
     TARGETS flexspi_nor_debug flexspi_nor_release
     AS "-D__STARTUP_INITIALIZE_RAMFUNCTION"
 )
+mcux_add_source(
+    BASE_PATH ${SdkRootDirPath}/examples/ncp_examples/ncp_host/mbedtls/
+    SOURCES ncp_host_tf_psa_crypto_config.h
+            ncp_host_mbedtls_config.h
+)
+
+mcux_add_include(
+    BASE_PATH ${SdkRootDirPath}/examples/ncp_examples/ncp_host/mbedtls/
+    INCLUDES .
+)
+
 mcux_add_macro(
     CC "-DSDK_DEBUGCONSOLE_UART\
        -DUSE_RTOS=1\
        -DOSA_USED\
-       -DMBEDTLS_PLATFORM_MEMORY\
-       -DMBEDTLS_CONFIG_FILE=\\\"mcux_mbedtls_config.h\\\"\
+       -DTF_PSA_CRYPTO_USER_CONFIG_FILE=\\\"ncp_host_tf_psa_crypto_config.h\\\"\
+       -DMBEDTLS_USER_CONFIG_FILE=\\\"ncp_host_mbedtls_config.h\\\"\
        -DUSB_HOST_CONFIG_LOW_POWER_MODE=1\
        -DPRINTF_ADVANCED_ENABLE=1"
 )

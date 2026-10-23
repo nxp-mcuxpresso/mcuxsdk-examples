@@ -30,7 +30,6 @@
  *   - Software performance tuning (MPI/ECP window sizes)
  *   - PSA_WANT_* capability declarations (algorithms, ECC curves, key types)
  *
- * Based on wpa_supp_tf_psa_crypto_config.h from wpa_supplicant-rtos.
  */
 
 #ifndef NCP_HOST_TF_PSA_CRYPTO_CONFIG_H

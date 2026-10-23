@@ -14,11 +14,18 @@
 #include "wpa_supp_els_pkc_mbedtls_config.h"
 #else
 
-/* Memory allocation configuration */
-/* Use FreeRTOS heap instead of C library heap to avoid memory exhaustion */
-#define MBEDTLS_PLATFORM_MEMORY
-#define MBEDTLS_PLATFORM_STD_CALLOC pvPortCalloc
-#define MBEDTLS_PLATFORM_STD_FREE vPortFree
+/*
+ * Memory allocation configuration (MBEDTLS_PLATFORM_MEMORY,
+ * MBEDTLS_PLATFORM_STD_CALLOC/FREE) is intentionally NOT defined here.
+ *
+ * TF_PSA_CRYPTO_USER_CONFIG_FILE=ncp_device_tf_psa_crypto_config.h is set
+ * globally for this target via reconfig.cmake and already defines these
+ * same macros (FreeRTOS heap: pvPortCalloc/vPortFree). Since both
+ * MBEDTLS_USER_CONFIG_FILE and TF_PSA_CRYPTO_USER_CONFIG_FILE are
+ * included into the same translation unit (mbedtls/build_info.h), mbedtls
+ * 4.x's mbedtls_config_check_user.h treats re-defining them here as a
+ * hard "redefined" error under -Werror. Do not duplicate them here.
+ */
 
 /* Fix build error for wmcrypto */
 #define MBEDTLS_SSL_TLS_C
