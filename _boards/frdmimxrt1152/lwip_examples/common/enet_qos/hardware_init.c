@@ -60,7 +60,10 @@ static status_t MDIO_Read(uint8_t phyAddr, uint8_t regAddr, uint16_t *pData)
 
 /* Board-specific JL1111 RMII fix-up over MDIO, after PHY reset. RMSR is the
  * vendor RMII Mode Setting Register (page 7, reg 0x10).
- *   - clear RMII_CLK_DIR (bit 12): keep the PHY as the 50 MHz RMII clock source
+ *   - set RMII_CLK_DIR (bit 12): the MAC sources the 50 MHz RMII reference
+ *     clock on this board (GPR6 REF_CLK_DIR = OUT below), so the PHY must take
+ *     REF_CLK as an input. Clearing this bit makes the PHY drive REF_CLK too,
+ *     which fights the MAC and leaves PHY init unable to complete.
  *   - clear RMII_RX_REVERSE (bit 4): flip the RX sampling edge */
 static void BOARD_ConfigJL1111Rmii(void)
 {
@@ -69,7 +72,7 @@ static void BOARD_ConfigJL1111Rmii(void)
     const uint8_t RMII_PAGE = 0x07U;
     const uint8_t RMSR_REG = 0x10U; /* RMII Mode Setting Register */
 
-    const uint16_t RMSR_CLK_DIR = 0x1000U;    /* bit 12: 1 = REF_CLK input (must be 0 here) */
+    const uint16_t RMSR_CLK_DIR = 0x1000U;    /* bit 12: 1 = REF_CLK is a PHY input */
     const uint16_t RMSR_RX_REVERSE = 0x0010U; /* bit 4 : RX clock edge select */
 
     uint16_t rmsr = 0U;
@@ -77,7 +80,7 @@ static void BOARD_ConfigJL1111Rmii(void)
     (void)MDIO_Write(phyAddr, PAGE_SELECT, RMII_PAGE);
     (void)MDIO_Read(phyAddr, RMSR_REG, &rmsr);
 
-    rmsr = (uint16_t)(rmsr & ~RMSR_CLK_DIR);
+    rmsr = (uint16_t)(rmsr | RMSR_CLK_DIR);
     rmsr = (uint16_t)(rmsr & ~RMSR_RX_REVERSE);
 
     (void)MDIO_Write(phyAddr, RMSR_REG, rmsr);
@@ -97,7 +100,6 @@ void BOARD_ENETQOSFlexibleConfigure(enet_qos_config_t *config)
 
 void BOARD_InitHardware(void)
 {
-
     /* Hardware Initialization. */
     BOARD_ConfigMPU();
     BOARD_InitBootPins();
@@ -109,9 +111,13 @@ void BOARD_InitHardware(void)
 
     IOMUXC_GPR->GPR6 &= ~IOMUXC_GPR_GPR6_ENET_QOS_RGMII_EN_MASK; /* Use RMII connection to the 100M PHY. */
     IOMUXC_GPR->GPR6 |= IOMUXC_GPR_GPR6_ENET_QOS_REF_CLK_DIR_MASK;
-    /* REF_CLK_DIR=OUT: MAC drives the 50 MHz RMII clock, SION loops it back to
-     * clock the MAC RX. Taking REF_CLK as input hangs PHY init on this board. */
+
     IOMUXC_SetPinMux(IOMUXC_GPIO_EMC_B2_20_ENET_QOS_REF_CLK, 1U);
+
+    IOMUXC_SetPinConfig(IOMUXC_GPIO_DISP_B2_02_ENET_QOS_TX_DATA00, 0x02);
+    IOMUXC_SetPinConfig(IOMUXC_GPIO_DISP_B2_03_ENET_QOS_TX_DATA01, 0x02);
+    IOMUXC_SetPinConfig(IOMUXC_GPIO_DISP_B2_04_ENET_QOS_TX_EN, 0x02);
+    IOMUXC_SetPinConfig(IOMUXC_GPIO_EMC_B2_20_ENET_QOS_REF_CLK, 0x02);
 
     /* JL1111BI datasheet minimum reset timing:
      * - assert reset low for at least 200 ns
