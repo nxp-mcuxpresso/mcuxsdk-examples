@@ -42,19 +42,6 @@ static const int _ciphersuite_list[] = {
 mbedtls_ctx_t *_mbedtls;
 uint32_t _verify_num;
 
-static int port_mbedtls_rng(void *p_rng, unsigned char *buf, size_t len)
-{
-    if (!buf)
-    {
-        return -1;
-    }
-    for (uint32_t i = 0; i < (uint32_t)len; ++i)
-    {
-        buf[i] = (unsigned char)rand();
-    }
-    return 0;
-}
-
 #ifdef MBEDTLS_PLATFORM_MEMORY
 static void* port_mbedtls_calloc(size_t blk_num, size_t blk_size)
 {

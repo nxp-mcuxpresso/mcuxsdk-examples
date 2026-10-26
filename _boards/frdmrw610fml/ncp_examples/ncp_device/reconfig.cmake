@@ -15,6 +15,16 @@ mcux_add_include(
     INCLUDES .
 )
 
+mcux_add_source(
+    BASE_PATH ${SdkRootDirPath}/examples/ncp_examples/ncp_device/mbedtls/
+    SOURCES ncp_device_tf_psa_crypto_config.h
+)
+
+mcux_add_include(
+    BASE_PATH ${SdkRootDirPath}/examples/ncp_examples/ncp_device/mbedtls/
+    INCLUDES .
+)
+
 mcux_add_armgcc_configuration(
     TARGETS flash_release
     AS "-g"
@@ -28,6 +38,7 @@ mcux_add_macro(
        -DLWIP_HOOK_FILENAME=\\\"lwip_default_hooks.h\\\"\
        -DCONFIG_WPA_SUPP_CRYPTO_MBEDTLS_PSA\
        -DMBEDTLS_USER_CONFIG_FILE=\\\"mbedtls_config_client.h\\\"\
+       -DTF_PSA_CRYPTO_USER_CONFIG_FILE=\\\"ncp_device_tf_psa_crypto_config.h\\\"\
        -DEDGEFAST_BT_LITTLEFS_MFLASH\
        -DGATT_CLIENT\
        -DGATT_DB\
@@ -72,9 +83,9 @@ mcux_add_armgcc_configuration(
 )
 
 if(${CONFIG_TOOLCHAIN} STREQUAL "armgcc")
-if(EXISTS "${SdkRootDirPath}/middleware/mbedtls3x/library/bignum.c")
+if(EXISTS "${SdkRootDirPath}/middleware/mbedtls/tf-psa-crypto/drivers/builtin/src/bignum.c")
 set_source_files_properties(
-    ${SdkRootDirPath}/middleware/mbedtls3x/library/bignum.c
+    ${SdkRootDirPath}/middleware/mbedtls/tf-psa-crypto/drivers/builtin/src/bignum.c
     PROPERTIES
     COMPILE_FLAGS "-O2"
 )
