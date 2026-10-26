@@ -7,3 +7,5 @@ mcux_add_source(
 
 mcux_add_include(BASE_PATH ${SdkRootDirPath} INCLUDES
                  ${board_root}/${board}/lwip_examples/common/enet_qos)
+
+include(${CMAKE_CURRENT_LIST_DIR}/../linker/reconfig.cmake)
