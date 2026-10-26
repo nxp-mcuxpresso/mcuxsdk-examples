@@ -250,9 +250,13 @@ static status_t APP_GenerateSawtoothWaveform(const dac_waveform_attribute_t *psW
                                              uint32_t u32ClockSourceFreq,
                                              bool bIncrease)
 {
+#if (defined(FSL_FEATURE_DAC_HAS_COMPARE_VAL) && FSL_FEATURE_DAC_HAS_COMPARE_VAL)
     uint16_t u16DividerValue = 0U;
-    uint16_t u16StepSize;
     double dTmpDivider       = 0.0f;
+#else
+    (void)u32ClockSourceFreq;
+#endif
+    uint16_t u16StepSize;
     double dLimitu16StepSize = 0.0f;
     dac_config_t sSawtoothWaveformConfig;
 
@@ -287,6 +291,7 @@ static status_t APP_GenerateSawtoothWaveform(const dac_waveform_attribute_t *psW
         }
     }
 
+#if (defined(FSL_FEATURE_DAC_HAS_COMPARE_VAL) && FSL_FEATURE_DAC_HAS_COMPARE_VAL)
     /* Calculates compare value based on DAC clock frequency and desired output waveform frequency. */
     dTmpDivider = (u32ClockSourceFreq / (psWaveformAttr->u32WaveformFreq)) * u16StepSize;
     dTmpDivider /= (double)(psWaveformAttr->u16MaxValue - psWaveformAttr->u16MinValue);
@@ -296,6 +301,7 @@ static status_t APP_GenerateSawtoothWaveform(const dac_waveform_attribute_t *psW
         return kStatus_Fail;
     }
     u16DividerValue = (uint16_t)(dTmpDivider - 1.0f);
+#endif
 
     DAC_GetDefaultConfig(&sSawtoothWaveformConfig);
     sSawtoothWaveformConfig.bEnableAnalogPortion = true;
@@ -308,7 +314,9 @@ static status_t APP_GenerateSawtoothWaveform(const dac_waveform_attribute_t *psW
     {
         sSawtoothWaveformConfig.uOperationConfig.sAutomaticModeConfig.eWaveformType = kDAC_RepeatSawtoothWaveform1;
     }
+#if (defined(FSL_FEATURE_DAC_HAS_COMPARE_VAL) && FSL_FEATURE_DAC_HAS_COMPARE_VAL)
     sSawtoothWaveformConfig.uOperationConfig.sAutomaticModeConfig.u16CompareValue = u16DividerValue;
+#endif
     sSawtoothWaveformConfig.uOperationConfig.sAutomaticModeConfig.u16MaxValue     = psWaveformAttr->u16MaxValue;
     sSawtoothWaveformConfig.uOperationConfig.sAutomaticModeConfig.u16MinValue     = psWaveformAttr->u16MinValue;
     sSawtoothWaveformConfig.uOperationConfig.sAutomaticModeConfig.u16StartValue   = psWaveformAttr->u16StartValue;
@@ -325,9 +333,13 @@ static status_t APP_GenerateTriangleWaveform(const dac_waveform_attribute_t *psW
                                              uint32_t u32ClockSourceFreq,
                                              bool bIncrease)
 {
+#if (defined(FSL_FEATURE_DAC_HAS_COMPARE_VAL) && FSL_FEATURE_DAC_HAS_COMPARE_VAL)
     uint16_t u16DividerValue = 0U;
-    uint16_t u16StepSize;
     double dTmpDivider    = 0.0f;
+#else
+    (void)u32ClockSourceFreq;
+#endif
+    uint16_t u16StepSize;
     double dLimitStepSize = 0.0f;
     dac_config_t sTriangleWaveformConfig;
 
@@ -361,6 +373,7 @@ static status_t APP_GenerateTriangleWaveform(const dac_waveform_attribute_t *psW
         }
     }
 
+#if (defined(FSL_FEATURE_DAC_HAS_COMPARE_VAL) && FSL_FEATURE_DAC_HAS_COMPARE_VAL)
     /* Calculates compare value based on DAC clock frequency and desired output waveform frequency. */
     dTmpDivider = (u32ClockSourceFreq / (psWaveformAttr->u32WaveformFreq) * (u16StepSize));
     dTmpDivider /= 2.0f * (double)(psWaveformAttr->u16MaxValue - psWaveformAttr->u16MinValue);
@@ -370,6 +383,7 @@ static status_t APP_GenerateTriangleWaveform(const dac_waveform_attribute_t *psW
         return kStatus_Fail;
     }
     u16DividerValue = (uint16_t)(dTmpDivider - 1.0f);
+#endif
 
     DAC_GetDefaultConfig(&sTriangleWaveformConfig);
     sTriangleWaveformConfig.bEnableAnalogPortion = true;
@@ -382,7 +396,9 @@ static status_t APP_GenerateTriangleWaveform(const dac_waveform_attribute_t *psW
     {
         sTriangleWaveformConfig.uOperationConfig.sAutomaticModeConfig.eWaveformType = kDAC_RepeatTriangleWaveform1;
     }
+#if (defined(FSL_FEATURE_DAC_HAS_COMPARE_VAL) && FSL_FEATURE_DAC_HAS_COMPARE_VAL)
     sTriangleWaveformConfig.uOperationConfig.sAutomaticModeConfig.u16CompareValue = u16DividerValue;
+#endif
     sTriangleWaveformConfig.uOperationConfig.sAutomaticModeConfig.u16MaxValue     = psWaveformAttr->u16MaxValue;
     sTriangleWaveformConfig.uOperationConfig.sAutomaticModeConfig.u16MinValue     = psWaveformAttr->u16MinValue;
     sTriangleWaveformConfig.uOperationConfig.sAutomaticModeConfig.u16StartValue   = psWaveformAttr->u16StartValue;
