@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=../../../../scripts/data_schema/example_description_schema.json
+flexspi_flr_loopback:
+  section-type: application
+  contents:
+    meta_path: examples/driver_examples/flexspi_flr/loopback
+    project-root-path: boards/${board}/driver_examples/flexspi_flr/loopback/${multicore_foldername}
+    document:
+      name: flexspi_flr_loopback${core_id_suffix_name}
+      category: driver_examples/flexspi_flr
+      brief: Single-board loopback for the SPI follower. One image runs both roles - the
+             on-chip SPI leader drives the on-chip SPI follower, wired on the board.
+             The leader reads/writes the follower-served memory and verifies.
+      example_readme:
+      - examples/driver_examples/flexspi_flr/loopback/readme.md
+      - ${board_root}/${board}/driver_examples/flexspi_flr/loopback/example_board_readme.md
+  boards:
+    mimxrt2660evk: []

@@ -484,6 +484,18 @@ void BOARD_InitM2ScoPins(void);               /* Function assigned for the Corte
  */
 void BOARD_InitUSDHC1Pins(void);              /* Function assigned for the Cortex-M85 */
 
+/*!
+@brief Configures pin routing and optionally pin electrical features.
+ *
+ */
+void BOARD_InitXSPIFLRPins(void);            /* Function assigned for the Cortex-M85 */
+
+/*!
+@brief Configures pin routing and optionally pin electrical features.
+ *
+ */
+void BOARD_InitXSPILeaderPins(void);          /* Function assigned for the Cortex-M85 */
+
 #if defined(__cplusplus)
 }
 #endif

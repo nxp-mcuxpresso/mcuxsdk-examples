@@ -1,0 +1,11 @@
+# Copyright 2026 NXP
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
+config EXAMPLE_XSPI_FLR_LOOPBACK
+    bool
+    default y if MCUX_HAS_COMPONENT_driver.xspi
+    select MCUX_COMPONENT_driver.xspi
+    depends on MCUX_HAS_COMPONENT_driver.flexspi_flr
+
+source "${SdkRootDirPath}/Kconfig.mcuxpresso"

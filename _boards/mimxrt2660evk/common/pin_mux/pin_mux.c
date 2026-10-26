@@ -35,10 +35,10 @@ pin_labels:
 #include "pin_mux.h"
 
 /* FUNCTION ************************************************************************************************************
- * 
+ *
  * Function Name : BOARD_InitBootPins
  * Description   : Calls initialization functions.
- * 
+ *
  * END ****************************************************************************************************************/
 void BOARD_InitBootPins(void) {
     BOARD_InitDEBUG_UARTPins();
@@ -1918,6 +1918,178 @@ void BOARD_InitUSDHC1Pins(void) {
   IOMUXC_SetPin_Mux_Config(
       IOMUXC_PIO7_5_COMM__USDHC_1_CLK,          /* PIO7_5 is configured as COMM_uSDHC1_CLK */
       0x80U);                                 /* Input Buffer Enable: Enables */
+}
+
+
+/*
+ * TEXT BELOW IS USED AS SETTING FOR TOOLS *************************************
+BOARD_InitXSPIFLRPins:
+- options: {callFromInitBoot: 'false', coreID: cm85, enableClock: 'true', fullInit: 'true'}
+- pin_list:
+  - {pin_num: H2, peripheral: COMM__FLEXSPI_FLR, signal: CLK, pin_signal: PIO5_11, direction: INPUT, drive: Ohm100, gpio_mon_ena: Disables, ibena: Enables, lock: DoesNotLock,
+    pullena: DisablesPullupPulldown, slewrate: LowSpeedMode}
+  - {pin_num: H5, peripheral: COMM__FLEXSPI_FLR, signal: 'DATA, 0', pin_signal: PIO5_12, direction: INPUT, drive: Ohm100, gpio_mon_ena: Disables, ibena: Enables,
+    lock: DoesNotLock, pullena: DisablesPullupPulldown, slewrate: LowSpeedMode}
+  - {pin_num: H4, peripheral: COMM__FLEXSPI_FLR, signal: 'DATA, 1', pin_signal: PIO5_13, direction: INPUT, drive: Ohm100, gpio_mon_ena: Disables, ibena: Enables,
+    lock: DoesNotLock, pullena: DisablesPullupPulldown, slewrate: LowSpeedMode}
+  - {pin_num: F1, peripheral: COMM__FLEXSPI_FLR, signal: 'DATA, 2', pin_signal: PIO5_14, direction: INPUT, drive: Ohm100, gpio_mon_ena: Disables, ibena: Enables,
+    lock: DoesNotLock, pullena: DisablesPullupPulldown, slewrate: LowSpeedMode}
+  - {pin_num: F2, peripheral: COMM__FLEXSPI_FLR, signal: 'DATA, 3', pin_signal: PIO5_15, direction: INPUT, drive: Ohm100, gpio_mon_ena: Disables, ibena: Enables,
+    lock: DoesNotLock, pullena: DisablesPullupPulldown, slewrate: LowSpeedMode}
+  - {pin_num: F3, peripheral: COMM__FLEXSPI_FLR, signal: 'DATA, 4', pin_signal: PIO5_17, direction: INPUT, drive: Ohm100, gpio_mon_ena: Disables, ibena: Enables,
+    lock: DoesNotLock, pullena: DisablesPullupPulldown, slewrate: LowSpeedMode}
+  - {pin_num: F5, peripheral: COMM__FLEXSPI_FLR, signal: 'DATA, 5', pin_signal: PIO5_18, direction: INPUT, drive: Ohm100, gpio_mon_ena: Disables, ibena: Enables,
+    lock: DoesNotLock, pullena: DisablesPullupPulldown, slewrate: LowSpeedMode}
+  - {pin_num: G5, peripheral: COMM__FLEXSPI_FLR, signal: 'DATA, 6', pin_signal: PIO5_19, direction: INPUT, drive: Ohm100, gpio_mon_ena: Disables, ibena: Enables,
+    lock: DoesNotLock, pullena: DisablesPullupPulldown, slewrate: LowSpeedMode}
+  - {pin_num: G4, peripheral: COMM__FLEXSPI_FLR, signal: 'DATA, 7', pin_signal: PIO5_20, direction: INPUT, drive: Ohm100, gpio_mon_ena: Disables, ibena: Enables,
+    lock: DoesNotLock, pullena: DisablesPullupPulldown, slewrate: LowSpeedMode}
+  - {pin_num: B10, peripheral: COMM__FLEXSPI_FLR, signal: CS, pin_signal: PIO7_6, direction: INPUT, drive: Ohm100, gpio_mon_ena: Disables, ibena: Enables, lock: DoesNotLock,
+    pullena: EnablesPullup, slewrate: LowSpeedMode}
+  - {pin_num: G3, peripheral: COMM__FLEXSPI_FLR, signal: DQS, pin_signal: PIO5_16, direction: INPUT, drive: Ohm100, gpio_mon_ena: Disables, ibena: Enables, lock: DoesNotLock,
+    pullena: DisablesPullupPulldown, slewrate: LowSpeedMode}
+ * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
+ */
+
+/* FUNCTION ************************************************************************************************************
+ *
+ * Function Name : BOARD_InitXSPIFLRPins, assigned for the Cortex-M85 core.
+Description   : Configures pin routing and optionally pin electrical features.
+ *
+ * END ****************************************************************************************************************/
+void BOARD_InitXSPIFLRPins(void) {
+  CLOCK_EnableClock(kCLOCK_MAIN_iomuxc);      /* Enable MAIN IOMUXC clock gate */
+  IOMUXC_SetPin_Mux_Config(
+      IOMUXC_PIO5_11_COMM__XSPI_FLR_XSPI_FLR_CLK,  /* PIO5_11 is configured as COMM_XSPI_FLR_XSPI_FLR_CLK */
+      0x80U);                                 /* Input Buffer Enable: Enables */
+  IOMUXC_SetPin_Mux_Config(
+      IOMUXC_PIO5_12_COMM__XSPI_FLR_XSPI_FLR_DATA0,  /* PIO5_12 is configured as COMM_XSPI_FLR_XSPI_FLR_DATA0 */
+      0x80U);                                 /* Input Buffer Enable: Enables */
+  IOMUXC_SetPin_Mux_Config(
+      IOMUXC_PIO5_13_COMM__XSPI_FLR_XSPI_FLR_DATA1,  /* PIO5_13 is configured as COMM_XSPI_FLR_XSPI_FLR_DATA1 */
+      0x80U);                                 /* Input Buffer Enable: Enables */
+  IOMUXC_SetPin_Mux_Config(
+      IOMUXC_PIO5_14_COMM__XSPI_FLR_XSPI_FLR_DATA2,  /* PIO5_14 is configured as COMM_XSPI_FLR_XSPI_FLR_DATA2 */
+      0x80U);                                 /* Input Buffer Enable: Enables */
+  IOMUXC_SetPin_Mux_Config(
+      IOMUXC_PIO5_15_COMM__XSPI_FLR_XSPI_FLR_DATA3,  /* PIO5_15 is configured as COMM_XSPI_FLR_XSPI_FLR_DATA3 */
+      0x80U);                                 /* Input Buffer Enable: Enables */
+  IOMUXC_SetPin_Mux_Config(
+      IOMUXC_PIO5_16_COMM__XSPI_FLR_XSPI_FLR_DQS,  /* PIO5_16 is configured as COMM_XSPI_FLR_XSPI_FLR_DQS */
+      0x80U);                                 /* Input Buffer Enable: Enables */
+  IOMUXC_SetPin_Mux_Config(
+      IOMUXC_PIO5_17_COMM__XSPI_FLR_XSPI_FLR_DATA4,  /* PIO5_17 is configured as COMM_XSPI_FLR_XSPI_FLR_DATA4 */
+      0x80U);                                 /* Input Buffer Enable: Enables */
+  IOMUXC_SetPin_Mux_Config(
+      IOMUXC_PIO5_18_COMM__XSPI_FLR_XSPI_FLR_DATA5,  /* PIO5_18 is configured as COMM_XSPI_FLR_XSPI_FLR_DATA5 */
+      0x80U);                                 /* Input Buffer Enable: Enables */
+  IOMUXC_SetPin_Mux_Config(
+      IOMUXC_PIO5_19_COMM__XSPI_FLR_XSPI_FLR_DATA6,  /* PIO5_19 is configured as COMM_XSPI_FLR_XSPI_FLR_DATA6 */
+      0x80U);                                 /* Input Buffer Enable: Enables */
+  IOMUXC_SetPin_Mux_Config(
+      IOMUXC_PIO5_20_COMM__XSPI_FLR_XSPI_FLR_DATA7,  /* PIO5_20 is configured as COMM_XSPI_FLR_XSPI_FLR_DATA7 */
+      0x80U);                                 /* Input Buffer Enable: Enables */
+  IOMUXC_SetPin_Mux_Config(
+      IOMUXC_PIO7_6_COMM__XSPI_FLR_XSPI_FLR_CS,  /* PIO7_6 is configured as COMM_XSPI_FLR_XSPI_FLR_CS */
+      0xA0U);                                 /* Pullup/Pulldown Enable: Enables pullup
+                                                 Input Buffer Enable: Enables */
+}
+
+
+/*
+ * TEXT BELOW IS USED AS SETTING FOR TOOLS *************************************
+BOARD_InitXSPILeaderPins:
+- options: {callFromInitBoot: 'false', coreID: cm85, enableClock: 'true', fullInit: 'true'}
+- pin_list:
+  - {pin_num: K5, peripheral: MAIN__XSPI_1, signal: SS0_N, pin_signal: PIO5_0, drive: Ohm33, gpio_mon_ena: Disables, ibena: Enables, lock: DoesNotLock, pullena: EnablesPullup,
+    slewrate: HighSpeedMode}
+  - {pin_num: H1, peripheral: MAIN__XSPI_1, signal: SCLK0, pin_signal: PIO5_5, drive: Ohm33, gpio_mon_ena: Disables, ibena: Enables, lock: DoesNotLock, pullena: DisablesPullupPulldown,
+    slewrate: HighSpeedMode}
+  - {pin_num: K3, peripheral: MAIN__XSPI_1, signal: 'DATA, 0', pin_signal: PIO5_1, direction: INPUT, drive: Ohm33, gpio_mon_ena: Disables, ibena: Enables, lock: DoesNotLock,
+    pullena: DisablesPullupPulldown, slewrate: HighSpeedMode}
+  - {pin_num: K4, peripheral: MAIN__XSPI_1, signal: 'DATA, 1', pin_signal: PIO5_2, direction: INPUT, drive: Ohm33, gpio_mon_ena: Disables, ibena: Enables, lock: DoesNotLock,
+    pullena: DisablesPullupPulldown, slewrate: HighSpeedMode}
+  - {pin_num: J1, peripheral: MAIN__XSPI_1, signal: 'DATA, 2', pin_signal: PIO5_3, direction: INPUT, drive: Ohm33, gpio_mon_ena: Disables, ibena: Enables, lock: DoesNotLock,
+    pullena: DisablesPullupPulldown, slewrate: HighSpeedMode}
+  - {pin_num: J2, peripheral: MAIN__XSPI_1, signal: 'DATA, 3', pin_signal: PIO5_4, direction: INPUT, drive: Ohm33, gpio_mon_ena: Disables, ibena: Enables, lock: DoesNotLock,
+    pullena: DisablesPullupPulldown, slewrate: HighSpeedMode}
+  - {pin_num: G1, peripheral: MAIN__XSPI_1, signal: 'DATA, 4', pin_signal: PIO5_6, direction: INPUT, drive: Ohm33, gpio_mon_ena: Disables, ibena: Enables, lock: DoesNotLock,
+    pullena: DisablesPullupPulldown, slewrate: HighSpeedMode}
+  - {pin_num: G2, peripheral: MAIN__XSPI_1, signal: 'DATA, 5', pin_signal: PIO5_7, direction: INPUT, drive: Ohm33, gpio_mon_ena: Disables, ibena: Enables, lock: DoesNotLock,
+    pullena: DisablesPullupPulldown, slewrate: HighSpeedMode}
+  - {pin_num: J5, peripheral: MAIN__XSPI_1, signal: 'DATA, 6', pin_signal: PIO5_8, direction: INPUT, drive: Ohm33, gpio_mon_ena: Disables, ibena: Enables, lock: DoesNotLock,
+    pullena: DisablesPullupPulldown, slewrate: HighSpeedMode}
+  - {pin_num: H3, peripheral: MAIN__XSPI_1, signal: 'DATA, 7', pin_signal: PIO5_9, direction: INPUT, drive: Ohm33, gpio_mon_ena: Disables, ibena: Enables, lock: DoesNotLock,
+    pullena: DisablesPullupPulldown, slewrate: HighSpeedMode}
+  - {pin_num: J3, peripheral: MAIN__XSPI_1, signal: DQS0, pin_signal: PIO5_10, direction: INPUT, drive: Ohm33, gpio_mon_ena: Disables, ibena: Enables, lock: DoesNotLock,
+    pullena: DisablesPullupPulldown, slewrate: HighSpeedMode}
+ * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
+ */
+
+/* FUNCTION ************************************************************************************************************
+ *
+ * Function Name : BOARD_InitXSPILeaderPins, assigned for the Cortex-M85 core.
+Description   : Configures pin routing and optionally pin electrical features.
+ *
+ * END ****************************************************************************************************************/
+void BOARD_InitXSPILeaderPins(void) {
+  CLOCK_EnableClock(kCLOCK_MAIN_iomuxc);      /* Enable MAIN IOMUXC clock gate */
+  IOMUXC_SetPin_Mux_Config(
+      IOMUXC_PIO5_0_MAIN__XSPI_1_PCSFA1,       /* PIO5_0 is configured as MAIN_XSPI_1_PCSFA1 */
+      0x33A0U);                               /* Pullup/Pulldown Enable: Enables pullup
+                                                 Input Buffer Enable: Enables
+                                                 Slew Rate Control: High-speed mode
+                                                 Drive Strength: 33 ohm */
+  IOMUXC_SetPin_Mux_Config(
+      IOMUXC_PIO5_1_MAIN__XSPI_1_IOFA0,        /* PIO5_1 is configured as MAIN_XSPI_1_IOFA0 */
+      0x3380U);                               /* Input Buffer Enable: Enables
+                                                 Slew Rate Control: High-speed mode
+                                                 Drive Strength: 33 ohm */
+  IOMUXC_SetPin_Mux_Config(
+      IOMUXC_PIO5_10_MAIN__XSPI_1_DQSFA,       /* PIO5_10 is configured as MAIN_XSPI_1_DQSFA */
+      0x3380U);                               /* Input Buffer Enable: Enables
+                                                 Slew Rate Control: High-speed mode
+                                                 Drive Strength: 33 ohm */
+  IOMUXC_SetPin_Mux_Config(
+      IOMUXC_PIO5_2_MAIN__XSPI_1_IOFA1,        /* PIO5_2 is configured as MAIN_XSPI_1_IOFA1 */
+      0x3380U);                               /* Input Buffer Enable: Enables
+                                                 Slew Rate Control: High-speed mode
+                                                 Drive Strength: 33 ohm */
+  IOMUXC_SetPin_Mux_Config(
+      IOMUXC_PIO5_3_MAIN__XSPI_1_IOFA2,        /* PIO5_3 is configured as MAIN_XSPI_1_IOFA2 */
+      0x3380U);                               /* Input Buffer Enable: Enables
+                                                 Slew Rate Control: High-speed mode
+                                                 Drive Strength: 33 ohm */
+  IOMUXC_SetPin_Mux_Config(
+      IOMUXC_PIO5_4_MAIN__XSPI_1_IOFA3,        /* PIO5_4 is configured as MAIN_XSPI_1_IOFA3 */
+      0x3380U);                               /* Input Buffer Enable: Enables
+                                                 Slew Rate Control: High-speed mode
+                                                 Drive Strength: 33 ohm */
+  IOMUXC_SetPin_Mux_Config(
+      IOMUXC_PIO5_5_MAIN__XSPI_1_SCKFA,        /* PIO5_5 is configured as MAIN_XSPI_1_SCKFA */
+      0x3380U);                               /* Input Buffer Enable: Enables
+                                                 Slew Rate Control: High-speed mode
+                                                 Drive Strength: 33 ohm */
+  IOMUXC_SetPin_Mux_Config(
+      IOMUXC_PIO5_6_MAIN__XSPI_1_IOFA4,        /* PIO5_6 is configured as MAIN_XSPI_1_IOFA4 */
+      0x3380U);                               /* Input Buffer Enable: Enables
+                                                 Slew Rate Control: High-speed mode
+                                                 Drive Strength: 33 ohm */
+  IOMUXC_SetPin_Mux_Config(
+      IOMUXC_PIO5_7_MAIN__XSPI_1_IOFA5,        /* PIO5_7 is configured as MAIN_XSPI_1_IOFA5 */
+      0x3380U);                               /* Input Buffer Enable: Enables
+                                                 Slew Rate Control: High-speed mode
+                                                 Drive Strength: 33 ohm */
+  IOMUXC_SetPin_Mux_Config(
+      IOMUXC_PIO5_8_MAIN__XSPI_1_IOFA6,        /* PIO5_8 is configured as MAIN_XSPI_1_IOFA6 */
+      0x3380U);                               /* Input Buffer Enable: Enables
+                                                 Slew Rate Control: High-speed mode
+                                                 Drive Strength: 33 ohm */
+  IOMUXC_SetPin_Mux_Config(
+      IOMUXC_PIO5_9_MAIN__XSPI_1_IOFA7,        /* PIO5_9 is configured as MAIN_XSPI_1_IOFA7 */
+      0x3380U);                               /* Input Buffer Enable: Enables
+                                                 Slew Rate Control: High-speed mode
+                                                 Drive Strength: 33 ohm */
 }
 
 /***********************************************************************************************************************
