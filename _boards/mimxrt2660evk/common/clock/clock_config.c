@@ -82,16 +82,6 @@ static const clock_cguana_sxosc_config_t s_sxoscConfig = {
     .freqHz       = 24000000U, /* 24 MHz crystal frequency. */
 };
 
-/* FRO 192 MHz: OTWB=3 targets the 192 MHz band. */
-static const clock_cguana_fro192m_config_t s_fro192mConfig = {
-    .otwb = kCLOCK_CguanaFro192mOtwb192M,
-};
-
-/* FRO 12 MHz: OTWB=2 targets the 12 MHz band. */
-static const clock_cguana_fro12m_config_t s_fro12mConfig = {
-    .otwb = kCLOCK_CguanaFro12mOtwb12M,
-};
-
 /* Core PLL: F_OUT = 24 MHz x 33 = 792 MHz, LF VCO (600-858 MHz range).
  * Used by HPRUN and NPRUN. HPRUN NPU_ROOTCLK = COREPLL_OUT = 792 MHz (spec-nominal
  * 800 MHz per RT2660_Power_Mode_Spec_V0.9; ~1% low, engineer-approved tolerance).
@@ -943,10 +933,10 @@ static void ConfigCGUAna(void)
 
     /* FRO 12 MHz -- early safe fallback; brought up first so the rest of the analog
      * bring-up always has a known-good clock available. */
-    CLOCK_InitFro12M(&s_fro12mConfig);
+    CLOCK_InitFro12M();
 
     /* FRO 192 MHz -- the core/bus/XSPI park clock for the RAM window. */
-    CLOCK_InitFro192M(&s_fro192mConfig);
+    CLOCK_InitFro192M();
 
     /* SXOSC 24 MHz crystal -- the new PLL reference; the FSM RDY wait inside
      * CLOCK_InitSxosc ensures it is stable before the RAM window references it. */
