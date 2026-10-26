@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=../../../../../scripts/data_schema/example_description_schema.json
+phd_phase_detect:
+  section-type: application
+  contents:
+    meta_path: examples/driver_examples/phd/phase_detect
+    project-root-path: boards/${board}/driver_examples/phd/phase_detect/${multicore_foldername}
+    document:
+      name: phd_phase_detect${core_id_suffix_name}
+      category: driver_examples/phd
+      brief: The PHD phase detect example simulates sensorless BLDC phase detect with PHD driver.
+      example_readme:
+      - examples/driver_examples/phd/phase_detect/readme.md
+      - ${board_root}/${board}/driver_examples/phd/phase_detect/example_board_readme.md
+      - ${board_root}/${board}/examples_shared_readme.md
+  boards:
+    frdmmcxc353: []
