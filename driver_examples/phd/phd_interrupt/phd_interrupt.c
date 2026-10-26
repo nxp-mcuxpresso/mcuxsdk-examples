@@ -13,6 +13,7 @@
 /*******************************************************************************
  * Definitions
  ******************************************************************************/
+#define LOG_INFO (void)PRINTF
 
 /*******************************************************************************
  * Prototypes
@@ -26,6 +27,27 @@
  * Code
  ******************************************************************************/
 /*!
+ * @brief ISR for PHD comparator 0 interrupt.
+ */
+void DEMO_PHD_IRQ_HANDLER(void)
+{
+    /* Use COUT to determine the current comparator output level. */
+    if (0U != (PHD_GetComparator0StatusFlags(DEMO_PHD_BASE) & (uint32_t)kPHD_ComparatorRisingFlag))
+    {
+        PHD_ClearComparator0StatusFlags(DEMO_PHD_BASE, (uint32_t)kPHD_ComparatorRisingFlag);
+        LED_RED_ON(); /* INP > virtual neutral: rising zero-crossing detected. */
+    }
+
+    if (0U != (PHD_GetComparator0StatusFlags(DEMO_PHD_BASE) & (uint32_t)kPHD_ComparatorFallingFlag))
+    {
+        PHD_ClearComparator0StatusFlags(DEMO_PHD_BASE, (uint32_t)kPHD_ComparatorFallingFlag);
+        LED_RED_OFF(); /* INP < virtual neutral: falling zero-crossing detected. */
+    }
+
+    SDK_ISR_EXIT_BARRIER;
+}
+
+/*!
  * @brief Main function
  */
 int main(void)
@@ -38,12 +60,12 @@ int main(void)
     /* Initialize hardware. */
     BOARD_InitHardware();
 
-    PRINTF("MCUX SDK version: %s\r\n", MCUXSDK_VERSION_FULL_STR);
+    LOG_INFO("MCUX SDK version: %s\r\n", MCUXSDK_VERSION_FULL_STR);
 
-    PRINTF("PHD Interrupt Example.\r\n");
-    PRINTF("The example uses PHD comparator 0 to detect zero-crossing events.\r\n");
-    PRINTF("LED turns on when the input rises above the virtual neutral, ");
-    PRINTF("and turns off when it falls below.\r\n");
+    LOG_INFO("PHD Interrupt Example.\r\n");
+    LOG_INFO("The example compare PHD external input with internal DAC reference.\r\n");
+    LOG_INFO("LED turns on when the input rises above the DAC reference, ");
+    LOG_INFO("and turns off when it falls below.\r\n");
 
     /*
      * Initialize HSCMP to provide the internal DAC reference voltage for PHD.
@@ -91,13 +113,16 @@ int main(void)
     PHD_GetDefaultConfig(&phdConfig);
 
     /*
-     * Enable virtual resistor network and connect virtual neutral to the
-     * HSCMP internal DAC output (INTSEL = 1).
+     * Disable virtual resistor network and connect virtual neutral to the
+     * HSCMP internal DAC output (INTSEL = 1). DAC output will be applied
+     * to comparator negative input.
      */
-    phdConfig.enableVirtualNetwork  = true;
+    phdConfig.enableVirtualNetwork  = false;
     phdConfig.enableInternalNeutral = true;
     phdConfig.clockSource = DEMO_PHD_FUNC_CLK_SEL;
-    PHD_Init(DEMO_PHD_BASE, &phdConfig);
+    phdConfig.filterPeriod = 100U;
+    phdConfig.filterCount = kPHD_FilterCount4;
+    (void)PHD_Init(DEMO_PHD_BASE, &phdConfig);
 
     /* Configure comparator 0. */
     /*
@@ -108,43 +133,23 @@ int main(void)
      * phdcmpConfig.enableSampleMode = false;
      */
     PHD_GetDefaultComparatorConfig(&phdcmpConfig);
+
+    /* Make comparator output available on external pin. */
+    phdcmpConfig.enableOutputPin = true;
     PHD_ConfigComparator0(DEMO_PHD_BASE, &phdcmpConfig);
 
-    PHD_SetPhaseSelect(DEMO_PHD_BASE, kPHD_Phase0);
-
     /* Init the LED. */
-    LED_INIT();
+    LED_RED_INIT(LOGIC_LED_OFF);
 
     /* Enable comparator 0 interrupt request for both edges. */
-    EnableIRQ(DEMO_PHD_IRQ_ID);
-    PHD_EnableComparator0Interrupts(DEMO_PHD_BASE, kPHD_ComparatorRisingInterruptEnable |
-                                                   kPHD_ComparatorFallingInterruptEnable);
+    (void)EnableIRQ(DEMO_PHD_IRQ_ID);
+    PHD_EnableComparator0Interrupts(DEMO_PHD_BASE, (uint32_t)kPHD_ComparatorRisingInterruptEnable |
+                                                   (uint32_t)kPHD_ComparatorFallingInterruptEnable);
 
     /* Enable the comparator analog block as the last step. */
     PHD_EnableComparator(DEMO_PHD_BASE);
 
-    while (1)
+    while (true)
     {
     }
-}
-
-/*!
- * @brief ISR for PHD comparator 0 interrupt.
- */
-void DEMO_PHD_IRQ_HANDLER(void)
-{
-    /* Use COUT to determine the current comparator output level. */
-    if (0U != (PHD_GetComparator0StatusFlags(DEMO_PHD_BASE) & kPHD_ComparatorRisingFlag))
-    {
-        PHD_ClearComparator0StatusFlags(DEMO_PHD_BASE, kPHD_ComparatorRisingFlag);
-        LED_ON(); /* INP > virtual neutral: rising zero-crossing detected. */
-    }
-
-    if (0U != (PHD_GetComparator0StatusFlags(DEMO_PHD_BASE) & kPHD_ComparatorFallingFlag))
-    {
-        PHD_ClearComparator0StatusFlags(DEMO_PHD_BASE, kPHD_ComparatorFallingFlag);
-        LED_OFF(); /* INP < virtual neutral: falling zero-crossing detected. */
-    }
-
-    SDK_ISR_EXIT_BARRIER;
 }

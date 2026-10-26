@@ -1223,22 +1223,17 @@ void BOARD_InitCMPPins(void)
 /* clang-format off */
 /*
  * TEXT BELOW IS USED AS SETTING FOR TOOLS *************************************
-BOARD_InitPHDPins:
-- options: {callFromInitBoot: 'false', coreID: cm23, enableClock: 'true'}
+BOARD_InitPins:
+- options: {callFromInitBoot: 'true', coreID: cm23, enableClock: 'true'}
 - pin_list:
-  - {pin_num: '6', peripheral: PHD0, signal: CMP_REF, pin_signal: P0_5/XBAR_IN4/LPUART1_RTS_B/LPSPI0_SDI/LPSPI0_PCS1/PWM0_X0/XBAR_OUT6/CLKIN/PHD0_CMP0_OUT/WUU0_IN4,
-    slew_rate: fast, open_drain: disable, drive_strength: low, pull_select: down, pull_enable: disable, input_buffer: disable, invert_input: normal}
-  - {pin_num: '6', peripheral: ADC0, signal: 'B, 8', pin_signal: P0_5/XBAR_IN4/LPUART1_RTS_B/LPSPI0_SDI/LPSPI0_PCS1/PWM0_X0/XBAR_OUT6/CLKIN/PHD0_CMP0_OUT/WUU0_IN4}
-  - {pin_num: '28', peripheral: PHD0, signal: 'CMP, 0', pin_signal: P2_7/XBAR_IN3/LPSPI0_SDI/LPUART0_TXD/XBAR_OUT5/PWM0_B3, slew_rate: fast, open_drain: disable,
+  - {pin_num: '26', peripheral: PHD0, signal: 'CMP, 2', pin_signal: P2_5/XBAR_IN5/LPSPI0_SCK/LPUART1_TXD/QTMR0_CH1/PWM0_X1, slew_rate: fast, open_drain: disable,
     drive_strength: low, pull_select: down, pull_enable: disable, input_buffer: disable, invert_input: normal}
-  - {pin_num: '28', peripheral: ADC0, signal: 'A, 5', pin_signal: P2_7/XBAR_IN3/LPSPI0_SDI/LPUART0_TXD/XBAR_OUT5/PWM0_B3}
   - {pin_num: '27', peripheral: PHD0, signal: 'CMP, 1', pin_signal: P2_6/XBAR_IN4/LPSPI0_SDO/LPUART0_RXD/QTMR0_CH0/PWM0_X0/WUU0_IN19, slew_rate: fast, open_drain: disable,
     drive_strength: low, pull_select: down, pull_enable: disable, input_buffer: disable, invert_input: normal}
-  - {pin_num: '27', peripheral: ADC0, signal: 'B, 5', pin_signal: P2_6/XBAR_IN4/LPSPI0_SDO/LPUART0_RXD/QTMR0_CH0/PWM0_X0/WUU0_IN19}
-  - {pin_num: '29', peripheral: CMP0, signal: 'IN, 2P', pin_signal: P2_16/XBAR_IN2/LPSPI0_PCS1/ALT_CLK2/XBAR_OUT4/PWM0_A3}
-  - {pin_num: '29', peripheral: CMP0, signal: 'IN, 2N', pin_signal: P2_16/XBAR_IN2/LPSPI0_PCS1/ALT_CLK2/XBAR_OUT4/PWM0_A3, slew_rate: fast, open_drain: disable, drive_strength: low,
-    pull_select: down, pull_enable: disable, input_buffer: disable, invert_input: normal}
-  - {pin_num: '29', peripheral: ADC0, signal: 'B, 7', pin_signal: P2_16/XBAR_IN2/LPSPI0_PCS1/ALT_CLK2/XBAR_OUT4/PWM0_A3}
+  - {pin_num: '28', peripheral: PHD0, signal: 'CMP, 0', pin_signal: P2_7/XBAR_IN3/LPSPI0_SDI/LPUART0_TXD/XBAR_OUT5/PWM0_B3, slew_rate: fast, open_drain: disable,
+    drive_strength: low, pull_select: down, pull_enable: disable, input_buffer: disable, invert_input: normal}
+  - {pin_num: '6', peripheral: PHD0, signal: 'CMP_OUT, 0', pin_signal: P0_5/XBAR_IN4/LPUART1_RTS_B/LPSPI0_SDI/LPSPI0_PCS1/PWM0_X0/XBAR_OUT6/CLKIN/PHD0_CMP0_OUT/WUU0_IN4,
+    slew_rate: fast, open_drain: disable, drive_strength: low, pull_select: down, pull_enable: disable, input_buffer: enable, invert_input: normal}
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
  */
 /* clang-format on */
@@ -1255,12 +1250,8 @@ void BOARD_InitPHDPins(void)
     CLOCK_EnableClock(kCLOCK_GatePORT0);
     /* PORT2: Peripheral clock is enabled */
     CLOCK_EnableClock(kCLOCK_GatePORT2);
-    /* ADC0 peripheral is released from reset */
-    RESET_ReleasePeripheralReset(kADC0_RST_SHIFT_RSTn);
     /* PORT0 peripheral is released from reset */
     RESET_ReleasePeripheralReset(kPORT0_RST_SHIFT_RSTn);
-    /* CMP0 peripheral is released from reset */
-    RESET_ReleasePeripheralReset(kCMP0_RST_SHIFT_RSTn);
     /* PORT2 peripheral is released from reset */
     RESET_ReleasePeripheralReset(kPORT2_RST_SHIFT_RSTn);
 
@@ -1278,41 +1269,41 @@ void BOARD_InitPHDPins(void)
                                                    .driveStrength = kPORT_LowDriveStrength,
                                                    /* Normal drive strength is configured */
                                                    .driveStrength1 = kPORT_NormalDriveStrength,
-                                                   /* Pin is configured as PHD0_CMP_REF, ADC0_B8 */
-                                                   .mux = kPORT_MuxAlt0,
-                                                   /* Digital input disabled; it is required for analog functions */
-                                                   .inputBuffer = kPORT_InputBufferDisable,
+                                                   /* Pin is configured as PHD0_CMP0_OUT */
+                                                   .mux = kPORT_MuxAlt8,
+                                                   /* Digital input enabled */
+                                                   .inputBuffer = kPORT_InputBufferEnable,
                                                    /* Digital input is not inverted */
                                                    .invertInput = kPORT_InputNormal,
                                                    /* Pin Control Register fields [15:0] are not locked */
                                                    .lockRegister = kPORT_UnlockRegister};
-    /* PORT0_5 (pin 6) is configured as PHD0_CMP_REF, ADC0_B8 */
+    /* PORT0_5 (pin 6) is configured as PHD0_CMP0_OUT */
     PORT_SetPinConfig(PORT0, 5U, &port0_5_pin6_config);
 
-    const port_pin_config_t port2_16_pin29_config = {/* Internal pull-up/down resistor is disabled */
-                                                     .pullSelect = kPORT_PullDisable,
-                                                     /* Low internal pull resistor value is selected. */
-                                                     .pullValueSelect = kPORT_LowPullResistor,
-                                                     /* Fast slew rate is configured */
-                                                     .slewRate = kPORT_FastSlewRate,
-                                                     /* Passive input filter is disabled */
-                                                     .passiveFilterEnable = kPORT_PassiveFilterDisable,
-                                                     /* Open drain output is disabled */
-                                                     .openDrainEnable = kPORT_OpenDrainDisable,
-                                                     /* Low drive strength is configured */
-                                                     .driveStrength = kPORT_LowDriveStrength,
-                                                     /* Normal drive strength is configured */
-                                                     .driveStrength1 = kPORT_NormalDriveStrength,
-                                                     /* Pin is configured as CMP0_INP2, CMP0_INN2, ADC0_B7 */
-                                                     .mux = kPORT_MuxAlt0,
-                                                     /* Digital input disabled; it is required for analog functions */
-                                                     .inputBuffer = kPORT_InputBufferDisable,
-                                                     /* Digital input is not inverted */
-                                                     .invertInput = kPORT_InputNormal,
-                                                     /* Pin Control Register fields [15:0] are not locked */
-                                                     .lockRegister = kPORT_UnlockRegister};
-    /* PORT2_16 (pin 29) is configured as CMP0_INP2, CMP0_INN2, ADC0_B7 */
-    PORT_SetPinConfig(PORT2, 16U, &port2_16_pin29_config);
+    const port_pin_config_t port2_5_pin26_config = {/* Internal pull-up/down resistor is disabled */
+                                                    .pullSelect = kPORT_PullDisable,
+                                                    /* Low internal pull resistor value is selected. */
+                                                    .pullValueSelect = kPORT_LowPullResistor,
+                                                    /* Fast slew rate is configured */
+                                                    .slewRate = kPORT_FastSlewRate,
+                                                    /* Passive input filter is disabled */
+                                                    .passiveFilterEnable = kPORT_PassiveFilterDisable,
+                                                    /* Open drain output is disabled */
+                                                    .openDrainEnable = kPORT_OpenDrainDisable,
+                                                    /* Low drive strength is configured */
+                                                    .driveStrength = kPORT_LowDriveStrength,
+                                                    /* Normal drive strength is configured */
+                                                    .driveStrength1 = kPORT_NormalDriveStrength,
+                                                    /* Pin is configured as PHD0_CMP2 */
+                                                    .mux = kPORT_MuxAlt0,
+                                                    /* Digital input disabled; it is required for analog functions */
+                                                    .inputBuffer = kPORT_InputBufferDisable,
+                                                    /* Digital input is not inverted */
+                                                    .invertInput = kPORT_InputNormal,
+                                                    /* Pin Control Register fields [15:0] are not locked */
+                                                    .lockRegister = kPORT_UnlockRegister};
+    /* PORT2_5 (pin 26) is configured as PHD0_CMP2 */
+    PORT_SetPinConfig(PORT2, 5U, &port2_5_pin26_config);
 
     const port_pin_config_t port2_6_pin27_config = {/* Internal pull-up/down resistor is disabled */
                                                     .pullSelect = kPORT_PullDisable,
@@ -1328,7 +1319,7 @@ void BOARD_InitPHDPins(void)
                                                     .driveStrength = kPORT_LowDriveStrength,
                                                     /* Normal drive strength is configured */
                                                     .driveStrength1 = kPORT_NormalDriveStrength,
-                                                    /* Pin is configured as PHD0_CMP1, ADC0_B5 */
+                                                    /* Pin is configured as PHD0_CMP1 */
                                                     .mux = kPORT_MuxAlt0,
                                                     /* Digital input disabled; it is required for analog functions */
                                                     .inputBuffer = kPORT_InputBufferDisable,
@@ -1336,7 +1327,7 @@ void BOARD_InitPHDPins(void)
                                                     .invertInput = kPORT_InputNormal,
                                                     /* Pin Control Register fields [15:0] are not locked */
                                                     .lockRegister = kPORT_UnlockRegister};
-    /* PORT2_6 (pin 27) is configured as PHD0_CMP1, ADC0_B5 */
+    /* PORT2_6 (pin 27) is configured as PHD0_CMP1 */
     PORT_SetPinConfig(PORT2, 6U, &port2_6_pin27_config);
 
     const port_pin_config_t port2_7_pin28_config = {/* Internal pull-up/down resistor is disabled */
@@ -1353,7 +1344,7 @@ void BOARD_InitPHDPins(void)
                                                     .driveStrength = kPORT_LowDriveStrength,
                                                     /* Normal drive strength is configured */
                                                     .driveStrength1 = kPORT_NormalDriveStrength,
-                                                    /* Pin is configured as PHD0_CMP0, ADC0_A5 */
+                                                    /* Pin is configured as PHD0_CMP0 */
                                                     .mux = kPORT_MuxAlt0,
                                                     /* Digital input disabled; it is required for analog functions */
                                                     .inputBuffer = kPORT_InputBufferDisable,
@@ -1361,7 +1352,7 @@ void BOARD_InitPHDPins(void)
                                                     .invertInput = kPORT_InputNormal,
                                                     /* Pin Control Register fields [15:0] are not locked */
                                                     .lockRegister = kPORT_UnlockRegister};
-    /* PORT2_7 (pin 28) is configured as PHD0_CMP0, ADC0_A5 */
+    /* PORT2_7 (pin 28) is configured as PHD0_CMP0 */
     PORT_SetPinConfig(PORT2, 7U, &port2_7_pin28_config);
 }
 

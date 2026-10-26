@@ -7,7 +7,7 @@ phd_interrupt:
     document:
       name: phd_interrupt${core_id_suffix_name}
       category: driver_examples/phd
-      brief: The PHD interrupt Example shows how to use interrupt with PHD driver.In
+      brief: The PHD interrupt Example shows how to use interrupt with PHD driver.
       example_readme:
       - examples/driver_examples/phd/phd_interrupt/readme.md
       - ${board_root}/${board}/driver_examples/phd/phd_interrupt/example_board_readme.md

@@ -27,6 +27,6 @@ void BOARD_InitHardware(void)
     CLOCK_SetClockDiv(kCLOCK_DivPHD0, 4U);
 
     /* Enable CMP0 and CMP0_DAC */
-    SPC0->ACTIVE_CFG1 |= ((1U << 16U) | (1U << 20U));
+    SPC0->ACTIVE_CFG1 |= ((1UL << 16U) | (1UL << 20U));
 }
 /*${function:end}*/

@@ -8,9 +8,11 @@ Board settings
 ==============
 This example project uses PHD to compare the voltage signal input from PHD0_CMP0
 with the voltage signal(half of VREF_OUT) output by HSCMP's internal DAC and output different result.
+
 LED_RED will turn ON/OFF corresponding to different result. So the voltage signal input from P2_7
 should be changed to observe the dynamical LED state.
 - PHD0_CMP0 input signal J4-8(P2_7).
+- PHD0_CMP0_OUT output signal J1-6(P0_5).
 
 Prepare the Demo
 ================
@@ -30,7 +32,7 @@ Running the demo
 The following lines are printed to the serial terminal when the demo program is executed.
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 PHD Interrupt Example.
-The example uses PHD comparator 0 to detect zero-crossing events.
-LED turns on when the input rises above the virtual neutral, and turns off when it falls below.
+The example compare PHD external input with internal DAC reference.
+LED turns on when the input rises above the DAC reference, and turns off when it falls below.
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
