@@ -257,8 +257,10 @@ typedef enum _board_xspi_clock_step
 {
     kBOARD_XspiParkOnFro192m = 0U, /*!< Quiesce + disable the XSPI, park its clock on FRO192M
                                         (window entry, before any PLL is touched). */
-    kBOARD_XspiRunOnSysPllDiv4,    /*!< Move the XSPI clock to SysPLL DIV4 and re-enable it
-                                        (window exit, after the SYS PLL has re-locked). */
+    kBOARD_XspiRunOnSysPll,        /*!< Move the XSPI clock onto a Sys PLL DIV root and re-enable
+                                        it (window exit, after the SYS PLL has re-locked). Which
+                                        DIV root is per-controller: XSPI0 always uses DIV4;
+                                        XSPI1 uses DIV4 or DIV5 depending on the PSRAM fitted. */
 } board_xspi_clock_step_t;
 
 /* XSPI0 (NOR XIP boot flash) window handling -- one ITCM-resident helper with two steps,
@@ -276,7 +278,7 @@ typedef enum _board_xspi_clock_step
  *     DIV/SND_DIV keep their ROM values (frequency is irrelevant: the controller is
  *     disabled and the core runs from ITCM, so no XIP fetch happens while parked).
  *
- *   kBOARD_XspiRunOnSysPllDiv4 (window step 9): leave the window on the freshly-locked
+ *   kBOARD_XspiRunOnSysPll (window step 9): leave the window on the freshly-locked
  *     Sys PLL. Switch the final fclock to SYSPLLDIV4 (500 MHz), setting MUX + DIV + SND_DIV
  *     together (all -1 encoded): the slice has two dividers (DIV -> 2x internal
  *     ipg_clk_2xsfif, SND_DIV -> SCK), and the 2x clock MUST be twice SCK for the read
@@ -316,7 +318,7 @@ AT_QUICKACCESS_SECTION_CODE(static void BOARD_SwitchXspi0ClockFromRam(board_xspi
         {
         }
 
-        /* Now safe to disable; stays disabled until the kBOARD_XspiRunOnSysPllDiv4 step. */
+        /* Now safe to disable; stays disabled until the kBOARD_XspiRunOnSysPll step. */
         MAIN__XSPI_0->MCR |= XSPI_MCR_MDIS_MASK;
         __DSB();
         __ISB();
@@ -361,23 +363,26 @@ AT_QUICKACCESS_SECTION_CODE(static void BOARD_SwitchXspi0ClockFromRam(board_xspi
  *     xspi1_fclk slice on mux0 (MAIN_PERI1_DIV2 <- PERI_ROOTCLK1). MCR config (incl.
  *     X16_EN) is retained across MDIS.
  *
- *   kBOARD_XspiRunOnSysPllDiv4 (window step 9): switch the final fclock to SYSPLLDIV4, copying
- *     ROM's dividers EXACTLY so the PSRAM frequency (and thus the ROM DLL calibration
- *     point) is preserved: SYSPLLDIV4 (500 MHz) == ROM's MAIN_PERI1_DIV2 (500 MHz),
- *     DIV(/1) -> 2x = 500 MHz, SND_DIV(/2) -> SCK = 250 MHz. DIV/SND_DIV are (value-1)
- *     encoded. The clock SOURCE still changes (Main PLL -> Sys PLL), so even at the same
- *     SCK the DDR read strobe the ROM DLL locked to is no longer aligned (single-beat /
- *     non-cacheable reads fail) -- therefore RE-LOCK the controller DLL, ONLY if XSPI1
- *     holds a live DDR PSRAM that ROM already brought up (runtime gate on MCR.X16_EN, not
- *     a build macro: a DDR DLL re-lock on a non-DDR XSPI1 would be wrong). DLLCR[0] is
- *     zeroed to drop the stale lock then re-armed to the validated working-state auto-DLL
- *     value (0xC260001C = DLLEN|FREQEN|REFCNTR2|RES6|CDL8|AUTO_UPD|SLV_EN); SMPR tap = 4.
- *     The SDK XSPI_UpdateDllValue is deliberately NOT used (below its auto-update
- *     threshold it drops FREQEN and never sets CDL8, giving a different DLLCR). No Global
- *     Reset / device re-init, so PSRAM contents (incl. psram_txt code) are preserved;
- *     bounded lock wait so a dead board cannot hang boot. Then restore prefetch, perform
- *     the single re-enable, and (live PSRAM only) pulse a serial soft-reset to settle the
- *     interface on the new clock.
+ *   kBOARD_XspiRunOnSysPll (window step 9): switch the final fclock onto the Sys PLL.
+ *     W958D6 (USE_PSRAM_W958D6 == 1) copies ROM's dividers EXACTLY so the PSRAM frequency
+ *     (and thus the ROM DLL calibration point) is preserved: SYSPLLDIV4 (500 MHz) ==
+ *     ROM's MAIN_PERI1_DIV2 (500 MHz), DIV(/1) -> 2x = 500 MHz, SND_DIV(/2) -> SCK = 250 MHz.
+ *     APS256XXN (the other board PSRAM option) cannot run its DDR read datapath at
+ *     250 MHz SCK, so it instead sources SYSPLLDIV5 (400 MHz), same DIV(/1)/SND_DIV(/2)
+ *     ratio -> 2x = 400 MHz, SCK = 200 MHz. DIV/SND_DIV are (value-1) encoded. The clock
+ *     SOURCE still changes (Main PLL -> Sys PLL), so even at the same SCK the DDR read
+ *     strobe the ROM DLL locked to is no longer aligned (single-beat / non-cacheable reads
+ *     fail) -- therefore RE-LOCK the controller DLL, ONLY if XSPI1 holds a live DDR PSRAM
+ *     that ROM already brought up (runtime gate on MCR.X16_EN, not a build macro: a DDR
+ *     DLL re-lock on a non-DDR XSPI1 would be wrong). DLLCR[0] is zeroed to drop the stale
+ *     lock then re-armed to the validated working-state auto-DLL value (0xC260001C =
+ *     DLLEN|FREQEN|REFCNTR2|RES6|CDL8|AUTO_UPD|SLV_EN); SMPR tap = 4. The SDK
+ *     XSPI_UpdateDllValue is deliberately NOT used (below its auto-update threshold it
+ *     drops FREQEN and never sets CDL8, giving a different DLLCR). No Global Reset /
+ *     device re-init, so PSRAM contents (incl. psram_txt code) are preserved; bounded lock
+ *     wait so a dead board cannot hang boot. Then restore prefetch, perform the single
+ *     re-enable, and (live PSRAM only) pulse a serial soft-reset to settle the interface on
+ *     the new clock.
  *
  * MUST be RAM-resident: for psram_txt (code executes from PSRAM) the CPU would otherwise
  * fetch over XSPI1 while its clock is cut over and while the DLL re-locks. */
@@ -407,7 +412,7 @@ AT_QUICKACCESS_SECTION_CODE(static void BOARD_SwitchXspi1ClockFromRam(board_xspi
         {
         }
 
-        /* Now safe to disable; stays disabled until the kBOARD_XspiRunOnSysPllDiv4 step. */
+        /* Now safe to disable; stays disabled until the kBOARD_XspiRunOnSysPll step. */
         MAIN__XSPI_1->MCR |= XSPI_MCR_MDIS_MASK;
         __DSB();
         __ISB();
@@ -430,11 +435,21 @@ AT_QUICKACCESS_SECTION_CODE(static void BOARD_SwitchXspi1ClockFromRam(board_xspi
     {
         livePsram = ((MAIN__XSPI_1->MCR & XSPI_MCR_X16_EN_MASK) != 0U); /* ROM brought up DDR PSRAM? */
 
-        /* Final fclock: SYSPLLDIV4 (500 MHz), DIV(/1) -> 2x = 500 MHz, SND_DIV(/2) -> SCK = 250 MHz. */
+#if defined(USE_PSRAM_W958D6) && (USE_PSRAM_W958D6 == 1)
+        /* W958D6: final fclock SYSPLLDIV4 (500 MHz), DIV(/1) -> 2x = 500 MHz, SND_DIV(/2) -> SCK = 250 MHz. */
         v  = MAIN__CCM->CLOCK_ROOT[2].SLICE_CONTROL;
         v &= ~(CCM_SLICE_CONTROL_MUX_MASK | CCM_SLICE_CONTROL_DIV_MASK | CCM_SLICE_CONTROL_SND_DIV_MASK);
-        v |= CCM_SLICE_CONTROL_MUX(2U) | CCM_SLICE_CONTROL_DIV(1U - 1U) | CCM_SLICE_CONTROL_SND_DIV(2U - 1U);
+        v |= CCM_SLICE_CONTROL_MUX((uint32_t)kCLOCK_XSPI1_ClockRoot_SYSPLLDIV4) | CCM_SLICE_CONTROL_DIV(1U - 1U) |
+             CCM_SLICE_CONTROL_SND_DIV(2U - 1U);
         MAIN__CCM->CLOCK_ROOT[2].SLICE_CONTROL = v;
+#else
+        /* APS256XXN: final fclock SYSPLLDIV5 (400 MHz), DIV(/1) -> 2x = 400 MHz, SND_DIV(/2) -> SCK = 200 MHz. */
+        v  = MAIN__CCM->CLOCK_ROOT[2].SLICE_CONTROL;
+        v &= ~(CCM_SLICE_CONTROL_MUX_MASK | CCM_SLICE_CONTROL_DIV_MASK | CCM_SLICE_CONTROL_SND_DIV_MASK);
+        v |= CCM_SLICE_CONTROL_MUX((uint32_t)kCLOCK_XSPI1_ClockRoot_SYSPLLDIV5) | CCM_SLICE_CONTROL_DIV(1U - 1U) |
+             CCM_SLICE_CONTROL_SND_DIV(2U - 1U);
+        MAIN__CCM->CLOCK_ROOT[2].SLICE_CONTROL = v;
+#endif /* USE_PSRAM_W958D6 == 1 */
         __DSB();
         __ISB();
         (void)MAIN__CCM->CLOCK_ROOT[2].SLICE_CONTROL; /* CM85 posted-write read-back flush */
@@ -558,11 +573,13 @@ static void BOARD_ComputeSysPllRegs(const clock_cguana_frac_pll_config_t *cfg,
  *   [5] Power down MAIN + CORE + SYS PLL (CGUANA FSM SW_OFF_REQ); wait for RDY to clear.
  *   [6] Switch CMS + AV PLL reference to SXOSC (CGUA_CTRL) and OSC_24M to SXOSC.
  *   [7] Re-program + power up SYS PLL on the crystal reference; wait for FSM RDY.
- *   [8] Bring up SYSPLLDIV4_ROOTCLK (500 MHz) -- the shared XSPI hop target.
- *   [9] Hop BOTH (still-disabled) XSPI fclocks onto SysPLL DIV4 and re-enable each once
- *       (BOARD_SwitchXspi0/1ClockFromRam, kBOARD_XspiRunOnSysPllDiv4) -- so both become independent of
- *       PERI_ROOTCLK0/1 before the flash-resident post-window code reprograms those PERI
- *       roots. On return XSPI0 XIP flash + XSPI1 PSRAM are alive.
+ *   [8] Bring up SYSPLLDIV4_ROOTCLK (500 MHz) -- the XSPI0 hop target, and also XSPI1's
+ *       target when USE_PSRAM_W958D6 == 1. Otherwise (APS256XXN) also bring up
+ *       SYSPLLDIV5_ROOTCLK (400 MHz) -- XSPI1's hop target instead.
+ *   [9] Hop BOTH (still-disabled) XSPI fclocks onto their SysPLL DIV root and re-enable each
+ *       once (BOARD_SwitchXspi0/1ClockFromRam, kBOARD_XspiRunOnSysPll) -- so both become
+ *       independent of PERI_ROOTCLK0/1 before the flash-resident post-window code
+ *       reprograms those PERI roots. On return XSPI0 XIP flash + XSPI1 PSRAM are alive.
  *   [10] Restore the LLC policy and re-enable the L1 caches saved in step 0.
  * Core PLL and Main PLL are deliberately left DOWN here; the flash-resident caller
  * re-inits them (and the AV PLLs) after the window, once XSPI rides Sys PLL. */
@@ -744,9 +761,9 @@ AT_QUICKACCESS_SECTION_CODE(static void BOARD_SwitchCmsPllRefToSxoscFromRam(
     {
     }
 
-    /* [Step 8] Bring up SYSPLLDIV4_ROOTCLK -> SysPLL DIV4 (500 MHz), div=1. BOTH XSPI0 and
-     *    XSPI1 hop onto this in step 9: XSPI1 at 250 MHz (matches ROM PSRAM), XSPI0 at
-     *    125 MHz. */
+    /* [Step 8] Bring up SYSPLLDIV4_ROOTCLK -> SysPLL DIV4 (500 MHz), div=1. XSPI0 hops onto
+     *    this in step 9 (125 MHz), as does XSPI1 when USE_PSRAM_W958D6 == 1 (250 MHz, matches
+     *    ROM PSRAM). */
     v  = SYSCON__CCM->CLOCK_ROOT[kCLOCK_Root_CGU_SYSPLLDIV4_ROOTCLK].SLICE_CONTROL;
     v &= ~(CCM_SLICE_CONTROL_MUX_MASK | CCM_SLICE_CONTROL_DIV_MASK);
     v |= CCM_SLICE_CONTROL_MUX((uint32_t)kCLOCK_SYSPLLDIV4_ClockRoot_SYSPLL_DIV4) |
@@ -755,13 +772,26 @@ AT_QUICKACCESS_SECTION_CODE(static void BOARD_SwitchCmsPllRefToSxoscFromRam(
     __DSB();
     __ISB();
 
+#if !(defined(USE_PSRAM_W958D6) && (USE_PSRAM_W958D6 == 1))
+    /* [Step 8b] APS256XXN needs XSPI1 on SysPLL DIV5 (400 MHz) instead -- bring that root up
+     *    too, before step 9 hops xspi1_fclk onto it (a hop onto a still-disabled root would
+     *    leave XSPI1/PSRAM clockless, and psram_txt code runs from there). */
+    v  = SYSCON__CCM->CLOCK_ROOT[kCLOCK_Root_CGU_SYSPLLDIV5_ROOTCLK].SLICE_CONTROL;
+    v &= ~(CCM_SLICE_CONTROL_MUX_MASK | CCM_SLICE_CONTROL_DIV_MASK);
+    v |= CCM_SLICE_CONTROL_MUX((uint32_t)kCLOCK_SYSPLLDIV5_ClockRoot_SYSPLL_DIV5) |
+         CCM_SLICE_CONTROL_DIV(1U - 1U);
+    SYSCON__CCM->CLOCK_ROOT[kCLOCK_Root_CGU_SYSPLLDIV5_ROOTCLK].SLICE_CONTROL = v;
+    __DSB();
+    __ISB();
+#endif /* !(USE_PSRAM_W958D6 == 1) */
+
     /* [Step 9] Hop both (still-disabled since step 2) XSPI fclocks onto the freshly-locked
      *    SYS PLL, so they become independent of PERI_ROOTCLK0/1 before the flash-resident
      *    post-window code reprograms those PERI roots. Each helper switches the final fclock
      *    and then performs the window's single re-ENABLE (switch -> [DLL re-lock] -> enable
      *    -> restore prefetch). On return, XSPI0 XIP and XSPI1 PSRAM are both alive. */
-    BOARD_SwitchXspi0ClockFromRam(kBOARD_XspiRunOnSysPllDiv4);
-    BOARD_SwitchXspi1ClockFromRam(kBOARD_XspiRunOnSysPllDiv4);
+    BOARD_SwitchXspi0ClockFromRam(kBOARD_XspiRunOnSysPll);
+    BOARD_SwitchXspi1ClockFromRam(kBOARD_XspiRunOnSysPll);
 
     /* [Step 10] Restore the LLC policy saved in step 0 -- still from ITCM, and only now that
      *    XIP + PSRAM are alive on their final Sys-PLL clocks, so post-window fetches re-fill
@@ -781,7 +811,6 @@ AT_QUICKACCESS_SECTION_CODE(static void BOARD_SwitchCmsPllRefToSxoscFromRam(
     }
 }
 
-#if !(defined(RT2660_PRESILICON_DEVELOPMENT) && (RT2660_PRESILICON_DEVELOPMENT == 1))
 /* Shared, mode-invariant prologue for HP/NP/LP boot-clock setup -- the hazard-ordered
  * flow around the RAM window. Takes NO parameters: everything it touches is identical
  * across the three run modes, so it references the file-scope s_*Config globals directly.
@@ -831,26 +860,11 @@ static void BOARD_BootClockPrepare(void)
     CLOCK_InitAudioPll(&s_audioPllConfig);
     CLOCK_InitVideoPll(&s_videoPllConfig);
 }
-#endif /* !RT2660_PRESILICON_DEVELOPMENT */
 
 /* Over Drive Run FBB (HpRun): CM85=1000 (via PLL_PFDX), NPU=792 (from COREPLL_OUT).
  * CorePLL @ 792 MHz, MainPLL DIVOUT1 @ 1000 MHz -- the default analog config. */
 void BOARD_BootClockHPRUN(void)
 {
-#if defined(RT2660_PRESILICON_DEVELOPMENT) && (RT2660_PRESILICON_DEVELOPMENT == 1)
-    /* Pre-silicon (default): the HAPS / RTL environment does NOT support the
-     * CCM/CGUDig path; running the helpers would derail validation. The (void)
-     * casts keep the helpers and per-mode PLL configs code-reviewed and
-     * referenced (so -Wunused-function / -Wunused-const-variable stay quiet),
-     * without emitting any code at runtime. */
-    (void)ConfigCGUAna;
-    (void)ConfigCGUDig_SYSCON_common;
-    (void)ConfigCGUDig_SYSCON_HPRUN;
-    (void)ConfigCGUDig_SS;
-
-    (void)&s_corePllConfig;
-    (void)&s_mainPllConfig;
-#else
     BOARD_BootClockPrepare();
     /* Per-mode tail -- config globals used directly. Both PLLs must be locked before
      * ConfigCGUDig_SYSCON_common() (it sources PLL_PFDX <- MAINPLL_DIVOUT1 and
@@ -860,7 +874,6 @@ void BOARD_BootClockHPRUN(void)
     ConfigCGUDig_SYSCON_common();                  /* CGU slices identical across modes */
     ConfigCGUDig_SYSCON_HPRUN();                   /* CGU slices 30/31/32 for HpRun */
     ConfigCGUDig_SS();                      /* CMPT / MAIN / MEDIA / AUDIO / COMM / WAKE */
-#endif
 }
 
 /* Normal Drive Run FBB (NpRun): CM85=792 (from COREPLL_OUT), NPU=666 (from MAINPLL_DIVOUT1).
@@ -868,21 +881,12 @@ void BOARD_BootClockHPRUN(void)
  * CGU slices 30/31/32 are re-programmed after the shared CGUDig defaults. */
 void BOARD_BootClockNPRUN(void)
 {
-#if defined(RT2660_PRESILICON_DEVELOPMENT) && (RT2660_PRESILICON_DEVELOPMENT == 1)
-    (void)ConfigCGUAna;
-    (void)ConfigCGUDig_SYSCON_common;
-    (void)ConfigCGUDig_SYSCON_NPRUN;
-    (void)ConfigCGUDig_SS;
-    (void)&s_corePllConfig;
-    (void)&s_mainPllConfig_np;
-#else
     BOARD_BootClockPrepare();
     CLOCK_InitCorePll(&s_corePllConfig);           /* 792 MHz (shared with HpRun) */
     CLOCK_InitMainPll(&s_mainPllConfig_np);        /* DIVOUT1 = 666.67 MHz */
     ConfigCGUDig_SYSCON_common();                  /* CGU slices identical across modes */
     ConfigCGUDig_SYSCON_NPRUN();                   /* CGU slices 30/31/32 for NpRun */
     ConfigCGUDig_SS();                      /* CMPT / MAIN / MEDIA / AUDIO / COMM / WAKE */
-#endif
 }
 
 /* Normal Drive Run ZBB (LpRun): CM85=600 (from COREPLL_OUT), NPU=400 (from MAINPLL_DIVOUT1).
@@ -890,21 +894,12 @@ void BOARD_BootClockNPRUN(void)
  * Caller must have DCDC=0.8V and FBB disabled before invoking (not enforced here). */
 void BOARD_BootClockLPRUN(void)
 {
-#if defined(RT2660_PRESILICON_DEVELOPMENT) && (RT2660_PRESILICON_DEVELOPMENT == 1)
-    (void)ConfigCGUAna;
-    (void)ConfigCGUDig_SYSCON_common;
-    (void)ConfigCGUDig_SYSCON_LPRUN;
-    (void)ConfigCGUDig_SS;
-    (void)&s_corePllConfig_lp;
-    (void)&s_mainPllConfig_lp;
-#else
     BOARD_BootClockPrepare();
     CLOCK_InitCorePll(&s_corePllConfig_lp);        /* 600 MHz */
     CLOCK_InitMainPll(&s_mainPllConfig_lp);        /* DIVOUT1 = 400 MHz */
     ConfigCGUDig_SYSCON_common();                  /* CGU slices identical across modes */
     ConfigCGUDig_SYSCON_LPRUN();                   /* CGU slices 30/31/32 for LpRun */
     ConfigCGUDig_SS();                      /* CMPT / MAIN / MEDIA / AUDIO / COMM / WAKE */
-#endif
 }
 
 /* Deprecated alias for BOARD_BootClockHPRUN -- kept for source-compat with any
@@ -1703,9 +1698,9 @@ static void ConfigCGUDig_AUDIO(void)
  *     6   usb0_fro48m      0  FRO48M           1  48 MHz
  *     7   usb1_fclk        0  USB1             1  48 MHz
  *     8   usb0_wakeclk     0  ULP32K           1  32 kHz
- *     9   eth0_trxclk      3  MAINPLLDIV8      1  250 MHz
+ *     9   eth0_trxclk      3  MAINPLLDIV8      2  125 MHz
  *    10   eth0_timerclk    0  COMMBUS          1  200 MHz
- *    11   eth1_trxclk      3  MAINPLLDIV8      1  250 MHz
+ *    11   eth1_trxclk      3  MAINPLLDIV8      2  125 MHz
  *    12   eth1_timerclk    0  COMMBUS          1  200 MHz
  *    13   eth_refclk       0  COMMBUS          4  50 MHz
  *    14   xeno0_liwclk     0  COMMBUS          2  100 MHz
@@ -1753,8 +1748,13 @@ static void ConfigCGUDig_COMM(void)
     rootCfg.div = 1U;
     CLOCK_SetRootClock(kCLOCK_Root_COMM_usb0_wakeclk, &rootCfg);
 
+    /* ETH0/ETH1_TRXCLK are div=2 (125MHz), not div=1 (250MHz): with MODCON ENET1G_TX_CLK_SEL=0 /
+     * ENET_QOS fed from its TRXCLK root, these roots ARE the RGMII TXC, and gigabit RGMII requires
+     * TXC = 125MHz (RGMII v2.0; the SoC encodes 1000Mbps as "125 MHz" in ENET_QOS LNKSPEED). At
+     * 250MHz the PHY cannot lock onto TXC and the link never comes up (verified on mimxrt2660evk,
+     * MCUX-89911). Do not raise these back to div=1. */
     rootCfg.mux = kCLOCK_ETH0_TRXCLK_ClockRoot_MAINPLLDIV8;
-    rootCfg.div = 1U;
+    rootCfg.div = 2U;
     CLOCK_SetRootClock(kCLOCK_Root_COMM_eth0_trxclk, &rootCfg);
 
     rootCfg.mux = kCLOCK_ETH0_TIMERCLK_ClockRoot_COMMBUS;
@@ -1762,7 +1762,7 @@ static void ConfigCGUDig_COMM(void)
     CLOCK_SetRootClock(kCLOCK_Root_COMM_eth0_timerclk, &rootCfg);
 
     rootCfg.mux = kCLOCK_ETH1_TRXCLK_ClockRoot_MAINPLLDIV8;
-    rootCfg.div = 1U;
+    rootCfg.div = 2U;
     CLOCK_SetRootClock(kCLOCK_Root_COMM_eth1_trxclk, &rootCfg);
 
     rootCfg.mux = kCLOCK_ETH1_TIMERCLK_ClockRoot_COMMBUS;
@@ -1954,4 +1954,6 @@ static void ConfigCGUDig_WAKE(void)
     rootCfg.mux = kCLOCK_ACMP3_RRCLK_ClockRoot_FRO24M;
     rootCfg.div = 1U;
     CLOCK_SetRootClock(kCLOCK_Root_WAKE_acmp3_rrclk, &rootCfg);
+
+    SystemCoreClockUpdate();
 }

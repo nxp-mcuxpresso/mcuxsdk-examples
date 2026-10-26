@@ -18,14 +18,20 @@ processor: MIMXRT2663xxxxx
 package_id: MIMXRT2663CVVAA
 mcu_data: ksdk2_0
 processor_version: 0.0.0
+external_user_signals: {}
 pin_labels:
-- {pin_num: R1, pin_signal: PIO3_1, label: DP_HPD, identifier: DP_HPD}
-- {pin_num: R5, pin_signal: PIO3_2, label: EXTRA_EN_SRCn, identifier: EXTRA_EN_SRCn}
-- {pin_num: R2, pin_signal: PIO3_0, label: DP4LANE, identifier: DP4LANE}
-- {pin_num: L2, pin_signal: PIO3_4, label: DC_BARREL_PRES, identifier: DC_BARREL_PRES}
-- {pin_num: R4, pin_signal: PIO3_3, label: PD_XSD, identifier: PD_XSD}
-- {pin_num: T1, pin_signal: PIO3_6, label: nALERT, identifier: nALERT}
-- {pin_num: T2, pin_signal: PIO3_7, label: ORIENT, identifier: ORIENT}
+- {pin_num: T1, pin_signal: PIO3_6, label: CUR_A, identifier: CUR_A}
+- {pin_num: M1, pin_signal: PIO3_21, label: CUR_B, identifier: CUR_B}
+- {pin_num: U3, pin_signal: PIO3_22, label: CUR_C, identifier: CUR_C}
+- {pin_num: U2, pin_signal: PIO3_19, label: VOLT_DCB, identifier: VOLT_DCB}
+- {pin_num: R2, pin_signal: PIO3_0, label: PWM_AT, identifier: PWM_AT}
+- {pin_num: R1, pin_signal: PIO3_1, label: PWM_AB, identifier: PWM_BT;PWM_AB}
+- {pin_num: R5, pin_signal: PIO3_2, label: PWM_BT, identifier: PWM_BT}
+- {pin_num: R4, pin_signal: PIO3_3, label: PWM_BB, identifier: PWM_BB}
+- {pin_num: L2, pin_signal: PIO3_4, label: PWM_CT, identifier: PWM_CT}
+- {pin_num: L1, pin_signal: PIO3_5, label: PWM_CB, identifier: PWM_CB}
+- {pin_num: H13, pin_signal: PIO2_26, label: USER_LED, identifier: USER_LED}
+- {pin_num: K2, pin_signal: PIO3_25, label: TMP_TRIG_OUT, identifier: TMP_TRIG_OUT}
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
  */
 
@@ -36,26 +42,57 @@ pin_labels:
 #include "pin_mux.h"
 
 /* FUNCTION ************************************************************************************************************
- *
+ * 
  * Function Name : BOARD_InitBootPins
  * Description   : Calls initialization functions.
- *
+ * 
  * END ****************************************************************************************************************/
 void BOARD_InitBootPins(void) {
+    BOARD_InitPins();
     BOARD_InitDEBUG_UARTPins();
-    BOARD_InitLEDsPins();
-    BOARD_InitBUTTONsPins();
     BOARD_InitPWMPins();
     BOARD_InitADCPin();
-    BOARD_InitEQDCPins();
+    BOARD_InitCMP();
 }
 
 /*
  * TEXT BELOW IS USED AS SETTING FOR TOOLS *************************************
-BOARD_InitDEBUG_UARTPins:
-- options: {callFromInitBoot: 'true', coreID: cm85, enableClock: 'false'}
+BOARD_InitPins:
+- options: {callFromInitBoot: 'true', coreID: cm85, enableClock: 'true'}
 - pin_list:
-  - {pin_num: N8, peripheral: HSP__LPUART_0, signal: RXD, pin_signal: PIO3_31, ibena: Enables, iiena: Disables}
+  - {pin_num: H13, peripheral: HSP__GPIO_0, signal: 'GPIO, 26', pin_signal: PIO2_26, direction: OUTPUT, ibena: Enables}
+ * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
+ */
+
+/* FUNCTION ************************************************************************************************************
+ *
+ * Function Name : BOARD_InitPins, assigned for the Cortex-M85 core.
+Description   : Configures pin routing and optionally pin electrical features.
+ *
+ * END ****************************************************************************************************************/
+void BOARD_InitPins(void) {
+  CLOCK_EnableClock(kCLOCK_MAIN_hsp_rgpio0);  /* Enable HSP GPIO0 clock gate */
+  CLOCK_EnableClock(kCLOCK_MAIN_iomuxc);      /* Enable MAIN IOMUXC clock gate */
+
+  /* GPIO configuration of USER_LED (HSP__GPIO_0 pin 26) */
+  gpio_pin_config_t USER_LED_config = {
+      .pinDirection = kGPIO_DigitalOutput,
+      .outputLogic = 0U,
+  };
+  /* Initialize GPIO on HSP__GPIO_0 pin 26 */
+  GPIO_PinInit(HSP__GPIO_0, 26U, &USER_LED_config);
+  IOMUXC_SetPin_Mux_Config(
+      IOMUXC_PIO2_26_HSP__GPIO_0_GPIO26,        /* PIO2_26 is configured as HSP_GPIO0_GPIO26 */
+      0x80U);                                 /* Input Buffer Enable: Enables */
+}
+
+
+/*
+ * TEXT BELOW IS USED AS SETTING FOR TOOLS *************************************
+BOARD_InitDEBUG_UARTPins:
+- options: {callFromInitBoot: 'true', coreID: cm85, enableClock: 'true'}
+- pin_list:
+  - {pin_num: N8, peripheral: HSP__LPUART_0, signal: RXD, pin_signal: PIO3_31, ibena: Enables}
   - {pin_num: P8, peripheral: HSP__LPUART_0, signal: TXD, pin_signal: PIO3_30, ibena: Enables}
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
  */
@@ -67,6 +104,7 @@ Description   : Configures pin routing and optionally pin electrical features.
  *
  * END ****************************************************************************************************************/
 void BOARD_InitDEBUG_UARTPins(void) {
+  CLOCK_EnableClock(kCLOCK_MAIN_iomuxc);      /* Enable MAIN IOMUXC clock gate */
   IOMUXC_SetPin_Mux_Config(
       IOMUXC_PIO3_30_HSP__LPUART_0_TXD,         /* PIO3_30 is configured as HSP_LPUART0_TXD */
       0x80U);                                 /* Input Buffer Enable: Enables */
@@ -78,64 +116,16 @@ void BOARD_InitDEBUG_UARTPins(void) {
 
 /*
  * TEXT BELOW IS USED AS SETTING FOR TOOLS *************************************
-BOARD_InitLEDsPins:
-- options: {callFromInitBoot: 'false', coreID: cm85, enableClock: 'false'}
-- pin_list:
-  - {pin_num: H13, peripheral: HSP__GPIO_0, signal: 'GPIO, 26', pin_signal: PIO2_26, ibena: Enables}
- * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
- */
-
-/* FUNCTION ************************************************************************************************************
- *
- * Function Name : BOARD_InitLEDsPins, assigned for the Cortex-M85 core.
-Description   : Configures pin routing and optionally pin electrical features.
- *
- * END ****************************************************************************************************************/
-void BOARD_InitLEDsPins(void) {
-  IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO2_26_HSP__GPIO_0_GPIO26,        /* PIO2_26 is configured as HSP_GPIO0_GPIO26 */
-      0x80U);                                 /* Input Buffer Enable: Enables */
-}
-
-
-/*
- * TEXT BELOW IS USED AS SETTING FOR TOOLS *************************************
-BOARD_InitBUTTONsPins:
-- options: {callFromInitBoot: 'false', coreID: cm85, enableClock: 'false'}
-- pin_list:
-  - {pin_num: N9, peripheral: WAKE__GPIO, signal: 'GPIO, 0', pin_signal: PIO1_0, ibena: Enables}
-  - {pin_num: R16, peripheral: VBAT__GPIO, signal: 'GPIO, 4', pin_signal: PIO0_4, ibena: Enables, prval: ohm250k, pullena: EnablesPulldown}
- * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
- */
-
-/* FUNCTION ************************************************************************************************************
- *
- * Function Name : BOARD_InitBUTTONsPins, assigned for the Cortex-M85 core.
-Description   : Configures pin routing and optionally pin electrical features.
- *
- * END ****************************************************************************************************************/
-void BOARD_InitBUTTONsPins(void) {
-  IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO0_4_VBAT__GPIO_GPIO4,         /* PIO0_4 is configured as VBAT_GPIO0_GPIO4 */
-      0xC0U);                                 /* Pullup/Pulldown Disable: Disable pulldown
-                                                 Input Buffer Enable: Enables */
-  IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO1_0_WAKE__GPIO_GPIO0,         /* PIO1_0 is configured as WAKE_GPIO0_GPIO0 */
-      0x80U);                                 /* Input Buffer Enable: Enables */
-}
-
-/*
- * TEXT BELOW IS USED AS SETTING FOR TOOLS *************************************
 BOARD_InitPWMPins:
-- options: {callFromInitBoot: 'false', coreID: cm85, enableClock: 'false'}
+- options: {callFromInitBoot: 'true', coreID: cm85, enableClock: 'true'}
 - pin_list:
-  - {pin_num: R2, peripheral: HSP__EFLEXPWM_1, signal: 'A, 0', pin_signal: HSP_GPIO1_GPIO0/COMM_ENET_QOS_TX_CLK_IO/HSP_FLEXIO1_FXIO_D00/MEDIA_CSI_DATA00/MAIN_AHB_SRAMC_SRAMC_ADDR00/MEDIA_DCIF_DATA00/MEDIA_DCIF_DBI_AB_DATA00/HSP_eFlexPWM1_PWM_A0/COMM_ENET_QOS_REF_CLK/HSP_XBAR0_INOUT00/HSP_XBAR1_INOUT00}
-  - {pin_num: R1, peripheral: HSP__EFLEXPWM_1, signal: 'B, 0', pin_signal: HSP_GPIO1_GPIO1/COMM_ENET_QOS_TX_DATA0/HSP_FLEXIO1_FXIO_D01/MEDIA_CSI_DATA01/MAIN_AHB_SRAMC_SRAMC_ADDR01/MEDIA_DCIF_DATA01/MEDIA_DCIF_DBI_AB_DATA01/HSP_eFlexPWM1_PWM_B0/HSP_XBAR0_INOUT01/HSP_XBAR1_INOUT01}
-  - {pin_num: R5, peripheral: HSP__EFLEXPWM_1, signal: 'A, 1', pin_signal: HSP_GPIO1_GPIO2/COMM_ENET_QOS_TX_DATA1/HSP_FLEXIO1_FXIO_D02/COMM_TENBASET_PHY0_TX/MEDIA_CSI_DATA02/MAIN_AHB_SRAMC_SRAMC_ADDR02/MEDIA_DCIF_DATA02/MEDIA_DCIF_DBI_AB_DATA02/HSP_eFlexPWM1_PWM_A1/HSP_LPUART0_TXD/HSP_XBAR0_INOUT02/HSP_XBAR1_INOUT02}
-  - {pin_num: R4, peripheral: HSP__EFLEXPWM_1, signal: 'B, 1', pin_signal: HSP_GPIO1_GPIO3/COMM_ENET_QOS_TX_EN/HSP_FLEXIO1_FXIO_D03/MEDIA_CSI_DATA03/MAIN_AHB_SRAMC_SRAMC_ADDR03/MEDIA_DCIF_DATA03/MEDIA_DCIF_DBI_AB_DATA03/HSP_eFlexPWM1_PWM_B1/HSP_LPUART0_RXD/HSP_XBAR0_INOUT03/HSP_XBAR1_INOUT03}
-  - {pin_num: L2, peripheral: HSP__EFLEXPWM_1, signal: 'A, 2', pin_signal: HSP_GPIO1_GPIO4/COMM_ENET_QOS_RX_DATA0/HSP_FLEXIO1_FXIO_D04/AUDIO_MICFIL_PDM_CLK/MEDIA_CSI_DATA04/MAIN_AHB_SRAMC_SRAMC_ADDR04/MEDIA_DCIF_DATA04/MEDIA_DCIF_DBI_AB_DATA04/HSP_eFlexPWM1_PWM_A2/HSP_LPUART0_CTS_B/HSP_XBAR0_INOUT04/HSP_XBAR1_INOUT04}
-  - {pin_num: L1, peripheral: HSP__EFLEXPWM_1, signal: 'B, 2', pin_signal: HSP_GPIO1_GPIO5/COMM_ENET_QOS_RX_DATA1/HSP_FLEXIO1_FXIO_D05/AUDIO_MICFIL_PDM_DATA45/MEDIA_CSI_DATA05/MAIN_AHB_SRAMC_SRAMC_ADDR05/MEDIA_DCIF_DATA05/MEDIA_DCIF_DBI_AB_DATA05/HSP_eFlexPWM1_PWM_B2/HSP_LPUART0_RTS_B/HSP_XBAR0_INOUT05/HSP_XBAR1_INOUT05}
-  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
+  - {pin_num: R2, peripheral: HSP__FLEXPWM_1, signal: 'A, 0', pin_signal: PIO3_0, ibena: Enables}
+  - {pin_num: R1, peripheral: HSP__FLEXPWM_1, signal: 'B, 0', pin_signal: PIO3_1, identifier: PWM_AB, ibena: Enables}
+  - {pin_num: R5, peripheral: HSP__FLEXPWM_1, signal: 'A, 1', pin_signal: PIO3_2, ibena: Enables}
+  - {pin_num: R4, peripheral: HSP__FLEXPWM_1, signal: 'B, 1', pin_signal: PIO3_3, ibena: Enables}
+  - {pin_num: L2, peripheral: HSP__FLEXPWM_1, signal: 'A, 2', pin_signal: PIO3_4, ibena: Enables}
+  - {pin_num: L1, peripheral: HSP__FLEXPWM_1, signal: 'B, 2', pin_signal: PIO3_5, ibena: Enables}
+ * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
  */
 
 /* FUNCTION ************************************************************************************************************
@@ -145,99 +135,60 @@ Description   : Configures pin routing and optionally pin electrical features.
  *
  * END ****************************************************************************************************************/
 void BOARD_InitPWMPins(void) {
-  CLOCK_EnableClock(kCLOCK_MAIN_iomuxc);          /* Enable MAIN IOMUXC clock gate */
-  
+  CLOCK_EnableClock(kCLOCK_MAIN_iomuxc);      /* Enable MAIN IOMUXC clock gate */
   IOMUXC_SetPin_Mux_Config(
       IOMUXC_PIO3_0_HSP__EFLEXPWM_1_PWM_A0,     /* PIO3_0 is configured as HSP_eFlexPWM1_PWM_A0 */
-      0x00U);                                 /* pad configuration */
+      0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
       IOMUXC_PIO3_1_HSP__EFLEXPWM_1_PWM_B0,     /* PIO3_1 is configured as HSP_eFlexPWM1_PWM_B0 */
-      0x00U);                                 /* pad configuration */
+      0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
       IOMUXC_PIO3_2_HSP__EFLEXPWM_1_PWM_A1,     /* PIO3_2 is configured as HSP_eFlexPWM1_PWM_A1 */
-      0x00U);                                 /* pad configuration */
+      0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
       IOMUXC_PIO3_3_HSP__EFLEXPWM_1_PWM_B1,     /* PIO3_3 is configured as HSP_eFlexPWM1_PWM_B1 */
-      0x00U);                                 /* pad configuration */
+      0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
       IOMUXC_PIO3_4_HSP__EFLEXPWM_1_PWM_A2,     /* PIO3_4 is configured as HSP_eFlexPWM1_PWM_A2 */
-      0x00U);                                 /* pad configuration */
+      0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
       IOMUXC_PIO3_5_HSP__EFLEXPWM_1_PWM_B2,     /* PIO3_5 is configured as HSP_eFlexPWM1_PWM_B2 */
-      0x00U);                                 /* pad configuration */
-
-  
-  XBAR_Init(kXBAR_HSP_XBAR0);                   /* Initialize XBAR0 module */
-  XBAR_Init(kXBAR_HSP_XBAR2);                   /* Initialize XBAR2 module */
-  
-
-  /* HSP__EFLEXPWM_1_SM0_TRIG_OUT0 -> XBAR2_IN44 -> XBAR2_OUT0 -> XBAR0_IN2 -> XBAR0_OUT10 -> HSP__ADC_0_1_CH0_1_TRIG_IN0 */
-  /* EFLEXPWM1_SM0_TRIG_OUT0 -> ADC0_TRIG_IN0 */
-  XBAR_SetSignalsConnection(kHSP__XBAR_2_InputHspEflexpwm1Sm0TrigOut0, kHSP__XBAR_2_OutputHspXbar0Xbar1In2);
-  XBAR_SetSignalsConnection(kHSP__XBAR_0_InputHspXbar2Out0, kHSP__XBAR_0_OutputHspAdc01Ch01TrigIn0);
-  
-  /* HSP__EFLEXPWM_1_SM0_TRIG_OUT0 -> XBAR2_IN44 -> XBAR2_OUT0 -> XBAR0_IN2 -> XBAR0_OUT10 -> HSP__ADC_1_0_CH0_1_TRIG_IN4 */
-  /* EFLEXPWM1_SM0_TRIG_OUT0 -> ADC1_TRIG_IN4 */
-  XBAR_SetSignalsConnection(kHSP__XBAR_2_InputHspEflexpwm1Sm0TrigOut0, kHSP__XBAR_2_OutputHspXbar0Xbar1In2);
-  XBAR_SetSignalsConnection(kHSP__XBAR_0_InputHspXbar2Out0, kHSP__XBAR_0_OutputHspAdc10Ch01TrigIn4);
-
+      0x80U);                                 /* Input Buffer Enable: Enables */
 }
 
 
 /*
  * TEXT BELOW IS USED AS SETTING FOR TOOLS *************************************
- * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
- */
-
-/* FUNCTION ************************************************************************************************************
- *
-BOARD_InitACMPPins:
-- options: {callFromInitBoot: 'false', coreID: cm85, enableClock: 'false'}
-- pin_list:
-  - {pin_num: T3, peripheral: WAKE__ACMP_2, signal: 'IN, 2', pin_signal: PIO3_18}
- * Function Name : BOARD_InitACMPPins, assigned for the Cortex-M85 core.
-Description   : Configures pin routing and optionally pin electrical features.
- *
- * END ****************************************************************************************************************/
-void BOARD_InitACMPPins(void) {
-  CLOCK_EnableClock(kCLOCK_MAIN_iomuxc);          /* Enable MAIN IOMUXC clock gate */
-  
-  IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_18_HSP__GPIO_1_GPIO18,          /* PIO3_18 is configured as HSP_GPIO1_GPIO18 */
-      0x00U);                                 /* pad configuration */
-  
-  
-  XBAR_Init(kXBAR_WAKE);                        /* Initialize WAKE XBAR module */
-  
-  /* ACMP2_OUT -> FLEXPWM1_FAULT0 */
-  XBAR_SetSignalsConnection(kWAKE__XBAR_InputWakeAcmp2Cout, kWAKE__XBAR_OutputHspXbar0In78Xbar1In46);
-  XBAR_SetSignalsConnection(kHSP__XBAR_1_InputWakeXbarOut21, kHSP__XBAR_0_OutputHspEflexpwm1FaultIn0);
-}
-
-
-/*
- * TEXT BELOW IS USED AS SETTING FOR TOOLS *************************************
- * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
- */
-
-/* FUNCTION ************************************************************************************************************
- *
 BOARD_InitADCPin:
-- options: {callFromInitBoot: 'false', coreID: cm85, enableClock: 'false'}
+- options: {callFromInitBoot: 'true', coreID: cm85, enableClock: 'true'}
 - pin_list:
   - {pin_num: T1, peripheral: HSP__ADC_0, signal: 'A, 3A', pin_signal: PIO3_6}
-  - {pin_num: M1, peripheral: HSP__ADC_1, signal: 'B, 2B', pin_signal: PIO3_21}
-  - {pin_num: U3, peripheral: HSP__ADC_1, signal: 'B, 3B', pin_signal: PIO3_22}
-  - {pin_num: U2, peripheral: HSP__ADC_1, signal: 'B, 1B', pin_signal: PIO3_19}
+  - {pin_num: M1, peripheral: HSP__ADC_1, signal: 'A, 2B', pin_signal: PIO3_21, direction: INPUT}
+  - {pin_num: U3, peripheral: HSP__ADC_1, signal: 'A, 3A', pin_signal: PIO3_22}
+  - {pin_num: U2, peripheral: HSP__ADC_1, signal: 'A, 1B', pin_signal: PIO3_19, direction: INPUT}
+  - {peripheral: HSP__XBAR_0, signal: 'XBAR_IN, 2', pin_signal: HSP_FLEXPWM1_SM0_TRIG_OUT0}
+  - {peripheral: HSP__ADC_0, signal: 'HW_TRIG0, 0', pin_signal: HSP_TRGSYNC1_TRIG_OUT0, direction: INPUT}
+  - {peripheral: HSP__ADC_1, signal: 'HW_TRIG1, 0', pin_signal: HSP_TRGSYNC1_TRIG_OUT0, direction: INPUT}
+  - {peripheral: HSP__TRGSYNC_1, signal: 'TRIG_IN, 0', pin_signal: HSP_XBAR2_OUT0}
+ * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
+ */
+
+/* FUNCTION ************************************************************************************************************
+ *
  * Function Name : BOARD_InitADCPin, assigned for the Cortex-M85 core.
 Description   : Configures pin routing and optionally pin electrical features.
  *
  * END ****************************************************************************************************************/
 void BOARD_InitADCPin(void) {
-  CLOCK_EnableClock(kCLOCK_MAIN_iomuxc);          /* Enable MAIN IOMUXC clock gate */
-  
+  CLOCK_EnableClock(kCLOCK_MAIN_hsp_xbar0);   /* Enable HSP XBAR0 clock gate */
+  CLOCK_EnableClock(kCLOCK_MAIN_hsp_xbar2);   /* Enable HSP XBAR2 clock gate */
+  CLOCK_EnableClock(kCLOCK_MAIN_iomuxc);      /* Enable MAIN IOMUXC clock gate */
+  XBAR_SetSignalsConnection(kHSP__XBAR_0_InputHspTrgsync1TrigOut0, kHSP__XBAR_0_OutputHspAdc01Ch01TrigIn0); /* HSP_TRGSYNC1_TRIG_OUT0 output assigned to HSP_XBAR_0_IN118 input is connected to HSP_XBAR_0_OUT10 output assigned to HSP_ADC0_1_CH0_1_TRIG_IN0 */
+  XBAR_SetSignalsConnection(kHSP__XBAR_0_InputHspTrgsync1TrigOut0, kHSP__XBAR_0_OutputHspAdc10Ch01TrigIn0); /* HSP_TRGSYNC1_TRIG_OUT0 output assigned to HSP_XBAR_0_IN118 input is connected to HSP_XBAR_0_OUT18 output assigned to HSP_ADC1_0_CH0_1_TRIG_IN0 */
+  XBAR_SetSignalsConnection(kHSP__XBAR_0_InputHspXbar2Out0, kHSP__XBAR_0_OutputHspTrgsync1SyncIn0); /* HSP_XBAR2_OUT0 output assigned to HSP_XBAR_0_IN2 input is connected to HSP_XBAR_0_OUT253 output assigned to HSP_TRGSYNC1_SYNC_IN0 */
+  XBAR_SetSignalsConnection(kHSP__XBAR_2_InputHspEflexpwm1Sm0TrigOut0, kHSP__XBAR_2_OutputHspXbar0Xbar1In2); /* HSP_FLEXPWM1_SM0_TRIG_OUT0 output assigned to HSP_XBAR_2_IN44 input is connected to HSP_XBAR_2_OUT0 output assigned to HSP_XBAR0_XBAR1_IN2 */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_6_HSP__GPIO_1_GPIO6,          /* PIO3_6 is configured as HSP_GPIO1_GPIO6 */
+      IOMUXC_PIO3_19_HSP__GPIO_1_GPIO19,        /* PIO3_19 is configured as HSP_GPIO1_GPIO19 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
       IOMUXC_PIO3_21_HSP__GPIO_1_GPIO21,        /* PIO3_21 is configured as HSP_GPIO1_GPIO21 */
@@ -246,35 +197,32 @@ void BOARD_InitADCPin(void) {
       IOMUXC_PIO3_22_HSP__GPIO_1_GPIO22,        /* PIO3_22 is configured as HSP_GPIO1_GPIO22 */
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO3_19_HSP__GPIO_1_GPIO19,        /* PIO3_19 is configured as HSP_GPIO1_GPIO19 */
+      IOMUXC_PIO3_6_HSP__GPIO_1_GPIO6,          /* PIO3_6 is configured as HSP_GPIO1_GPIO6 */
       0x00U);                                 /* pad configuration */
 }
 
 
 /*
  * TEXT BELOW IS USED AS SETTING FOR TOOLS *************************************
-BOARD_InitEQDCPins:
-- options: {callFromInitBoot: 'false', coreID: cm85, enableClock: 'false'}
+BOARD_InitCMP:
+- options: {callFromInitBoot: 'true', coreID: cm85, enableClock: 'true'}
 - pin_list:
-  - {pin_num: P4, peripheral: HSP__EQDC_1, signal: 'PHASE, A', pin_signal: HSP_GPIO1_GPIO12/COMM_ENET_QOS_TX_ER/HSP_FLEXIO1_FXIO_D12/AUDIO_SAI1_TX_SYNC/MEDIA_CSI_DATA12/MAIN_AHB_SRAMC_SRAMC_ADDR12/MEDIA_DCIF_DATA12/MEDIA_DCIF_DBI_AB_DATA12/HSP_LPSPI1_PCS1/HSP_LPUART2_TXD/HSP_XBAR0_INOUT12/HSP_XBAR1_INOUT12/HSP_eFlexPWM2_PWM_A3}
-  - {pin_num: P3, peripheral: HSP__EQDC_1, signal: 'PHASE, B', pin_signal: HSP_GPIO1_GPIO13/COMM_ENET_QOS_RX_CLK/HSP_FLEXIO1_FXIO_D13/AUDIO_SAI1_TX_DATA0/MEDIA_CSI_DATA13/MAIN_AHB_SRAMC_SRAMC_ADDR13/MEDIA_DCIF_DATA13/MEDIA_DCIF_DBI_AB_DATA13/HSP_LPSPI1_PCS0/HSP_LPUART2_RXD/HSP_XBAR0_INOUT13/HSP_XBAR1_INOUT13/HSP_eFlexPWM2_PWM_B3}
+  - {pin_num: T3, peripheral: WAKE__ACMP_2, signal: 'IN, 2', pin_signal: PIO3_18, ibena: Enables}
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
  */
 
 /* FUNCTION ************************************************************************************************************
  *
- * Function Name : BOARD_InitEQDCPins, assigned for the Cortex-M85 core.
+ * Function Name : BOARD_InitCMP, assigned for the Cortex-M85 core.
 Description   : Configures pin routing and optionally pin electrical features.
  *
  * END ****************************************************************************************************************/
-void BOARD_InitEQDCPins(void) {
-  CLOCK_EnableClock(kCLOCK_MAIN_iomuxc);          /* Enable MAIN IOMUXC clock gate */
-  
-  CLOCK_EnableClock(kCLOCK_MAIN_hsp_xbar0);            /* Enable HSP XBAR0 clock gate */
-  XBAR_SetSignalsConnection(kHSP__XBAR_0_InputHspXbar0In12, kHSP__XBAR_0_OutputHspEqdc1PhaseAIn); /* HSP_XBAR1_IN12 output assigned to HSP_XBAR_0_IN98 input is connected to HSP_XBAR_0_OUT131 output assigned to HSP_EQDC1_PHASE_A_IN */
-  XBAR_SetSignalsConnection(kHSP__XBAR_0_InputHspXbar0In13, kHSP__XBAR_0_OutputHspEqdc1PhaseBIn); /* HSP_XBAR1_IN13 output assigned to HSP_XBAR_0_IN99 input is connected to HSP_XBAR_0_OUT132 output assigned to HSP_EQDC1_PHASE_B_IN */
+void BOARD_InitCMP(void) {
+  CLOCK_EnableClock(kCLOCK_MAIN_iomuxc);      /* Enable MAIN IOMUXC clock gate */
+  IOMUXC_SetPin_Mux_Config(
+      IOMUXC_PIO3_18_HSP__GPIO_1_GPIO18,        /* PIO3_18 is configured as HSP_GPIO1_GPIO18 */
+      0x80U);                                 /* Input Buffer Enable: Enables */
 }
-
 
 /***********************************************************************************************************************
  * EOF

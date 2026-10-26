@@ -9,6 +9,7 @@
 #include "mc_periph_init.h"
 #include "fsl_lpadc.h"
 #include "fsl_common.h"
+#include "fsl_trgsync.h"
 
 /*******************************************************************************
  * Variables
@@ -27,6 +28,11 @@ mcdrv_eqd_enc_t g_sM1Enc;
 clock_setup_t g_sClockSetup;
 
 /*******************************************************************************
+ * Prototypes
+ ******************************************************************************/
+void InitTriggerSync(void);
+
+/*******************************************************************************
  * Code
  ******************************************************************************/
 
@@ -41,7 +47,7 @@ clock_setup_t g_sClockSetup;
  * @return  none
  */
 void MCDRV_Init_M1(void)
-{
+{  
     /* Init application clock dependent variables */
     InitClock();
 
@@ -59,6 +65,9 @@ void MCDRV_Init_M1(void)
 
     /* Comparator CMP */
     M1_MCDRV_CMP_INIT();
+    
+    /* Trigger sync initialization - stretch PWM trigger */
+    InitTriggerSync();
 }
 
 /*!
@@ -98,7 +107,7 @@ void InitClock(void)
  */
 void InitADC(void)
 {
-// #if FSL_LPADC_DRIVER_VERSION != (MAKE_VERSION(2, 11, 1))
+// #if FSL_LPADC_DRIVER_VERSION != (MAKE_VERSION(2, 12, 1))
 // #warning Used a different fsl_lpadc driver version! An example may not work correctly!
 // #endif
 
@@ -115,7 +124,7 @@ void InitADC(void)
     mLpadcConfigStruct.enableAnalogPreliminary = true;
     mLpadcConfigStruct.referenceVoltageSource  = kLPADC_ReferenceVoltageAlt2; /* VDDA_ADC_1P8, connect J11 (1-2) */
     mLpadcConfigStruct.conversionAverageMode   = kLPADC_ConversionAverage1024; /* max HW average during calibration */
-    mLpadcConfigStruct.FIFO1Watermark          = 2U;
+    mLpadcConfigStruct.FIFO0Watermark          = 2U;
 
     LPADC_Init(HSP__ADC_0, &mLpadcConfigStruct);
     LPADC_Init(HSP__ADC_1, &mLpadcConfigStruct);
@@ -138,9 +147,9 @@ void InitADC(void)
      *                                                                                 *
      *  HSP__ADC_1                                                                     *
      *                  FIFO0                            FIFO1                         *
-     *  Conversion 1    -                                I_B   - ADC1_B2  PIO_3_21_H   *
+     *  Conversion 1    I_B   - ADC1_B2  PIO_3_21_H      -                             *
      *  Conversion 2    I_C   - ADC1_A3  PIO_3_22_H      -                             *
-     *  Conversion 3    -                                UDCBus - ADC1_B1  PIO_3_19_H  *
+     *  Conversion 3    UDCBus - ADC1_B1  PIO_3_19_H     -                             *
      *                                                                                 *
      **********************************************************************************/
 
@@ -161,13 +170,13 @@ void InitADC(void)
     /* HSP__ADC_1 */
     /* Set conversion CMD1 configuration: ADC1_B2 (CUR_B) */
     mLpadcCommandConfigStruct.channelNumber            = M1_ADC1_PH_B;
-    mLpadcCommandConfigStruct.chainedNextCommandNumber = 1U;
+    mLpadcCommandConfigStruct.chainedNextCommandNumber = 2U;
     mLpadcCommandConfigStruct.sampleChannelMode        = kLPADC_SampleChannelSingleEndSideB;
     LPADC_SetConvCommandConfig(HSP__ADC_1, 1U, &mLpadcCommandConfigStruct);
 
     /* Set conversion CMD2 configuration: ADC1_A3 (CUR_C) */
     mLpadcCommandConfigStruct.channelNumber            = M1_ADC1_PH_C;
-    mLpadcCommandConfigStruct.chainedNextCommandNumber = 2U;
+    mLpadcCommandConfigStruct.chainedNextCommandNumber = 3U;
     mLpadcCommandConfigStruct.sampleChannelMode        = kLPADC_SampleChannelSingleEndSideA;
     LPADC_SetConvCommandConfig(HSP__ADC_1, 2U, &mLpadcCommandConfigStruct);
     
@@ -182,20 +191,23 @@ void InitADC(void)
     LPADC_GetDefaultConvTriggerConfig(&mLpadcTriggerConfigStruct);
     mLpadcTriggerConfigStruct.targetCommandId       = 1U;  /* CMD1 executed */
     mLpadcTriggerConfigStruct.enableHardwareTrigger = 1U;  /* HW trigger ON */
-    mLpadcTriggerConfigStruct.channelAFIFOSelect    = 0U;  /* channel A -> FIFO0 */
-    mLpadcTriggerConfigStruct.channelBFIFOSelect    = 1U;  /* channel B -> FIFO1 */
+    mLpadcTriggerConfigStruct.channelAFIFOSelect    = 0U;  /* Channel A -> FIFO0 */
+    mLpadcTriggerConfigStruct.channelBFIFOSelect    = 0U;  /* Channel B -> FIFO0. In single-end mode, all samples stored in FIFO0. */
     mLpadcTriggerConfigStruct.delayPower            = 0U;
     mLpadcTriggerConfigStruct.priority              = 0U;  /* highest priority */
     LPADC_SetConvTriggerConfig(HSP__ADC_0, 0U, &mLpadcTriggerConfigStruct); /* trigger 0 */
-    LPADC_SetConvTriggerConfig(HSP__ADC_1, 4U, &mLpadcTriggerConfigStruct); /* trigger 4 */
+    LPADC_SetConvTriggerConfig(HSP__ADC_1, 0U, &mLpadcTriggerConfigStruct); /* trigger 0 */
 
     /* Offset filter window */
     g_sM1Curr3phDcBus.ui16OffsetFiltWindow = ADC_OFFSET_WINDOW;
 
     /* Enable the watermark interrupt */
-    LPADC_EnableInterrupts(HSP__ADC_1, kLPADC_FIFO1WatermarkInterruptEnable);
+    LPADC_EnableInterrupts(HSP__ADC_1, kLPADC_FIFO0WatermarkInterruptEnable);
     EnableIRQ(HSP__ADC_1_IRQn);
     NVIC_SetPriority(HSP__ADC_1_IRQn, 1U);
+    
+//#warning "Upravit vycitani ADC. Pouziva se pouze FIFO0."
+//#warning "po vycteni ADC FIFO kontrolovat FIFO CNT"
 }
 
 /*!
@@ -297,8 +309,8 @@ void M1_InitPWM(void)
     PWMBase->SM[2].VAL5 = PWM_VAL5_VAL5((uint16_t)(0));
 
     /* PWM sub-module 0 trigger on VAL4 enabled for ADC synchronization */
-    PWMBase->SM[0].TCTRL |= PWM_TCTRL_OUT_TRIG_EN(1 << 4) | PWM_TCTRL_TRGFRQ(1);
-
+    PWMBase->SM[0].TCTRL |= PWM_TCTRL_OUT_TRIG_EN(1 << 4) | PWM_TCTRL_TRGFRQ(0);    
+    
     /* Set dead-time register */
     PWMBase->SM[0].DTCNT0 = PWM_DTCNT0_DTCNT0(g_sClockSetup.ui16M1PwmDeadTime);
     PWMBase->SM[1].DTCNT0 = PWM_DTCNT0_DTCNT0(g_sClockSetup.ui16M1PwmDeadTime);
@@ -309,11 +321,18 @@ void M1_InitPWM(void)
 
     /* Channels A and B disabled when fault 0 occurs */
     PWMBase->SM[0].DISMAP[0] = ((PWMBase->SM[0].DISMAP[0] & ~PWM_DISMAP_DIS0A_MASK) | PWM_DISMAP_DIS0A(0x1));
-    PWMBase->SM[1].DISMAP[0] = ((PWMBase->SM[0].DISMAP[0] & ~PWM_DISMAP_DIS0A_MASK) | PWM_DISMAP_DIS0A(0x1));
-    PWMBase->SM[2].DISMAP[0] = ((PWMBase->SM[0].DISMAP[0] & ~PWM_DISMAP_DIS0A_MASK) | PWM_DISMAP_DIS0A(0x1));
+    PWMBase->SM[1].DISMAP[0] = ((PWMBase->SM[1].DISMAP[0] & ~PWM_DISMAP_DIS0A_MASK) | PWM_DISMAP_DIS0A(0x1));
+    PWMBase->SM[2].DISMAP[0] = ((PWMBase->SM[2].DISMAP[0] & ~PWM_DISMAP_DIS0A_MASK) | PWM_DISMAP_DIS0A(0x1));
     PWMBase->SM[0].DISMAP[0] = ((PWMBase->SM[0].DISMAP[0] & ~PWM_DISMAP_DIS0B_MASK) | PWM_DISMAP_DIS0B(0x1));
-    PWMBase->SM[1].DISMAP[0] = ((PWMBase->SM[0].DISMAP[0] & ~PWM_DISMAP_DIS0B_MASK) | PWM_DISMAP_DIS0B(0x1));
-    PWMBase->SM[2].DISMAP[0] = ((PWMBase->SM[0].DISMAP[0] & ~PWM_DISMAP_DIS0B_MASK) | PWM_DISMAP_DIS0B(0x1));
+    PWMBase->SM[1].DISMAP[0] = ((PWMBase->SM[1].DISMAP[0] & ~PWM_DISMAP_DIS0B_MASK) | PWM_DISMAP_DIS0B(0x1));
+    PWMBase->SM[2].DISMAP[0] = ((PWMBase->SM[2].DISMAP[0] & ~PWM_DISMAP_DIS0B_MASK) | PWM_DISMAP_DIS0B(0x1));
+    
+    PWMBase->SM[0].DISMAP[1] = ((PWMBase->SM[0].DISMAP[1] & ~PWM_DISMAP_DIS0A_MASK) | PWM_DISMAP_DIS0A(0x0));
+    PWMBase->SM[1].DISMAP[1] = ((PWMBase->SM[1].DISMAP[1] & ~PWM_DISMAP_DIS0A_MASK) | PWM_DISMAP_DIS0A(0x0));
+    PWMBase->SM[2].DISMAP[1] = ((PWMBase->SM[2].DISMAP[1] & ~PWM_DISMAP_DIS0A_MASK) | PWM_DISMAP_DIS0A(0x0));
+    PWMBase->SM[0].DISMAP[1] = ((PWMBase->SM[0].DISMAP[1] & ~PWM_DISMAP_DIS0B_MASK) | PWM_DISMAP_DIS0B(0x0));
+    PWMBase->SM[1].DISMAP[1] = ((PWMBase->SM[1].DISMAP[1] & ~PWM_DISMAP_DIS0B_MASK) | PWM_DISMAP_DIS0B(0x0));
+    PWMBase->SM[2].DISMAP[1] = ((PWMBase->SM[2].DISMAP[1] & ~PWM_DISMAP_DIS0B_MASK) | PWM_DISMAP_DIS0B(0x0));
 
     /* Modules one and two get clock from module zero */
     PWMBase->SM[1].CTRL2 = (PWMBase->SM[1].CTRL2 & ~PWM_CTRL2_CLK_SEL_MASK) | PWM_CTRL2_CLK_SEL(0x2);
@@ -433,12 +452,35 @@ void InitCMP(void)
     /* Enable high speed */
     WAKE__ACMP_2->C0 |= CMP_C0_PMODE_MASK;
 
-    /* Configure channel: positive port input (3U) from DAC, negative port input (7U) from minus mux */
-    WAKE__ACMP_2->C1 |= CMP_C1_PSEL(3U) | CMP_C1_MSEL(7U);
+    /* Configure channel: positive port input (2U) from DAC, negative port input (7U) from minus mux */
+    WAKE__ACMP_2->C1 |= CMP_C1_PSEL(2U) | CMP_C1_MSEL(7U);
 
     /* Voltage reference 3V PAD, DAC value 150, High speed mode */
     WAKE__ACMP_2->C1 |= (CMP_C1_VRSEL(1U) | CMP_C1_VOSEL(150U) | CMP_C1_DACEN_MASK | CMP_C1_DMODE_MASK);
 
     /* Enable CMP */
     WAKE__ACMP_2->C0 |= CMP_C0_EN_MASK;
+}
+
+/*!
+ * @brief   void InitTriggerSync(void)
+ *           - Initialization trigger sync unit used to stretching PWM output trigger signal
+ *
+ * @param   void
+ *
+ * @return  none
+ */
+void InitTriggerSync(void)
+{
+  /* Configure TRGSYNC1 CH0 as a pulse stretcher */
+  trgsync_channel_config_t trgCfg;
+
+  CLOCK_EnableClock(kCLOCK_MAIN_hsp_trig_sync1);   /* or TRGSYNC_Init(HSP__TRGSYNC_1) */
+  TRGSYNC_GetDefaultConfig(&trgCfg);
+  trgCfg.enableChannel         = true;
+  trgCfg.enableFunctionalClock = true;                      /* required for stretching */
+  trgCfg.polarity              = kTRGSYNC_PolarityActiveHigh;
+  trgCfg.stretchWidth          = kTRGSYNC_Stretch8Cycles;    /* widest the enum offers */
+  trgCfg.funcClockSource       = kTRGSYNC_FuncClockBus;
+  TRGSYNC_ConfigureChannel(HSP__TRGSYNC_1, 0U, &trgCfg);
 }

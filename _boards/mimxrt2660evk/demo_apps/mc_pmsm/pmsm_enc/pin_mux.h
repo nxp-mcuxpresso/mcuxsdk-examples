@@ -32,29 +32,95 @@ extern "C" {
  */
 void BOARD_InitBootPins(void);
 
+/* PIO2_26 (coord H13), USER_LED */
+/* Routed pin properties */
+#define BOARD_INITPINS_USER_LED_PERIPHERAL                           HSP__GPIO_0   /*!< Peripheral name */
+#define BOARD_INITPINS_USER_LED_SIGNAL                                      GPIO   /*!< Signal name */
+#define BOARD_INITPINS_USER_LED_CHANNEL                                      26U   /*!< Signal channel */
+
+/* Symbols to be used with GPIO driver */
+#define BOARD_INITPINS_USER_LED_GPIO                                 HSP__GPIO_0   /*!< GPIO peripheral base pointer */
+#define BOARD_INITPINS_USER_LED_INIT_GPIO_VALUE                               0U   /*!< GPIO output initial state */
+#define BOARD_INITPINS_USER_LED_GPIO_PIN                                     26U   /*!< GPIO pin number */
+#define BOARD_INITPINS_USER_LED_GPIO_PIN_MASK                        (1U << 26U)   /*!< GPIO pin mask */
+
+/*!
+@brief Configures pin routing and optionally pin electrical features.
+ *
+ */
+void BOARD_InitPins(void);                    /* Function assigned for the Cortex-M85 */
+
 /*!
 @brief Configures pin routing and optionally pin electrical features.
  *
  */
 void BOARD_InitDEBUG_UARTPins(void);          /* Function assigned for the Cortex-M85 */
 
-/*!
-@brief Configures pin routing and optionally pin electrical features.
- *
- */
-void BOARD_InitLEDsPins(void);                /* Function assigned for the Cortex-M85 */
+/* PIO3_0 (coord R2), PWM_AT */
+/* Routed pin properties */
+#define BOARD_INITPWMPINS_PWM_AT_PERIPHERAL                       HSP__FLEXPWM_1   /*!< Peripheral name */
+#define BOARD_INITPWMPINS_PWM_AT_SIGNAL                                        A   /*!< Signal name */
+#define BOARD_INITPWMPINS_PWM_AT_CHANNEL                                      0U   /*!< Signal channel */
 
-/*!
-@brief Configures pin routing and optionally pin electrical features.
- *
- */
-void BOARD_InitBUTTONsPins(void);             /* Function assigned for the Cortex-M85 */
+/* PIO3_1 (coord R1), PWM_AB */
+/* Routed pin properties */
+#define BOARD_INITPWMPINS_PWM_AB_PERIPHERAL                       HSP__FLEXPWM_1   /*!< Peripheral name */
+#define BOARD_INITPWMPINS_PWM_AB_SIGNAL                                        B   /*!< Signal name */
+#define BOARD_INITPWMPINS_PWM_AB_CHANNEL                                      0U   /*!< Signal channel */
+
+/* PIO3_2 (coord R5), PWM_BT */
+/* Routed pin properties */
+#define BOARD_INITPWMPINS_PWM_BT_PERIPHERAL                       HSP__FLEXPWM_1   /*!< Peripheral name */
+#define BOARD_INITPWMPINS_PWM_BT_SIGNAL                                        A   /*!< Signal name */
+#define BOARD_INITPWMPINS_PWM_BT_CHANNEL                                      1U   /*!< Signal channel */
+
+/* PIO3_3 (coord R4), PWM_BB */
+/* Routed pin properties */
+#define BOARD_INITPWMPINS_PWM_BB_PERIPHERAL                       HSP__FLEXPWM_1   /*!< Peripheral name */
+#define BOARD_INITPWMPINS_PWM_BB_SIGNAL                                        B   /*!< Signal name */
+#define BOARD_INITPWMPINS_PWM_BB_CHANNEL                                      1U   /*!< Signal channel */
+
+/* PIO3_4 (coord L2), PWM_CT */
+/* Routed pin properties */
+#define BOARD_INITPWMPINS_PWM_CT_PERIPHERAL                       HSP__FLEXPWM_1   /*!< Peripheral name */
+#define BOARD_INITPWMPINS_PWM_CT_SIGNAL                                        A   /*!< Signal name */
+#define BOARD_INITPWMPINS_PWM_CT_CHANNEL                                      2U   /*!< Signal channel */
+
+/* PIO3_5 (coord L1), PWM_CB */
+/* Routed pin properties */
+#define BOARD_INITPWMPINS_PWM_CB_PERIPHERAL                       HSP__FLEXPWM_1   /*!< Peripheral name */
+#define BOARD_INITPWMPINS_PWM_CB_SIGNAL                                        B   /*!< Signal name */
+#define BOARD_INITPWMPINS_PWM_CB_CHANNEL                                      2U   /*!< Signal channel */
 
 /*!
 @brief Configures pin routing and optionally pin electrical features.
  *
  */
 void BOARD_InitPWMPins(void);                 /* Function assigned for the Cortex-M85 */
+
+/* PIO3_6 (coord T1), CUR_A */
+/* Routed pin properties */
+#define BOARD_INITADCPIN_CUR_A_PERIPHERAL                             HSP__ADC_0   /*!< Peripheral name */
+#define BOARD_INITADCPIN_CUR_A_SIGNAL                                          A   /*!< Signal name */
+#define BOARD_INITADCPIN_CUR_A_CHANNEL                                        3U   /*!< Signal channel */
+
+/* PIO3_21 (coord M1), CUR_B */
+/* Routed pin properties */
+#define BOARD_INITADCPIN_CUR_B_PERIPHERAL                             HSP__ADC_1   /*!< Peripheral name */
+#define BOARD_INITADCPIN_CUR_B_SIGNAL                                          A   /*!< Signal name */
+#define BOARD_INITADCPIN_CUR_B_CHANNEL                                        2U   /*!< Signal channel */
+
+/* PIO3_22 (coord U3), CUR_C */
+/* Routed pin properties */
+#define BOARD_INITADCPIN_CUR_C_PERIPHERAL                             HSP__ADC_1   /*!< Peripheral name */
+#define BOARD_INITADCPIN_CUR_C_SIGNAL                                          A   /*!< Signal name */
+#define BOARD_INITADCPIN_CUR_C_CHANNEL                                        3U   /*!< Signal channel */
+
+/* PIO3_19 (coord U2), VOLT_DCB */
+/* Routed pin properties */
+#define BOARD_INITADCPIN_VOLT_DCB_PERIPHERAL                          HSP__ADC_1   /*!< Peripheral name */
+#define BOARD_INITADCPIN_VOLT_DCB_SIGNAL                                       A   /*!< Signal name */
+#define BOARD_INITADCPIN_VOLT_DCB_CHANNEL                                     1U   /*!< Signal channel */
 
 /*!
 @brief Configures pin routing and optionally pin electrical features.
@@ -66,7 +132,7 @@ void BOARD_InitADCPin(void);                  /* Function assigned for the Corte
 @brief Configures pin routing and optionally pin electrical features.
  *
  */
-void BOARD_InitEQDCPins(void);                /* Function assigned for the Cortex-M85 */
+void BOARD_InitCMP(void);                     /* Function assigned for the Cortex-M85 */
 
 #if defined(__cplusplus)
 }

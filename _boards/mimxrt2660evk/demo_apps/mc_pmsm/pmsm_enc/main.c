@@ -19,6 +19,8 @@
 #include "board.h"
 #include "mid_sm_states.h"
 
+#include "fsl_xbar.h"
+
 /*******************************************************************************
  * Definitions
  ******************************************************************************/
@@ -179,6 +181,8 @@ int main(void)
 
     /* Enable PWM clock */
     g_sM1Pwm3ph.pui32PwmBaseAddress->MCTRL |= PWM_MCTRL_RUN(0xF);
+    
+    M1_MCDRV_PWM3PH_EN(&g_sM1Pwm3ph);
 
     /* Infinite loop */
     while (1)
@@ -186,7 +190,7 @@ int main(void)
         Application_Control_BL();
 
         /* FreeMASTER Polling function */
-        FMSTR_Poll();
+        FMSTR_Poll();        
     }
 }
 
@@ -203,9 +207,9 @@ void HSP__ADC_1_IRQHandler(void)
 {
     /* Start CPU tick number counting */
     SYSTICK_START_COUNT();
-
+    
     TP0_ON();
-
+    
     switch (g_sSpinMidSwitch.eAppState)
     {
         case kAppStateSpin:
@@ -217,7 +221,7 @@ void HSP__ADC_1_IRQHandler(void)
             MID_ProcessFast_FL();
             break;
     }
-
+    
     /* Stop CPU tick number counting and store actual and maximum ticks */
     SYSTICK_STOP_COUNT(g_ui32NumberOfCycles);
     g_ui32MaxNumberOfCycles =
@@ -256,7 +260,7 @@ void HSP__QTMR_1_IRQHandler(void)
     static int16_t ui16i = 0;
 
     TP2_ON();
-
+    
     /* M1 Slow StateMachine call */
     SM_StateMachineSlow(&g_sM1Ctrl);
 
