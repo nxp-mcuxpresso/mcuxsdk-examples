@@ -3,7 +3,9 @@
 # defined. That leaves __NCACHE_REGION_SIZE at 0, so BOARD_ConfigMPU() never
 # establishes a non-cacheable MPU region for the ENET / ENET_QOS DMA
 # descriptors and buffers. Swap in a board linker script that defines a real
-# NCACHE region (0x00020000 - 0x0003FFFF, upper half of ITCM).
+# NCACHE region and, per errata ERR050396 (ENET DMA must not write to CM7
+# TCM), keeps all DMA-written memory in OCRAM: NCACHE region in the top
+# 256 KB of OCRAM2 (0x20300000) and .bss in OCRAM1 (0x20240000).
 set(lwip_linker_dir ${board_root}/${board}/lwip_examples/common/linker)
 
 mcux_remove_armgcc_linker_script(

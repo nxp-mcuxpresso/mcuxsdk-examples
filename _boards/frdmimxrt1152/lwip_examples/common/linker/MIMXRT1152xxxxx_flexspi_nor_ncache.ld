@@ -44,19 +44,21 @@ MEMORY
   m_text                (RX)  : ORIGIN = 0x30002400, LENGTH = TEXT_SIZE
   m_qacode              (RX)  : ORIGIN = 0x00000000, LENGTH = 0x00040000
   m_data                (RW)  : ORIGIN = 0x20000000, LENGTH = 0x00040000
-  m_data2               (RW)  : ORIGIN = 0x202C0000 + RPMSG_SHMEM_SIZE, LENGTH = 0x00080000 - RPMSG_SHMEM_SIZE
+  m_data2               (RW)  : ORIGIN = 0x202C0000 + RPMSG_SHMEM_SIZE, LENGTH = 0x00040000 - RPMSG_SHMEM_SIZE
   rpmsg_sh_mem          (RW)  : ORIGIN = 0x202C0000, LENGTH = RPMSG_SHMEM_SIZE
   m_core1_image         (RX)  : ORIGIN = CORE1IMAGE_START, LENGTH = 0x00040000
-  m_ncache              (RW)  : ORIGIN = 0x00020000, LENGTH = 0x00020000
+  m_ncache              (RW)  : ORIGIN = 0x20300000, LENGTH = 0x00040000
+  m_bss                 (RW)  : ORIGIN = 0x20240000, LENGTH = 0x00080000
 }
 
 /* Define output sections */
 SECTIONS
 {
-  /* lwIP ENET_QOS needs a real non-cacheable region for the MAC DMA
-   * descriptors and buffers. The device default derives it from
-   * rpmsg_sh_mem, which is zero-length unless __use_shmem__ is defined,
-   * leaving BOARD_ConfigMPU() without a non-cacheable MPU region. */
+  /* ERR050396: ENET / ENET_QOS DMA must not write to CM7 TCM. The
+   * non-cacheable region (DMA descriptors) lives in the top 256 KB of
+   * OCRAM2 and .bss (lwIP pools, ENET RX data buffers) lives in OCRAM1.
+   * The device default derives the region from rpmsg_sh_mem, which is
+   * zero-length unless __use_shmem__ is defined. */
   __NCACHE_REGION_START = ORIGIN(m_ncache);
   __NCACHE_REGION_SIZE  = LENGTH(m_ncache);
 
@@ -267,7 +269,7 @@ SECTIONS
     . = ALIGN(4);
     __bss_end__ = .;
     __END_BSS = .;
-  } > m_data
+  } > m_bss
 
   .heap :
   {
