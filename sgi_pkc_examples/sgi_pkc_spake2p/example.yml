@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=../../../../../scripts/data_schema/example_description_schema.json
+sgi_pkc_spake2p:
+  section-type: application
+  contents:
+    meta_path: examples/sgi_pkc_examples/sgi_pkc_spake2p/.
+    project-root-path: boards/${board}/sgi_pkc_examples/sgi_pkc_spake2p/${multicore_foldername}
+    document:
+      name: sgi_pkc_spake2p${core_id_suffix_name}
+      category: sgi_pkc_examples
+      brief: The SGI PKC SPAKE2+ application provides examples which demonstrate
+        usage of the SPAKE2+ augmented PAKE protocol (Matter, CCC Digital Key,
+        and RFC9383 variants).
+      example_readme:
+      - examples/sgi_pkc_examples/sgi_pkc_spake2p/readme.md
+      - ${board_root}/${board}/sgi_pkc_examples/sgi_pkc_spake2p/example_board_readme.md
+      - ${board_root}/${board}/examples_shared_readme.md
+  boards:
+    frdmmcxa266: []
+    frdmmcxa366: []
+    frdmmcxa577: []
+    frdmmcxa287: []
+    frdmmcxl255@cm33: []

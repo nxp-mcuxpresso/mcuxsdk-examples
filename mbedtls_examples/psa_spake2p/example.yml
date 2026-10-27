@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=../../../../../scripts/data_schema/example_description_schema.json
+psa_spake2p:
+  section-type: application
+  contents:
+    meta_path: examples/mbedtls_examples/psa_spake2p/.
+    project-root-path: boards/${board}/mbedtls_examples/psa_spake2p/${multicore_foldername}
+    document:
+      name: psa_spake2p${core_id_suffix_name}
+      category: mbedtls_examples
+      brief: Demonstrates the SPAKE2+ augmented PAKE protocol through the
+        standard PSA Crypto psa_pake_* API. Runs both protocol roles
+        in-process, checks that they derive the same shared secret, that two
+        runs derive different secrets, and that a mismatched password is
+        rejected.
+      example_readme:
+      - examples/mbedtls_examples/psa_spake2p/readme.md
+      - ${board_root}/${board}/mbedtls_examples/psa_spake2p/example_board_readme.md
+      - ${board_root}/${board}/examples_shared_readme.md
+  boards:
+    frdmmcxa266: []
+    frdmmcxa366: []
+    frdmmcxa577: []
+    frdmmcxa287: []
+    frdmmcxl255@cm33: []

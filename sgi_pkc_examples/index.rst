@@ -10,3 +10,4 @@ sgi_pkc_examples
    sgi_hash/readme.md
    sgi_pkc_asymmetric/readme.md
    sgi_symmetric/readme.md
+   sgi_pkc_spake2p/readme.md
