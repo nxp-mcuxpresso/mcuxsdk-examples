@@ -1,6 +1,6 @@
 /*
  * Copyright (c) 2015, Freescale Semiconductor, Inc.
- * Copyright 2016-2020 NXP
+ * Copyright 2016-2020, 2026 NXP
  * All rights reserved.
  *
  * SPDX-License-Identifier: BSD-3-Clause
@@ -62,7 +62,7 @@ static void DEMO_InitQtmr(void)
     /* Setup output mode to toggle on compare */
     sFirstChannelConfig.sOutputConfig.eOutputMode = kQTMR_OutputToggleOnCompare;
     /* Set the first channel period to be 1 millisecond */
-    sFirstChannelConfig.u16Comp1 = MSEC_TO_COUNT(1U, CLOCK_GetFreq(kCLOCK_BusClk) / 8);
+    sFirstChannelConfig.u16Comp1 = MSEC_TO_COUNT(1U, DEMO_QTMR_BUS_CLOCK_FREQ / 8);
 
     /* Configue the QTMR CH1 to output 1Hz(CH1 actually works in 2Hz, its output is toggled on compare */
     QTMR_GetChannelDefaultConfig(&sSecondChannelConfig);
