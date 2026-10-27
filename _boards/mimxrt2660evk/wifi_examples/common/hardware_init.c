@@ -10,7 +10,6 @@
 #include "clock_config.h"
 #include "board.h"
 #include "fsl_common.h"
-#include "ele_crypto.h"
 /*${header:end}*/
 
 /*${function:start}*/
