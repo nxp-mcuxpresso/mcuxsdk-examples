@@ -24,13 +24,13 @@ static void HDL_InitMediaTrdcMdac(void)
 {
     for (uint8_t inst = 0; inst <= 14; inst++)
     {
-        *(volatile uint32_t *)(MEDIA__TRDC_BASE + 0x800 + 0x20 * inst) = MDAC_NON_PROCESSOR_VALUE;
+        *(volatile uint32_t *)(MEDIA__TRDC_MGR_BASE + 0x800 + 0x20 * inst) = MDAC_NON_PROCESSOR_VALUE;
     }
 }
 
 static void HDL_EnableMediaTrdcMdac(void)
 {
-    *(volatile uint32_t *)(MEDIA__TRDC_BASE) = CR_GVLDM;
+    *(volatile uint32_t *)(MEDIA__TRDC_MGR_BASE) = CR_GVLDM;
 }
 
 static uint32_t HDL_S3MU_SendMessage(S3MU_Type *base, uint32_t *msg, uint8_t size)
