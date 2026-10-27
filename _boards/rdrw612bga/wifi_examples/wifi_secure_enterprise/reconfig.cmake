@@ -61,6 +61,7 @@ mcux_add_macro(
        -DCONFIG_WIFI_ENTERPRISE_SECURE_BLOB=1\
        -DLFS_DEFINES=lfs_defines.h\
        -DMBEDTLS_USER_CONFIG_FILE=\\\"wpa_supp_els_pkc_mbedtls_config.h\\\"\
+       -DTF_PSA_CRYPTO_USER_CONFIG_FILE=\\\"wpa_supp_tf_psa_crypto_config.h\\\"\
        -DLWIP_HOOK_FILENAME=\\\"lwip_default_hooks.h\\\""
 )
 
@@ -149,9 +150,9 @@ mcux_add_mdk_configuration(
         --predefine=\"-D__heap_size__=0x400\""
 )
 if(${CONFIG_TOOLCHAIN} STREQUAL "armgcc")
-if(EXISTS "${SdkRootDirPath}/middleware/mbedtls3x/library/bignum.c")
+if(EXISTS "${SdkRootDirPath}/middleware/mbedtls/tf-psa-crypto/drivers/builtin/src/bignum.c")
 set_source_files_properties(
-    ${SdkRootDirPath}/middleware/mbedtls3x/library/bignum.c
+    ${SdkRootDirPath}/middleware/mbedtls/tf-psa-crypto/drivers/builtin/src/bignum.c
     PROPERTIES
     COMPILE_FLAGS "-O2"
 )
