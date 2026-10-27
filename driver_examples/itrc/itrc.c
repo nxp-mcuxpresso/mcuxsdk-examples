@@ -33,7 +33,7 @@ void ITRC_Demo_Status_Print(void);
 /*******************************************************************************
  * Code
  ******************************************************************************/
-#if defined(ITRC0)
+#if defined(ITRC0) || defined(ITRC)
 void ITRC0_DriverIRQHandler(void)
 {
     NVIC_DisableIRQ(APP_ITRC_IRQN);
