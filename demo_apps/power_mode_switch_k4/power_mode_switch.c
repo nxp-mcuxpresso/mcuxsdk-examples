@@ -234,31 +234,7 @@ int main(void)
 }
 
 /*!
- * @brief In active mode, all HVDs/LVDs are disabled, DCDC regulated to 1.5V, Core LDO regulated to 1.1V;
- * In low power modes, all HVDs/LVDs are disabled, bandgap is disabled, DCDC regulated to 1.25V, Core LDO regulated to
- * 1.0V.
- *
- * @note Platform-conditional paths:
- *   - VDD_SYS H/LVD disable is compiled only when FSL_FEATURE_SPC_HAS_VDD_SYS=1
- *     (KW45 / KW47 / MCXW72 / MCXW727).
- *   - VDD1P8 LVD disable is compiled only when FSL_FEATURE_SPC_HAS_VDD1P8_LVD=1
- *     (KW43).
- *   - System LDO and LP bandgap-buffer (lpBuff) fields are only assigned and
- *     programmed when FSL_FEATURE_SPC_HAS_SYS_LDO / FSL_FEATURE_SPC_HAS_LPBUFF
- *     are set; KW43 does not have either.
- *   - The staged LP Core LDO transition is compiled only when
- *     DEMO_NEED_STAGED_LP_CORELDO_WRITE is defined to 1 in the board's
- *     app.h, for boards whose LP_CFG reset default is not the demo's target
- *     (Mid voltage). It satisfies the SPC driver's interlock that LP Core
- *     LDO voltage can only change while drive strength is Normal; see the
- *     inline comment at the staged block for details.
- *   - When DEMO_KEEP_LP_IREF_ENABLED is defined to 1 in the board's app.h,
- *     lowPowerRegulatorOption.lpIREF is kept true so LP_CFG[LP_IREFEN]
- *     stays set in DPDOWN. Required on platforms where LP IREF is a
- *     shared PMC reference for an always-on rail (e.g. KW43 VDD_SYS_LV).
- * The DCDC and LP regulator writes use a short retry loop so a transient
- * kStatus_SPC_Busy does not fail the configuration; this path is universal
- * and does not change behavior on platforms that succeed on the first try.
+ * @brief Configure Normal-drive Active regulators and Low-drive low-power regulators.
  */
 static void APP_SetSPCConfiguration(void)
 {
@@ -266,6 +242,9 @@ static void APP_SetSPCConfiguration(void)
     uint32_t retry;
     spc_active_mode_regulators_config_t activeModeRegulatorOption;
     spc_lowpower_mode_regulators_config_t lowPowerRegulatorOption;
+#if defined(DEMO_NEED_STAGED_LP_CORELDO_WRITE) && DEMO_NEED_STAGED_LP_CORELDO_WRITE
+    spc_lowpower_mode_core_ldo_option_t stagedLowPowerCoreLDOOption;
+#endif /* DEMO_NEED_STAGED_LP_CORELDO_WRITE */
 
     (void)memset(&activeModeRegulatorOption, 0, sizeof(activeModeRegulatorOption));
     (void)memset(&lowPowerRegulatorOption, 0, sizeof(lowPowerRegulatorOption));
@@ -287,21 +266,20 @@ static void APP_SetSPCConfiguration(void)
 
     APP_WaitForSPCReady();
 
-    activeModeRegulatorOption.bandgapMode                      = kSPC_BandgapEnabledBufferDisabled;
-    activeModeRegulatorOption.DCDCOption.DCDCVoltage           = kSPC_DCDC_NormalVoltage; /* DCDC regulate to 1.5V. */
-    activeModeRegulatorOption.DCDCOption.DCDCDriveStrength     = kSPC_DCDC_NormalDriveStrength;
+    activeModeRegulatorOption.bandgapMode                  = kSPC_BandgapEnabledBufferDisabled;
+    activeModeRegulatorOption.DCDCOption.DCDCVoltage       = kSPC_DCDC_NormalVoltage;
+    activeModeRegulatorOption.DCDCOption.DCDCDriveStrength = kSPC_DCDC_NormalDriveStrength;
 #if defined(FSL_FEATURE_SPC_HAS_LPBUFF) && FSL_FEATURE_SPC_HAS_LPBUFF
-    activeModeRegulatorOption.lpBuff                           = false;
+    activeModeRegulatorOption.lpBuff = false;
 #endif
 #if defined(FSL_FEATURE_SPC_HAS_SYS_LDO) && FSL_FEATURE_SPC_HAS_SYS_LDO
     activeModeRegulatorOption.SysLDOOption.SysLDOVoltage       = kSPC_SysLDO_NormalVoltage;
     activeModeRegulatorOption.SysLDOOption.SysLDODriveStrength = kSPC_SysLDO_NormalDriveStrength;
 #endif
-    activeModeRegulatorOption.CoreLDOOption.CoreLDOVoltage     =
-        kSPC_CoreLDO_NormalVoltage; /* Core LDO regulate to 1.1V. */
+    activeModeRegulatorOption.CoreLDOOption.CoreLDOVoltage = kSPC_CoreLDO_NormalVoltage;
 #if defined(FSL_FEATURE_SPC_HAS_CORELDO_VDD_DS) && FSL_FEATURE_SPC_HAS_CORELDO_VDD_DS
     activeModeRegulatorOption.CoreLDOOption.CoreLDODriveStrength = kSPC_CoreLDO_NormalDriveStrength;
-#endif /* FSL_FEATURE_SPC_HAS_CORELDO_VDD_DS */
+#endif
     status = kStatus_SPC_Busy;
     for (retry = 0U; (retry < 8U) && (status == kStatus_SPC_Busy); retry++)
     {
@@ -335,57 +313,28 @@ static void APP_SetSPCConfiguration(void)
     APP_WaitForSPCReady();
 
 #if defined(DEMO_KEEP_LP_IREF_ENABLED) && DEMO_KEEP_LP_IREF_ENABLED
-    /*
-     * LP IREF is a shared PMC current reference on some platforms -- not
-     * only used by OSC32K but also as the bias for an always-on domain
-     * (e.g. VDD_SYS_LV on KW43). Disabling LP_IREF in DPDOWN would corrupt
-     * that AON rail, so the board keeps it enabled by setting this knob.
-     * LP_CFG[LP_IREFEN] is hardware-forced to 1 in every non-DPDOWN LP
-     * mode, so this field only matters for DPDOWN entry.
-     */
-    lowPowerRegulatorOption.lpIREF                             = true;
+    /* LP IREF also biases the VDD_SYS_LV always-on domain on KW43. */
+    lowPowerRegulatorOption.lpIREF = true;
 #else
-    lowPowerRegulatorOption.lpIREF                             = false;
+    lowPowerRegulatorOption.lpIREF = false;
 #endif
-    lowPowerRegulatorOption.bandgapMode                        = kSPC_BandgapDisabled;
-    lowPowerRegulatorOption.CoreIVS                            = false;
-    lowPowerRegulatorOption.DCDCOption.DCDCVoltage             = kSPC_DCDC_LowUnderVoltage;
-    lowPowerRegulatorOption.DCDCOption.DCDCDriveStrength       = kSPC_DCDC_LowDriveStrength;
+    lowPowerRegulatorOption.bandgapMode                  = kSPC_BandgapDisabled;
+    lowPowerRegulatorOption.CoreIVS                      = false;
+    lowPowerRegulatorOption.DCDCOption.DCDCVoltage       = kSPC_DCDC_LowUnderVoltage;
+    lowPowerRegulatorOption.DCDCOption.DCDCDriveStrength = kSPC_DCDC_LowDriveStrength;
 #if defined(FSL_FEATURE_SPC_HAS_LPBUFF) && FSL_FEATURE_SPC_HAS_LPBUFF
-    lowPowerRegulatorOption.lpBuff                             = false;
+    lowPowerRegulatorOption.lpBuff = false;
 #endif
 #if defined(FSL_FEATURE_SPC_HAS_SYS_LDO) && FSL_FEATURE_SPC_HAS_SYS_LDO
-    lowPowerRegulatorOption.SysLDOOption.SysLDODriveStrength   = kSPC_SysLDO_LowDriveStrength;
+    lowPowerRegulatorOption.SysLDOOption.SysLDODriveStrength = kSPC_SysLDO_LowDriveStrength;
 #endif
     lowPowerRegulatorOption.CoreLDOOption.CoreLDOVoltage       = kSPC_CoreLDO_MidDriveVoltage;
     lowPowerRegulatorOption.CoreLDOOption.CoreLDODriveStrength = kSPC_CoreLDO_LowDriveStrength;
 
 #if defined(DEMO_NEED_STAGED_LP_CORELDO_WRITE) && DEMO_NEED_STAGED_LP_CORELDO_WRITE
-    /*
-     * Opt-in workaround for boards where a single-shot
-     * SPC_SetLowPowerModeRegulatorsConfig cannot reach the demo's target
-     * LP Core LDO state (voltage = Mid, drive strength = Low) from the
-     * LP_CFG reset default, because the driver's interlock rejects
-     * "change voltage while drive strength is Low" with
-     * kStatus_SPC_CORELDOVoltageSetFail
-     *
-     * Stage the transition in two steps: first enable the LP bandgap and
-     * set Core LDO to the target voltage with Normal drive strength
-     * (allowed path), then let the full LP regulator config below take the
-     * Low-drive path where the voltage check passes because preVoltage now
-     * already matches. The staged call's bandgap setting is overwritten by
-     * the final LP regulator config a few lines later, so this does not
-     * change the final LP bandgap state.
-     *
-     * A board defines DEMO_NEED_STAGED_LP_CORELDO_WRITE to 1 in its app.h
-     * when its LP_CFG[CORELDO_VDD_LVL] reset default is not the demo's
-     * target (Mid). Currently only frdmkw43 sets this knob (KW43 boots
-     * with CORELDO_VDD_LVL = 10b / Normal 1.1 V per KW43 RM LP_CFG reset
-     * row); KW45 / KW47 / MCXW72 / MCXW727 boot with the reset value
-     * already at Mid so the single-shot path succeeds for them.
-     */
-    spc_lowpower_mode_core_ldo_option_t stagedLowPowerCoreLDOOption = lowPowerRegulatorOption.CoreLDOOption;
-    stagedLowPowerCoreLDOOption.CoreLDODriveStrength                = kSPC_CoreLDO_NormalDriveStrength;
+    /* Preserve the legacy staging sequence selected by other boards. */
+    stagedLowPowerCoreLDOOption                     = lowPowerRegulatorOption.CoreLDOOption;
+    stagedLowPowerCoreLDOOption.CoreLDODriveStrength = kSPC_CoreLDO_NormalDriveStrength;
 
     APP_WaitForSPCReady();
     status = SPC_SetLowPowerModeBandgapmodeConfig(APP_SPC, kSPC_BandgapEnabledBufferDisabled);
@@ -404,13 +353,13 @@ static void APP_SetSPCConfiguration(void)
     }
 #endif /* DEMO_NEED_STAGED_LP_CORELDO_WRITE */
 
+    /* Enabled devices program the LP voltage while Active drive remains Normal. */
     status = kStatus_SPC_Busy;
     for (retry = 0U; (retry < 8U) && (status == kStatus_SPC_Busy); retry++)
     {
         APP_WaitForSPCReady();
         status = SPC_SetLowPowerModeRegulatorsConfig(APP_SPC, &lowPowerRegulatorOption);
     }
-
     if (status != kStatus_Success)
     {
         PRINTF("Fail to set regulators in Low Power Mode, status = 0x%x.\r\n", status);
@@ -418,7 +367,6 @@ static void APP_SetSPCConfiguration(void)
     }
 
     APP_WaitForSPCReady();
-
     SPC_SetLowPowerWakeUpDelay(APP_SPC, 0xFFFFU);
 }
 

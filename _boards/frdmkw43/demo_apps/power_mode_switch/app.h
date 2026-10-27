@@ -72,17 +72,6 @@
 #define APP_CLEAR_POWER_DOMAIN3_REQUEST        1
 
 /*
- * KW43 LP_CFG reset default has CORELDO_VDD_LVL = 10b (Normal 1.1 V) and
- * CORELDO_VDD_DS = 0 (Low). The demo's target LP Core LDO state is
- * Mid + Low, so a single SPC_SetLowPowerModeRegulatorsConfig call would
- * try to change voltage and drop drive strength in the same write, which
- * the SPC driver rejects with kStatus_SPC_CORELDOVoltageSetFail. Enabling
- * this knob makes APP_SetSPCConfiguration stage the transition in two
- * steps. See the comment block in power_mode_switch.c for details.
- */
-#define DEMO_NEED_STAGED_LP_CORELDO_WRITE      1
-
-/*
  * On KW43 (MW30) the PMC low-power IREF is a shared current reference:
  * it biases OSC32K and it also biases the VDD_SYS_LV always-on domain.
  * Disabling LP_CFG[LP_IREFEN] in Deep Power Down would corrupt
