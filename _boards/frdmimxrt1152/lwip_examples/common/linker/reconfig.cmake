@@ -6,7 +6,9 @@
 # NCACHE region and, per errata ERR050396 (ENET DMA must not write to CM7
 # TCM), keeps all DMA-written memory in OCRAM: NCACHE region in the top
 # 256 KB of OCRAM2 (0x20300000) and .bss in OCRAM1 (0x20240000).
-set(lwip_linker_dir ${board_root}/${board}/lwip_examples/common/linker)
+# Paths are spelled out in full (no helper variable) because the SDK
+# packaging tool parses LINKER arguments textually and only expands the
+# standard ${board_root} / ${board} / ${device_root} variables.
 
 mcux_remove_armgcc_linker_script(
   CONFIGS flexspi_nor_debug flexspi_nor_release
@@ -15,7 +17,7 @@ mcux_remove_armgcc_linker_script(
 mcux_add_armgcc_linker_script(
   CONFIGS flexspi_nor_debug flexspi_nor_release
   BASE_PATH ${SdkRootDirPath}
-  LINKER ${lwip_linker_dir}/MIMXRT1152xxxxx_flexspi_nor_ncache.ld)
+  LINKER ${board_root}/${board}/lwip_examples/common/linker/MIMXRT1152xxxxx_flexspi_nor_ncache.ld)
 
 mcux_remove_iar_linker_script(
   CONFIGS flexspi_nor_debug flexspi_nor_release
@@ -24,7 +26,7 @@ mcux_remove_iar_linker_script(
 mcux_add_iar_linker_script(
   CONFIGS flexspi_nor_debug flexspi_nor_release
   BASE_PATH ${SdkRootDirPath}
-  LINKER ${lwip_linker_dir}/MIMXRT1152xxxxx_flexspi_nor_ncache.icf)
+  LINKER ${board_root}/${board}/lwip_examples/common/linker/MIMXRT1152xxxxx_flexspi_nor_ncache.icf)
 
 mcux_remove_mdk_linker_script(
   CONFIGS flexspi_nor_debug flexspi_nor_release
@@ -33,4 +35,4 @@ mcux_remove_mdk_linker_script(
 mcux_add_mdk_linker_script(
   CONFIGS flexspi_nor_debug flexspi_nor_release
   BASE_PATH ${SdkRootDirPath}
-  LINKER ${lwip_linker_dir}/MIMXRT1152xxxxx_flexspi_nor_ncache.scf)
+  LINKER ${board_root}/${board}/lwip_examples/common/linker/MIMXRT1152xxxxx_flexspi_nor_ncache.scf)
