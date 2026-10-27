@@ -395,13 +395,16 @@ void BOARD_EnableDmaWake(void)
     uint8_t *src = (uint8_t *)APP_DMA_SRC_ADDR;
 
     clock_root_config_t wakeBusRootCfg;
-    wakeBusRootCfg.mux = kCLOCK_WAKEBUS_ClockRoot_FRO_192M;
+    wakeBusRootCfg.mux = kCLOCK_WAKEBUS_ClockRoot_FRO_192M; /* 192M FRO enabled in DS1. */
     wakeBusRootCfg.div = 10U;
     CLOCK_SetRootClock(kCLOCK_Root_CGU_WAKEBUS_ROOTCLK, &wakeBusRootCfg);
 
     EnableIRQ(APP_WAKE_EDMA_IRQ);
     POWER_EnableWakeupSource(kPOWER_WakeupWakeDma_Lptmr0);
     POWER_EnableWakeupSource(kPOWER_WakeupIrq_WakeEdma3Ch0);
+
+    /* Keep EDMA TCD keep active in low power modes. */
+    POWER_SetMemoryLowPowerMode(kPOWER_Mem_WakeEdma3TcdRam, kMEMCON_PowerModeActive);
 
     /* Seed the source buffer so the copy moves observable data. */
     for (uint32_t i = 0U; i < APP_DMA_XFER_BYTES; i++)
@@ -439,6 +442,7 @@ void BOARD_DisableDmaWake(void)
     DisableIRQ(APP_WAKE_EDMA_IRQ);
     POWER_DisableWakeupSource(kPOWER_WakeupIrq_WakeEdma3Ch0);
     POWER_DisableWakeupSource(kPOWER_WakeupWakeDma_Lptmr0);
+    POWER_SetMemoryLowPowerMode(kPOWER_Mem_WakeEdma3TcdRam, kMEMCON_PowerModePowerDown);
 
     LPTMR_StopTimer(APP_WAKE_LPTMR_BASE);
     LPTMR_EnableTimerDMA(APP_WAKE_LPTMR_BASE, false);
@@ -446,6 +450,17 @@ void BOARD_DisableDmaWake(void)
     EDMA_ClearChannelStatusFlags(APP_WAKE_EDMA_BASE, APP_WAKE_EDMA_CHANNEL,
                                  (uint32_t)kEDMA_InterruptFlag | (uint32_t)kEDMA_DoneFlag);
     EDMA_Deinit(APP_WAKE_EDMA_BASE);
+    
+    uint8_t *src = (uint8_t *)APP_DMA_SRC_ADDR;
+    uint8_t *dts = (uint8_t *)APP_DMA_DST_ADDR;
+    if (memcmp(src, dts, APP_DMA_XFER_BYTES) == 0)
+    {
+         PRINTF("\tData comparison result: matched!\r\n");
+    }
+    else
+    {
+         PRINTF("\tData comparison result: mismatch!\r\n");
+    }
 }
 
 /*******************************************************************************
