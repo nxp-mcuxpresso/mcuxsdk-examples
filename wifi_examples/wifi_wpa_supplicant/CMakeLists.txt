@@ -28,12 +28,14 @@ mcux_add_iar_configuration(
 	LD "--semihosting"
 )
 
-if(CMAKE_C_COMPILER_ID STREQUAL "IAR")
+if(${CONFIG_TOOLCHAIN} STREQUAL "iar")
+if(EXISTS "${SdkRootDirPath}/middleware/mbedtls/library/ssl_tls13_generic.c")
     set_source_files_properties(
         ${SdkRootDirPath}/middleware/mbedtls/library/ssl_tls13_generic.c
         PROPERTIES
         COMPILE_OPTIONS "--diag_suppress=Pe550"
     )
+endif()
 endif()
 
 include(${SdkRootDirPath}/${board_root}/${board}/wifi_examples/wifi_wpa_supplicant/reconfig.cmake OPTIONAL)

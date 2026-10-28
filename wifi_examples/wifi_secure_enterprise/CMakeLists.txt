@@ -27,6 +27,16 @@ mcux_add_iar_configuration(
 	LD "--semihosting"
 )
 
+if(${CONFIG_TOOLCHAIN} STREQUAL "iar")
+if(EXISTS "${SdkRootDirPath}/middleware/mbedtls/library/ssl_tls13_generic.c")
+    set_source_files_properties(
+        ${SdkRootDirPath}/middleware/mbedtls/library/ssl_tls13_generic.c
+        PROPERTIES
+        COMPILE_OPTIONS "--diag_suppress=Pe550"
+    )
+endif()
+endif()
+
 include(${SdkRootDirPath}/${board_root}/${board}/wifi_examples/wifi_secure_enterprise/reconfig.cmake OPTIONAL)
 
 mcux_convert_binary(BINARY ${APPLICATION_BINARY_DIR}/${MCUX_SDK_PROJECT_NAME}.bin)
