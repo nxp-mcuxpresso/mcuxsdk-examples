@@ -110,8 +110,6 @@ void BOARD_ImproveLcdifBandwidth(void)
     /* Let LCDIF read has higher priority from MEDIA AXI_SWITCH */
     MEDIA__NIC->ASIB[3].READ_QOS = NIC_READ_QOS_READ_QOS(7);
 
-    *(uint32_t*)0x4c001a18 = 0x40ffa0ff;
-
     __DSB();
     __ISB();
 
