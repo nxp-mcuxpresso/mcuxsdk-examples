@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=../../../../../scripts/data_schema/example_description_schema.json
+#
+# Copyright 2026 NXP
+#
+# SPDX-License-Identifier: BSD-3-Clause
+lpi2c_interrupt_transfer:
+  section-type: application
+  contents:
+    meta_path: examples/driver_examples/lpi2c/interrupt_transfer
+    project-root-path: boards/${board}/driver_examples/lpi2c/interrupt_transfer/${multicore_foldername}
+    document:
+      name: lpi2c_interrupt_transfer${core_id_suffix_name}
+      category: driver_examples/lpi2c
+      brief: The LPI2C interrupt transfer example uses one LPI2C instance as the
+        master to send data to another LPI2C instance as the slave. The slave
+        checks the data it receives and prints the result.
+      example_readme:
+      - examples/driver_examples/lpi2c/interrupt_transfer/readme.md
+      - ${board_root}/${board}/driver_examples/lpi2c/interrupt_transfer/example_board_readme.md
+      - ${board_root}/${board}/examples_shared_readme.md

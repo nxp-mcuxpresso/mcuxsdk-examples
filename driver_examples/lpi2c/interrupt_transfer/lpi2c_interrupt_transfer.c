@@ -1,6 +1,6 @@
 /*
  * Copyright (c) 2015, Freescale Semiconductor, Inc.
- * Copyright 2016-2017 NXP
+ * Copyright 2016-2017, 2026 NXP
  * All rights reserved.
  *
  * SPDX-License-Identifier: BSD-3-Clause
@@ -85,6 +85,9 @@ int main(void)
     PRINTF("\r\nLPI2C example -- MasterInterrupt_SlaveInterrupt.\r\n");
 
 /*  Set i2c slave interrupt priority higher. */
+#if defined(EXAMPLE_I2C_SLAVE_IRQ)
+    NVIC_SetPriority(EXAMPLE_I2C_SLAVE_IRQ, 0U);
+#else
 #if (EXAMPLE_I2C_SLAVE_BASE == LPI2C0_BASE)
     NVIC_SetPriority(LPI2C0_IRQn, 0);
 #elif (EXAMPLE_I2C_SLAVE_BASE == LPI2C1_BASE)
@@ -98,7 +101,11 @@ int main(void)
         NVIC_SetPriority(LPI2C2_IRQn, 0);
     }
 #endif
+#endif
 
+#if defined(EXAMPLE_I2C_MASTER_IRQ)
+    NVIC_SetPriority(EXAMPLE_I2C_MASTER_IRQ, 1U);
+#else
 #if (EXAMPLE_I2C_MASTER_BASE == LPI2C0_BASE)
     NVIC_SetPriority(LPI2C0_IRQn, 1);
 #elif (EXAMPLE_I2C_MASTER_BASE == LPI2C1_BASE)
@@ -111,6 +118,7 @@ int main(void)
 #endif // FSL_FEATURE_INTMUX_IRQ_START_INDEX
         NVIC_SetPriority(LPI2C2_IRQn, 1);
     }
+#endif
 #endif
 
     /* Set up i2c slave first*/
