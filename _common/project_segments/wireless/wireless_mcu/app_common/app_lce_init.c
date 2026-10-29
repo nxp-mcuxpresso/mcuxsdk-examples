@@ -183,9 +183,9 @@ void APP_InitLce(void)
         uint32_t  address;
     }ceImageSource = {.pI = ceImage};
     /* Enable DSP RAM clock */
-    CLOCK_EnableClockLPMode(kCLOCK_Dsp_ramc0, kCLOCK_IpClkControl_fun2);
+    CLOCK_EnableClockLPMode(kCLOCK_Ramc0, kCLOCK_IpClkControl_fun2);
     /* Enable LCE clock */
-    CLOCK_EnableClockLPMode(kCLOCK_Zenv_core, kCLOCK_IpClkControl_fun2); 
+    CLOCK_EnableClockLPMode(kCLOCK_Lce, kCLOCK_IpClkControl_fun2);
     /*Enable MU clock */
     CLOCK_EnableClockLPMode(kCLOCK_Mu1, kCLOCK_IpClkControl_fun2); 
     /* CE MU initialization */
