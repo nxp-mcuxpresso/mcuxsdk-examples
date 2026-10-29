@@ -10,6 +10,32 @@ config EXAMPLE_I3C_HDR_SUPPORT
     help
         No prefix in generated macro
 
+config I3C_EDMA_USE_DSC_EDMA
+    bool
+    default y if MCUX_COMPONENT_driver.dsc_i3c_edma
+    help
+        No prefix in generated macro
+
 endmenu
+
+config MCUX_COMPONENT_driver.i3c
+    bool
+    default y
+    depends on MCUX_HAS_COMPONENT_driver.i3c
+
+config MCUX_COMPONENT_driver.dsc_i3c
+    bool
+    default y
+    depends on MCUX_HAS_COMPONENT_driver.dsc_i3c
+
+config MCUX_COMPONENT_driver.i3c_edma
+    bool
+    default y
+    depends on MCUX_HAS_COMPONENT_driver.i3c_edma
+
+config MCUX_COMPONENT_driver.dsc_i3c_edma
+    bool
+    default y
+    depends on MCUX_HAS_COMPONENT_driver.dsc_i3c_edma
 
 source "${SdkRootDirPath}/Kconfig.mcuxpresso"

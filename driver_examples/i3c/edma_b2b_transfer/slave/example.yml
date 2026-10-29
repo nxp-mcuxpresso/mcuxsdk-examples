@@ -50,6 +50,8 @@ i3c_edma_b2b_transfer_slave:
     frdmmcxn947t@cm33_core0: []
     mcxn5xxevk@cm33_core0: []
     mcxn9xxevk@cm33_core0: []
+    mc56f85000evk@dsp56800ef_core0: []
+    mc56f85000evk@dsp56800ef_core1: []
     mimxrt700evk@cm33_core1: []
     frdmmcxa266: []
     frdmmcxa366: []
