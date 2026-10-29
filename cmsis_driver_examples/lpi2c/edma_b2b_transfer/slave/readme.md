@@ -77,3 +77,4 @@ slave is correct.
 - [FRDM-MCXW70](../../../../_boards/frdmmcxw70/cmsis_driver_examples/lpi2c/edma_b2b_transfer/slave/example_board_readme.md)
 - [FRDM-MCXA287](../../../../_boards/frdmmcxa287/cmsis_driver_examples/lpi2c/edma_b2b_transfer/slave/example_board_readme.md)
 - [MCXW70-LOC](../../../../_boards/mcxw70loc/cmsis_driver_examples/lpi2c/edma_b2b_transfer/slave/example_board_readme.md)
+- [FRDM-MCXC353](../../../../_boards/frdmmcxc353/cmsis_driver_examples/lpi2c/edma_b2b_transfer/slave/example_board_readme.md)

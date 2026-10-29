@@ -364,3 +364,4 @@ cmsis_lpuart_interrupt_transfer:
     kw43loc: []
     mcxw70loc: []
     frdmmcxw70: []
+    frdmmcxc353: []

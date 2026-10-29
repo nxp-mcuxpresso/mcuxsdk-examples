@@ -85,3 +85,4 @@ Note: The example echo every 8 characters, so input 8 characters every time.
 - [IMX943-ORANGEBOX](../../../_boards/imx943_orangebox/cmsis_driver_examples/lpuart/interrupt_transfer/example_board_readme.md)
 - IMX943-EVK
 - [MCXW70-LOC](../../../_boards/mcxw70loc/cmsis_driver_examples/lpuart/interrupt_transfer/example_board_readme.md)
+- [FRDM-MCXC353](../../../_boards/frdmmcxc353/cmsis_driver_examples/lpuart/interrupt_transfer/example_board_readme.md)
