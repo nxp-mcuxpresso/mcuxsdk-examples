@@ -18,14 +18,14 @@ processor: MIMXRT1152xxxxx
 package_id: MIMXRT1152XHM8B
 mcu_data: ksdk2_0
 processor_version: 0.0.0
-board: FRDM-MIMXRT1150
+board: FRDM-IMXRT1152
 pin_labels:
-- {pin_num: AD18, pin_signal: PMIC_ON_REQ, label: PMIC_ON_REQ, identifier: SW6}
-- {pin_num: N3, pin_signal: GPIO_EMC_B1_36, label: GPIO_EMC_B1_36, identifier: GREEN_LED}
-- {pin_num: Y24, pin_signal: GPIO_AD_06, label: 'J51[8]', identifier: CUR_C;CUR_C_ADC1}
-- {pin_num: W23, pin_signal: GPIO_AD_07, label: 'J51[6]', identifier: VOLT_DCB;VOLT_DCB_ADC1}
-- {pin_num: T24, pin_signal: GPIO_AD_12, label: 'J51[4]/J2[1]', identifier: GPIO_AD_12;CUR_A;CUR_A2;CUR_A1;CUR_A_ADC1;CUR_A_ADC2}
-- {pin_num: U25, pin_signal: GPIO_AD_13, label: 'J51[2]/J2[3]', identifier: GPIO_AD_13;CUR_B1;CUR_B2;CUR_B_ADC1;CUR_B_ADC2}
+- {pin_num: AE17, pin_signal: PMIC_ON_REQ, label: PMIC_ON_REQ, identifier: SW6}
+- {pin_num: L3, pin_signal: GPIO_EMC_B1_36, label: GPIO_EMC_B1_36, identifier: GREEN_LED}
+- {pin_num: V19, pin_signal: GPIO_AD_06, label: 'J51[8]', identifier: CUR_C;CUR_C_ADC1}
+- {pin_num: V18, pin_signal: GPIO_AD_07, label: 'J51[6]', identifier: VOLT_DCB;VOLT_DCB_ADC1}
+- {pin_num: V24, pin_signal: GPIO_AD_12, label: 'J51[4]/J2[1]', identifier: GPIO_AD_12;CUR_A;CUR_A2;CUR_A1;CUR_A_ADC1;CUR_A_ADC2}
+- {pin_num: U23, pin_signal: GPIO_AD_13, label: 'J51[2]/J2[3]', identifier: GPIO_AD_13;CUR_B1;CUR_B2;CUR_B_ADC1;CUR_B_ADC2}
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
  */
 
@@ -55,8 +55,8 @@ void BOARD_InitBootPins(void) {
 BOARD_InitPins:
 - options: {callFromInitBoot: 'true', coreID: cm7, enableClock: 'true'}
 - pin_list:
-  - {pin_num: N1, peripheral: GPIO7, signal: 'gpio_io, 21', pin_signal: GPIO_EMC_B1_21, direction: OUTPUT}
-  - {pin_num: N3, peripheral: GPIO8, signal: 'gpio_io, 04', pin_signal: GPIO_EMC_B1_36, direction: OUTPUT}
+  - {pin_num: L1, peripheral: GPIO7, signal: 'gpio_io, 21', pin_signal: GPIO_EMC_B1_21, direction: OUTPUT}
+  - {pin_num: L3, peripheral: GPIO8, signal: 'gpio_io, 04', pin_signal: GPIO_EMC_B1_36, direction: OUTPUT}
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
  */
 
@@ -69,22 +69,22 @@ BOARD_InitPins:
 void BOARD_InitPins(void) {
   CLOCK_EnableClock(kCLOCK_Iomuxc);           /* LPCG on: LPCG is ON. */
 
-  /* GPIO configuration of FLEXIO_21 on GPIO_EMC_B1_21 (pin N1) */
+  /* GPIO configuration of FLEXIO_21 on GPIO_EMC_B1_21 (pin L1) */
   gpio_pin_config_t FLEXIO_21_config = {
       .direction = kGPIO_DigitalOutput,
       .outputLogic = 0U,
       .interruptMode = kGPIO_NoIntmode
   };
-  /* Initialize GPIO functionality on GPIO_EMC_B1_21 (pin N1) */
+  /* Initialize GPIO functionality on GPIO_EMC_B1_21 (pin L1) */
   GPIO_PinInit(GPIO7, 21U, &FLEXIO_21_config);
 
-  /* GPIO configuration of GREEN_LED on GPIO_EMC_B1_36 (pin N3) */
+  /* GPIO configuration of GREEN_LED on GPIO_EMC_B1_36 (pin L3) */
   gpio_pin_config_t GREEN_LED_config = {
       .direction = kGPIO_DigitalOutput,
       .outputLogic = 0U,
       .interruptMode = kGPIO_NoIntmode
   };
-  /* Initialize GPIO functionality on GPIO_EMC_B1_36 (pin N3) */
+  /* Initialize GPIO functionality on GPIO_EMC_B1_36 (pin L3) */
   GPIO_PinInit(GPIO8, 4U, &GREEN_LED_config);
 
   IOMUXC_SetPinMux(
@@ -127,9 +127,9 @@ void BOARD_InitDEBUG_UARTPins(void) {
 BOARD_InitUARTPins:
 - options: {callFromInitBoot: 'false', coreID: cm7, enableClock: 'true'}
 - pin_list:
-  - {pin_num: V19, peripheral: LPUART8, signal: RTS_B, pin_signal: GPIO_AD_05}
+  - {pin_num: AB24, peripheral: LPUART8, signal: RTS_B, pin_signal: GPIO_AD_05}
   - {pin_num: Y19, peripheral: LPUART8, signal: TXD, pin_signal: GPIO_AD_02}
-  - {pin_num: W25, peripheral: LPUART8, signal: RXD, pin_signal: GPIO_AD_03}
+  - {pin_num: AA25, peripheral: LPUART8, signal: RXD, pin_signal: GPIO_AD_03}
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
  */
 
@@ -158,12 +158,12 @@ void BOARD_InitUARTPins(void) {
 BOARD_InitPWM:
 - options: {callFromInitBoot: 'true', coreID: cm7, enableClock: 'true'}
 - pin_list:
-  - {pin_num: G1, peripheral: PWM4, signal: 'A, 0', pin_signal: GPIO_EMC_B1_00, direction: OUTPUT, pull_down_pull_up_config: Pull_Up, pdrv_config: High_Driver}
-  - {pin_num: H2, peripheral: PWM4, signal: 'B, 0', pin_signal: GPIO_EMC_B1_01, direction: OUTPUT, pull_down_pull_up_config: Pull_Up, pdrv_config: High_Driver}
+  - {pin_num: E1, peripheral: PWM4, signal: 'A, 0', pin_signal: GPIO_EMC_B1_00, direction: OUTPUT, pull_down_pull_up_config: Pull_Up, pdrv_config: High_Driver}
+  - {pin_num: F2, peripheral: PWM4, signal: 'B, 0', pin_signal: GPIO_EMC_B1_01, direction: OUTPUT, pull_down_pull_up_config: Pull_Up, pdrv_config: High_Driver}
   - {pin_num: K7, peripheral: PWM4, signal: 'A, 1', pin_signal: GPIO_EMC_B1_02, direction: OUTPUT, pull_down_pull_up_config: Pull_Up, pdrv_config: High_Driver}
-  - {pin_num: E3, peripheral: PWM4, signal: 'B, 1', pin_signal: GPIO_EMC_B1_03, direction: OUTPUT, pull_down_pull_up_config: Pull_Up, pdrv_config: High_Driver}
-  - {pin_num: L3, peripheral: PWM4, signal: 'A, 2', pin_signal: GPIO_EMC_B1_04, direction: OUTPUT, pull_down_pull_up_config: Pull_Up, pdrv_config: High_Driver}
-  - {pin_num: F2, peripheral: PWM4, signal: 'B, 2', pin_signal: GPIO_EMC_B1_05, direction: OUTPUT, pull_down_pull_up_config: Pull_Up, pdrv_config: High_Driver}
+  - {pin_num: A3, peripheral: PWM4, signal: 'B, 1', pin_signal: GPIO_EMC_B1_03, direction: OUTPUT, pull_down_pull_up_config: Pull_Up, pdrv_config: High_Driver}
+  - {pin_num: J3, peripheral: PWM4, signal: 'A, 2', pin_signal: GPIO_EMC_B1_04, direction: OUTPUT, pull_down_pull_up_config: Pull_Up, pdrv_config: High_Driver}
+  - {pin_num: D2, peripheral: PWM4, signal: 'B, 2', pin_signal: GPIO_EMC_B1_05, direction: OUTPUT, pull_down_pull_up_config: Pull_Up, pdrv_config: High_Driver}
   - {peripheral: PWM4, signal: 'FAULT, 0', pin_signal: ACMP2_OUT}
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
  */
@@ -202,42 +202,42 @@ void BOARD_InitPWM(void) {
       0x04U);                                 /* PDRV Field: high drive strength
                                                  Pull Down Pull Up Field: Internal pullup resistor enabled
                                                  Open Drain Field: Disabled
-                                                 Domain write protection: Both cores are allowed
+                                                 Domain write protection: CM7 is allowed
                                                  Domain write protection lock: Neither of DWP bits is locked */
   IOMUXC_SetPinConfig(
       IOMUXC_GPIO_EMC_B1_01_FLEXPWM4_PWM0_B,  /* GPIO_EMC_B1_01 PAD functional properties : */
       0x04U);                                 /* PDRV Field: high drive strength
                                                  Pull Down Pull Up Field: Internal pullup resistor enabled
                                                  Open Drain Field: Disabled
-                                                 Domain write protection: Both cores are allowed
+                                                 Domain write protection: CM7 is allowed
                                                  Domain write protection lock: Neither of DWP bits is locked */
   IOMUXC_SetPinConfig(
       IOMUXC_GPIO_EMC_B1_02_FLEXPWM4_PWM1_A,  /* GPIO_EMC_B1_02 PAD functional properties : */
       0x04U);                                 /* PDRV Field: high drive strength
                                                  Pull Down Pull Up Field: Internal pullup resistor enabled
                                                  Open Drain Field: Disabled
-                                                 Domain write protection: Both cores are allowed
+                                                 Domain write protection: CM7 is allowed
                                                  Domain write protection lock: Neither of DWP bits is locked */
   IOMUXC_SetPinConfig(
       IOMUXC_GPIO_EMC_B1_03_FLEXPWM4_PWM1_B,  /* GPIO_EMC_B1_03 PAD functional properties : */
       0x04U);                                 /* PDRV Field: high drive strength
                                                  Pull Down Pull Up Field: Internal pullup resistor enabled
                                                  Open Drain Field: Disabled
-                                                 Domain write protection: Both cores are allowed
+                                                 Domain write protection: CM7 is allowed
                                                  Domain write protection lock: Neither of DWP bits is locked */
   IOMUXC_SetPinConfig(
       IOMUXC_GPIO_EMC_B1_04_FLEXPWM4_PWM2_A,  /* GPIO_EMC_B1_04 PAD functional properties : */
       0x04U);                                 /* PDRV Field: high drive strength
                                                  Pull Down Pull Up Field: Internal pullup resistor enabled
                                                  Open Drain Field: Disabled
-                                                 Domain write protection: Both cores are allowed
+                                                 Domain write protection: CM7 is allowed
                                                  Domain write protection lock: Neither of DWP bits is locked */
   IOMUXC_SetPinConfig(
       IOMUXC_GPIO_EMC_B1_05_FLEXPWM4_PWM2_B,  /* GPIO_EMC_B1_05 PAD functional properties : */
       0x04U);                                 /* PDRV Field: high drive strength
                                                  Pull Down Pull Up Field: Internal pullup resistor enabled
                                                  Open Drain Field: Disabled
-                                                 Domain write protection: Both cores are allowed
+                                                 Domain write protection: CM7 is allowed
                                                  Domain write protection lock: Neither of DWP bits is locked */
 }
 
@@ -246,12 +246,12 @@ void BOARD_InitPWM(void) {
 BOARD_InitADC:
 - options: {callFromInitBoot: 'true', coreID: cm7, enableClock: 'true'}
 - pin_list:
-  - {pin_num: T24, peripheral: LPADC1, signal: 'A, 1_3', pin_signal: GPIO_AD_12, identifier: CUR_A_ADC1}
-  - {pin_num: T24, peripheral: LPADC2, signal: 'A, 2_3', pin_signal: GPIO_AD_12, identifier: CUR_A_ADC2}
-  - {pin_num: U25, peripheral: LPADC1, signal: 'B, 1_3', pin_signal: GPIO_AD_13, identifier: CUR_B_ADC1}
-  - {pin_num: U25, peripheral: LPADC2, signal: 'B, 2_3', pin_signal: GPIO_AD_13, identifier: CUR_B_ADC2}
-  - {pin_num: Y24, peripheral: LPADC1, signal: 'A, 1_0', pin_signal: GPIO_AD_06, identifier: CUR_C_ADC1}
-  - {pin_num: W23, peripheral: LPADC1, signal: 'B, 1_0', pin_signal: GPIO_AD_07, identifier: VOLT_DCB_ADC1}
+  - {pin_num: V24, peripheral: LPADC1, signal: 'A, 1_3', pin_signal: GPIO_AD_12, identifier: CUR_A_ADC1}
+  - {pin_num: V24, peripheral: LPADC2, signal: 'A, 2_3', pin_signal: GPIO_AD_12, identifier: CUR_A_ADC2}
+  - {pin_num: U23, peripheral: LPADC1, signal: 'B, 1_3', pin_signal: GPIO_AD_13, identifier: CUR_B_ADC1}
+  - {pin_num: U23, peripheral: LPADC2, signal: 'B, 2_3', pin_signal: GPIO_AD_13, identifier: CUR_B_ADC2}
+  - {pin_num: V19, peripheral: LPADC1, signal: 'A, 1_0', pin_signal: GPIO_AD_06, identifier: CUR_C_ADC1}
+  - {pin_num: V18, peripheral: LPADC1, signal: 'B, 1_0', pin_signal: GPIO_AD_07, identifier: VOLT_DCB_ADC1}
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
  */
 
@@ -283,7 +283,7 @@ void BOARD_InitADC(void) {
 BOARD_InitCMP:
 - options: {callFromInitBoot: 'true', coreID: cm7, enableClock: 'true'}
 - pin_list:
-  - {pin_num: R23, peripheral: CMP2, signal: 'IN, 4', pin_signal: GPIO_AD_27}
+  - {pin_num: U25, peripheral: CMP2, signal: 'IN, 4', pin_signal: GPIO_AD_27}
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
  */
 
@@ -306,8 +306,8 @@ void BOARD_InitCMP(void) {
 BOARD_InitENC:
 - options: {callFromInitBoot: 'true', coreID: cm7, enableClock: 'true'}
 - pin_list:
-  - {pin_num: B4, peripheral: ENC1, signal: 'PHASE, A', pin_signal: GPIO_EMC_B1_12}
-  - {pin_num: C1, peripheral: ENC1, signal: 'PHASE, B', pin_signal: GPIO_EMC_B1_13}
+  - {pin_num: B6, peripheral: ENC1, signal: 'PHASE, A', pin_signal: GPIO_EMC_B1_12}
+  - {pin_num: C3, peripheral: ENC1, signal: 'PHASE, B', pin_signal: GPIO_EMC_B1_13}
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
  */
 

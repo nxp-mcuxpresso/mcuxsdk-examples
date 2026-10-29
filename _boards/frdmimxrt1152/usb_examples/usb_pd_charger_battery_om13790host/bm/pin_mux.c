@@ -41,19 +41,19 @@ void BOARD_InitBootPins(void) {
 BOARD_InitPins:
 - options: {callFromInitBoot: 'true', coreID: cm7, enableClock: 'true'}
 - pin_list:
-  - {pin_num: T20, peripheral: GPIO3, signal: 'gpio_mux_io, 10', pin_signal: GPIO_AD_11, software_input_on: Disable, pull_up_down_config: Pull_Down, pull_keeper_select: Pull,
+  - {pin_num: W25, peripheral: GPIO3, signal: 'gpio_mux_io, 10', pin_signal: GPIO_AD_11, software_input_on: Disable, pull_up_down_config: Pull_Down, pull_keeper_select: Pull,
     open_drain: Disable, drive_strength: High, slew_rate: Fast}
-  - {pin_num: AA25, peripheral: GPIO9, signal: 'gpio_io, 00', pin_signal: GPIO_AD_01, software_input_on: Disable, pull_up_down_config: Pull_Down, pull_keeper_select: Pull,
+  - {pin_num: AA23, peripheral: GPIO9, signal: 'gpio_io, 00', pin_signal: GPIO_AD_01, software_input_on: Disable, pull_up_down_config: Pull_Down, pull_keeper_select: Pull,
     open_drain: Disable, drive_strength: High, slew_rate: Fast}
-  - {pin_num: V19, peripheral: GPIO9, signal: 'gpio_io, 04', pin_signal: GPIO_AD_05, software_input_on: Disable, pull_up_down_config: Pull_Up, pull_keeper_select: Pull,
+  - {pin_num: AB24, peripheral: GPIO9, signal: 'gpio_io, 04', pin_signal: GPIO_AD_05, software_input_on: Disable, pull_up_down_config: Pull_Up, pull_keeper_select: Pull,
     open_drain: Disable, drive_strength: High, slew_rate: Fast}
-  - {pin_num: AD16, peripheral: GPIO12, signal: 'gpio_io, 12', pin_signal: GPIO_LPSR_12, software_input_on: Disable, pull_up_down_config: Pull_Down, pull_keeper_select: Pull,
+  - {pin_num: AD12, peripheral: GPIO12, signal: 'gpio_io, 12', pin_signal: GPIO_LPSR_12, software_input_on: Disable, pull_up_down_config: Pull_Down, pull_keeper_select: Pull,
     open_drain: Disable, drive_strength: High, slew_rate: Fast}
-  - {pin_num: AA23, peripheral: GPIO8, signal: 'gpio_io, 31', pin_signal: GPIO_AD_00, pull_up_down_config: Pull_Down, pull_keeper_select: Pull, open_drain: Disable,
+  - {pin_num: V17, peripheral: GPIO8, signal: 'gpio_io, 31', pin_signal: GPIO_AD_00, pull_up_down_config: Pull_Down, pull_keeper_select: Pull, open_drain: Disable,
     drive_strength: High, slew_rate: Fast}
-  - {pin_num: V24, peripheral: GPIO9, signal: 'gpio_io, 09', pin_signal: GPIO_AD_10, pull_up_down_config: Pull_Down, pull_keeper_select: Pull, open_drain: Disable,
+  - {pin_num: W23, peripheral: GPIO9, signal: 'gpio_io, 09', pin_signal: GPIO_AD_10, pull_up_down_config: Pull_Down, pull_keeper_select: Pull, open_drain: Disable,
     drive_strength: High, slew_rate: Fast}
-  - {pin_num: U23, peripheral: GPIO9, signal: 'gpio_io, 03', pin_signal: GPIO_AD_04, pull_up_down_config: Pull_Down, pull_keeper_select: Pull, open_drain: Disable,
+  - {pin_num: Y24, peripheral: GPIO9, signal: 'gpio_io, 03', pin_signal: GPIO_AD_04, pull_up_down_config: Pull_Down, pull_keeper_select: Pull, open_drain: Disable,
     drive_strength: High, slew_rate: Fast}
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
  */
@@ -100,7 +100,7 @@ void BOARD_InitPins(void) {
                                                  Pull / Keep Select Field: Pull Enable
                                                  Pull Up / Down Config. Field: Weak pull down
                                                  Open Drain Field: Disabled
-                                                 Domain write protection: Both cores are allowed
+                                                 Domain write protection: CM7 is allowed
                                                  Domain write protection lock: Neither of DWP bits is locked */
   IOMUXC_SetPinConfig(
       IOMUXC_GPIO_AD_01_GPIO9_IO00,           /* GPIO_AD_01 PAD functional properties : */
@@ -109,7 +109,7 @@ void BOARD_InitPins(void) {
                                                  Pull / Keep Select Field: Pull Enable
                                                  Pull Up / Down Config. Field: Weak pull down
                                                  Open Drain Field: Disabled
-                                                 Domain write protection: Both cores are allowed
+                                                 Domain write protection: CM7 is allowed
                                                  Domain write protection lock: Neither of DWP bits is locked */
   IOMUXC_SetPinConfig(
       IOMUXC_GPIO_AD_04_GPIO9_IO03,           /* GPIO_AD_04 PAD functional properties : */
@@ -118,7 +118,7 @@ void BOARD_InitPins(void) {
                                                  Pull / Keep Select Field: Pull Enable
                                                  Pull Up / Down Config. Field: Weak pull down
                                                  Open Drain Field: Disabled
-                                                 Domain write protection: Both cores are allowed
+                                                 Domain write protection: CM7 is allowed
                                                  Domain write protection lock: Neither of DWP bits is locked */
   IOMUXC_SetPinConfig(
       IOMUXC_GPIO_AD_05_GPIO9_IO04,           /* GPIO_AD_05 PAD functional properties : */
@@ -127,7 +127,7 @@ void BOARD_InitPins(void) {
                                                  Pull / Keep Select Field: Pull Enable
                                                  Pull Up / Down Config. Field: Weak pull up
                                                  Open Drain Field: Disabled
-                                                 Domain write protection: Both cores are allowed
+                                                 Domain write protection: CM7 is allowed
                                                  Domain write protection lock: Neither of DWP bits is locked */
   IOMUXC_SetPinConfig(
       IOMUXC_GPIO_AD_10_GPIO9_IO09,           /* GPIO_AD_10 PAD functional properties : */
@@ -136,7 +136,7 @@ void BOARD_InitPins(void) {
                                                  Pull / Keep Select Field: Pull Enable
                                                  Pull Up / Down Config. Field: Weak pull down
                                                  Open Drain Field: Disabled
-                                                 Domain write protection: Both cores are allowed
+                                                 Domain write protection: CM7 is allowed
                                                  Domain write protection lock: Neither of DWP bits is locked */
   IOMUXC_SetPinConfig(
       IOMUXC_GPIO_AD_11_GPIO_MUX3_IO10,       /* GPIO_AD_11 PAD functional properties : */
@@ -145,7 +145,7 @@ void BOARD_InitPins(void) {
                                                  Pull / Keep Select Field: Pull Enable
                                                  Pull Up / Down Config. Field: Weak pull down
                                                  Open Drain Field: Disabled
-                                                 Domain write protection: Both cores are allowed
+                                                 Domain write protection: CM7 is allowed
                                                  Domain write protection lock: Neither of DWP bits is locked */
   IOMUXC_SetPinConfig(
       IOMUXC_GPIO_LPSR_12_GPIO12_IO12,        /* GPIO_LPSR_12 PAD functional properties : */
@@ -154,7 +154,7 @@ void BOARD_InitPins(void) {
                                                  Pull Select Field: Pull Enable
                                                  Pull Up / Down Config. Field: Weak pull down
                                                  Open Drain LPSR Field: Disabled
-                                                 Domain write protection: Both cores are allowed
+                                                 Domain write protection: CM7 is allowed
                                                  Domain write protection lock: Neither of DWP bits is locked */
 }
 
@@ -190,7 +190,7 @@ void BOARD_InitDEBUG_UARTPins(void) {
                                                  Pull / Keep Select Field: Pull Disable
                                                  Pull Up / Down Config. Field: Weak pull down
                                                  Open Drain Field: Disabled
-                                                 Domain write protection: Both cores are allowed
+                                                 Domain write protection: CM7 is allowed
                                                  Domain write protection lock: Neither of DWP bits is locked */
   IOMUXC_SetPinConfig(
       IOMUXC_GPIO_AD_25_LPUART1_RXD,          /* GPIO_AD_25 PAD functional properties : */
@@ -199,7 +199,7 @@ void BOARD_InitDEBUG_UARTPins(void) {
                                                  Pull / Keep Select Field: Pull Disable
                                                  Pull Up / Down Config. Field: Weak pull down
                                                  Open Drain Field: Disabled
-                                                 Domain write protection: Both cores are allowed
+                                                 Domain write protection: CM7 is allowed
                                                  Domain write protection lock: Neither of DWP bits is locked */
 }
 
@@ -208,9 +208,9 @@ void BOARD_InitDEBUG_UARTPins(void) {
 LPI2C6_InitPins:
 - options: {callFromInitBoot: 'false', coreID: cm7, enableClock: 'true'}
 - pin_list:
-  - {pin_num: AE13, peripheral: LPI2C6, signal: SDA, pin_signal: GPIO_LPSR_10, software_input_on: Enable, pull_up_down_config: Pull_Down, pull_keeper_select: Keeper,
+  - {pin_num: AC11, peripheral: LPI2C6, signal: SDA, pin_signal: GPIO_LPSR_10, software_input_on: Enable, pull_up_down_config: Pull_Down, pull_keeper_select: Keeper,
     open_drain: Enable, drive_strength: Normal, slew_rate: Fast}
-  - {pin_num: AD14, peripheral: LPI2C6, signal: SCL, pin_signal: GPIO_LPSR_11, software_input_on: Enable, pull_up_down_config: Pull_Down, pull_keeper_select: Keeper,
+  - {pin_num: AE11, peripheral: LPI2C6, signal: SCL, pin_signal: GPIO_LPSR_11, software_input_on: Enable, pull_up_down_config: Pull_Down, pull_keeper_select: Keeper,
     open_drain: Enable, drive_strength: Normal, slew_rate: Fast}
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
  */
@@ -237,7 +237,7 @@ void LPI2C6_InitPins(void) {
                                                  Pull Select Field: Pull Disable
                                                  Pull Up / Down Config. Field: Weak pull down
                                                  Open Drain LPSR Field: Enabled
-                                                 Domain write protection: Both cores are allowed
+                                                 Domain write protection: CM7 is allowed
                                                  Domain write protection lock: Neither of DWP bits is locked */
   IOMUXC_SetPinConfig(
       IOMUXC_GPIO_LPSR_11_LPI2C6_SCL,         /* GPIO_LPSR_11 PAD functional properties : */
@@ -246,7 +246,7 @@ void LPI2C6_InitPins(void) {
                                                  Pull Select Field: Pull Disable
                                                  Pull Up / Down Config. Field: Weak pull down
                                                  Open Drain LPSR Field: Enabled
-                                                 Domain write protection: Both cores are allowed
+                                                 Domain write protection: CM7 is allowed
                                                  Domain write protection lock: Neither of DWP bits is locked */
 }
 
@@ -255,9 +255,9 @@ void LPI2C6_InitPins(void) {
 LPI2C6_DeinitPins:
 - options: {callFromInitBoot: 'false', coreID: cm7, enableClock: 'true'}
 - pin_list:
-  - {pin_num: AE13, peripheral: GPIO12, signal: 'gpio_io, 10', pin_signal: GPIO_LPSR_10, pull_up_down_config: Pull_Down, pull_keeper_select: Pull, drive_strength: High,
+  - {pin_num: AC11, peripheral: GPIO12, signal: 'gpio_io, 10', pin_signal: GPIO_LPSR_10, pull_up_down_config: Pull_Down, pull_keeper_select: Pull, drive_strength: High,
     slew_rate: Fast}
-  - {pin_num: AD14, peripheral: GPIO12, signal: 'gpio_io, 11', pin_signal: GPIO_LPSR_11, pull_up_down_config: Pull_Down, pull_keeper_select: Pull, drive_strength: High,
+  - {pin_num: AE11, peripheral: GPIO12, signal: 'gpio_io, 11', pin_signal: GPIO_LPSR_11, pull_up_down_config: Pull_Down, pull_keeper_select: Pull, drive_strength: High,
     slew_rate: Fast}
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
  */
@@ -284,7 +284,7 @@ void LPI2C6_DeinitPins(void) {
                                                  Pull Select Field: Pull Enable
                                                  Pull Up / Down Config. Field: Weak pull down
                                                  Open Drain LPSR Field: Disabled
-                                                 Domain write protection: Both cores are allowed
+                                                 Domain write protection: CM7 is allowed
                                                  Domain write protection lock: Neither of DWP bits is locked */
   IOMUXC_SetPinConfig(
       IOMUXC_GPIO_LPSR_11_GPIO12_IO11,        /* GPIO_LPSR_11 PAD functional properties : */
@@ -293,7 +293,7 @@ void LPI2C6_DeinitPins(void) {
                                                  Pull Select Field: Pull Enable
                                                  Pull Up / Down Config. Field: Weak pull down
                                                  Open Drain LPSR Field: Disabled
-                                                 Domain write protection: Both cores are allowed
+                                                 Domain write protection: CM7 is allowed
                                                  Domain write protection lock: Neither of DWP bits is locked */
 }
 /***********************************************************************************************************************

@@ -1684,7 +1684,7 @@ BOARD_InitSDHCPins:
   - {pin_num: B24, peripheral: USDHC1, signal: 'usdhc_data, 2', pin_signal: GPIO_SD_B1_04, software_input_on: Enable, pull_down_pull_up_config: Pull_Up}
   - {pin_num: N23, peripheral: USDHC1, signal: usdhc_vselect, pin_signal: GPIO_AD_34}
   - {pin_num: L18, peripheral: GPIO10, signal: 'gpio_io, 02', pin_signal: GPIO_AD_35}
-  - {pin_num: N25, peripheral: GPIO4, signal: 'gpio_mux_io, 00', pin_signal: GPIO_AD_33}
+  - {pin_num: N25, peripheral: GPIO4, signal: 'gpio_io, 00', pin_signal: GPIO_AD_33}
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
  */
 
@@ -1698,7 +1698,7 @@ void BOARD_InitSDHCPins(void) {
   CLOCK_EnableClock(kCLOCK_Iomuxc);           /* LPCG on: LPCG is ON. */
 
   IOMUXC_SetPinMux(
-      IOMUXC_GPIO_AD_33_GPIO_MUX4_IO00,       /* GPIO_AD_33 is configured as GPIO_MUX4_IO00 */
+      IOMUXC_GPIO_AD_33_GPIO4_IO00,           /* GPIO_AD_33 is configured as GPIO4_IO00 */
       0U);                                    /* Software Input On Field: Input Path is determined by functionality */
   IOMUXC_SetPinMux(
       IOMUXC_GPIO_AD_34_USDHC1_VSELECT,       /* GPIO_AD_34 is configured as USDHC1_VSELECT */
@@ -1787,7 +1787,7 @@ void BOARD_InitDCICPins(void) {
   CLOCK_EnableClock(kCLOCK_Iomuxc);           /* LPCG on: LPCG is ON. */
 
   IOMUXC_SetPinMux(
-      IOMUXC_GPIO_AD_28_VIDEO_MUX_EXT_DCIC1,  /* GPIO_AD_28 is configured as VIDEO_MUX_EXT_DCIC1 */
+      IOMUXC_GPIO_AD_28_MIPI_DSI_DCIC,        /* GPIO_AD_28 is configured as MIPI_DSI_DCIC */
       0U);                                    /* Software Input On Field: Input Path is determined by functionality */
 }
 

@@ -32,7 +32,7 @@ extern "C" {
  */
 void BOARD_InitBootPins(void);
 
-/* GPIO_EMC_B1_21 (coord N1), J129[11] */
+/* GPIO_EMC_B1_21 (coord L1), J129[11] */
 /* Routed pin properties */
 #define BOARD_INITPINS_FLEXIO_21_PERIPHERAL                                GPIO7   /*!< Peripheral name */
 #define BOARD_INITPINS_FLEXIO_21_SIGNAL                                  gpio_io   /*!< Signal name */
@@ -44,7 +44,7 @@ void BOARD_InitBootPins(void);
 #define BOARD_INITPINS_FLEXIO_21_GPIO_PIN                                    21U   /*!< GPIO pin number */
 #define BOARD_INITPINS_FLEXIO_21_GPIO_PIN_MASK                       (1U << 21U)   /*!< GPIO pin mask */
 
-/* GPIO_EMC_B1_36 (coord N3), GPIO_EMC_B1_36 */
+/* GPIO_EMC_B1_36 (coord L3), GPIO_EMC_B1_36 */
 /* Routed pin properties */
 #define BOARD_INITPINS_GREEN_LED_PERIPHERAL                                GPIO8   /*!< Peripheral name */
 #define BOARD_INITPINS_GREEN_LED_SIGNAL                                  gpio_io   /*!< Signal name */
@@ -78,7 +78,7 @@ void BOARD_InitPins(void);                    /* Function assigned for the Corte
  */
 void BOARD_InitDEBUG_UARTPins(void);          /* Function assigned for the Cortex-M7F */
 
-/* GPIO_AD_05 (coord V19), U748[2]/J1[10]/J70[1] */
+/* GPIO_AD_05 (number AB24), U748[2]/J1[10]/J70[1] */
 /* Routed pin properties */
 #define BOARD_INITUARTPINS_LPUART8_RTS_PERIPHERAL                        LPUART8   /*!< Peripheral name */
 #define BOARD_INITUARTPINS_LPUART8_RTS_SIGNAL                              RTS_B   /*!< Signal name */
@@ -88,7 +88,7 @@ void BOARD_InitDEBUG_UARTPins(void);          /* Function assigned for the Corte
 #define BOARD_INITUARTPINS_LPUART8_TXD_PERIPHERAL                        LPUART8   /*!< Peripheral name */
 #define BOARD_INITUARTPINS_LPUART8_TXD_SIGNAL                                TXD   /*!< Signal name */
 
-/* GPIO_AD_03 (coord W25), U30[5]/J1[2]/J70[3]/U748[1] */
+/* GPIO_AD_03 (number AA25), U30[5]/J1[2]/J70[3]/U748[1] */
 /* Routed pin properties */
 #define BOARD_INITUARTPINS_LPUART8_RXD_PERIPHERAL                        LPUART8   /*!< Peripheral name */
 #define BOARD_INITUARTPINS_LPUART8_RXD_SIGNAL                                RXD   /*!< Signal name */
@@ -99,13 +99,13 @@ void BOARD_InitDEBUG_UARTPins(void);          /* Function assigned for the Corte
  */
 void BOARD_InitUARTPins(void);                /* Function assigned for the Cortex-M7F */
 
-/* GPIO_EMC_B1_00 (coord G1), J128[1]/J52[15] */
+/* GPIO_EMC_B1_00 (coord E1), J128[1]/J52[15] */
 /* Routed pin properties */
 #define BOARD_INITPWM_FLEXIO_00_PERIPHERAL                                  PWM4   /*!< Peripheral name */
 #define BOARD_INITPWM_FLEXIO_00_SIGNAL                                         A   /*!< Signal name */
 #define BOARD_INITPWM_FLEXIO_00_CHANNEL                                       0U   /*!< Signal channel */
 
-/* GPIO_EMC_B1_01 (coord H2), J128[3]/J52[13] */
+/* GPIO_EMC_B1_01 (coord F2), J128[3]/J52[13] */
 /* Routed pin properties */
 #define BOARD_INITPWM_FLEXIO_01_PERIPHERAL                                  PWM4   /*!< Peripheral name */
 #define BOARD_INITPWM_FLEXIO_01_SIGNAL                                         B   /*!< Signal name */
@@ -117,19 +117,19 @@ void BOARD_InitUARTPins(void);                /* Function assigned for the Corte
 #define BOARD_INITPWM_FLEXIO_02_SIGNAL                                         A   /*!< Signal name */
 #define BOARD_INITPWM_FLEXIO_02_CHANNEL                                       1U   /*!< Signal channel */
 
-/* GPIO_EMC_B1_03 (coord E3), J128[7]/J52[9] */
+/* GPIO_EMC_B1_03 (coord A3), J128[7]/J52[9] */
 /* Routed pin properties */
 #define BOARD_INITPWM_FLEXIO_03_PERIPHERAL                                  PWM4   /*!< Peripheral name */
 #define BOARD_INITPWM_FLEXIO_03_SIGNAL                                         B   /*!< Signal name */
 #define BOARD_INITPWM_FLEXIO_03_CHANNEL                                       1U   /*!< Signal channel */
 
-/* GPIO_EMC_B1_04 (coord L3), J128[9]/J52[7] */
+/* GPIO_EMC_B1_04 (coord J3), J128[9]/J52[7] */
 /* Routed pin properties */
 #define BOARD_INITPWM_FLEXIO_04_PERIPHERAL                                  PWM4   /*!< Peripheral name */
 #define BOARD_INITPWM_FLEXIO_04_SIGNAL                                         A   /*!< Signal name */
 #define BOARD_INITPWM_FLEXIO_04_CHANNEL                                       2U   /*!< Signal channel */
 
-/* GPIO_EMC_B1_05 (coord F2), J128[11]/J52[5] */
+/* GPIO_EMC_B1_05 (coord D2), J128[11]/J52[5] */
 /* Routed pin properties */
 #define BOARD_INITPWM_FLEXIO_05_PERIPHERAL                                  PWM4   /*!< Peripheral name */
 #define BOARD_INITPWM_FLEXIO_05_SIGNAL                                         B   /*!< Signal name */
@@ -141,37 +141,37 @@ void BOARD_InitUARTPins(void);                /* Function assigned for the Corte
  */
 void BOARD_InitPWM(void);                     /* Function assigned for the Cortex-M7F */
 
-/* GPIO_AD_12 (coord T24), J51[4]/J2[1] */
+/* GPIO_AD_12 (coord V24), J51[4]/J2[1] */
 /* Routed pin properties */
 #define BOARD_INITADC_CUR_A_ADC1_PERIPHERAL                               LPADC1   /*!< Peripheral name */
 #define BOARD_INITADC_CUR_A_ADC1_SIGNAL                                        A   /*!< Signal name */
 #define BOARD_INITADC_CUR_A_ADC1_CHANNEL                                      1U   /*!< Signal channel */
 
-/* GPIO_AD_12 (coord T24), J51[4]/J2[1] */
+/* GPIO_AD_12 (coord V24), J51[4]/J2[1] */
 /* Routed pin properties */
 #define BOARD_INITADC_CUR_A_ADC2_PERIPHERAL                               LPADC2   /*!< Peripheral name */
 #define BOARD_INITADC_CUR_A_ADC2_SIGNAL                                        A   /*!< Signal name */
 #define BOARD_INITADC_CUR_A_ADC2_CHANNEL                                      2U   /*!< Signal channel */
 
-/* GPIO_AD_13 (coord U25), J51[2]/J2[3] */
+/* GPIO_AD_13 (coord U23), J51[2]/J2[3] */
 /* Routed pin properties */
 #define BOARD_INITADC_CUR_B_ADC1_PERIPHERAL                               LPADC1   /*!< Peripheral name */
 #define BOARD_INITADC_CUR_B_ADC1_SIGNAL                                        B   /*!< Signal name */
 #define BOARD_INITADC_CUR_B_ADC1_CHANNEL                                      1U   /*!< Signal channel */
 
-/* GPIO_AD_13 (coord U25), J51[2]/J2[3] */
+/* GPIO_AD_13 (coord U23), J51[2]/J2[3] */
 /* Routed pin properties */
 #define BOARD_INITADC_CUR_B_ADC2_PERIPHERAL                               LPADC2   /*!< Peripheral name */
 #define BOARD_INITADC_CUR_B_ADC2_SIGNAL                                        B   /*!< Signal name */
 #define BOARD_INITADC_CUR_B_ADC2_CHANNEL                                      2U   /*!< Signal channel */
 
-/* GPIO_AD_06 (coord Y24), J51[8] */
+/* GPIO_AD_06 (coord V19), J51[8] */
 /* Routed pin properties */
 #define BOARD_INITADC_CUR_C_ADC1_PERIPHERAL                               LPADC1   /*!< Peripheral name */
 #define BOARD_INITADC_CUR_C_ADC1_SIGNAL                                        A   /*!< Signal name */
 #define BOARD_INITADC_CUR_C_ADC1_CHANNEL                                      1U   /*!< Signal channel */
 
-/* GPIO_AD_07 (coord W23), J51[6] */
+/* GPIO_AD_07 (coord V18), J51[6] */
 /* Routed pin properties */
 #define BOARD_INITADC_VOLT_DCB_ADC1_PERIPHERAL                            LPADC1   /*!< Peripheral name */
 #define BOARD_INITADC_VOLT_DCB_ADC1_SIGNAL                                     B   /*!< Signal name */
@@ -183,7 +183,7 @@ void BOARD_InitPWM(void);                     /* Function assigned for the Corte
  */
 void BOARD_InitADC(void);                     /* Function assigned for the Cortex-M7F */
 
-/* GPIO_AD_27 (coord R23), U23[32] */
+/* GPIO_AD_27 (coord U25), U23[32] */
 /* Routed pin properties */
 #define BOARD_INITCMP_EXP_nIRQ_PERIPHERAL                                   CMP2   /*!< Peripheral name */
 #define BOARD_INITCMP_EXP_nIRQ_SIGNAL                                         IN   /*!< Signal name */
@@ -195,13 +195,13 @@ void BOARD_InitADC(void);                     /* Function assigned for the Corte
  */
 void BOARD_InitCMP(void);                     /* Function assigned for the Cortex-M7F */
 
-/* GPIO_EMC_B1_12 (coord B4), J128[10]/J52[3] */
+/* GPIO_EMC_B1_12 (coord B6), J128[10]/J52[3] */
 /* Routed pin properties */
 #define BOARD_INITENC_FLEXIO_12_PERIPHERAL                                  ENC1   /*!< Peripheral name */
 #define BOARD_INITENC_FLEXIO_12_SIGNAL                                     PHASE   /*!< Signal name */
 #define BOARD_INITENC_FLEXIO_12_CHANNEL                                        A   /*!< Signal channel */
 
-/* GPIO_EMC_B1_13 (coord C1), J128[12]/J52[1] */
+/* GPIO_EMC_B1_13 (coord C3), J128[12]/J52[1] */
 /* Routed pin properties */
 #define BOARD_INITENC_FLEXIO_13_PERIPHERAL                                  ENC1   /*!< Peripheral name */
 #define BOARD_INITENC_FLEXIO_13_SIGNAL                                     PHASE   /*!< Signal name */

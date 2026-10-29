@@ -67,7 +67,7 @@ void BOARD_InitDEBUG_UARTPins(void) {
                                                  Pull / Keep Select Field: Pull Disable
                                                  Pull Up / Down Config. Field: Weak pull down
                                                  Open Drain Field: Disabled
-                                                 Domain write protection: Both cores are allowed
+                                                 Domain write protection: CM7 is allowed
                                                  Domain write protection lock: Neither of DWP bits is locked */
   IOMUXC_SetPinConfig(
       IOMUXC_GPIO_AD_25_LPUART1_RXD,          /* GPIO_AD_25 PAD functional properties : */
@@ -76,7 +76,7 @@ void BOARD_InitDEBUG_UARTPins(void) {
                                                  Pull / Keep Select Field: Pull Disable
                                                  Pull Up / Down Config. Field: Weak pull down
                                                  Open Drain Field: Disabled
-                                                 Domain write protection: Both cores are allowed
+                                                 Domain write protection: CM7 is allowed
                                                  Domain write protection lock: Neither of DWP bits is locked */
 }
 
@@ -85,7 +85,7 @@ void BOARD_InitDEBUG_UARTPins(void) {
 BOARD_InitUSBIDPins:
 - options: {callFromInitBoot: 'false', coreID: cm7, enableClock: 'true'}
 - pin_list:
-  - {pin_num: L25, peripheral: USB1, signal: usb1_otg_id, pin_signal: GPIO_AD_33, drive_strength: High, slew_rate: Fast}
+  - {pin_num: N25, peripheral: USB1, signal: usb_otg1_id, pin_signal: GPIO_AD_33, drive_strength: High, slew_rate: Fast}
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
  */
 
@@ -108,7 +108,7 @@ void BOARD_InitUSBIDPins(void) {
                                                  Pull / Keep Select Field: Pull Enable
                                                  Pull Up / Down Config. Field: Weak pull down
                                                  Open Drain Field: Disabled
-                                                 Domain write protection: Both cores are allowed
+                                                 Domain write protection: CM7 is allowed
                                                  Domain write protection lock: Neither of DWP bits is locked */
 }
 /***********************************************************************************************************************
