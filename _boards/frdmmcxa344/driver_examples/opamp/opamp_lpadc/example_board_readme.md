@@ -1,13 +1,17 @@
-  Hardware requirements
+Hardware requirements
 =====================
 - Type-C USB cable
 - FRDM-MCXA344 board
 - Personal Computer
 
 Board settings
-Please connect OPAMP1 positive input channel (SJ2-3) to the GND.
-Please connect OPAMP1 negative input channel (SJ3-3) to a voltage source.
-Please connect OPAMP1 negative input channel (SJ3-3) to J2-9.
+==============
+This example uses OPAMP0.
+- Connect the circuit positive input (SJ2-3) to GND.
+- Connect the circuit negative input (SJ3-3) to a voltage source.
+- Connect the same circuit negative input (SJ3-3) to J2-9 (ADC0_A1).
+
+These are circuit inputs before the input resistors, not the OPAMP INP/INN pins.
 
 Prepare the Demo
 ===============
@@ -23,27 +27,25 @@ Prepare the Demo
 
 Running the demo
 ===============
+The terminal prints the following fields; values depend on the input and reference voltages:
+
+```text
  Opamp lpadc example.
  Please press any key to get opamp output value.
- Opamp output voltage = 818mv
- Opamp negative input voltage = 80mv
- Opamp theoretical output value = 903mv
- Opamp output voltage = 611mv
- Opamp negative input voltage = 100mv
- Opamp theoretical output value = 699mv
- Opamp output voltage = 416mv
- Opamp negative input voltage = 120mv
- Opamp theoretical output value = 495mv
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-Note: the OPAMP1 maximum output voltage is 3.1v, users need to pay attention to the input voltage value of the negative channel.
-For FRDM-MCXA344 board:
-Inp = Vp + (Vdd - Vp) * 980 / (20000 + 980)
-Inn = Vn + (Vout - Vn) * 980 / (10000 + 980)
-Inp = Inn, VDD is about 3287mv.
+ Opamp output voltage = <measured output> mv
+ Circuit negative input voltage = <measured circuit input> mv
+ Opamp theoretical output value = <calculated output> mv
+```
 
-1. Set opamp negative input to 80mv, opamp theoretical output value is about 900.
-2. Set opamp negative input to 100mv, opamp theoretical output value is about 700.
-3. Set opamp negative input to 120mv, opamp theoretical output value is about 500,
+The theoretical output is:
 
-Slight changes in VDD, input voltage, peripheral circuits, the offset inside the OPAMP, and the LPADC measurement error will cause
-a difference between the theoretical value and the actual value. A difference within 100mv is considered normal.
+```text
+Vout = Vref * (R1 + R2) / (2 * R1 + R3) - Ui * R2 / R1
+```
+
+`Ui` is the circuit negative-input voltage, not the INN pin voltage.
+`Vref` is the external reference voltage applied to the upper divider resistor.
+
+Supply variation, resistor tolerances, OPAMP offset, and LPADC measurement error
+can cause differences between measured and theoretical output voltages.
+Keep the OPAMP output in its linear range and the circuit input within the LPADC pin's allowed voltage range.

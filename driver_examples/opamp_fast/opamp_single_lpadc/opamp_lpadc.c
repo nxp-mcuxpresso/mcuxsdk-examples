@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 NXP
+ * Copyright 2025-2026 NXP
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
@@ -78,14 +78,16 @@ int main(void)
         }
         if (lpadcResultConfigStruct.commandIdSource == DEMO_LPADC_OPAMP_NEGATIVE_INPUT_CMDID)
         {
-            opamp0NegativeInputValue = ((float)(DEMO_LPADC_VREF_VALUE * (lpadcResultConfigStruct.convValue >> lpadcResultShift)) / 
-                                        (float)lpadcFullRange);
+            opamp0NegativeInputValue =
+                ((float)(DEMO_LPADC_VREF_VALUE * (lpadcResultConfigStruct.convValue >> lpadcResultShift)) /
+                 (float)lpadcFullRange);
         }
         PRINTF("\r\n Opamp negative input voltage = %d mv", (uint32_t)opamp0NegativeInputValue);
 
-        opamp0OutputValueTheoretical =  ((DEMO_OPAMP_REFERENCE * (DEMO_OPAMP_RESISTOR_1 + DEMO_OPAMP_RESISTOR_2) /
-                                         (DEMO_OPAMP_RESISTOR_1 + DEMO_OPAMP_RESISTOR_3)) -
-                                         (opamp0NegativeInputValue * DEMO_OPAMP_RESISTOR_2 / DEMO_OPAMP_RESISTOR_1));
+        opamp0OutputValueTheoretical =
+            (DEMO_OPAMP_REFERENCE * (DEMO_OPAMP_RESISTOR_1 + DEMO_OPAMP_RESISTOR_2) /
+             (2.0F * DEMO_OPAMP_RESISTOR_1 + DEMO_OPAMP_RESISTOR_3)) -
+            (opamp0NegativeInputValue * DEMO_OPAMP_RESISTOR_2 / DEMO_OPAMP_RESISTOR_1);
 
         PRINTF("\r\n Opamp theoretical output value = %d mv", (uint32_t)opamp0OutputValueTheoretical);
     }

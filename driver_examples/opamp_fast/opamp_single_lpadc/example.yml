@@ -8,13 +8,11 @@ opamp_single_lpadc:
       name: opamp_single_lpadc${core_id_suffix_name}
       category: driver_examples/opamp
       brief: The OPAMP single lpadc example demonstrates how to use the OPAMP driver.
-        In this example, the reference voltage (Vref) of the OPAMP non-inverting input
-        port comes from the VDD, the OPAMP inverting input port needs to be connected
-        to a voltage source and an LPADC channel, the OPAMP non-inverting input port
-        needs to be connected to GND, and the OPAMP output port needs to be connected
-        to an LPADC channel. When this example runs successfully, the terminal will
-        print the OPAMP output port voltage value, the OPAMP inverting input port
-        voltage value, and the theoretical OPAMP output value.
+        The external resistor network provides feedback and derives the OPAMP input
+        bias from a reference voltage. Connect the circuit positive input to GND
+        and the circuit negative input to a voltage source and an LPADC channel.
+        LPADC measures the circuit negative input and OPAMP output. The terminal
+        prints both measured voltages and a calculated theoretical output.
       example_readme:
       - examples/driver_examples/opamp_fast/opamp_single_lpadc/readme.md
       - ${board_root}/${board}/driver_examples/opamp/opamp_lpadc/example_board_readme.md
