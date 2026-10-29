@@ -229,7 +229,9 @@ void DEMO_DCIF_RUN(void)
 
     DEMO_FillFrameBuffer(s_frameBufferAddr[frameBufferIndex]);
 
-    memset(&config, 0, sizeof(config));
+    DCIF_GetLayerDefaultConfig(&config);
+    config.transactionSize = DEMO_DCIF_TRANSACTION_SIZE;
+    config.payloadSize     = DEMO_DCIF_PAYLOAD_SIZE;
 
     config.enable           = true;
 #if DEMO_INPUT_BUFFER_FORMAT == DEMO_INPUT_RGB565

@@ -113,7 +113,7 @@ static void APP_InitDisplayPdi(void)
 
     DCIF_SetBackGroundLayerColor(DEMO_DCIF, 0x0U);
 
-    (void)memset(&layerConfig, 0, sizeof(layerConfig));
+    DCIF_GetLayerDefaultConfig(&layerConfig);
     layerConfig.enable         = true;
     layerConfig.format         = kDCIF_LayerPixelFormatRGB888;
     layerConfig.topLeftX       = 0U;

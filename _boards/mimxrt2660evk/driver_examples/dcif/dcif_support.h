@@ -24,6 +24,9 @@
 #define DEMO_DCIF_IRQHandler MEDIA__DCIF_CH0_IRQHandler
 #define DEMO_DOMAIN          0
 
+#define DEMO_DCIF_TRANSACTION_SIZE kDCIF_TransactionSize128Bytes
+#define DEMO_DCIF_PAYLOAD_SIZE     kDCIF_PayloadSize512Bytes
+
 #define DEMO_FRAME_RATE 40
 
 #if DEMO_INTERFACE_TYPE == DEMO_INTERFACE_DPI

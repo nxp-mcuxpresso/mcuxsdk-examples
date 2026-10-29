@@ -155,6 +155,8 @@ static dbi_dcif_prv_data_t s_dcifPrvData = {
     .domain = DEMO_DCIF_DOMAIN,
     .height = DEMO_PANEL_HEIGHT,
     .width  = DEMO_PANEL_WIDTH,
+    .transactionSize = kDCIF_TransactionSize128Bytes,
+    .payloadSize     = kDCIF_PayloadSize256Bytes,
 };
 
 static st7796s_handle_t lcdHandle;
@@ -343,6 +345,8 @@ static const dc_fb_dcif_config_t s_dcFbDcifConfig = {
     .vbp           = DEMO_VBP,
     .polarityFlags = DEMO_POL_FLAGS,
     .domain        = DEMO_DCIF_DOMAIN,
+    .transactionSize = kDCIF_TransactionSize128Bytes,
+    .payloadSize     = kDCIF_PayloadSize256Bytes,
 };
 
 const dc_fb_t g_dc = {
@@ -576,6 +580,8 @@ const dc_fb_dcif_config_t s_dcFbDcifConfig = {
     .polarityFlags = DEMO_POL_FLAGS,
     .domain        = DEMO_DCIF_DOMAIN,
     .output        = kDCIF_DpiRGB888,
+    .transactionSize = kDCIF_TransactionSize128Bytes,
+    .payloadSize     = kDCIF_PayloadSize256Bytes,
 };
 
 const dc_fb_t g_dc = {

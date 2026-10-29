@@ -27,6 +27,10 @@
 #endif
 #define FRAME_BUFFER_ALIGN 16
 
+/* display_support.c selects 128-byte DCIF transactions and 256-byte payloads for all panels.
+ * Adjust transactionSize and payloadSize there for the panel and memory workload.
+ */
+
 /* Pixel format macro mapping. */
 #define DEMO_BUFFER_RGB565   0
 #define DEMO_BUFFER_RGB888   1

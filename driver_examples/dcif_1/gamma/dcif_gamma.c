@@ -127,7 +127,9 @@ void DEMO_DCIF_Gamma(void)
     DCIF_SetGammaData(DEMO_DCIF, kDCIF_GammaAccessBluetable | kDCIF_GammaAccessGreentable | kDCIF_GammaAccessRedtable,
         0U, gammaTable, FSL_FEATURE_DCIF_GAMMA_INDEX_MAX);
 
-    memset(&config, 0, sizeof(config));
+    DCIF_GetLayerDefaultConfig(&config);
+    config.transactionSize = DEMO_DCIF_TRANSACTION_SIZE;
+    config.payloadSize     = DEMO_DCIF_PAYLOAD_SIZE;
 
     config.enable           = true;
     config.format           = kDCIF_LayerPixelFormatARGB8888;

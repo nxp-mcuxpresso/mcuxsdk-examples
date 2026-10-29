@@ -158,8 +158,12 @@ void DEMO_DCIF_Porterduff(void)
     static dcif_layer_config_t dstLayerConfig = {0};
     static dcif_layer_config_t srcLayerConfig = {0};
 
-    (void)memset(&dstLayerConfig, 0, sizeof(dstLayerConfig));
-    (void)memset(&srcLayerConfig, 0, sizeof(srcLayerConfig));
+    DCIF_GetLayerDefaultConfig(&dstLayerConfig);
+    DCIF_GetLayerDefaultConfig(&srcLayerConfig);
+    dstLayerConfig.transactionSize = DEMO_DCIF_TRANSACTION_SIZE;
+    dstLayerConfig.payloadSize     = DEMO_DCIF_PAYLOAD_SIZE;
+    srcLayerConfig.transactionSize = DEMO_DCIF_TRANSACTION_SIZE;
+    srcLayerConfig.payloadSize     = DEMO_DCIF_PAYLOAD_SIZE;
 
     DEMO_FillFrameBuffer();
 
