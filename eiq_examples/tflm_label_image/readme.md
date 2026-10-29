@@ -12,6 +12,7 @@ In this example, a static test image ("stopwatch") is evaluated for classificati
 - **Input**: 3-channel color image (128×128 pixels)
 - **Output**: Classification into 1000 classes
 - **Detection Threshold**: 23%
+- **Benchmark Mode**: Optional multi-run inference with a trimmed-mean timing result (`BENCHMARK_MODE`, disabled by default)
 - **Neutron Software Version**: MCU SDK 26.09.00 comes with a default Neutron Software Version of 3.2.2
 
 ### Network Structure
@@ -335,22 +336,81 @@ Detection threshold: 23%
 Model: mobilenet_v1_0.25_128_quant_int8_npu
 Core/NPU Frequency: 324 MHz
 TensorArena Addr: 0x20000000 - 0x20040000
-TensorArena Size: Total 0x40000 (262144 B); Used 0x246c0 (149184 B)
-Model Addr: 0x20400000 - 0x2047b760
-Model Size: 0x7b760 (505696 B)
-Total Size Used: 654880 B (Model (505696 B) + TensorArena (149184 B))
+TensorArena Size: Total 0x40000 (262144 B); Used 0x24650 (149072 B)
+Model Addr: 0x20400000 - 0x2047c1d0
+Model Size: 0x7c1d0 (508368 B)
+Total Size Used: 657440 B (Model (508368 B) + TensorArena (149072 B))
 
 Static data processing:
 ----------------------------------------
-     Inference time: 2759 us
-     Detected: stopwatch (87%)
+    Inference time: 1923 us
+    Detected: stopwatch (83%)
 ----------------------------------------
 ```
 
 ---
 
+## Benchmark Mode
 
-## Supported Boards with NPU
+By default, the example performs a single inference run. Benchmark mode (`BENCHMARK_MODE`, disabled by default) repeats the inference multiple times on the same static input and prints each run's time, then reports a trimmed-mean inference time — more stable than a single cold run. After the final `Benchmark result` line, the program stops.
+
+### 1. How to enable benchmark mode
+
+**Method 1 (Recommended, no code change):** pass the CMake option on the build command line:
+
+```bash
+west build -p always examples/eiq_examples/tflm_label_image --toolchain armgcc \
+    --config flash_release -b mimxrt700evk -Dcore_id=cm33_core0 \
+    -DBENCHMARK_MODE=ON -d build
+```
+
+(This only affects the current build.)
+
+**Method 2:** edit the `eiq_examples/tflm_label_image/demo_config.h` file and change
+
+```c
+#define BENCHMARK_MODE 0
+```
+
+to
+
+```c
+#define BENCHMARK_MODE 1
+```
+
+(This code change affects all board builds.)
+
+### 2. How the benchmark time is calculated
+
+The benchmark mode performs multiple inference runs and calculates the average inference time as follows:
+
+1. Exclude the first (cold-start) run.
+2. Exclude the maximum and minimum values.
+3. Average the remaining valid runs.
+
+By default 8 runs are performed, so after discarding the cold run, the maximum and the minimum, 5 valid runs remain and are averaged (the minimum allowed value of `BENCHMARK_NUM_INFERENCE_RUNS` is 4). The per-run times and the final result are printed as:
+
+```
+Static data processing:
+----------------------------------------
+     Inference time: 1920 us
+     Detected: stopwatch (83%)
+----------------------------------------
+...
+----------------------------------------
+     Inference time: 1869 us
+     Detected: stopwatch (83%)
+----------------------------------------
+----------------------------------------
+     Inference time: 1870 us
+     Detected: stopwatch (83%)
+----------------------------------------
+Benchmark result (trimmed mean of valid 5 runs): 1870 us
+```
+
+---
+
+## Supported Boards
 - [FRDM-MCXN947](../../_boards/frdmmcxn947/eiq_examples/tflm_cifar10/example_board_readme.md)
 - [MCX-N5XX-EVK](../../_boards/mcxn5xxevk/eiq_examples/tflm_cifar10/example_board_readme.md)
 - [MCX-N9XX-EVK](../../_boards/mcxn9xxevk/eiq_examples/tflm_cifar10/example_board_readme.md)
@@ -371,17 +431,3 @@ Static data processing:
 - MIMXRT1180-EVK
 - MIMXRT1060-EVKC
 - MIMXRT1060-EVKB
-
-## Supported Boards with CPU Only
-- MIMXRT1040-EVK
-- EVKB-IMXRT1050
-- MIMXRT1060-EVKB
-- MIMXRT1060-EVKC
-- EVK-MIMXRT1064
-- MIMXRT1160-EVK
-- MIMXRT1170-EVKB
-- MIMXRT1180-EVK
-- FRDM-IMXRT1186
-- EVK-MIMXRT595
-- EVK-MIMXRT685
-- MIMXRT685-AUD-EVK

@@ -4,6 +4,15 @@ include(${SdkRootDirPath}/cmake/extension/mcux.cmake)
 
 project(tflm_label_image LANGUAGES C CXX ASM PROJECT_BOARD_PORT_PATH ${board_root}/${board}/eiq_examples/tflm_label_image)
 
+# Benchmark mode: repeat the inference multiple times and report a trimmed-mean
+# result (see demo_config.h and main.cpp). Enable from the command line with
+# -DBENCHMARK_MODE=ON, or set BENCHMARK_MODE in demo_config.h / board reconfig.cmake.
+option(BENCHMARK_MODE "Enable benchmark mode (multi-run inference, trimmed-mean result)" OFF)
+if(BENCHMARK_MODE)
+  message(STATUS "tflm_label_image: benchmark mode ENABLED")
+  mcux_add_macro(CC "-DBENCHMARK_MODE=1" CX "-DBENCHMARK_MODE=1")
+endif()
+
 mcux_add_include(
   INCLUDES .
   ../common

@@ -1,5 +1,5 @@
 /*
- * Copyright 2020-2022 NXP
+ * Copyright 2020-2022, 2026 NXP
  * All rights reserved.
  *
  * SPDX-License-Identifier: BSD-3-Clause
@@ -36,6 +36,59 @@ int main(void)
     tensor_type_t outputType;
     uint8_t* outputData = MODEL_GetOutputTensorData(&outputDims, &outputType);
 
+#if BENCHMARK_MODE
+
+    /* Benchmark mode: repeat the inference on the same static input. */
+    if (IMAGE_GetImage(inputData, inputDims.data[2], inputDims.data[1], inputDims.data[3]) != kStatus_Success)
+    {
+        PRINTF("Failed retrieving input image" EOL);
+        for (;;) {}
+    }
+
+    MODEL_ConvertInput(inputData, &inputDims, inputType);
+
+    uint32_t samples[BENCHMARK_NUM_INFERENCE_RUNS];
+    uint32_t sum     = 0U;
+    uint32_t minTime = UINT32_MAX;
+    uint32_t maxTime = 0U;
+
+    for (int i = 0; i < BENCHMARK_NUM_INFERENCE_RUNS; i++)
+    {
+        auto startTime = TIMER_GetTimeInUS();
+        if (MODEL_RunInference() != kStatus_Success)
+        {
+            PRINTF("Failed running inference" EOL);
+            for (;;) {}
+        }
+        auto endTime = TIMER_GetTimeInUS();
+
+        samples[i] = static_cast<uint32_t>(endTime - startTime);
+        sum += samples[i];
+
+        /* The cold run (i == 0) is excluded from the min/max statistics */
+        if (i > 0)
+        {
+            if (samples[i] < minTime)
+            {
+                minTime = samples[i];
+            }
+            if (samples[i] > maxTime)
+            {
+                maxTime = samples[i];
+            }
+        }
+
+        MODEL_ProcessOutput(outputData, &outputDims, outputType, endTime - startTime);
+    }
+
+    /* Trimmed mean: discard the cold run, one lowest and one highest sample */
+    uint32_t avg = (sum - samples[0] - minTime - maxTime) / (BENCHMARK_NUM_INFERENCE_RUNS - 3U);
+    PRINTF("Benchmark result (trimmed mean of %d valid runs): %u us" EOL, BENCHMARK_NUM_INFERENCE_RUNS - 3, avg);
+
+    for (;;) {}
+
+#else
+
     while (1)
     {
         /* Expected tensor dimensions: [batches, height, width, channels] */
@@ -53,4 +106,6 @@ int main(void)
 
         MODEL_ProcessOutput(outputData, &outputDims, outputType, endTime - startTime);
     }
+
+#endif
 }
