@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../../../../../../scripts/data_schema/example_description_schema.json
+dk_car_anchor_cs_freertos:
+  section-type: application
+  contents:
+    meta_path: examples/wireless_examples/bluetooth/dk_car_anchor_cs/freertos
+    project-root-path: boards/${board}/wireless_examples/bluetooth/dk_car_anchor_cs/freertos/${multicore_foldername}
+    document:
+      name: dk_car_anchor_cs_freertos
+      category: wireless_examples/bluetooth/dk_car_anchor_cs/freertos
+      brief: The Bluetooth LE Digital Key Car Anchor application is a simple demonstration
+        program based on the MCUXpresso SDK. The application implements the CCC Digital
+        Key functionality.
+  boards:
+    kw47evk@cm33_core0: []
+    kw47loc@cm33_core0: []
+    frdmkw43: []
+    kw43loc: []
+
+dk_car_anchor_cs_freertos@rade1:
+  section-type: custom_application
+  contents:
+    meta_path: examples/wireless_examples/bluetooth/dk_car_anchor_cs/freertos
+    document:
+      extra_build_args:
+      - -DCONF_FILE=examples/wireless_examples/bluetooth/config/channel_sounding_rade1.conf
+  boards:
+    kw47evk@cm33_core0: []
+    kw47loc@cm33_core0: []
+    frdmkw43: []
+    kw43loc: []
+
+dk_car_anchor_cs_freertos@radex1:
+  section-type: custom_application
+  contents:
+    meta_path: examples/wireless_examples/bluetooth/dk_car_anchor_cs/freertos
+    document:
+      extra_build_args:
+      - -DCONF_FILE=examples/wireless_examples/bluetooth/config/channel_sounding_radex1.conf
+  boards:
+    kw47evk@cm33_core0: []
+    kw47loc@cm33_core0: []
+    frdmkw43: []
+    kw43loc: []
+
+dk_car_anchor_cs_freertos@radex2:
+  section-type: custom_application
+  contents:
+    meta_path: examples/wireless_examples/bluetooth/dk_car_anchor_cs/freertos
+    document:
+      extra_build_args:
+      - -DCONF_FILE=examples/wireless_examples/bluetooth/config/channel_sounding_radex2.conf
+  boards:
+    kw47evk@cm33_core0: []
+    kw47loc@cm33_core0: []
+    frdmkw43: []
+    kw43loc: []
