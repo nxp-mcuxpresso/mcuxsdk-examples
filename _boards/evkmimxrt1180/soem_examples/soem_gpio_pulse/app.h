@@ -50,16 +50,16 @@
 #define NETC_SWT_PSEUDO_PORT 0x4U
 
 /* Macro definitions for SOEM Stack*/
-#define SOEM_PRIMARY_PORT             NETC_EP0_PORT
-// NETC_EP0_PORT
+#define SOEM_PRIMARY_PORT              NETC_EP0_PORT
 #define SOEM_PRIMARY_PORT_NAME         NETC_EP0_PORT_NAME
 
-#define SOEM_SECONDARY_PORT            NETC_SWT_PORT1
-#define SOEM_SECONDARY_PORT_NAME       NETC_SWT_PORT1_NAME
+#define SOEM_SECONDARY_PORT            NETC_SWT_PORT0
+#define SOEM_SECONDARY_PORT_NAME       NETC_SWT_PORT0_NAME
 
 /* Buffer desciptor configuration. */
 #define NETC_RXBD_NUM          8U
 #define NETC_TXBD_NUM          8U
+#define NETC_SWT_CMD_BD_NUM    8U
 #define NETC_EP_BD_ALIGN          128U
 
 #define NETC_EP_BUFF_SIZE_ALIGN   64U

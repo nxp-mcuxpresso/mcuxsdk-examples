@@ -20,7 +20,7 @@
 #define NETC_SWT_PORT3_PHY_RESET_PIN RGPIO6, 15
 
 #define PHY_PAGE_SELECT_REG 0x1FU /*!< The PHY page select register. */
-#define NETC_SWT_CMD_BD_NUM 8U
+
 /*${macro:end}*/
 
 /*******************************************************************************
@@ -98,7 +98,6 @@ struct netc_ep_if_port if_pri_port = {
     .phy_handle = &s_phy_handle[SOEM_PRIMARY_PORT],
     .si = NETC_EP_SI,
 };
-
 #else
 struct netc_swt_if_port if_pri_port = {
     .hw_port = SOEM_PRIMARY_PORT - NETC_SWT_PORT0,

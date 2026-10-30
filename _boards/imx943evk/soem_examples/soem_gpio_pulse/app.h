@@ -24,7 +24,6 @@
 #include "netc_swt/soem_netc_swt.h"
 #include "netc_swt/netc_swt.h"
 
-
 #include "ethercattype.h"
 #include "nicdrv.h"
 #include "ethercatbase.h"
@@ -79,13 +78,9 @@
 #define NETC_SWT_PORT2_NAME  "ETH4"
 
 /* End-point port */
-#define NETC_EP_MAX_NUM 2U
-#define NETC_EP_SI                      \
-    {                                      \
-        kNETC_ENETC1PSI0, kNETC_ENETC2PSI0 \
-    }
-
-
+#define NETC_EP_MAX_NUM 2
+#define NETC_EP0_SI    kNETC_ENETC1PSI0
+#define NETC_EP1_SI    kNETC_ENETC2PSI0
 /* Switch port */
 #define NETC_SWT_MAX_PORT_NUM     3U
 #define NETC_SWT_USED_PORT_BITMAP 0x7U
@@ -98,16 +93,10 @@
     }
 
 /* Buffer desciptor configuration. */
-// #define NETC_EP_RING_NUM          1U
-// #define NETC_EP_RXBD_NUM          8U
-// #define NETC_EP_TXBD_NUM          8U
-// #define NETC_EP_BD_ALIGN          128U
-// #define NETC_EP_BUFF_SIZE_ALIGN   64U
-// #define NETC_EP_RXBUFF_SIZE       1518U
-// #define NETC_EP_RXBUFF_SIZE_ALIGN SDK_SIZEALIGN(NETC_EP_RXBUFF_SIZE, NETC_EP_BUFF_SIZE_ALIGN)
 
 #define NETC_RXBD_NUM          8U
 #define NETC_TXBD_NUM          8U
+#define NETC_SWT_CMD_BD_NUM    8U
 #define NETC_EP_BD_ALIGN          128U
 
 #define NETC_EP_BUFF_SIZE_ALIGN   64U
@@ -124,11 +113,6 @@
 #define SOEM_SECONDARY_PORT_NAME       NETC_SWT_PORT0_NAME
 
 /* Buffer desciptor configuration. */
-#ifdef SOEM_SECONDARY_PORT
-#define SOEM_PORT_NUM          2U
-#else
-#define SOEM_PORT_NUM          1U
-#endif
 
 #define BOARD_LED_RGPIO          GPIO2
 #define BOARD_LED_RGPIO_PIN      31U
