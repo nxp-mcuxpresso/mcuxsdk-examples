@@ -20,8 +20,8 @@ void USB_DeviceClockInit(void);
 void BOARD_InitHardware(void)
 {
     BOARD_ConfigMPU();
-    BOARD_InitBootClocks();
     BOARD_ConfigTRDC();
+    BOARD_InitBootClocks();
 
     /* Initialize the debug console as CDC virtual com. */
     USB_DeviceClockInit();

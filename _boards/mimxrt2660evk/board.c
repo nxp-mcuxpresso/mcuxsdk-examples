@@ -458,8 +458,8 @@ void BOARD_CommonSetting(void)
 #endif
     BOARD_ConfigMPU();
     POWER_Init();
-    BOARD_InitBootClocks();
     BOARD_ConfigTRDC();
+    BOARD_InitBootClocks();
     BOARD_InitDEBUG_UARTPins();
     BOARD_InitDebugConsole();
     BOARD_CreateGpioHandle();

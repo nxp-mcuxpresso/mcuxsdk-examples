@@ -14,8 +14,8 @@
 void BOARD_InitHardware(void)
 {
     BOARD_ConfigMPU();
-    BOARD_InitBootClocks();
     BOARD_ConfigTRDC();
+    BOARD_InitBootClocks();
     BOARD_InitALT_UARTPins();
     BOARD_InitDEBUG_UARTPins();
 }
