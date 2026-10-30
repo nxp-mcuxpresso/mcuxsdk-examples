@@ -11,6 +11,12 @@
 #include "fsl_ce.h"
 #include "fsl_component_lce.h"
 #include "app_lce_init.h"
+#if defined(gAppLowpowerEnabled_d) && (gAppLowpowerEnabled_d > 0)
+#if defined(KW43_core0_SERIES) || defined(MCXW70_core0_SERIES)
+#include "fsl_pm_core.h"
+#include "fsl_pm_device.h"
+#endif /* defined(KW43_core0_SERIES) || defined(MCXW70_core0_SERIES) */
+#endif /* defined(gAppLowpowerEnabled_d) && (gAppLowpowerEnabled_d > 0) */
 
 /************************************************************************************
 *************************************************************************************
@@ -19,9 +25,19 @@
 ************************************************************************************/
 
 /* -------------------------------------------------------------------------- */
+/*                              Private prototypes                            */
+/* -------------------------------------------------------------------------- */
+#if defined(gAppLowpowerEnabled_d) && (gAppLowpowerEnabled_d > 0)
+#if defined(KW43_core0_SERIES) || defined(MCXW70_core0_SERIES)
+static status_t LCE_LowpowerCb(pm_event_type_t eventType, uint8_t powerState, void *data);
+#endif /* defined(KW43_core0_SERIES) || defined(MCXW70_core0_SERIES) */
+#endif /* defined(gAppLowpowerEnabled_d) && (gAppLowpowerEnabled_d > 0) */
+
+/* -------------------------------------------------------------------------- */
 /*                              Public memory declarations                    */
 /* -------------------------------------------------------------------------- */
 uint8_t      g_ceHeap_id = 0U;
+
 /* -------------------------------------------------------------------------- */
 /*                             Private memory declarations                    */
 /* -------------------------------------------------------------------------- */
@@ -140,6 +156,49 @@ static mem_status_t CE_MEM_Init(void)
     return st;
 }
 
+#if defined(gAppLowpowerEnabled_d) && (gAppLowpowerEnabled_d > 0)
+#if defined(KW43_core0_SERIES) || defined(MCXW70_core0_SERIES)
+/*
+ * Power manager notification callback for the LCE heap.
+ * The LCE heap resides in a RAM region that is not retained during deep sleep,
+ * so its content is lost whenever the device enters that low power state.
+ * To keep the heap consistent, the registered extended area is released before
+ * entering deep sleep and re-registered on every deep sleep exit.
+ */
+static status_t LCE_LowpowerCb(pm_event_type_t eventType, uint8_t powerState, void *data)
+{
+    status_t ret = kStatus_Success;
+
+    if (powerState == PM_LP_STATE_DEEP_SLEEP)
+    {
+        if (eventType == kPM_EventEnteringSleep)
+        {
+            /* Entering deep sleep: release the CE heap area, as it is not retained. */
+            if (kStatus_MemSuccess != MEM_UnRegisterExtendedArea(g_ceHeap_id))
+            {
+                ret = kStatus_Fail;
+            }
+        }
+        else
+        {
+            /* Exiting deep sleep: re-register the CE heap area that was lost. */
+            if (kStatus_MemSuccess != MEM_RegisterExtendedArea(&mCeHeap, &g_ceHeap_id, AREA_FLAGS_POOL_NOT_SHARED))
+            {
+                ret = kStatus_Fail;
+            }
+        }
+    }
+    return ret;
+}
+/* Notify element used to register LCE_LowpowerCb with the power manager. */
+static pm_notify_element_t lceLpNotifyGroup = {
+    .notifyCallback = &LCE_LowpowerCb,
+    .data           = NULL,
+};
+
+#endif /* defined(KW43_core0_SERIES) || defined(MCXW70_core0_SERIES) */
+#endif /* defined(gAppLowpowerEnabled_d) && (gAppLowpowerEnabled_d > 0) */
+
 #if (defined(KW47_core0_SERIES) || defined(MCXW72_core0_SERIES))
 static void CE_ImageLoad(volatile char *ceImageBase, char const *ceImage, uint32_t ceImageSize)
 {
@@ -210,6 +269,12 @@ void APP_InitLce(void)
     (void)CE_MEM_Init();
     (void)CE_CmdInitBuffer(&cpu_ce_cmdbuffer, ce_buffers.ce_cmd_buffer, ce_buffers.ce_status_buffer,
                            kCE_CmdModeOneNonBlocking);
+#if defined(gAppLowpowerEnabled_d) && (gAppLowpowerEnabled_d > 0)
+    /* Register the low power callback so the CE heap, which is not retained in
+     * low power, is re-initialized on every low power exit. */
+    (void)PM_RegisterNotify(kPM_NotifyGroup2, &lceLpNotifyGroup);
+#endif /* defined(gAppLowpowerEnabled_d) && (gAppLowpowerEnabled_d > 0) */
+
     /* Initialization for LCE APIs */
     (void)LCE_Init();
 }
