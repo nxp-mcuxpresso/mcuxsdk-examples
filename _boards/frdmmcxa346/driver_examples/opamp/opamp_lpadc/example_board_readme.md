@@ -6,9 +6,12 @@
 
 Board settings
 Please connect SJ1 to B type (2-3).
-Please connect OPAMP1 positive input channel (SJ4 port 3) to a voltage source.
-Please connect OPAMP1 positive input channel (SJ4 port 3) to J2-9.
-Please connect OPAMP1 negative input channel (SJ5 port 3) to the GND.
+Please connect the circuit positive input (SJ4 port 3) to a voltage source.
+Please connect the circuit positive input (SJ4 port 3) to J2-9 (ADC0_A1).
+Please connect the circuit negative input (SJ5 port 3) to GND.
+
+SJ4 port 3 and SJ5 port 3 feed OPAMP1 INP and INN through the input resistors,
+respectively. ADC0_A1 measures the voltage at SJ4 port 3.
 
 Prepare the Demo
 ===============
@@ -32,4 +35,4 @@ Running the demo
  Opamp1 theoretical output value: 2704mv
 
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-Note: the OPAMP1 maximum output voltage is 3.1v, users need to pay attention to the input voltage value of the positive channel.
+Note: the OPAMP1 maximum output voltage is 3.1v, users need to pay attention to the circuit positive-input voltage.

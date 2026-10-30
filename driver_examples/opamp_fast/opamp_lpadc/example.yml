@@ -8,15 +8,13 @@ opamp_fast_lpadc:
       name: opamp_fast_lpadc${core_id_suffix_name}
       category: driver_examples/opamp
       brief: The OPAMP lpadc example demonstrates how to use the OPAMP driver. In
-        this example, the reference voltage (Vref) of the OPAMP1 non-inverting input
-        port comes from the output port of OPAMP0, which needs to be connected to
-        an LPADC channel, the OPAMP1 non-inverting input port needs to be connected
-        to a voltage source and an LPADC channel, the OPAMP1 inverting input port
-        needs to be connected to GND, and the OPAMP1 output port needs to be connected
-        to an LPADC channel. When this example runs successfully, the terminal will
-        print the OPAMP0 output port voltage value, the OPAMP1 non-inverting input
-        port voltage value, the OPAMP1 output voltage value measured using lpadc,
-        and the theoretical OPAMP1 output value.
+        this example, OPAMP0 buffers the reference voltage, which feeds the OPAMP1
+        non-inverting branch through an external resistor. Connect the circuit
+        positive input to a voltage source and an LPADC channel, and the circuit
+        negative input to GND. The circuit inputs feed OPAMP1 INP and INN through
+        their respective input resistors. LPADC measures the OPAMP0 output,
+        circuit positive input, and OPAMP1 output. The terminal prints the measured
+        voltages and the theoretical OPAMP1 output.
       example_readme:
       - examples/driver_examples/opamp_fast/opamp_lpadc/readme.md
       - ${board_root}/${board}/driver_examples/opamp/opamp_lpadc/example_board_readme.md
