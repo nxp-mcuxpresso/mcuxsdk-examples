@@ -1,14 +1,8 @@
 /*
  * Copyright 2026 NXP
+ * All rights reserved.
  *
  * SPDX-License-Identifier: BSD-3-Clause
- *
- * hardware_init.c - Board-level hardware initialization for FRDM-MCXA577
- * CMSIS-Driver Validation (USB Device) example.
- *
- * For GCC (newlib): _write syscall routes printf/vprintf to LPUART1.
- * For IAR (DLib):   __write hook routes printf/vprintf to LPUART1.
- * SDK_DEBUGCONSOLE=0 keeps standard newlib printf intact.
  */
 
 #include <stdint.h>
@@ -21,7 +15,6 @@
 #include "usb_phy.h"
 #include "fsl_lpuart.h"
 #include "board.h"
-#include "cmsis_usbd_validation.h"
 
 /* Timeout counts for SPC/SCG busy-wait loops (iterations, not real time).
  * Sized for the slowest expected clock after BOARD_InitBootClocks(). */
@@ -143,15 +136,6 @@ void BOARD_InitHardware(void)
      * peripheral clock gates; all upstream configuration is done here,
      * matching the pattern used by cmsis_lpspi and cmsis_lpuart. */
     (void)USB_InitClockSource();
-}
-
-/*---------------------------------------------------------------------------
- * main - initialize hardware then hand off to the RTOS application
- *---------------------------------------------------------------------------*/
-int main(void)
-{
-    BOARD_InitHardware();
-    return (int)app_main();
 }
 
 /*---------------------------------------------------------------------------

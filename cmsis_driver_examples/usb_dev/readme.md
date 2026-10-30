@@ -9,8 +9,6 @@ The example runs four basic validation tests against the USB Device driver:
 - PowerControl - exercises power state transitions
 - CheckInvalidInit - verifies that invalid initialization sequences are rejected
 
-Test results are printed to the UART console at 115200 baud. The example uses FreeRTOS as the
-underlying RTOS and the CMSIS-RTOS2 adapter.
-
+Test results are printed to the UART console at 115200 baud.
 ## Supported Boards
 - [FRDM-MCXA577](../../_boards/frdmmcxa577/cmsis_driver_examples/usb_dev/example_board_readme.md)

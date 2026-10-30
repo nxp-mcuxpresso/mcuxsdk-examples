@@ -1,11 +1,10 @@
 /*
  * Copyright 2026 NXP
+ * All rights reserved.
  *
  * SPDX-License-Identifier: BSD-3-Clause
- *
- * DV_USBD_Config.h - USB Device validation configuration for FRDM-MCXA577.
- * Enables all 4 basic tests against Driver_USBD1.
  */
+
 #ifndef DV_USBD_CONFIG_H_
 #define DV_USBD_CONFIG_H_
 

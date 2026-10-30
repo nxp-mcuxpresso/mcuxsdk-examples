@@ -32,7 +32,6 @@
 #include "RTE_Components.h"             // Component selection
 #endif
 
-#include "cmsis_os2.h"
 
 #define GET_SYSTICK()   	osKernelGetTickCount()
 #define SYSTICK_MS(ms)  	(((uint32_t)ms * osKernelGetTickFreq()) / 1000U)

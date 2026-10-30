@@ -17,10 +17,6 @@ project(
 
 include("${SdkRootDirPath}/CMakeLists.txt")
 
-mcux_add_macro(
-  CC "-DUSB_STACK_FREERTOS"
-)
-
 mcux_add_include(
   BASE_PATH "${SdkRootDirPath}"
   INCLUDES "examples/cmsis_driver_examples/usb_dev"
@@ -29,24 +25,9 @@ mcux_add_include(
 mcux_add_source(
   BASE_PATH "${SdkRootDirPath}"
   SOURCES
-    "examples/cmsis_driver_examples/usb_dev/cmsis_usbd_validation.c"
-    "examples/cmsis_driver_examples/usb_dev/cmsis_usbd_validation.h"
-    "examples/cmsis_driver_examples/usb_dev/freertos_hooks.c"
+    "examples/cmsis_driver_examples/usb_dev/cmsis_dev_validation.c"
 )
 
-# CMSIS-RTOS2 FreeRTOS wrapper
-mcux_add_source(
-  BASE_PATH "${SdkRootDirPath}"
-  SOURCES
-    "examples/cmsis_driver_examples/usb_dev/cmsis_rtos2/cmsis_os2.c"
-)
-
-mcux_add_include(
-  BASE_PATH "${SdkRootDirPath}"
-  INCLUDES "examples/cmsis_driver_examples/usb_dev/cmsis_rtos2"
-)
-
-# CMSIS DV framework source
 mcux_add_source(
   BASE_PATH "${SdkRootDirPath}"
   SOURCES
@@ -62,7 +43,3 @@ mcux_add_include(
 )
 
 include("${SdkRootDirPath}/${board_root}/${board}/cmsis_driver_examples/usb_dev/reconfig.cmake" OPTIONAL)
-
-mcux_convert_binary(
-  BINARY "${APPLICATION_BINARY_DIR}/${MCUX_SDK_PROJECT_NAME}.bin"
-)
