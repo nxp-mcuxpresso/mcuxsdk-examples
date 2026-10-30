@@ -28,7 +28,6 @@
 #include "ethercatprint.h"
 /*${header:end}*/
 #define ENET_PORTS {ENET, ENET_1G}
-
 #define ENET_INDEX 0
 #define ENET_1G_INDEX 1
 
@@ -48,8 +47,8 @@
 #define ENET_TXBD_NUM (1)
 
 #define ENET_FRAME_MAX_FRAMELEN 1518U
-#define ENET_RXBUFF_SIZE (ENET_FRAME_MAX_FRAMELEN)
-#define ENET_TXBUFF_SIZE (ENET_FRAME_MAX_FRAMELEN)
+#define ENET_RXBUFF_SIZE  SDK_SIZEALIGN(ENET_FRAME_MAX_FRAMELEN, ENET_BUFF_ALIGNMENT)
+#define ENET_TXBUFF_SIZE  SDK_SIZEALIGN(ENET_FRAME_MAX_FRAMELEN, ENET_BUFF_ALIGNMENT)
 
 /* Macro definitions for SOEM Stack*/
 #define SOEM_PRIMARY_PORT              ENET_PORT
@@ -57,13 +56,6 @@
 
 #define SOEM_SECONDARY_PORT            ENET_1G_PORT
 #define SOEM_SECONDARY_PORT_NAME       ENET_1G_NAME
-
-/* Buffer desciptor configuration. */
-#ifdef SOEM_SECONDARY_PORT
-#define SOEM_PORT_NUM          2U
-#else
-#define SOEM_PORT_NUM          1U
-#endif
 
 /*! @brief GPT timer will be used to calculate the system time and delay */
 #define SYSTEM_TIMER_IRQ_ID     GPT2_IRQn

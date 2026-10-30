@@ -22,20 +22,21 @@
 
 ENET_Type *enet_ports[2] = ENET_PORTS;
 
+#ifdef ENET_PORT_ENABLED
 /*! @brief Buffer descriptors should be in non-cacheable region and should be align to "ENET_BUFF_ALIGNMENT". */
-AT_NONCACHEABLE_SECTION_ALIGN(static enet_rx_bd_struct_t g_rxBuffDescrip[SOEM_PORT_NUM][ENET_RXBD_NUM], ENET_BUFF_ALIGNMENT);
-AT_NONCACHEABLE_SECTION_ALIGN(static enet_tx_bd_struct_t g_txBuffDescrip[SOEM_PORT_NUM][ENET_TXBD_NUM], ENET_BUFF_ALIGNMENT);
+AT_NONCACHEABLE_SECTION_ALIGN(static enet_rx_bd_struct_t enet_rxBuffDescrip[ENET_RXBD_NUM], ENET_BUFF_ALIGNMENT);
+AT_NONCACHEABLE_SECTION_ALIGN(static enet_tx_bd_struct_t enet_txBuffDescrip[ENET_TXBD_NUM], ENET_BUFF_ALIGNMENT);
+AT_NONCACHEABLE_SECTION_ALIGN( static uint8_t enet_rxDataBuff[ENET_RXBD_NUM][ENET_RXBUFF_SIZE], ENET_BUFF_ALIGNMENT);
+AT_NONCACHEABLE_SECTION_ALIGN( static uint8_t enet_txDataBuff[ENET_TXBD_NUM][ENET_TXBUFF_SIZE], ENET_BUFF_ALIGNMENT);
+#endif
 
-/*! @brief The data buffers can be in cacheable region or in non-cacheable region.
- * If use cacheable region, the alignment size should be the maximum size of "CACHE LINE SIZE" and "ENET_BUFF_ALIGNMENT"
- * If use non-cache region, the alignment size is the "ENET_BUFF_ALIGNMENT".
- */
-AT_NONCACHEABLE_SECTION_ALIGN(
-    static uint8_t g_rxDataBuff[SOEM_PORT_NUM][ENET_RXBD_NUM][SDK_SIZEALIGN(ENET_RXBUFF_SIZE, ENET_BUFF_ALIGNMENT)],
-    ENET_BUFF_ALIGNMENT);
-AT_NONCACHEABLE_SECTION_ALIGN(
-    static uint8_t g_txDataBuff[SOEM_PORT_NUM][ENET_TXBD_NUM][SDK_SIZEALIGN(ENET_TXBUFF_SIZE, ENET_BUFF_ALIGNMENT)],
-    ENET_BUFF_ALIGNMENT);
+#ifdef ENET_1G_PORT_ENABLED
+/*! @brief Buffer descriptors should be in non-cacheable region and should be align to "ENET_BUFF_ALIGNMENT". */
+AT_NONCACHEABLE_SECTION_ALIGN(static enet_rx_bd_struct_t enet_1g_rxBuffDescrip[ENET_RXBD_NUM], ENET_BUFF_ALIGNMENT);
+AT_NONCACHEABLE_SECTION_ALIGN(static enet_tx_bd_struct_t enet_1g_txBuffDescrip[ENET_TXBD_NUM], ENET_BUFF_ALIGNMENT);
+AT_NONCACHEABLE_SECTION_ALIGN( static uint8_t enet_1g_rxDataBuff[ENET_RXBD_NUM][ENET_RXBUFF_SIZE], ENET_BUFF_ALIGNMENT);
+AT_NONCACHEABLE_SECTION_ALIGN( static uint8_t enet_1g_txDataBuff[ENET_TXBD_NUM][ENET_TXBUFF_SIZE], ENET_BUFF_ALIGNMENT);
+#endif
 
 #ifdef ENET_PORT_ENABLED
 phy_ksz8081_resource_t g_ENET_phy_resource;
@@ -59,12 +60,19 @@ struct enet_if_port if_pri_port = {
     .buffConfig = {
         .rxBdNumber = ENET_RXBD_NUM,
         .txBdNumber = ENET_TXBD_NUM,
-        .rxBuffSizeAlign = SDK_SIZEALIGN(ENET_RXBUFF_SIZE, ENET_BUFF_ALIGNMENT),
-        .txBuffSizeAlign = SDK_SIZEALIGN(ENET_TXBUFF_SIZE, ENET_BUFF_ALIGNMENT),
-        .rxBdStartAddrAlign = &g_rxBuffDescrip[0][0],
-        .txBdStartAddrAlign = &g_txBuffDescrip[0][0],
-        .rxBufferAlign = &g_rxDataBuff[0][0][0],
-        .txBufferAlign = &g_txDataBuff[0][0][0],
+        .rxBuffSizeAlign = ENET_RXBUFF_SIZE,
+        .txBuffSizeAlign = ENET_TXBUFF_SIZE,
+#if (SOEM_PRIMARY_PORT == ENET_PORT)
+        .rxBdStartAddrAlign = &enet_rxBuffDescrip[0],
+        .txBdStartAddrAlign = &enet_txBuffDescrip[0],
+        .rxBufferAlign = &enet_rxDataBuff[0][0],
+        .txBufferAlign = &enet_txDataBuff[0][0],
+#elif (SOEM_PRIMARY_PORT == ENET_1G_PORT)
+        .rxBdStartAddrAlign = &enet_1g_rxBuffDescrip[0],
+        .txBdStartAddrAlign = &enet_1g_txBuffDescrip[0],
+        .rxBufferAlign = &enet_1g_rxDataBuff[0][0],
+        .txBufferAlign = &enet_1g_txDataBuff[0][0],
+#endif
         .rxMaintainEnable = true,
         .txMaintainEnable = true,
     },
@@ -81,12 +89,19 @@ struct enet_if_port if_red_port = {
     .buffConfig = {
         .rxBdNumber = ENET_RXBD_NUM,
         .txBdNumber = ENET_TXBD_NUM,
-        .rxBuffSizeAlign = SDK_SIZEALIGN(ENET_RXBUFF_SIZE, ENET_BUFF_ALIGNMENT),
-        .txBuffSizeAlign = SDK_SIZEALIGN(ENET_TXBUFF_SIZE, ENET_BUFF_ALIGNMENT),
-        .rxBdStartAddrAlign = &g_rxBuffDescrip[0][0],
-        .txBdStartAddrAlign = &g_txBuffDescrip[0][0],
-        .rxBufferAlign = &g_rxDataBuff[0][0][0],
-        .txBufferAlign = &g_txDataBuff[0][0][0],
+        .rxBuffSizeAlign = ENET_RXBUFF_SIZE,
+        .txBuffSizeAlign = ENET_TXBUFF_SIZE,
+#if (SOEM_SECONDARY_PORT == ENET_PORT)
+        .rxBdStartAddrAlign = &enet_rxBuffDescrip[0],
+        .txBdStartAddrAlign = &enet_txBuffDescrip[0],
+        .rxBufferAlign = &enet_rxDataBuff[0][0],
+        .txBufferAlign = &enet_txDataBuff[0][0],
+#elif (SOEM_SECONDARY_PORT == ENET_1G_PORT)
+        .rxBdStartAddrAlign = &enet_1g_rxBuffDescrip[0],
+        .txBdStartAddrAlign = &enet_1g_txBuffDescrip[0],
+        .rxBufferAlign = &enet_1g_rxDataBuff[0][0],
+        .txBufferAlign = &enet_1g_txDataBuff[0][0],
+#endif
         .rxMaintainEnable = true,
         .txMaintainEnable = true,
     },
