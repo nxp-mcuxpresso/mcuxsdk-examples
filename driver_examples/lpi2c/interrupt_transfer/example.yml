@@ -18,3 +18,4 @@ lpi2c_interrupt_transfer:
       - examples/driver_examples/lpi2c/interrupt_transfer/readme.md
       - ${board_root}/${board}/driver_examples/lpi2c/interrupt_transfer/example_board_readme.md
       - ${board_root}/${board}/examples_shared_readme.md
+  boards:
