@@ -124,6 +124,9 @@
 /* define the max tx power setting, allowed value 0, 7 or 10 */
 #define gAppMaxTxPowerDbm_c                    10U
 
+/* Enable HADM Attack detection */
+#define gHadmAttackDetectionEnable_d 1
+
 /* Include common configuration file and board configuration file */
 #include "app_preinclude_common.h"
 #endif /* _APP_PREINCLUDE_H_ */

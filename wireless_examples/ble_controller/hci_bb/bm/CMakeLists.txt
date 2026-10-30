@@ -3,7 +3,10 @@ cmake_minimum_required(VERSION 3.22.0)
 include(${SdkRootDirPath}/cmake/extension/mcux.cmake)
 
 project(hci_bb_bm LANGUAGES C CXX ASM
-    PROJECT_BOARD_PORT_PATH ${board_root}/${board}/wireless_examples
+    PROJECT_BOARD_PORT_PATH 
+		${board_root}/${board}/wireless_examples
+	CUSTOM_PRJ_CONF_PATH
+		${board_root}/${board}/wireless_examples/ble_controller/hci_bb/bm/cm33_core0
 )
 
 include(${SdkRootDirPath}/CMakeLists.txt)

@@ -32,6 +32,10 @@ if (!isdefinedsymbol(gEnableCoverage_d)) {
     define symbol gEnableCoverage_d = 0;
 }
 
+if (!isdefinedsymbol(gHadmAttackDetectionEnable_d)) {
+    define symbol gHadmAttackDetectionEnable_d = 0;
+}
+
 
 /* Stack and Heap Sizes */
 if (isdefinedsymbol(__stack_size__)) {
@@ -159,8 +163,16 @@ define symbol m_sqram_rldat_start               = m_sqram_rldat_ae_end + 1;
 define symbol m_sqram_rldat_size                = 0x005dc;  /*to hold 24 connection contexts*/
 define symbol m_sqram_rldat_end                 = m_sqram_rldat_start + m_sqram_rldat_size -1;
 
-define symbol m_free_data_start                 = m_sqram_rldat_end + 1;
-define symbol m_free_data_size                  = m_shared_ram_end - m_sqram_rldat_end;
+/* Section for HADM attack detection IQ buffer status flags (inter-core flow control) */
+if (gHadmAttackDetectionEnable_d) {
+    define exported symbol am_attack_iq_mem_start   = m_sqram_rldat_end + 1;
+    define symbol          am_attack_iq_mem_size    = 0x10;
+    define symbol          am_attack_iq_mem_end     = am_attack_iq_mem_start + am_attack_iq_mem_size - 1;
+    define symbol m_free_data_start                 = am_attack_iq_mem_end + 1;
+} else {
+    define symbol m_free_data_start                 = m_sqram_rldat_end + 1;
+}
+define symbol m_free_data_size                  = m_shared_ram_end - m_free_data_start + 1;
 define symbol m_free_data_end                   = m_shared_ram_end;
 
 if (m_sqram_rldat_end > m_shared_ram_end)
@@ -277,6 +289,12 @@ place in DATA_region
 };
 
 place in rpmsg_sh_mem_region                    { section rpmsg_sh_mem_section };
+
+if (gHadmAttackDetectionEnable_d) {
+    define region am_attack_iq_mem_region           = mem:[from am_attack_iq_mem_start to am_attack_iq_mem_end];
+    do not initialize                               { section am_attack_iq_mem_section };
+    place in am_attack_iq_mem_region                { section am_attack_iq_mem_section };
+}
 
 place in  logging    { readonly section .logging };
 
