@@ -143,7 +143,7 @@ int main(void)
 
     result = TDET_ClearStatusFlags(base, TAMPER_PASSIVE_STATUS);
 
-#if defined(TDET_HAS_ACTIVE_TAMPER)
+#if (FSL_FEATURE_TDET_HAS_ACTIVE_TAMPER) && defined(TAMPER_TX_EXTPIN) && defined(TAMPER_RX_EXTPIN)
     
     PRINTF("Active tamper example \r\n");
 
@@ -200,7 +200,7 @@ int main(void)
         PRINTF("No tampering detected on active tamper \r\n\r\n");
     }
     
-#endif /* defined(TDET_HAS_ACTIVE_TAMPER) */
+#endif /* (FSL_FEATURE_TDET_HAS_ACTIVE_TAMPER) && defined(TAMPER_TX_EXTPIN) && defined(TAMPER_RX_EXTPIN) */
 
     /* Deinit TDET */
     TDET_Deinit(base);
