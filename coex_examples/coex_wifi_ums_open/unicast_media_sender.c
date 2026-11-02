@@ -804,8 +804,8 @@ static void stream_released(struct bt_bap_stream *stream)
 }
 
 static struct bt_bap_stream_ops stream_ops = {
-	.configured = stream_configured,
-	.qos_set = stream_qos_set,
+	.codec_configured = stream_configured,
+	.qos_configured = stream_qos_set,
 	.enabled = stream_enabled,
 	.started = stream_started,
 	.metadata_updated = stream_metadata_updated,
