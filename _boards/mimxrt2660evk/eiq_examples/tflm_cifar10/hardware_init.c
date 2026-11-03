@@ -31,5 +31,4 @@ void BOARD_Init()
     POWER_SetDomainRunMode(kPOWER_DomainNpu, kPDCON_EventNoneOrActive);
     CLOCK_EnableClock(kCLOCK_CMPT_npu_core);
     CLOCK_EnableClock(kCLOCK_CMPT_npu_mem);
-    ARM_MPU_SetRegion(10U, ARM_MPU_RBAR(0x20900000, ARM_MPU_SH_NON, 0U, 0U, 0U), ARM_MPU_RLAR(0x20900FFF, 0U));
 }

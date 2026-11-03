@@ -423,6 +423,13 @@ void BOARD_ConfigMPU(void)
         ARM_MPU_RBAR(0x88000000UL + BOARD_PSRAM_SIZE, ARM_MPU_SH_NON, 0U, 1U, 1U),
         ARM_MPU_RLAR(0x8FFFFFFFUL, 0U));
 
+#if BOARD_CONFIG_NPU_MPU
+    /* R12: NPU SRAM -- Device. */
+    ARM_MPU_SetRegion(12U,
+        ARM_MPU_RBAR(0x20900000UL, ARM_MPU_SH_NON, 0U, 0U, 0U),
+        ARM_MPU_RLAR(0x20900FFFUL, 0U));
+#endif
+
     /*
      * Enable MPU with PRIVDEFENA + HFNMIENA:
      *   PRIVDEFENA — privileged access to unmapped ranges falls back to the

@@ -32,6 +32,11 @@
 #define BOARD_PSRAM_SIZE (0x02000000UL)
 #endif
 
+/*! @brief Enable the NPU SRAM mapping in BOARD_ConfigMPU. */
+#ifndef BOARD_CONFIG_NPU_MPU
+#define BOARD_CONFIG_NPU_MPU (0U)
+#endif
+
 /*! @brief Route every TRDC master to the privileged (domain 0) view.
  *  Selects the exhaustive branch of BOARD_ConfigTRDC() which walks every
  *  MAIN / CMPT / WAKE / AUDIO / COMM / MEDIA master and pins its MDA to

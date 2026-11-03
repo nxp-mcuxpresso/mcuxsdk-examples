@@ -77,21 +77,13 @@ void BOARD_InitHardware(void)
      * ------------------------------------------------------------------ */
     BOARD_CommonSetting();
 
-    /* ------------------------------------------------------------------
-     * NPU: grant TRDC domain 0 to the Neutron master, enable power domain,
-     * clocks, and the NPU MPU region used by the driver.
-     * ------------------------------------------------------------------ */
+    /* BOARD_CommonSetting already configured the NPU MPU mapping. */
     CMPT__TRDC_MGR->MDA_DFMT1[kTRDC_CMPT_MasterNPU].MDA_W_DFMT1[0] =
         TRDC_MDA_W_DFMT1_DID(0) | TRDC_MDA_W_DFMT1_VLD_MASK;
 
     POWER_SetDomainRunMode(kPOWER_DomainNpu, kPDCON_EventNoneOrActive);
     CLOCK_EnableClock(kCLOCK_CMPT_npu_core);
     CLOCK_EnableClock(kCLOCK_CMPT_npu_mem);
-
-    /* MPU region 10: NPU private SRAM window (0x20900000 .. 0x20900FFF). */
-    ARM_MPU_SetRegion(10U,
-                      ARM_MPU_RBAR(0x20900000, ARM_MPU_SH_NON, 0U, 0U, 0U),
-                      ARM_MPU_RLAR(0x20900FFF, 0U));
 
     /* ------------------------------------------------------------------
      * PSRAM: mapped by the boot configuration (MPU windows are set up in
