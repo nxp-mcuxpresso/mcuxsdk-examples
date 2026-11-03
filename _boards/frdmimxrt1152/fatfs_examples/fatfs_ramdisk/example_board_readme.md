@@ -1,7 +1,7 @@
 Hardware requirements
 =====================
-- Mini/micro USB cable
-- FRDMIMXRT1152 board
+- Type-C USB cable
+- FRDM-IMXRT1152 board
 - Personal Computer
 
 Board settings
