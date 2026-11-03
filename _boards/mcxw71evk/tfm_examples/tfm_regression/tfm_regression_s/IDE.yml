@@ -1,5 +1,5 @@
 #
-# Copyright 2025 NXP
+# Copyright 2025-2026 NXP
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
@@ -28,9 +28,19 @@ iar:
   - ../../tfm_s_crypto_clients/iar/tfm_s_crypto_clients
   - ../../tfm_s_reg_suites/iar/tfm_s_reg_suites
   config:
-    __common__:
+    debug:
       download-extra-image:
       - path: "../../tfm_regression_ns/iar/tfm_regression_ns.out"
         item: 1
         offset: 0
         debug_info_only: false
+    release:
+      download-extra-image:
+      - path: "../../tfm_regression_ns/iar/tfm_regression_ns.out"
+        item: 1
+        offset: 0
+        debug_info_only: false
+  project-templates:
+  - scripts/guigenerator/templates/iar/app_cmsisdap/generic_dsp.ewp
+  - scripts/guigenerator/templates/iar/app_cmsisdap/generic.ewd
+  - scripts/guigenerator/templates/iar/general.eww

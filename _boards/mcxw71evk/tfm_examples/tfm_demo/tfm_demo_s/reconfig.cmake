@@ -1,5 +1,5 @@
 #
-# Copyright 2025 NXP
+# Copyright 2025-2026 NXP
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
@@ -48,6 +48,18 @@ mcux_add_iar_configuration(
     TARGETS debug
     CC "-Oh"
 )
+
+# Disable IAR function inlining for the TF-M secure image, matching the
+# debug configuration, which already builds with --no_inline. With inlining
+# enabled the secure image fails to run, faulting during early platform
+# initialization. The suspected area is the clock and LPUART driver code,
+# but those drivers are shared by many devices, so the option is applied
+# here per board instead of globally.
+mcux_add_iar_configuration(
+    TARGETS debug release
+    CC "--no_inline"
+)
+
 #armgcc configurations
 mcux_remove_armgcc_configuration(
     TARGETS debug
