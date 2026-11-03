@@ -28,3 +28,10 @@ mcux_add_iar_configuration(
         --image_input=${SdkRootDirPath}/${board_root}/${board}/multicore_examples/rpmsg_lite_pingpong_dsp/hifi1/binary/dsp_data_release.bin,__dsp_data_bin,__dsp_data_section,4\
         --keep=__dsp_data_bin"
 )
+
+foreach(segment IN ITEMS vector text data)
+    mcux_add_binary_dependency(
+        BINARY ${SdkRootDirPath}/${board_root}/${board}/multicore_examples/rpmsg_lite_pingpong_dsp/hifi1/binary/dsp_${segment}_release.bin
+        SOURCES ${SdkRootDirPath}/${board_root}/${board}/dsp_examples/incbin_cm33_core1.S
+    )
+endforeach()

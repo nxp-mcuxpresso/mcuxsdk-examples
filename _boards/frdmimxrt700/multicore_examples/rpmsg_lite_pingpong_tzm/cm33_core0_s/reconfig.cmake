@@ -61,6 +61,11 @@ mcux_add_iar_configuration(
         --keep=_core1_ns_image"
 )
 
+mcux_add_binary_dependency(
+    BINARY ${APPLICATION_BINARY_DIR}/../rpmsg_lite_pingpong_tzm_secondary_core_ns/${CONFIG_TOOLCHAIN}/core1_ns_image.bin
+    SOURCES ${SdkRootDirPath}/components/misc_utilities/fsl_incbin.S
+)
+
 mcux_add_mdk_configuration(
     LD "--keep=*(*core1_ns_code)"
 )

@@ -1,5 +1,5 @@
 #
-# Copyright 2024 NXP
+# Copyright 2024, 2026 NXP
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
@@ -63,6 +63,11 @@ mcux_add_iar_configuration(
 mcux_add_iar_configuration(
     LD "--image_input=${APPLICATION_BINARY_DIR}/../rpmsg_lite_pingpong_tzm_secondary_core_ns/iar/core1_ns_image.bin,_core1_ns_image,__core1_ns_image,4\
         --keep=_core1_ns_image"
+)
+
+mcux_add_binary_dependency(
+    BINARY ${APPLICATION_BINARY_DIR}/../rpmsg_lite_pingpong_tzm_secondary_core_ns/${CONFIG_TOOLCHAIN}/core1_ns_image.bin
+    SOURCES ${SdkRootDirPath}/components/misc_utilities/fsl_incbin.S
 )
 
 mcux_add_mdk_configuration(
