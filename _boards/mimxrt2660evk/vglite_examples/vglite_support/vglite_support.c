@@ -83,7 +83,7 @@ static void TRDC_Config(void)
     HDL_EnableMediaTrdcMdac();
 }
 
-void MEDIA_TINGPU_DriverIRQHandler(void)
+void MEDIA__TINGPU_DriverIRQHandler(void)
 {
     vg_lite_irq_handler_ext();
 }
