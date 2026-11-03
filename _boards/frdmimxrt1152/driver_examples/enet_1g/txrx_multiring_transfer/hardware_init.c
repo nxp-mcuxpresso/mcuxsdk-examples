@@ -54,6 +54,12 @@ void BOARD_InitHardware(void)
 
     IOMUXC_GPR->GPR5 |= IOMUXC_GPR_GPR5_ENET1G_RGMII_EN_MASK; /* Enable RGMII TX clock output on TX_CLK pad. */
 
+    /* Errata ERR050396: For some bus masters, writing access to CM7 TCM is handled by a NIC301 block which does
+     * not support sparse write conversion. It results in a data corruption when sparse writing to CM7 TCM happens.
+     * For ENET_1G: If CM7 TCM is the destination for writing, IOMUXC_GPR_GPR28[CACHE_ENET1G] should be cleared. If
+     * IOMUXC_GPR_GPR28[CACHE_ENET1G] is set, write buffers must be placed in OCRAM or external RAM. */
+    IOMUXC_GPR->GPR28 &= (~IOMUXC_GPR_GPR28_CACHE_ENET1G_MASK);
+
     pcal6524_handle_t handle;
 
     BOARD_InitPCAL6524(&handle);
