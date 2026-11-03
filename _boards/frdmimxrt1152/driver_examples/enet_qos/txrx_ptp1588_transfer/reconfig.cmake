@@ -1,4 +1,4 @@
-mcux_add_macro(CC "-DBOARD_USE_PCAL6524=1 -DSDK_I2C_BASED_COMPONENT_USED=1")
+mcux_add_macro(CC "-DFSL_ETH_ENABLE_CACHE_CONTROL=1 -DBOARD_USE_PCAL6524=1 -DSDK_I2C_BASED_COMPONENT_USED=1")
 
 mcux_add_source(
   BASE_PATH ${SdkRootDirPath} SOURCES
@@ -7,3 +7,5 @@ mcux_add_source(
 
 mcux_add_include(BASE_PATH ${SdkRootDirPath} INCLUDES
                  ${board_root}/${board}/driver_examples/enet_qos/common)
+
+include(${CMAKE_CURRENT_LIST_DIR}/../linker/reconfig.cmake)
