@@ -204,7 +204,7 @@ static status_t ENET_1G_PHY_Init()
 
 void BOARD_InitModuleClock(void)
 {
-    clock_root_config_t rootCfg;
+    clock_root_config_t rootCfg = {.mux = 4, .div = 10}; /* Generate 50M root clock. */
     const clock_sys_pll1_config_t sysPll1Config = {
         .pllDiv2En = true,
     };

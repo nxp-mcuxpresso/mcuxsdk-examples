@@ -18,7 +18,7 @@ inline static int skip_semicolon(char **str)
 {
 	char *p = strchr((char *)*str, ';');
 	if (!p) {
-		printf("Each instruction must end with ';'\r\n");
+		PRINTF("Each instruction must end with ';'\r\n");
 		return -1;
 	}
 	*str = p + 1;
@@ -34,7 +34,7 @@ static int parameter_parser(char **str, char *parameter_name, int32_t *parameter
 		s += len;
 		n = sscanf(s, "=%ld", parameter);
 		if (n != 1) {
-			printf("The parameter \"%s\" can not be assigned\r\n", parameter_name);
+			PRINTF("The parameter \"%s\" can not be assigned\r\n", parameter_name);
 			return -1;
 		}
 		if (skip_semicolon(str) < 0) {

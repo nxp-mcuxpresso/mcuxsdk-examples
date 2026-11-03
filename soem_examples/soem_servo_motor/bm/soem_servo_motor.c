@@ -415,6 +415,5 @@ int main(void)
 
 	control_task();
 	while(1);
-	return 0;
 }
 
