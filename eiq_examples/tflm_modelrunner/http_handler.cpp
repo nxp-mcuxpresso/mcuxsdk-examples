@@ -544,7 +544,7 @@ int v1_handler_post(int                sock,
     }
 
     int n_outputs = 0;
-    int outputs_idx[16];
+    int outputs_idx[MR_MAX_GRAPH_OUTPUTS];
 
     memset(outputs_idx, 0, sizeof(outputs_idx));
 
@@ -562,8 +562,8 @@ int v1_handler_post(int                sock,
                 PRINTF("Output tensor index %d out of range\r\n", oidx);
                 return 1;
             }
-            if (n_outputs >= 16) {
-                PRINTF("Too many output_idx parameters (max 16)\r\n");
+            if (n_outputs >= MR_MAX_GRAPH_OUTPUTS) {
+                PRINTF("Too many output_idx parameters (max %d)\r\n", MR_MAX_GRAPH_OUTPUTS);
                 return 1;
             }
             outputs_idx[n_outputs] = server->output.index[oidx];

@@ -14,6 +14,12 @@ extern "C" {
 #include <inttypes.h>
 #include <stdlib.h>
 #include "flash_opts.h"
+
+#define MR_MAX_LAYERS 256
+#define MR_MAX_GRAPH_INPUTS 16
+#define MR_MAX_GRAPH_OUTPUTS 16
+#define MR_TYPE_NAME_SIZE 20
+
 struct nn_server {
     const char* model_name;
     char* params;
@@ -29,47 +35,45 @@ struct nn_server {
         int64_t output;
     } timing;
     struct{
-	char* name[256];
-	char* type[256];
-        int64_t timing[256];
+	char* name[MR_MAX_LAYERS];
+	char* type[MR_MAX_LAYERS];
+        int64_t timing[MR_MAX_LAYERS];
         int32_t num_layers;
-	int32_t output_idx[256][20];
-	size_t output_size[256];
-	const int32_t* shape_data[256];
-    	int32_t shape_size[256];
+	const int32_t* shape_data[MR_MAX_LAYERS];
+        int32_t shape_size[MR_MAX_LAYERS];
     }layers;
     struct {
         int32_t num_outputs;
-        char* name[256];
-        char* type[256];
-        size_t bytes[256];
-        char* data[256];
-        char data_type[256][20];
-        const int32_t* shape_data[256];
-        int32_t shape_size[256];
-        float scale[256];
-        int32_t zero_point[256];
-        int32_t tensor_idx[256];
-        int32_t index[16];
+        char* name[MR_MAX_GRAPH_OUTPUTS];
+        char* type[MR_MAX_GRAPH_OUTPUTS];
+        size_t bytes[MR_MAX_GRAPH_OUTPUTS];
+        char* data[MR_MAX_GRAPH_OUTPUTS];
+        char data_type[MR_MAX_GRAPH_OUTPUTS][MR_TYPE_NAME_SIZE];
+        const int32_t* shape_data[MR_MAX_GRAPH_OUTPUTS];
+        int32_t shape_size[MR_MAX_GRAPH_OUTPUTS];
+        float scale[MR_MAX_GRAPH_OUTPUTS];
+        int32_t zero_point[MR_MAX_GRAPH_OUTPUTS];
+        int32_t tensor_idx[MR_MAX_GRAPH_OUTPUTS];
+        int32_t index[MR_MAX_GRAPH_OUTPUTS];
         int32_t outputs_size;
     } output;
     struct {
-        char* name[16];
-        size_t bytes[16];
-        char* data[16];
-        char data_type[16][20];
-        const int32_t* shape_data[16];
-        int32_t shape_size[16];
+        char* name[MR_MAX_GRAPH_INPUTS];
+        size_t bytes[MR_MAX_GRAPH_INPUTS];
+        char* data[MR_MAX_GRAPH_INPUTS];
+        char data_type[MR_MAX_GRAPH_INPUTS][MR_TYPE_NAME_SIZE];
+        const int32_t* shape_data[MR_MAX_GRAPH_INPUTS];
+        int32_t shape_size[MR_MAX_GRAPH_INPUTS];
         int32_t inputs_size;
-        float scale[16];
-        int32_t zero_point[16];
-        char* input_data[16];
+        float scale[MR_MAX_GRAPH_INPUTS];
+        int32_t zero_point[MR_MAX_GRAPH_INPUTS];
+        char* input_data[MR_MAX_GRAPH_INPUTS];
     } input;
     uint8_t* image_upload_data;
     char* model_upload;
     int inference_count;
     bool model_flash_load;
-    bool input_tensor_load[16]; /* per-tensor upload flags, indexed by input tensor index */
+    bool input_tensor_load[MR_MAX_GRAPH_INPUTS]; /* per-tensor upload flags, indexed by input tensor index */
 
     FlashConfig* flash_config;
     char* m_tensor_arena;

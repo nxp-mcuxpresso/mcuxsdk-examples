@@ -310,7 +310,7 @@ int model_info(int sock, NNServer* server){
         if (data_len < 0 || data_len >= sizeof(data)) return -1;
         if (write_chunk(sock, data, data_len) < 0) return -1;
 
-        data_len = snprintf(data, sizeof(data), "\"name\": \"%s\"",server->output.name[server->layers.output_idx[i][0]]);
+        data_len = snprintf(data, sizeof(data), "\"name\": \"%s\"",server->layers.name[i]);
         if (data_len < 0 || data_len >= sizeof(data)) return -1;
         if (write_chunk(sock, data, data_len) < 0) return -1;
 

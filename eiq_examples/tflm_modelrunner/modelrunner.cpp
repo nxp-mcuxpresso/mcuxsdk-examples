@@ -323,7 +323,7 @@ static int do_cmd_model_run(NNServer* server){
     }
 
     int n_outputs = 0;
-    int outputs_idx[16];
+    int outputs_idx[MR_MAX_GRAPH_OUTPUTS];
 
     memset(outputs_idx, 0, sizeof(outputs_idx));
 
@@ -341,8 +341,10 @@ static int do_cmd_model_run(NNServer* server){
                 print_results("{\"error\": \"Output tensor index out of range\"}");
                 return 1;
             }
-            if (n_outputs >= 16) {
-                print_results("{\"error\": \"Too many output_idx parameters (max 16)\"}");
+            if (n_outputs >= MR_MAX_GRAPH_OUTPUTS) {
+                print_results(nullptr);
+                PRINTF("\r\n{\"error\": \"Too many output_idx parameters (max %d)\"}\r\n",
+                       MR_MAX_GRAPH_OUTPUTS);
                 return 1;
             }
             outputs_idx[n_outputs] = server->output.index[oidx];

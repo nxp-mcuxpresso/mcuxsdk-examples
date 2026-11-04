@@ -75,7 +75,7 @@ static const char* tensor_data_type_name(const tflite::Tensor* tensor)
     }
 }
 
-/* Register one tensor in the output table and return its slot. */
+/* Register one graph output tensor and return its slot. */
 static int32_t register_output_tensor(NNServer* server,
                                      const tflite::Tensor* tensor,
                                      int tensor_index)
@@ -101,6 +101,9 @@ class BProfiler : public tflite::MicroProfilerInterface {
 public:
     explicit BProfiler(NNServer* server): server_(server){}
 
+    void Reset() { failed_ = false; }
+    bool failed() const { return failed_; }
+
     uint32_t BeginEvent(const char* tag) {
         TFLITE_DCHECK(tag != nullptr);
         event_tag_ = tag;
@@ -109,13 +112,23 @@ public:
     }
 
     void EndEvent(uint32_t event_handle) {
+        if (failed_){
+            return;
+        }
+        const int32_t layer = server_->layers.num_layers;
+        if (layer < 0 || layer >= MR_MAX_LAYERS || !server_->layers.name[layer]){
+            PRINTF("Model profiling has no layer metadata for event %ld (capacity=%u).\r\n",
+                   (long)layer, (unsigned int)MR_MAX_LAYERS);
+            failed_ = true;
+            return;
+        }
         int64_t end_time = os_clock_now() - start_time_;
         server_->run_ns += end_time;
 #ifdef DEBUG
-        PRINTF("%s - %s took %u us\r\n", server_->output.name[server_->layers.num_layers], event_tag_, (int32_t)(end_time));
+        PRINTF("%s - %s took %u us\r\n", server_->layers.name[layer], event_tag_, (int32_t)(end_time));
 #endif
-        server_->layers.timing[server_->layers.num_layers] += end_time;
-        server_->layers.type[server_->layers.num_layers] = (char*)event_tag_;
+        server_->layers.timing[layer] += end_time;
+        server_->layers.type[layer] = (char*)event_tag_;
         server_->layers.num_layers++;
 	}
 
@@ -123,10 +136,12 @@ private:
     NNServer* server_;
     int64_t start_time_ = { 0 };
     const char* event_tag_ = { nullptr };
+    bool failed_ = false;
     TF_LITE_REMOVE_VIRTUAL_DELETE;
 };
 
 int Model_Setup(NNServer* server) {
+    memset(server->layers.name, 0, sizeof(server->layers.name));
     model = tflite::GetModel(server->model_upload);
     if (model->version() != TFLITE_SCHEMA_VERSION)
     {
@@ -141,33 +156,42 @@ int Model_Setup(NNServer* server) {
     /* operators() is nullptr if the graph has no operators (an optional flatbuffer field). */
     const flatbuffers::Vector<flatbuffers::Offset<tflite::Operator>>* operators = subgraph->operators();
     const size_t operators_size = operators ? operators->size() : 0;
+    if (operators_size > MR_MAX_LAYERS){
+        PRINTF("Model has too many layers: count=%u, capacity=%u.\r\n",
+               (unsigned int)operators_size, (unsigned int)MR_MAX_LAYERS);
+        return kStatus_Fail;
+    }
     server->output.num_outputs = 0;
     for (size_t i = 0; i < operators_size; i++) {
         const tflite::Operator* cur_operator = (*operators)[i];
         /* inputs()/outputs() are nullptr if the operator has none. */
         auto* outputs = cur_operator->outputs();
-	auto* inputs = cur_operator->inputs();
+        auto* inputs = cur_operator->inputs();
+        server->layers.shape_data[i] = nullptr;
+        server->layers.shape_size[i] = 0;
         if (inputs && inputs->size() > 0) {
-            int input_idx = (int)(*inputs)[0];  
-	    const tflite::Tensor* input_tensor = (*tensors)[input_idx];
-            server->layers.shape_data[i] = tensor_shape_data(input_tensor);
-            server->layers.shape_size[i] = tensor_shape_size(input_tensor);
-        } else {
-            server->layers.shape_data[i] = nullptr;
-            server->layers.shape_size[i] = 0;
+            int input_idx = (int)(*inputs)[0];
+            if (input_idx != kTfLiteOptionalTensor){
+                if (input_idx < 0 || (size_t)input_idx >= tensors->size()){
+                    PRINTF("Model layer %u has invalid first input tensor index %d.\r\n",
+                           (unsigned int)i, input_idx);
+                    return kStatus_Fail;
+                }
+                const tflite::Tensor* input_tensor = (*tensors)[input_idx];
+                server->layers.shape_data[i] = tensor_shape_data(input_tensor);
+                server->layers.shape_size[i] = tensor_shape_size(input_tensor);
+            }
         }
-        const size_t op_outputs_size = outputs ? outputs->size() : 0;
-	server->layers.output_size[i] = op_outputs_size;
-        for (size_t j = 0; j<op_outputs_size; j++)
-        {
-            int idx = (int)(*outputs)[j];
-            const tflite::Tensor* tensor = (*tensors)[idx];
-            int32_t slot = register_output_tensor(server, tensor, idx);
-            if (slot < 0){
-                PRINTF("Model has more output tensors than supported.\r\n");
+        server->layers.name[i] = (char*)"";
+        if (outputs && outputs->size() > 0){
+            int idx = (int)(*outputs)[0];
+            if (idx < 0 || (size_t)idx >= tensors->size()){
+                PRINTF("Model layer %u has invalid first output tensor index %d.\r\n",
+                       (unsigned int)i, idx);
                 return kStatus_Fail;
             }
-	    server->layers.output_idx[i][j] = slot;
+            const tflite::Tensor* tensor = (*tensors)[idx];
+            server->layers.name[i] = (char*)(tensor->name() ? tensor->name()->c_str() : "");
         }
     }
 
@@ -180,9 +204,11 @@ int Model_Setup(NNServer* server) {
     for (int i = 0; i < server->output.outputs_size; i++)
     {
         int idx = (int)(*subgraph->outputs())[i];
-        /* Match by tensor index (unique integer) instead of name to avoid
-         * false matches when multiple tensors share the same name or when
-         * an intermediate tensor has the same name as a model output. */
+        if (idx < 0 || (size_t)idx >= tensors->size()){
+            PRINTF("Model graph output %d has invalid tensor index %d.\r\n", i, idx);
+            return kStatus_Fail;
+        }
+        /* Reuse records for repeated graph outputs by tensor index, not name. */
         int32_t slot = -1;
         for (int j = server->output.num_outputs - 1; j >= 0; j--){
             if (server->output.tensor_idx[j] == idx){
@@ -191,10 +217,12 @@ int Model_Setup(NNServer* server) {
             }
         }
         if (slot < 0){
-            /* Not found: no operator produces this output, so register it now. */
+            /* Register each graph output tensor once, including outputs with no producer. */
             slot = register_output_tensor(server, (*tensors)[idx], idx);
             if (slot < 0){
-                PRINTF("Model has more output tensors than supported.\r\n");
+                PRINTF("Model output metadata capacity exceeded while registering graph output: "
+                       "used=%ld, capacity=%u, graph_output=%d, tensor=%d.\r\n",
+                       (long)server->output.num_outputs, (unsigned int)MR_MAX_GRAPH_OUTPUTS, i, idx);
                 return kStatus_Fail;
             }
         }
@@ -202,8 +230,17 @@ int Model_Setup(NNServer* server) {
     }
 
     server->input.inputs_size = subgraph->inputs()->size();
+    if (server->input.inputs_size > MR_MAX_GRAPH_INPUTS){
+        PRINTF("Model has too many graph inputs: count=%ld, capacity=%u.\r\n",
+               (long)server->input.inputs_size, (unsigned int)MR_MAX_GRAPH_INPUTS);
+        return kStatus_Fail;
+    }
     for (int32_t i = 0; i < server->input.inputs_size; i++){
         int idx = (int)(*subgraph->inputs())[i];
+        if (idx < 0 || (size_t)idx >= tensors->size()){
+            PRINTF("Model graph input %ld has invalid tensor index %d.\r\n", (long)i, idx);
+            return kStatus_Fail;
+        }
         auto tensor = (*tensors)[idx];
         server->input.name[i] = (char*)(tensor->name() ? tensor->name()->c_str() : "");
         server->input.shape_data[i] = tensor_shape_data(tensor);
@@ -437,7 +474,7 @@ int Model_RunInference(NNServer* server) {
         }
         server->input.input_data[i] = interpreter->input(i)->data.raw;
     }
-    server->input_dims_data = interpreter->input(0)->dims->data;
+    server->input_dims_data = interpreter->inputs_size() ? interpreter->input(0)->dims->data : nullptr;
 
 
     // Obtain pointers to the model's input and output tensors.
@@ -454,11 +491,15 @@ int Model_RunInference(NNServer* server) {
 
         server->run_ns = 0;
         server->layers.num_layers = 0;
+        profiler.Reset();
         // Run inference, and report any error
         TfLiteStatus invoke_status = interpreter->Invoke();
         if (invoke_status != kTfLiteOk) {
             PRINTF("Invoke failed\n");
             return -1;
+        }
+        if (profiler.failed()){
+            return kStatus_Fail;
         }
 
 #ifdef DEBUG

@@ -29,6 +29,42 @@ ModelRunner is a benchmarking tool for running TensorFlow Lite models on NXP mic
 - MIMXRT1170-EVKB
 - EVK-MIMXRT1064
 
+##  ModelRunner Limits
+
+The array sizes in `NNServer` use separate macros for separate kinds of limits:
+
+| Macro | Value | Meaning |
+|---|---:|---|
+| `MR_MAX_LAYERS` | 256 | Layer records |
+| `MR_MAX_GRAPH_INPUTS` | 16 | Model graph inputs |
+| `MR_MAX_GRAPH_OUTPUTS` | 16 | Model graph outputs and output selections in one run request |
+| `MR_TYPE_NAME_SIZE` | 20 | Data type name buffer size, including the terminating NUL |
+
+ModelRunner caches tensor metadata only for final graph outputs. Intermediate
+tensor definitions and each operator's output list remain available in the
+TFLite model; they are not duplicated in `NNServer`. The total number of
+operator outputs therefore does not consume graph-output metadata capacity.
+There is no separate `MR_MAX_OUTPUT_META` or `MR_MAX_OP_OUTPUTS` setting.
+
+Layer profiling is retained independently. Each layer's displayed name comes
+from its first output tensor (or is empty if it has no output/name); the layer
+shape describes its first input, as before. Graph outputs are registered even
+when no operator produces them, and repeated graph outputs share metadata by
+tensor index rather than by name. External `output_idx` values still refer to
+positions in the graph output list, not internal metadata slots.
+
+Setup rejects models exceeding the layer or graph input/output limits.
+Profiling events without corresponding layer metadata are reported as errors.
+These checks do not provide complete validation of arbitrary malformed models
+or support for arbitrary nested/subgraph profiling.
+
+On the ArmGCC Cortex-M33/Cortex-M85 builds, `NNServer` occupies 8080 bytes.
+No board-specific output metadata expansion is required for models such as
+fastestDet (210 operators, 268 operator-output entries, one graph output).
+All sources using `NNServer` must be rebuilt because its internal layout has
+changed. The normal UART/HTTP result format and final-output selection remain
+unchanged; arbitrary intermediate tensor data export is not provided.
+
 ##  Running the Demo
 
 ###  HTTP Mode (Default for `mcxn9xxevk`)
@@ -411,4 +447,3 @@ Response contains an `outputs` array with one entry per requested output:
 - Each `tensor_loadb input_idx_<N>` call independently marks tensor N as ready;
   uploading tensor 0 does not affect tensor 1.
 - Up to 16 input tensors and 16 output tensors are supported.
-
