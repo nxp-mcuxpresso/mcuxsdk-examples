@@ -130,7 +130,7 @@ define exported symbol PROD_DATA_SIZE                       = m_flash_sector_siz
 define exported symbol PROD_DATA_END                        = PROD_DATA_BASE_ADDR + m_flash_sector_size - 1;
 
 /* NVM storage */
-if (! isdefinedsymbol(gUseNVMLink_d)) {
+if (!isdefinedsymbol(gUseNVMLink_d)) {
   define symbol gUseNVMLink_d = 0;
 }
 if ( gUseNVMLink_d ) {
