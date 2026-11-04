@@ -112,13 +112,7 @@ check that dbg_ext_logging_end <= m_shared_ram_end;
 
 /*************************** FLASH LAYOUT ***********************************
 
-                             0x001F_FFFF    m_flash_end
-                    - - - +---------------+ - - - - - - - -
-                          |               | m_fsl_prodInfo_end
-                          |               |
-                          | Product Info  | Enable with gUseProdInfoMainFlashMode_d=1
-                          |               |
-                          |               | m_fsl_prodInfo_start
+                             0x0017_FFFF    m_flash_end
                     - - - +---------------+ - - - - - - - -
                           |               | NV_STORAGE_END_ADDRESS
                           |  NV_STORAGE*  |
@@ -178,10 +172,6 @@ if (!isdefinedsymbol(gFlashNbuImage_d)) {
 /* By default, gFlashNbuLogging_d is not used. */
 if (!isdefinedsymbol(gFlashNbuLogging_d)) {
     define symbol gFlashNbuLogging_d = 0;
-}
-
-if (!isdefinedsymbol(gUseProdInfoMainFlashMode_d)) {
-    define symbol gUseProdInfoMainFlashMode_d = 0;
 }
 
 /* Symbols RAM checks */
