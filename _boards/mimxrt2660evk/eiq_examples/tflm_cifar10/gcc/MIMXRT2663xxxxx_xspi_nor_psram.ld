@@ -239,7 +239,7 @@ SECTIONS
   {
     __data_start__ = .;
     *(.data)
-    *(.data*)
+    *(EXCLUDE_FILE(*NeutronDriverPrivate.c.o) .data*)
     KEEP(*(.jcr*))
     . = ALIGN(4);
     __data_end__ = .;
