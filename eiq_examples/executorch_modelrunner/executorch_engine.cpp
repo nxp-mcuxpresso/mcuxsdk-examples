@@ -16,7 +16,7 @@
 #include <memory>
 #include <vector>
 
-#include <executorch/backends/nxp/runtime/NeutronDriver.h>
+#include <NeutronDriver.h>
 #include <executorch/extension/data_loader/buffer_data_loader.h>
 #include <executorch/runtime/executor/method.h>
 #include <executorch/runtime/executor/method_meta.h>

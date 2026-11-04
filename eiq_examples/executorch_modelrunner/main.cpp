@@ -13,7 +13,7 @@
 #include "fsl_common.h"
 #include "sys_info/sys_info.h"
 #include "timer.h"
-#include <executorch/backends/nxp/runtime/NeutronDriver.h>
+#include <NeutronDriver.h>
 #include <executorch/runtime/platform/runtime.h>
 
 extern "C" void BOARD_Init(void);

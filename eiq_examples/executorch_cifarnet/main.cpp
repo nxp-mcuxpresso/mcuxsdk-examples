@@ -9,7 +9,7 @@
 #include <stdio.h>
 #include <vector>
 
-#include <executorch/backends/nxp/runtime/NeutronDriver.h>
+#include <NeutronDriver.h>
 #include <executorch/extension/data_loader/buffer_data_loader.h>
 #include <executorch/extension/evalue_util/print_evalue.h>
 #include <executorch/extension/runner_util/inputs.h>
