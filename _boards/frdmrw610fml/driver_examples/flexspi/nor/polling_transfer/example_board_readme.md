@@ -25,9 +25,8 @@ When the example runs successfully, you can see the similar information from the
 
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FLEXSPI example started!
-Vendor ID: 0xc2
+Vendor ID: 0x20
 Erasing Serial NOR over FlexSPI...
 Erase data - successfully.
 Program data - successfully.
-
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~

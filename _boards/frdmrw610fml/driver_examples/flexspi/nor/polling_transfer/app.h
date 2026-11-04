@@ -14,10 +14,10 @@
 /*${macro:start}*/
 #define EXAMPLE_FLEXSPI                 FLEXSPI
 #define EXAMPLE_CACHE                   CACHE64_CTRL0
-#define FLASH_SIZE                      0x10000 /* 512Mb/KByte */
+#define FLASH_SIZE                      0x2000 /* 8MB (XM25QH64D) */
 #define EXAMPLE_FLEXSPI_AMBA_BASE       FlexSPI_AMBA_PC_CACHE_BASE
 #define FLASH_PAGE_SIZE                 256
-#define EXAMPLE_SECTOR                  2048
+#define EXAMPLE_SECTOR                  1024
 #define SECTOR_SIZE                     0x1000 /* 4K */
 #define FLASH_PORT                      kFLEXSPI_PortA1
 #define EXAMPLE_FLEXSPI_RX_SAMPLE_CLOCK kFLEXSPI_ReadSampleClkLoopbackFromDqsPad
