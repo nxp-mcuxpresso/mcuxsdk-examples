@@ -42,7 +42,7 @@ void TIMER_Init(void)
 {
     uint32_t priorityGroup = NVIC_GetPriorityGrouping();
 
-#if (defined(CPU_MIMXRT2663AHP8A) || defined(CPU_MIMXRT2663CHPAA) || defined(CPU_MIMXRT2663CVVAA) || defined(CPU_MIMXRT2663DHPAA) || defined(CPU_MIMXRT2663DVVAA) || defined(CPU_MIMXRT2663XHP8A) || defined(CPU_MIMXRT2663XVV8A))
+#if defined(MIMXRT2663_SERIES)
     SysTick_Config(CLOCK_GetRootClockFreq(kCLOCK_Root_CMPT_cpu_clk) / (SYSTICK_PRESCALE * 1000U));
 #else
     SysTick_Config(CLOCK_GetFreq(kCLOCK_CoreSysClk) / (SYSTICK_PRESCALE * 1000U));
@@ -52,7 +52,7 @@ void TIMER_Init(void)
 
 int TIMER_GetTimeInUS(void)
 {
-#if (defined(CPU_MIMXRT2663AHP8A) || defined(CPU_MIMXRT2663CHPAA) || defined(CPU_MIMXRT2663CVVAA) || defined(CPU_MIMXRT2663DHPAA) || defined(CPU_MIMXRT2663DVVAA) || defined(CPU_MIMXRT2663XHP8A) || defined(CPU_MIMXRT2663XVV8A))
+#if defined(MIMXRT2663_SERIES)
     int us = (CLOCK_GetRootClockFreq(kCLOCK_Root_CMPT_cpu_clk)/1000 - SysTick->VAL) / (CLOCK_GetRootClockFreq(kCLOCK_Root_CMPT_cpu_clk) / 1000000);
 #else
     int us = ((SystemCoreClock / 1000) - SysTick->VAL) / (SystemCoreClock / 1000000);

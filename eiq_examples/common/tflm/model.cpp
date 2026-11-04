@@ -87,7 +87,7 @@ status_t MODEL_Init(void)
 #elif (defined(CPU_MIMXRT685SFAWBR_dsp) || defined(CPU_MIMXRT685SFFOB_dsp) || defined(CPU_MIMXRT685SFVKB_dsp) || defined(CPU_MIMXRT685SVFVKB_dsp) ||(defined(CPU_MIMXRT595SFAWC_dsp) || defined(CPU_MIMXRT595SFFOC_dsp)))
 
     PRINTF("DSP Frequency: %d MHz\r\n", CLOCK_GetFreq(kCLOCK_DspCpuClk)/1000000);
-#elif (defined(CPU_MIMXRT2663AHP8A) || defined(CPU_MIMXRT2663CHPAA) || defined(CPU_MIMXRT2663CVVAA) || defined(CPU_MIMXRT2663DHPAA) || defined(CPU_MIMXRT2663DVVAA) || defined(CPU_MIMXRT2663XHP8A) || defined(CPU_MIMXRT2663XVV8A))
+#elif defined(MIMXRT2663_SERIES)
     PRINTF("CPU Frequency: %d MHz\r\n", CLOCK_GetRootClockFreq(kCLOCK_Root_CMPT_cpu_clk)/1000000);
     PRINTF("NPU Frequency: %d MHz\r\n", CLOCK_GetRootClockFreq(kCLOCK_Root_CMPT_npu_clk)/1000000);
 #else 
