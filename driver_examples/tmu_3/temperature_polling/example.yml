@@ -18,5 +18,5 @@ tmu_3_temperature_polling:
   boards:
     mcimx93autoevk@cm33: []
     mcimx93evk@cm33: []
-    mcimx93wevk: []
+    frdmimx93w: []
     mcimx93qsb: []

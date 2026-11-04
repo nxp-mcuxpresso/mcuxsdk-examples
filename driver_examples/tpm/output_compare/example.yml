@@ -63,7 +63,7 @@ tpm_output_compare:
     - +armgcc@release
     mcimx93autoevk@cm33: []
     mcimx93evk@cm33: []
-    mcimx93wevk: []
+    frdmimx93w: []
     mcimx93qsb: []
     imx943evk@cm7_core1:
     - +armgcc@debug

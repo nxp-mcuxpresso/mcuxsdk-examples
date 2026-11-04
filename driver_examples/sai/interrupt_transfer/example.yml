@@ -278,7 +278,7 @@ sai_interrupt_transfer:
     imx95lpd5evk19@cm7: []
     imx952evk@cm7: []
     mcimx93evk@cm33: []
-    mcimx93wevk: []
+    frdmimx93w: []
     mcimx93qsb: []
     mcxn5xxevk@cm33_core0: []
     mimxrt700evk@cm33_core0:

@@ -66,7 +66,7 @@ rgpio_led_output:
     imx952evk@cm7: []
     mcimx93autoevk@cm33: []
     mcimx93evk@cm33: []
-    mcimx93wevk: []
+    frdmimx93w: []
     mcimx93qsb: []
     imx943evk@cm7_core1:
     - +armgcc@debug

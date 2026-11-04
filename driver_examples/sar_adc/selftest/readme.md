@@ -26,5 +26,5 @@ error, and the corresponding error information will be printed to the debug cons
 - [FRDM-IMX952](../../../_boards/frdmimx952/driver_examples/sar_adc/selftest/example_board_readme.md)
 - [FRDM-IMX937](../../../_boards/frdmimx937/driver_examples/sar_adc/selftest/example_board_readme.md)
 - [MCIMX93-EVK](../../../_boards/mcimx93evk/driver_examples/sar_adc/selftest/example_board_readme.md)
-- [MCIMX93W-EVK](../../../_boards/mcimx93wevk/driver_examples/sar_adc/selftest/example_board_readme.md)
+- [FRDM-IMX93W](../../../_boards/frdmimx93w/driver_examples/sar_adc/selftest/example_board_readme.md)
 - [IMX943-EVK](../../../_boards/imx943evk/driver_examples/sar_adc/selftest/example_board_readme.md)

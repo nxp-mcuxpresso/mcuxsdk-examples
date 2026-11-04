@@ -186,7 +186,7 @@ flexcan_ping_pong_buffer_transfer:
     imx952evk@cm7: []
     mcimx93autoevk@cm33: []
     mcimx93evk@cm33: []
-    mcimx93wevk: []
+    frdmimx93w: []
     mcimx93qsb: []
     mcxn9xxevk@cm33_core0: []
     frdmimxrt1186@cm33:

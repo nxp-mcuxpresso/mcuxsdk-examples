@@ -281,7 +281,7 @@ lwip_httpsrv_bm:
     lpcxpresso54s018m: []
     mcimx93autoevk@cm33: []
     mcimx93evk@cm33: []
-    mcimx93wevk: []
+    frdmimx93w: []
     mcxn5xxevk@cm33_core0: []
     mcxn9xxevk@cm33_core0: []
     rdrw612bga:

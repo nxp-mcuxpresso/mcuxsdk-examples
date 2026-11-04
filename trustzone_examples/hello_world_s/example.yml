@@ -58,7 +58,7 @@ hello_world_s:
     - +armgcc@release
     - +iar@debug
     - +iar@release
-    mcimx93wevk:
+    frdmimx93w:
     - +armgcc@debug
     - +armgcc@release
     - +iar@debug

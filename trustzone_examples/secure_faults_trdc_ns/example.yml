@@ -25,7 +25,7 @@ secure_faults_trdc_ns:
     - -iar@release
     mcimx93autoevk@cm33: []
     mcimx93evk@cm33: []
-    mcimx93wevk: []
+    frdmimx93w: []
     mcimx93qsb: []
     frdmimxrt1186@cm33:
     - -armgcc@hyperram_debug

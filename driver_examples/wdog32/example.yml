@@ -59,7 +59,7 @@ wdog32:
     - +armgcc@release
     mcimx93autoevk@cm33: []
     mcimx93evk@cm33: []
-    mcimx93wevk: []
+    frdmimx93w: []
     mcimx93qsb: []
     frdmkw43: []
     kw43loc: []

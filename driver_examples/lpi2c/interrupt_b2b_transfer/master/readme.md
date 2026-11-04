@@ -51,7 +51,7 @@ slave is correct.
 - [KW47-EVK](../../../../_boards/kw47evk/driver_examples/lpi2c/interrupt_b2b_transfer/master/example_board_readme.md)
 - [MCIMX93AUTO-EVK](../../../../_boards/mcimx93autoevk/driver_examples/lpi2c/interrupt_b2b_transfer/master/example_board_readme.md)
 - [MCIMX93-EVK](../../../../_boards/mcimx93evk/driver_examples/lpi2c/interrupt_b2b_transfer/master/example_board_readme.md)
-- [MCIMX93W-EVK](../../../../_boards/mcimx93wevk/driver_examples/lpi2c/interrupt_b2b_transfer/master/example_board_readme.md)
+- [FRDM-IMX93W](../../../../_boards/frdmimx93w/driver_examples/lpi2c/interrupt_b2b_transfer/master/example_board_readme.md)
 - [MCIMX93-QSB](../../../../_boards/mcimx93qsb/driver_examples/lpi2c/interrupt_b2b_transfer/master/example_board_readme.md)
 - [MCX-N5XX-EVK](../../../../_boards/mcxn5xxevk/driver_examples/lpi2c/interrupt_b2b_transfer/master/example_board_readme.md)
 - [MCX-N9XX-EVK](../../../../_boards/mcxn9xxevk/driver_examples/lpi2c/interrupt_b2b_transfer/master/example_board_readme.md)

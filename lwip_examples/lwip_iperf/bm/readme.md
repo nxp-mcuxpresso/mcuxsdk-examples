@@ -156,7 +156,7 @@ For RTOS applications, DEFAULT_THREAD_PRIO and TCPIP_THREAD_PRIO values can have
 - [LPCXpresso54S018M](../../../_boards/lpcxpresso54s018m/lwip_examples/lwip_iperf/bm/example_board_readme.md)
 - [MCIMX93AUTO-EVK](../../../_boards/mcimx93autoevk/lwip_examples/lwip_iperf/bm/example_board_readme.md)
 - [MCIMX93-EVK](../../../_boards/mcimx93evk/lwip_examples/lwip_iperf/bm/example_board_readme.md)
-- [MCIMX93W-EVK](../../../_boards/mcimx93wevk/lwip_examples/lwip_iperf/bm/example_board_readme.md)
+- [FRDM-IMX93W](../../../_boards/frdmimx93w/lwip_examples/lwip_iperf/bm/example_board_readme.md)
 - [MCX-N5XX-EVK](../../../_boards/mcxn5xxevk/lwip_examples/lwip_iperf/bm/example_board_readme.md)
 - [MCX-N9XX-EVK](../../../_boards/mcxn9xxevk/lwip_examples/lwip_iperf/bm/example_board_readme.md)
 - [RD-RW612-BGA](../../../_boards/rdrw612bga/lwip_examples/lwip_iperf/bm/example_board_readme.md)

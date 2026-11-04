@@ -27,7 +27,7 @@ In this example, one sai instance playbacks the audio data stored in flash/SRAM 
 - [FRDM-MCXN236](../../../_boards/frdmmcxn236/driver_examples/sai/edma_transfer/example_board_readme.md)
 - [IMX95LPD5EVK-19](../../../_boards/imx95lpd5evk19/driver_examples/sai/edma_transfer/example_board_readme.md)
 - [MCIMX93-EVK](../../../_boards/mcimx93evk/driver_examples/sai/edma_transfer/example_board_readme.md)
-- [MCIMX93W-EVK](../../../_boards/mcimx93wevk/driver_examples/sai/edma_transfer/example_board_readme.md)
+- [FRDM-IMX93W](../../../_boards/frdmimx93w/driver_examples/sai/edma_transfer/example_board_readme.md)
 - [MCIMX93-QSB](../../../_boards/mcimx93qsb/driver_examples/sai/edma_transfer/example_board_readme.md)
 - [IMX943-EVK](../../../_boards/imx943evk/driver_examples/sai/edma_transfer/example_board_readme.md)
 - [MCX-N5XX-EVK](../../../_boards/mcxn5xxevk/driver_examples/sai/edma_transfer/example_board_readme.md)

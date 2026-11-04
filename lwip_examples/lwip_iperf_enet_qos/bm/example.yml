@@ -61,7 +61,7 @@ lwip_iperf_enet_qos_bm:
     - -mdk@debug
     - -mdk@release
     mcimx93evk@cm33: []
-    mcimx93wevk: []
+    frdmimx93w: []
     mcimx93qsb: []
     frdmmcxe31b: []
     mimxrt2660evk: []

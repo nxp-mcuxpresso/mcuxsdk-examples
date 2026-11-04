@@ -13,5 +13,4 @@ ethosu_apps:
       - ${board_root}/${board}/examples_shared_readme.md
   boards:
     mcimx93evk@cm33: []
-    mcimx93wevk: []
     mcimx93qsb: []
