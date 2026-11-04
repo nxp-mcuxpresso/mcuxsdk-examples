@@ -117,23 +117,13 @@ _flash_start = m_flash_start;
 
 m_vector_table_size = 0x400;
 
-/* ProdInfos, NVM and INT_STORAGE will use the physical flash address and not the FLW range
+/* NVM and INT_STORAGE will use the physical flash address and not the FLW range
  * This adds some complexity because we have to translate between physical address and FLW address
  */
 
-/* This section is not enabled by default but you need it if gHwParamsProdDataPlacement_c is defined to
- * gHwParamsProdDataMainFlashMode_c or gHwParamsProdDataMainFlash2IfrMode_c in your project */
-/*
- * m_fsl_prodInfo_size                 = DEFINED(gUseProdInfoMainFlashMode_d) ? m_sector_size : 0;
- */
-m_fsl_prodInfo_size                 = m_sector_size;
-m_fsl_prodInfo_end                  = m_flash_end; /* MUST use physical flash address and not FLW */
-m_fsl_prodInfo_start                = m_fsl_prodInfo_end - m_fsl_prodInfo_size + 1;
-PROD_DATA_BASE_ADDR                 = m_fsl_prodInfo_start;
-
 NV_STORAGE_MAX_SECTORS              = DEFINED(gUseNVMLink_d) ? (DEFINED(gNVMSectorCountLink_d) ? gNVMSectorCountLink_d : 4) : 0;
 NV_STORAGE_SECTOR_SIZE              = m_sector_size;
-NV_STORAGE_END_ADDRESS              = m_fsl_prodInfo_start - 1;
+NV_STORAGE_END_ADDRESS              = m_flash_end; /* MUST use physical flash address and not FLW */
 NV_STORAGE_SIZE                     = (NV_STORAGE_MAX_SECTORS * NV_STORAGE_SECTOR_SIZE);
 NV_STORAGE_START_ADDRESS            = NV_STORAGE_END_ADDRESS - NV_STORAGE_SIZE + 1;
 NV_VIRTUAL_PAGE_SZ                  = NV_STORAGE_SIZE / 2;
@@ -155,7 +145,7 @@ INT_STORAGE_SECTOR_SIZE             = m_sector_size;
  * in the reserved areas since they are referring to the physical flash address instead of FLW.
  * This way, we are able to limit the size of the application code to the available space.
  */
-m_reserved_size = m_fsl_prodInfo_end - INT_STORAGE_START + 1;
+m_reserved_size = m_flash_end - INT_STORAGE_START + 1;
 m_max_image_length = m_flw_size - m_flash_radio_size - m_reserved_size;
 
 /* code is placed within FLW range - the m_text region is sized to the maximum available
@@ -228,7 +218,6 @@ MEMORY
   m_internal_storage    (RX)  : ORIGIN = INT_STORAGE_START, LENGTH = INT_STORAGE_SIZE
   fNVM_region           (RX)  : ORIGIN = NV_F_VIRTUAL_PAGE_START, LENGTH = NV_VIRTUAL_PAGE_SZ
   sNVM_region           (RX)  : ORIGIN = NV_S_VIRTUAL_PAGE_START, LENGTH = NV_VIRTUAL_PAGE_SZ
-  m_fsl_prod_info       (RX)  : ORIGIN = m_fsl_prodInfo_start, LENGTH = m_fsl_prodInfo_size
   m_cstack              (RW)  : ORIGIN = m_cstack_start, LENGTH = STACK_SIZE
   m_ram_interrupts      (RW)  : ORIGIN = m_interrupts_ram_start, LENGTH = m_ram_vector_table_size
   m_data0               (RW)  : ORIGIN = m_data0_start, LENGTH = m_data0_size
@@ -379,12 +368,6 @@ SECTIONS
 
   __etext = .;    /* define a global symbol at end of code */
   __DATA_ROM = .; /* Symbol is used by startup for data initialization */
-
-  .fsl_prod_info :
-  {
-    . = ALIGN(m_sector_size);
-    *(.PROD_DATA*)
-  } > m_fsl_prod_info
 
 /* Note that fEraseNVM and sEraseNVM sections are only there to be able to erase an NVM storage content when flashing a new firmware that might be incompatible.
    * This may raise an issue if the final output of the build is a binary image. Indeed, in this case, the linker pads the binary between the top of the text section
