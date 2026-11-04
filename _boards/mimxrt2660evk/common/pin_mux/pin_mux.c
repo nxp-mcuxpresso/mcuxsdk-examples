@@ -824,16 +824,16 @@ void BOARD_InitUSDHC0Pins(void) {
 BOARD_InitENETPins:
 - options: {callFromInitBoot: 'false', coreID: cm85, enableClock: 'false'}
 - pin_list:
-  - {pin_num: E16, peripheral: COMM__ENET, signal: ENET_TX_CLK, pin_signal: PIO4_0, ibena: Enables, slewrate: MediumSpeedMode}
-  - {pin_num: G14, peripheral: COMM__ENET, signal: 'ENET_TX_DATA, 0', pin_signal: PIO4_1, ibena: Enables, slewrate: MediumSpeedMode}
-  - {pin_num: F16, peripheral: COMM__ENET, signal: 'ENET_TX_DATA, 1', pin_signal: PIO4_2, ibena: Enables, slewrate: MediumSpeedMode}
-  - {pin_num: E17, peripheral: COMM__ENET, signal: ENET_TX_EN, pin_signal: PIO4_3, ibena: Enables, slewrate: MediumSpeedMode}
+  - {pin_num: E16, peripheral: COMM__ENET, signal: ENET_TX_CLK, pin_signal: PIO4_0, ibena: Enables, slewrate: MidOrHighSpeedMode}
+  - {pin_num: G14, peripheral: COMM__ENET, signal: 'ENET_TX_DATA, 0', pin_signal: PIO4_1, ibena: Enables, slewrate: MidOrHighSpeedMode}
+  - {pin_num: F16, peripheral: COMM__ENET, signal: 'ENET_TX_DATA, 1', pin_signal: PIO4_2, ibena: Enables, slewrate: MidOrHighSpeedMode}
+  - {pin_num: E17, peripheral: COMM__ENET, signal: ENET_TX_EN, pin_signal: PIO4_3, ibena: Enables, slewrate: MidOrHighSpeedMode}
   - {pin_num: G13, peripheral: COMM__ENET, signal: 'ENET_RX_DATA, 0', pin_signal: PIO4_4, ibena: Enables}
   - {pin_num: F15, peripheral: COMM__ENET, signal: 'ENET_RX_DATA, 1', pin_signal: PIO4_5, ibena: Enables}
   - {pin_num: F17, peripheral: COMM__ENET, signal: ENET_MDIO, pin_signal: PIO4_6, ibena: Enables, pullena: EnablesPullup}
   - {pin_num: C17, peripheral: COMM__ENET, signal: ENET_MDC, pin_signal: PIO4_7, ibena: Enables}
-  - {pin_num: E15, peripheral: COMM__ENET, signal: 'ENET_TX_DATA, 2', pin_signal: PIO4_8, ibena: Enables, slewrate: MediumSpeedMode}
-  - {pin_num: D16, peripheral: COMM__ENET, signal: 'ENET_TX_DATA, 3', pin_signal: PIO4_9, ibena: Enables, slewrate: MediumSpeedMode}
+  - {pin_num: E15, peripheral: COMM__ENET, signal: 'ENET_TX_DATA, 2', pin_signal: PIO4_8, ibena: Enables, slewrate: MidOrHighSpeedMode}
+  - {pin_num: D16, peripheral: COMM__ENET, signal: 'ENET_TX_DATA, 3', pin_signal: PIO4_9, ibena: Enables, slewrate: MidOrHighSpeedMode}
   - {pin_num: D17, peripheral: COMM__ENET, signal: ENET_RX_CLK, pin_signal: PIO4_10, ibena: Enables}
   - {pin_num: F13, peripheral: COMM__ENET, signal: 'ENET_RX_DATA, 2', pin_signal: PIO4_11, ibena: Enables}
   - {pin_num: D15, peripheral: COMM__ENET, signal: 'ENET_RX_DATA, 3', pin_signal: PIO4_12, ibena: Enables}
@@ -905,16 +905,16 @@ void BOARD_InitENETPins(void) {
 BOARD_InitENETQOSPins:
 - options: {callFromInitBoot: 'false', coreID: cm85, enableClock: 'false'}
 - pin_list:
-  - {pin_num: A16, peripheral: COMM__ENET_QOS, signal: enet_tx_clk, pin_signal: PIO4_14, ibena: Enables, slewrate: MediumSpeedMode}
-  - {pin_num: B16, peripheral: COMM__ENET_QOS, signal: 'enet_tx_data, 0', pin_signal: PIO4_15, ibena: Enables, slewrate: MediumSpeedMode}
-  - {pin_num: E14, peripheral: COMM__ENET_QOS, signal: 'enet_tx_data, 1', pin_signal: PIO4_16, ibena: Enables, slewrate: MediumSpeedMode}
-  - {pin_num: C15, peripheral: COMM__ENET_QOS, signal: enet_tx_en, pin_signal: PIO4_17, ibena: Enables, slewrate: MediumSpeedMode}
+  - {pin_num: A16, peripheral: COMM__ENET_QOS, signal: enet_tx_clk, pin_signal: PIO4_14, ibena: Enables, slewrate: MidOrHighSpeedMode}
+  - {pin_num: B16, peripheral: COMM__ENET_QOS, signal: 'enet_tx_data, 0', pin_signal: PIO4_15, ibena: Enables, slewrate: MidOrHighSpeedMode}
+  - {pin_num: E14, peripheral: COMM__ENET_QOS, signal: 'enet_tx_data, 1', pin_signal: PIO4_16, ibena: Enables, slewrate: MidOrHighSpeedMode}
+  - {pin_num: C15, peripheral: COMM__ENET_QOS, signal: enet_tx_en, pin_signal: PIO4_17, ibena: Enables, slewrate: MidOrHighSpeedMode}
   - {pin_num: E13, peripheral: COMM__ENET_QOS, signal: 'enet_rx_data, 0', pin_signal: PIO4_18, ibena: Enables}
   - {pin_num: B15, peripheral: COMM__ENET_QOS, signal: 'enet_rx_data, 1', pin_signal: PIO4_19, ibena: Enables}
   - {pin_num: C16, peripheral: COMM__ENET_QOS, signal: enet_mdio, pin_signal: PIO4_20, ibena: Enables, pullena: EnablesPullup}
   - {pin_num: B14, peripheral: COMM__ENET_QOS, signal: enet_mdc, pin_signal: PIO4_21, ibena: Enables}
-  - {pin_num: D13, peripheral: COMM__ENET_QOS, signal: 'enet_tx_data, 2', pin_signal: PIO4_22, ibena: Enables, slewrate: MediumSpeedMode}
-  - {pin_num: D12, peripheral: COMM__ENET_QOS, signal: 'enet_tx_data, 3', pin_signal: PIO4_23, ibena: Enables, slewrate: MediumSpeedMode}
+  - {pin_num: D13, peripheral: COMM__ENET_QOS, signal: 'enet_tx_data, 2', pin_signal: PIO4_22, ibena: Enables, slewrate: MidOrHighSpeedMode}
+  - {pin_num: D12, peripheral: COMM__ENET_QOS, signal: 'enet_tx_data, 3', pin_signal: PIO4_23, ibena: Enables, slewrate: MidOrHighSpeedMode}
   - {pin_num: A15, peripheral: COMM__ENET_QOS, signal: enet_rx_clk, pin_signal: PIO4_24, ibena: Enables}
   - {pin_num: A14, peripheral: COMM__ENET_QOS, signal: 'enet_rx_data, 2', pin_signal: PIO4_25, ibena: Enables}
   - {pin_num: C14, peripheral: COMM__ENET_QOS, signal: 'enet_rx_data, 3', pin_signal: PIO4_26, ibena: Enables}

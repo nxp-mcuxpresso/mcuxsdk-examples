@@ -38,7 +38,7 @@ typedef enum _flexspi_slv_clock_freq
 #define EXAMPLE_LEADER           EXAMPLE_XSPI
 #define EXAMPLE_LEADER_AMBA_BASE EXAMPLE_XSPI_AMBA_BASE
 
-#define EXAMPLE_FLEXSPI_SLV             COMM__FLEXSPI_FLR
+#define EXAMPLE_FLEXSPI_SLV             COMM__XSPI_FLR
 
 /* Follower IO mode switch. Plain integer, not the kFLEXSPI_SLV_IOMODE_* enum: the
  * preprocessor treats enum constants as 0, so #if cannot tell the modes apart.

@@ -83,7 +83,7 @@ static void TRDC_Config(void)
     HDL_EnableMediaTrdcMdac();
 }
 
-void MEDIA__TINGPU_DriverIRQHandler(void)
+void MEDIA__FLEXGPU_DriverIRQHandler(void)
 {
     vg_lite_irq_handler_ext();
 }
@@ -96,10 +96,10 @@ static status_t BOARD_InitVGliteClock(void)
     *(uint32_t *)0x4C0E0004 |= 0x2;
     *(uint32_t *)0x4C0E0004 = 0x0;
     *(uint32_t *)0x4C0E0008 = 0x1;
-    NVIC_SetPriority(MEDIA__TINGPU_IRQn, 4);
+    NVIC_SetPriority(MEDIA__FLEXGPU_IRQn, 4);
     /* Clear any stale pending FlexGPU IRQ before enabling */
-    NVIC_ClearPendingIRQ(MEDIA__TINGPU_IRQn);
-    EnableIRQ(MEDIA__TINGPU_IRQn);
+    NVIC_ClearPendingIRQ(MEDIA__FLEXGPU_IRQn);
+    EnableIRQ(MEDIA__FLEXGPU_IRQn);
     return kStatus_Success;
 }
 

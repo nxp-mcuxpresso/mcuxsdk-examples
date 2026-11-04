@@ -171,14 +171,14 @@ void BOARD_InitPWMPins(void) {
   XBAR_Init(kXBAR_HSP_XBAR2);                   /* Initialize XBAR2 module */
   
 
-  /* HSP_FLEXPWM1_SM0_TRIG_OUT0 -> XBAR2_IN44 -> XBAR2_OUT0 -> XBAR0_IN2 -> XBAR0_OUT10 -> HSP_ADC0_1_CH0_1_TRIG_IN0 */
-  /* FLEXPWM1_SM0_TRIG_OUT0 -> ADC0_TRIG_IN0 */
-  XBAR_SetSignalsConnection(kHSP__XBAR_2_InputHspFlexpwm1Sm0TrigOut0, kHSP__XBAR_2_OutputHspXbar0Xbar1In2);
+  /* HSP__EFLEXPWM_1_SM0_TRIG_OUT0 -> XBAR2_IN44 -> XBAR2_OUT0 -> XBAR0_IN2 -> XBAR0_OUT10 -> HSP__ADC_0_1_CH0_1_TRIG_IN0 */
+  /* EFLEXPWM1_SM0_TRIG_OUT0 -> ADC0_TRIG_IN0 */
+  XBAR_SetSignalsConnection(kHSP__XBAR_2_InputHspEflexpwm1Sm0TrigOut0, kHSP__XBAR_2_OutputHspXbar0Xbar1In2);
   XBAR_SetSignalsConnection(kHSP__XBAR_0_InputHspXbar2Out0, kHSP__XBAR_0_OutputHspAdc01Ch01TrigIn0);
   
-  /* HSP_FLEXPWM1_SM0_TRIG_OUT0 -> XBAR2_IN44 -> XBAR2_OUT0 -> XBAR0_IN2 -> XBAR0_OUT10 -> HSP_ADC1_0_CH0_1_TRIG_IN4 */
-  /* FLEXPWM1_SM0_TRIG_OUT0 -> ADC1_TRIG_IN4 */
-  XBAR_SetSignalsConnection(kHSP__XBAR_2_InputHspFlexpwm1Sm0TrigOut0, kHSP__XBAR_2_OutputHspXbar0Xbar1In2);
+  /* HSP__EFLEXPWM_1_SM0_TRIG_OUT0 -> XBAR2_IN44 -> XBAR2_OUT0 -> XBAR0_IN2 -> XBAR0_OUT10 -> HSP__ADC_1_0_CH0_1_TRIG_IN4 */
+  /* EFLEXPWM1_SM0_TRIG_OUT0 -> ADC1_TRIG_IN4 */
+  XBAR_SetSignalsConnection(kHSP__XBAR_2_InputHspEflexpwm1Sm0TrigOut0, kHSP__XBAR_2_OutputHspXbar0Xbar1In2);
   XBAR_SetSignalsConnection(kHSP__XBAR_0_InputHspXbar2Out0, kHSP__XBAR_0_OutputHspAdc10Ch01TrigIn4);
 
 }
@@ -211,7 +211,7 @@ void BOARD_InitACMPPins(void) {
   
   /* ACMP2_OUT -> FLEXPWM1_FAULT0 */
   XBAR_SetSignalsConnection(kWAKE__XBAR_InputWakeAcmp2Cout, kWAKE__XBAR_OutputHspXbar0In78Xbar1In46);
-  XBAR_SetSignalsConnection(kHSP__XBAR_1_InputWakeXbarOut21, kHSP__XBAR_0_OutputHspFlexpwm1FaultIn0);
+  XBAR_SetSignalsConnection(kHSP__XBAR_1_InputWakeXbarOut21, kHSP__XBAR_0_OutputHspEflexpwm1FaultIn0);
 }
 
 
