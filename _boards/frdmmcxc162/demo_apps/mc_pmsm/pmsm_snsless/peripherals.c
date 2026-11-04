@@ -1,5 +1,5 @@
 /*
- * Copyright 2023 NXP
+ * Copyright 2026 NXP
  * All rights reserved.
  *
  * SPDX-License-Identifier: BSD-3-Clause
@@ -13,32 +13,33 @@
 /* clang-format off */
 /* TEXT BELOW IS USED AS SETTING FOR TOOLS *************************************
 !!GlobalInfo
-product: Peripherals v14.0
-processor: MCXA153
-package_id: MCXA153VLH
+product: Peripherals v15.0
+processor: MCXC162
+package_id: MCXC162VFT
 mcu_data: ksdk2_0
-processor_version: 0.15.5
-board: FRDM-MCXA153
+processor_version: 0.2612.10
+board: FRDM-MCXC162
 functionalGroups:
 - name: BOARD_InitPeripherals
-  UUID: 6ee30627-0143-4fa7-ac86-0cc11ffe0845
+  UUID: 0bf9fdd4-dde2-4d8e-ab19-767d9e8caf61
   called_from_default_init: true
-  selectedCore: cm33_core0
+  selectedCore: cm23_core0
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS **********/
 
 /* TEXT BELOW IS USED AS SETTING FOR TOOLS *************************************
 component:
 - type: 'system'
-- type_id: 'system_54b53072540eeeb8f8e9343e71f28176'
+- type_id: 'system'
 - global_system_definitions:
   - user_definitions: ''
   - user_includes: ''
+  - global_init: ''
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS **********/
 
 /* TEXT BELOW IS USED AS SETTING FOR TOOLS *************************************
 component:
 - type: 'uart_cmsis_common'
-- type_id: 'uart_cmsis_common_9cb8e302497aa696fdbb5a4fd622c2a8'
+- type_id: 'uart_cmsis_common'
 - global_USART_CMSIS_common:
   - quick_selection: 'default'
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS **********/
@@ -46,7 +47,7 @@ component:
 /* TEXT BELOW IS USED AS SETTING FOR TOOLS *************************************
 component:
 - type: 'gpio_adapter_common'
-- type_id: 'gpio_adapter_common_57579b9ac814fe26bf95df0a384c36b6'
+- type_id: 'gpio_adapter_common'
 - global_gpio_adapter_common:
   - quick_selection: 'default'
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS **********/
@@ -70,7 +71,7 @@ instance:
 - type: 'nvic'
 - mode: 'general'
 - custom_name_enabled: 'false'
-- type_id: 'nvic_57b5eef3774cc60acaede6f5b8bddc67'
+- type_id: 'nvic'
 - functional_group: 'BOARD_InitPeripherals'
 - peripheral: 'NVIC'
 - config_sets:

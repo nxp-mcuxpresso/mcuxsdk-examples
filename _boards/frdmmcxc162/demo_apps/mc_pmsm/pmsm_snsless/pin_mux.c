@@ -18,19 +18,20 @@ product: Pins v17.0
 processor: MCXC162
 package_id: MCXC162VFT
 mcu_data: ksdk2_0
-processor_version: 0.2603.90
+processor_version: 0.2612.10
 board: FRDM-MCXC162
 pin_labels:
 - {pin_num: '18', pin_signal: P2_16/LPSPI0_SDI/LPUART1_RTS_B/CT0_MAT2/OPAMP0_OUT_EN/ADC0_A6/CMP0_IN4P, label: 'P2_16/J1[6]/J2[1]', identifier: CUR_A}
-- {pin_num: '31', pin_signal: P3_11/TRIG_IN6/LPSPI0_PCS0/LPUART1_CTS_B/CT1_MAT1/PWM0_B2, label: 'P3_11/J2[6]/J3[5]', identifier: PWM0_B2}
+- {pin_num: '31', pin_signal: P3_11/WUU0_IN24/TRIG_IN6/LPSPI0_PCS0/LPUART1_CTS_B/CT1_MAT1/PWM0_B2, label: 'P3_11/J2[6]/J3[5]', identifier: PWM0_B2}
 - {pin_num: '32', pin_signal: P3_10/TRIG_IN5/LPSPI0_SCK/LPUART1_RTS_B/CT1_MAT0/PWM0_A2, label: 'P3_10/J2[12]/J3[7]', identifier: PWM0_A2}
 - {pin_num: '33', pin_signal: P3_9/TRIG_IN4/LPSPI0_SDI/LPUART1_TXD/CT_INP5/PWM0_B1, label: 'P3_9/J2[10]/J3[9]', identifier: PWM0_B1}
-- {pin_num: '34', pin_signal: P3_8/TRIG_IN3/LPSPI0_SDO/LPUART1_RXD/CT_INP4/PWM0_A1/CLKOUT, label: 'P3_8/J2[8]/J3[11]', identifier: PWM0_A1}
+- {pin_num: '34', pin_signal: P3_8/WUU0_IN23/TRIG_IN3/LPSPI0_SDO/LPUART1_RXD/CT_INP4/PWM0_A1/CLKOUT, label: 'P3_8/J2[8]/J3[11]', identifier: PWM0_A1}
 - {pin_num: '35', pin_signal: P3_1/TRIG_IN1/LPI2C0_SDA/CT_INP17/PWM0_B0/FREQME_CLK_OUT0, label: 'P3_1/J1[14]/J3[13]', identifier: PWM0_B0}
-- {pin_num: '36', pin_signal: P3_0/TRIG_IN0/LPI2C0_SCL/CT_INP16/PWM0_A0, label: 'P3_0/J1[12]/J3[15]', identifier: PWM0_A0}
+- {pin_num: '36', pin_signal: P3_0/WUU0_IN22/TRIG_IN0/LPI2C0_SCL/CT_INP16/PWM0_A0, label: 'P3_0/J1[12]/J3[15]', identifier: PWM0_A0}
 - {pin_num: '42', pin_signal: P0_6/LPI2C0_HREQ/LPSPI0_PCS1/CT_INP2/CLKOUT/ADC0_A15, label: 'P0_6/J4[2]/J2[7]', identifier: VOLT_DCB}
-- {pin_num: '45', pin_signal: P1_0/TRIG_IN0/LPSPI0_SDO/LPI2C0_SDA/CT_INP4/CT0_MAT2/ADC0_A16/CMP0_IN3, label: 'P1_0/J4[10]/J6[6]/J7[3]/J2[5]', identifier: CUR_C}
-- {pin_num: '48', pin_signal: P1_3/TRIG_OUT1/LPSPI0_PCS0/LPI2C0_SCLS/CT1_MAT1/CT_INP1/ADC0_A19/CMP0_IN1, label: 'P1_3/J6[1]/J2[3]', identifier: CUR_B}
+- {pin_num: '45', pin_signal: P1_0/WUU0_IN6/LPTMR0_ALT3/TRIG_IN0/LPSPI0_SDO/LPI2C0_SDA/CT_INP4/CT0_MAT2/ADC0_A16/CMP0_IN3, label: 'P1_0/J4[10]/J6[6]/J7[3]/J2[5]',
+  identifier: CUR_C}
+- {pin_num: '48', pin_signal: P1_3/WUU0_IN7/TRIG_OUT1/LPSPI0_PCS0/LPI2C0_SCLS/CT1_MAT1/CT_INP1/ADC0_A19/CMP0_IN1, label: 'P1_3/J6[1]/J2[3]', identifier: CUR_B}
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
  */
 /* clang-format on */
@@ -143,8 +144,9 @@ void BOARD_InitDEBUG_UARTPins(void)
 BOARD_InitLEDsPins:
 - options: {callFromInitBoot: 'true', coreID: cm23_core0, enableClock: 'true'}
 - pin_list:
-  - {pin_num: '13', peripheral: GPIO2, signal: 'GPIO, 3', pin_signal: P2_3/TRIG_IN7/LPUART0_CTS_B/LPUART2_RXD/CT_INP13/CT0_MAT3/OPAMP0_REF_EXT_REF1_EN/ADC0_A2, direction: OUTPUT,
-    gpio_init_state: 'true', slew_rate: fast, open_drain: disable, drive_strength: low, pull_select: down, pull_enable: disable, input_buffer: enable, invert_input: normal}
+  - {pin_num: '13', peripheral: GPIO2, signal: 'GPIO, 3', pin_signal: P2_3/WUU0_IN19/TRIG_IN7/LPUART0_CTS_B/LPUART2_RXD/CT_INP13/CT0_MAT3/OPAMP0_REF_EXT_REF1_EN/ADC0_A2,
+    direction: OUTPUT, gpio_init_state: 'true', slew_rate: fast, open_drain: disable, drive_strength: low, pull_select: down, pull_enable: disable, input_buffer: enable,
+    invert_input: normal}
   - {pin_num: '15', peripheral: GPIO2, signal: 'GPIO, 7', pin_signal: P2_7/TRIG_IN5/LPUART3_TXD/CT_INP19/CT1_MAT3/OPAMP0_REF_EXT_REF0_EN/VREFI/ADC0_A7, direction: OUTPUT,
     gpio_init_state: 'true', slew_rate: fast, open_drain: disable, drive_strength: low, pull_select: down, pull_enable: disable, input_buffer: enable, invert_input: normal}
   - {pin_num: '3', peripheral: GPIO1, signal: 'GPIO, 10', pin_signal: P1_10/LPUART1_RTS_B/LPI2C0_SDAS/CT1_MAT0/ADC0_A8, direction: OUTPUT, gpio_init_state: 'true',
@@ -281,9 +283,9 @@ void BOARD_InitLEDsPins(void)
 BOARD_InitBUTTONsPins:
 - options: {callFromInitBoot: 'true', coreID: cm23_core0, enableClock: 'true'}
 - pin_list:
-  - {pin_num: '28', peripheral: GPIO3, signal: 'GPIO, 14', pin_signal: P3_14/CT_INP6/PWM0_X2, direction: INPUT, slew_rate: fast, open_drain: disable, drive_strength: low,
+  - {pin_num: '28', peripheral: GPIO3, signal: 'GPIO, 14', pin_signal: P3_14/WUU0_IN25/CT_INP6/PWM0_X2, direction: INPUT, slew_rate: fast, open_drain: disable, drive_strength: low,
     pull_select: down, pull_enable: disable, input_buffer: enable, invert_input: normal}
-  - {pin_num: '25', peripheral: GPIO3, signal: 'GPIO, 29', pin_signal: P3_29/ISPMODE_N/CLKIN/CT_INP3/ADC0_A14, direction: INPUT, slew_rate: fast, open_drain: disable,
+  - {pin_num: '25', peripheral: GPIO3, signal: 'GPIO, 29', pin_signal: P3_29/WUU0_IN27/ISPMODE_N/CLKIN/CT_INP3/ADC0_A14, direction: INPUT, slew_rate: fast, open_drain: disable,
     drive_strength: low, pull_select: up, pull_enable: enable, input_buffer: enable, invert_input: normal}
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
  */
@@ -378,8 +380,8 @@ BOARD_InitADCPins:
 - options: {callFromInitBoot: 'true', coreID: cm23_core0, enableClock: 'true'}
 - pin_list:
   - {pin_num: '42', peripheral: ADC0, signal: 'A, 15', pin_signal: P0_6/LPI2C0_HREQ/LPSPI0_PCS1/CT_INP2/CLKOUT/ADC0_A15}
-  - {pin_num: '45', peripheral: ADC0, signal: 'A, 16', pin_signal: P1_0/TRIG_IN0/LPSPI0_SDO/LPI2C0_SDA/CT_INP4/CT0_MAT2/ADC0_A16/CMP0_IN3}
-  - {pin_num: '48', peripheral: ADC0, signal: 'A, 19', pin_signal: P1_3/TRIG_OUT1/LPSPI0_PCS0/LPI2C0_SCLS/CT1_MAT1/CT_INP1/ADC0_A19/CMP0_IN1}
+  - {pin_num: '45', peripheral: ADC0, signal: 'A, 16', pin_signal: P1_0/WUU0_IN6/LPTMR0_ALT3/TRIG_IN0/LPSPI0_SDO/LPI2C0_SDA/CT_INP4/CT0_MAT2/ADC0_A16/CMP0_IN3}
+  - {pin_num: '48', peripheral: ADC0, signal: 'A, 19', pin_signal: P1_3/WUU0_IN7/TRIG_OUT1/LPSPI0_PCS0/LPI2C0_SCLS/CT1_MAT1/CT_INP1/ADC0_A19/CMP0_IN1}
   - {pin_num: '18', peripheral: ADC0, signal: 'A, 6', pin_signal: P2_16/LPSPI0_SDI/LPUART1_RTS_B/CT0_MAT2/OPAMP0_OUT_EN/ADC0_A6/CMP0_IN4P}
   - {peripheral: ADC0, signal: 'TRG_CH, 0', pin_signal: pwm0_sm0_mux_trig0}
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
@@ -499,12 +501,12 @@ void BOARD_InitCMPPins(void)
 BOARD_InitPWMPins:
 - options: {callFromInitBoot: 'true', coreID: cm23_core0, enableClock: 'true'}
 - pin_list:
-  - {pin_num: '36', peripheral: FLEXPWM0, signal: 'A, 0', pin_signal: P3_0/TRIG_IN0/LPI2C0_SCL/CT_INP16/PWM0_A0, direction: OUTPUT}
+  - {pin_num: '36', peripheral: FLEXPWM0, signal: 'A, 0', pin_signal: P3_0/WUU0_IN22/TRIG_IN0/LPI2C0_SCL/CT_INP16/PWM0_A0, direction: OUTPUT}
   - {pin_num: '35', peripheral: FLEXPWM0, signal: 'B, 0', pin_signal: P3_1/TRIG_IN1/LPI2C0_SDA/CT_INP17/PWM0_B0/FREQME_CLK_OUT0, direction: OUTPUT}
-  - {pin_num: '34', peripheral: FLEXPWM0, signal: 'A, 1', pin_signal: P3_8/TRIG_IN3/LPSPI0_SDO/LPUART1_RXD/CT_INP4/PWM0_A1/CLKOUT, direction: OUTPUT}
+  - {pin_num: '34', peripheral: FLEXPWM0, signal: 'A, 1', pin_signal: P3_8/WUU0_IN23/TRIG_IN3/LPSPI0_SDO/LPUART1_RXD/CT_INP4/PWM0_A1/CLKOUT, direction: OUTPUT}
   - {pin_num: '33', peripheral: FLEXPWM0, signal: 'B, 1', pin_signal: P3_9/TRIG_IN4/LPSPI0_SDI/LPUART1_TXD/CT_INP5/PWM0_B1, direction: OUTPUT}
   - {pin_num: '32', peripheral: FLEXPWM0, signal: 'A, 2', pin_signal: P3_10/TRIG_IN5/LPSPI0_SCK/LPUART1_RTS_B/CT1_MAT0/PWM0_A2, direction: OUTPUT}
-  - {pin_num: '31', peripheral: FLEXPWM0, signal: 'B, 2', pin_signal: P3_11/TRIG_IN6/LPSPI0_PCS0/LPUART1_CTS_B/CT1_MAT1/PWM0_B2, direction: OUTPUT}
+  - {pin_num: '31', peripheral: FLEXPWM0, signal: 'B, 2', pin_signal: P3_11/WUU0_IN24/TRIG_IN6/LPSPI0_PCS0/LPUART1_CTS_B/CT1_MAT1/PWM0_B2, direction: OUTPUT}
   - {peripheral: FLEXPWM0, signal: 'PWM_FAULT_TRG_CH, 0', pin_signal: cmp0_out}
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
  */
@@ -524,6 +526,8 @@ void BOARD_InitPWMPins(void)
     CLOCK_EnableClock(kCLOCK_GatePORT3);
     /* INPUTMUX0 peripheral is released from reset */
     RESET_ReleasePeripheralReset(kINPUTMUX0_RST_SHIFT_RSTn);
+    /* FLEXPWM0 peripheral is released from reset */
+    RESET_ReleasePeripheralReset(kFLEXPWM0_RST_SHIFT_RSTn);
     /* PORT3 peripheral is released from reset */
     RESET_ReleasePeripheralReset(kPORT3_RST_SHIFT_RSTn);
     /*  Cmp0Out connect to Flexpwm0Fault 0 */

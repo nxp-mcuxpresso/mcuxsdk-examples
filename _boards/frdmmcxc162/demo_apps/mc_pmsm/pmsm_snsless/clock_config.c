@@ -29,7 +29,7 @@ product: Clocks v20.0
 processor: MCXC162
 package_id: MCXC162VFT
 mcu_data: ksdk2_0
-processor_version: 0.2603.90
+processor_version: 0.2612.10
 board: FRDM-MCXC162
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS **********/
 /* clang-format on */
@@ -188,8 +188,8 @@ void BOARD_BootClockFROHF72M(void)
 
     /* The flow of increasing voltage and frequency */
     if (coreFreq <= BOARD_BOOTCLOCKFROHF72M_CORE_CLOCK) {
-        /* Configure Flash to support different voltage level and frequency */
-        FMU0->FCTRL = (FMU0->FCTRL & ~((uint32_t)FMU_FCTRL_RWSC_MASK)) | (FMU_FCTRL_RWSC(0x1U));
+        /* Configure Flash wait-states for the target system clock and run mode */
+        CLOCK_SetFLASHAccessCyclesForFreq(BOARD_BOOTCLOCKFROHF72M_CORE_CLOCK, kSD_Mode);
     }
     BOARD_BootClockFROHF72M_InitClockModule(kClockModule_SIRC);
     BOARD_BootClockFROHF72M_InitClockModule(kClockModule_FIRC);
@@ -197,8 +197,8 @@ void BOARD_BootClockFROHF72M(void)
 
     /* The flow of decreasing voltage and frequency */
     if (coreFreq > BOARD_BOOTCLOCKFROHF72M_CORE_CLOCK) {
-        /* Configure Flash to support different voltage level and frequency */
-        FMU0->FCTRL = (FMU0->FCTRL & ~((uint32_t)FMU_FCTRL_RWSC_MASK)) | (FMU_FCTRL_RWSC(0x1U));
+        /* Configure Flash wait-states for the target system clock and run mode */
+        CLOCK_SetFLASHAccessCyclesForFreq(BOARD_BOOTCLOCKFROHF72M_CORE_CLOCK, kSD_Mode);
     }
 
     BOARD_BootClockFROHF72M_InitClockModule(kClockModule_ADCClk);
