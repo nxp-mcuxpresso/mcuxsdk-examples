@@ -1,3 +1,19 @@
+# MCXL255 flash is too small for the full PSA feature set of the example, trim
+# the PSA mechanisms which are not exercised by psa-arch-tests on this target.
+mcux_add_source(
+    BASE_PATH ${SdkRootDirPath}
+    SOURCES ${board_root}/${board}/mbedtls3x_examples/mbedtls3x_psatest/cm33/psatest_psa_crypto_user_config.h
+)
+
+mcux_add_include(
+    BASE_PATH ${SdkRootDirPath}
+    INCLUDES ${board_root}/${board}/mbedtls3x_examples/mbedtls3x_psatest/cm33
+)
+
+mcux_add_macro(
+    "-DMBEDTLS_PSA_CRYPTO_USER_CONFIG_FILE=\\\"psatest_psa_crypto_user_config.h\\\""
+)
+
 # ARMGCC debug, IAR debug and release target does not fit; slightly increase optimization as workaround
 mcux_remove_armgcc_configuration(
     TARGETS debug

@@ -1127,8 +1127,14 @@
  *
  * This feature is still experimental and is not ready for production since
  * it is not completed.
+ *
+ * NXP: enabled for the PSA arch test suite so that the PSA feature set is
+ * taken from psatest_psa_crypto_config.h (see MBEDTLS_PSA_CRYPTO_CONFIG_FILE).
+ * This exposes algorithms such as PBKDF2-HMAC which have no legacy
+ * MBEDTLS_XXX equivalent and are therefore never enabled by the
+ * legacy-to-PSA mapping.
  */
-//#define MBEDTLS_PSA_CRYPTO_CONFIG
+#define MBEDTLS_PSA_CRYPTO_CONFIG
 
 /**
  * \def MBEDTLS_VERSION_FEATURES
@@ -2453,7 +2459,9 @@
  * The value of this symbol is typically a path in double quotes, either
  * absolute or relative to a directory on the include search path.
  */
-//#define MBEDTLS_PSA_CRYPTO_CONFIG_FILE "psa/crypto_config.h"
+/* NXP: example-local PSA feature set, the mbedtls default
+ * psa/crypto_config.h enables more algorithms than fit on small-flash parts. */
+#define MBEDTLS_PSA_CRYPTO_CONFIG_FILE "psatest_psa_crypto_config.h"
 
 /**
  * \def MBEDTLS_PSA_CRYPTO_USER_CONFIG_FILE

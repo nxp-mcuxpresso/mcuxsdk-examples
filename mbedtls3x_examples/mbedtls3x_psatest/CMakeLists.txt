@@ -8,6 +8,7 @@ include(${SdkRootDirPath}/CMakeLists.txt)
 mcux_add_source(
     SOURCES main.c
             mcux_mbedtls_psatest_config.h
+            psatest_psa_crypto_config.h
 )
 
 mcux_add_include(
