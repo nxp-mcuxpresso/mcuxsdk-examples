@@ -14,3 +14,10 @@ psa_crypto_mldsa:
       - ${board_root}/${board}/examples_shared_readme.md
   boards:
     frdmmcxa577: []
+    frdmmcxa266: []
+    frdmmcxa366: []
+    frdmmcxa287: []
+    frdmmcxl255@cm33: []
+    frdmkw43: []
+    kw43loc: []
+    mcxw70loc: []
