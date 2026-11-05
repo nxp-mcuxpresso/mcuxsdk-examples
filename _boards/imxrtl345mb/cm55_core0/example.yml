@@ -6,5 +6,3 @@
 board.toolchains:
 - +armgcc@debug
 - +armgcc@release
-- +armgcc@flash_debug
-- +armgcc@flash_release
