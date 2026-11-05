@@ -89,7 +89,12 @@ static status_t xspi_hyper_ram_write_mcr(XSPI_Type *base, uint32_t regAddr, uint
     flashXfer.seqIndex        = HYPERRAM_CMD_LUT_SEQ_IDX_REG_WRITE;
     flashXfer.targetGroup     = kXSPI_TargetGroup0;
     flashXfer.data            = (uint32_t *)mrVal;
+#if defined(PSRAM_APMEM_XCCELA) && (PSRAM_APMEM_XCCELA)
+    /* APS256XXN mode-register writes carry one 8-bit value, not a memory burst. */
+    flashXfer.dataSize        = 1U;
+#else
     flashXfer.dataSize        = 4;
+#endif
     flashXfer.lockArbitration = false;
 
     status = XSPI_TransferBlocking(base, &flashXfer);
