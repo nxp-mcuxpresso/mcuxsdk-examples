@@ -8,5 +8,6 @@ mbedtls_examples
 
 
    psa_crypto_examples/readme.md
+   psa_crypto_mldsa/readme.md
    psa_spake2p/readme.md
    mbedtls_psatest/readme.md
