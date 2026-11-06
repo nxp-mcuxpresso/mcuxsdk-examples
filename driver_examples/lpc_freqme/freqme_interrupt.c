@@ -29,11 +29,11 @@ static void DEMO_DoFreqMeasurement(void);
 /* Measure reference clock's pulse. */
 static void DEMO_DoPulseMeasurement(void);
 /* Select clock source. */
-static void DEMO_GetClockSelection(freq_measure_config_t *config);
+static void DEMO_SetTargetClock(freqme_operate_mode_t mode);
 /* Get pulse polarity from user input. */
-static void DEMO_GetPulsePolarity(freq_measure_config_t *config);
+static freqme_pulse_polarity_t DEMO_GetPulsePolarity(void);
 /* Get reference clock scale factor from user input. */
-static void DEMO_GetReferenceClockScaleFactor(freq_measure_config_t *config);
+static uint32_t DEMO_GetReferenceClockScaleFactor(void);
 /*******************************************************************************
  * Variables
  ******************************************************************************/
@@ -109,8 +109,6 @@ int main(void)
         {
             case 'A':
             {
-                FREQME_SetMaxExpectedValue(DEMO_FREQME, DEMO_MAXEXPECTVALUE);
-                FREQME_SetMinExpectedValue(DEMO_FREQME, DEMO_MINEXPECTVALUE);
                 DEMO_DoFreqMeasurement();
                 break;
             }
@@ -132,8 +130,26 @@ static void DEMO_DoFreqMeasurement(void)
 {
     freq_measure_config_t config;
     uint32_t targetFreq = 0UL;
+    uint32_t refClkScaleFactor = 0U;
 
     PRINTF("Frequency Measurement Mode Selected!\r\n");
+
+    FREQME_DeInit(DEMO_FREQME);
+
+    /*
+     * config->operateMode = kFREQME_FreqMeasurementMode;
+     * config->operateModeAttribute.refClkScaleFactor = 0U;
+     * config->enableContinuousMode                   = false;
+     * config->startMeasurement                       = false;
+     */
+    FREQME_GetDefaultConfig(&config);
+    FREQME_Init(DEMO_FREQME, &config);
+
+    FREQME_SetMaxExpectedValue(DEMO_FREQME, DEMO_MAXEXPECTVALUE);
+    FREQME_SetMinExpectedValue(DEMO_FREQME, DEMO_MINEXPECTVALUE);
+
+    /* Get target clock selection from the user. */
+    DEMO_SetTargetClock(kFREQME_FreqMeasurementMode);
 
     /* 
      * Set reference clock source for Frequency Measurement mode.
@@ -147,16 +163,9 @@ static void DEMO_DoFreqMeasurement(void)
     INPUTMUX_AttachSignal(INPUTMUX, 0UL, DEMO_FREQ_REF_CLK_SOURCE);
 #endif
 
-    /*
-     * config->operateMode = kFREQME_FreqMeasurementMode;
-     * config->operateModeAttribute.refClkScaleFactor = 0U;
-     * config->enableContinuousMode                   = false;
-     * config->startMeasurement                       = false;
-     */
-    FREQME_GetDefaultConfig(&config);
-    DEMO_GetClockSelection(&config);
-    DEMO_GetReferenceClockScaleFactor(&config);
-    FREQME_Init(DEMO_FREQME, &config);
+    /* Get reference clock scaling factor from the user. */
+    refClkScaleFactor = DEMO_GetReferenceClockScaleFactor();
+    FREQME_SetReferenceClkScaleValue(DEMO_FREQME, refClkScaleFactor);
 
     FREQME_EnableInterrupts(
         DEMO_FREQME, kFREQME_ReadyInterruptEnable | kFREQME_UnderflowInterruptEnable | kFREQME_OverflowInterruptEnable);
@@ -181,8 +190,27 @@ static void DEMO_DoFreqMeasurement(void)
 static void DEMO_DoPulseMeasurement(void)
 {
     freq_measure_config_t config;
+    freqme_pulse_polarity_t pulsePolarity;
     PRINTF("Pulse Width Measurement Mode.\r\n");
     uint32_t pulseCount;
+
+    FREQME_DeInit(DEMO_FREQME);
+
+    /*
+     * config->operateMode = kFREQME_FreqMeasurementMode;
+     * config->operateModeAttribute.refClkScaleFactor = 0U;
+     * config->enableContinuousMode                   = false;
+     * config->startMeasurement                       = false;
+     */
+    FREQME_GetDefaultConfig(&config);
+    config.operateMode = kFREQME_PulseWidthMeasurementMode;
+    FREQME_Init(DEMO_FREQME, &config);
+
+    FREQME_SetMaxExpectedValue(DEMO_FREQME, DEMO_MAXEXPECTVALUE);
+    FREQME_SetMinExpectedValue(DEMO_FREQME, DEMO_MINEXPECTVALUE);
+
+    /* Get target clock selection from the user. */
+    DEMO_SetTargetClock(kFREQME_PulseWidthMeasurementMode);
 
     /* 
      * Set reference clock source for Pulse Measurement mode.
@@ -197,19 +225,12 @@ static void DEMO_DoPulseMeasurement(void)
 #if (defined(FSL_FEATURE_FREQME_HAS_CLOCK_SOURCE_SELECT) && FSL_FEATURE_FREQME_HAS_CLOCK_SOURCE_SELECT)
     FREQME_SetReferenceClk(DEMO_FREQME, DEMO_PULSE_REF_CLK_SOURCE);
 #else
-    INPUTMUX_AttachSignal(INPUTMUX, 0U, DEMO_PULSE_REF_CLK_SOURCE);
+    INPUTMUX_AttachSignal(INPUTMUX, 0UL, DEMO_PULSE_REF_CLK_SOURCE);
 #endif
 
-    /*
-     * config->operateMode = kFREQME_FreqMeasurementMode;
-     * config->operateModeAttribute.refClkScaleFactor = 0U;
-     * config->enableContinuousMode                   = false;
-     */
-    FREQME_GetDefaultConfig(&config);
-    config.operateMode = kFREOME_PulseWidthMeasurementMode;
-    DEMO_GetClockSelection(&config);
-    DEMO_GetPulsePolarity(&config);
-    FREQME_Init(DEMO_FREQME, &config);
+    /* Get pulse polarity from the user. */
+    pulsePolarity = DEMO_GetPulsePolarity();
+    FREQME_SetPulsePolarity(DEMO_FREQME, pulsePolarity);
 
     FREQME_EnableInterrupts(
         DEMO_FREQME, kFREQME_ReadyInterruptEnable | kFREQME_UnderflowInterruptEnable | kFREQME_OverflowInterruptEnable);
@@ -231,7 +252,7 @@ static void DEMO_DoPulseMeasurement(void)
     }
 }
 
-static void DEMO_GetClockSelection(freq_measure_config_t *config)
+static void DEMO_SetTargetClock(freqme_operate_mode_t mode)
 {
     uint8_t i;
     char chInput;
@@ -241,7 +262,7 @@ static void DEMO_GetClockSelection(freq_measure_config_t *config)
         PRINTF("Please select the target clock:\r\n");
         for (i = 0U; i < DEMO_CLOCK_SOURCE_COUNT; i++)
         {
-            if (config->operateMode == kFREQME_FreqMeasurementMode)
+            if (mode == kFREQME_FreqMeasurementMode)
             {                
                 PRINTF("\t\t%c -- %s\r\n", 'A' + i, g_freqClockNameArray[i]);
             }
@@ -261,7 +282,7 @@ static void DEMO_GetClockSelection(freq_measure_config_t *config)
         if (chInput < DEMO_CLOCK_SOURCE_COUNT)
         {
 #if (defined(FSL_FEATURE_FREQME_HAS_CLOCK_SOURCE_SELECT) && FSL_FEATURE_FREQME_HAS_CLOCK_SOURCE_SELECT)
-            if (config->operateMode == kFREQME_FreqMeasurementMode)
+            if (mode == kFREQME_FreqMeasurementMode)
             {
                 FREQME_SetTargetClk(DEMO_FREQME, g_freqClockSourceSignalArray[(uint8_t)chInput]);
             }
@@ -270,7 +291,7 @@ static void DEMO_GetClockSelection(freq_measure_config_t *config)
                 FREQME_SetTargetClk(DEMO_FREQME, g_pulseClockSourceSignalArray[(uint8_t)chInput]);
             }
 #else
-            if (config->operateMode == kFREQME_FreqMeasurementMode)
+            if (mode == kFREQME_FreqMeasurementMode)
             {
                 INPUTMUX_AttachSignal(INPUTMUX, 0UL, g_freqClockSourceSignalArray[(uint8_t)chInput]);
             }
@@ -289,7 +310,7 @@ static void DEMO_GetClockSelection(freq_measure_config_t *config)
     }
 }
 
-static void DEMO_GetReferenceClockScaleFactor(freq_measure_config_t *config)
+static uint32_t DEMO_GetReferenceClockScaleFactor(void)
 {
     char chInput;
     uint8_t scaleFactor;
@@ -324,13 +345,12 @@ static void DEMO_GetReferenceClockScaleFactor(freq_measure_config_t *config)
         }
         else
         {
-            config->operateModeAttribute.refClkScaleFactor = scaleFactor;
-            break;
+            return scaleFactor;
         }
     }
 }
 
-static void DEMO_GetPulsePolarity(freq_measure_config_t *config)
+static freqme_pulse_polarity_t DEMO_GetPulsePolarity(void)
 {
     char chInput;
 
@@ -354,8 +374,7 @@ static void DEMO_GetPulsePolarity(freq_measure_config_t *config)
         }
         else
         {
-            config->operateModeAttribute.pulsePolarity = (freqme_pulse_polarity_t)(chInput - 'A');
-            break;
+            return (freqme_pulse_polarity_t)(chInput - 'A'); 
         }
     }
 }
