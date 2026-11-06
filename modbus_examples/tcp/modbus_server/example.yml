@@ -7,6 +7,10 @@ modbus_tcp_server:
       name: modbus_tcp_server${core_id_suffix_name}
       category: modbus_examples
       brief: modbus tcp server example
+      example_readme:
+        - examples/modbus_examples/tcp/modbus_server/readme.md
+        - ${board_root}/${board}/modbus_examples/tcp/modbus_server/example_board_readme.md
+        - ${board_root}/${board}/examples_shared_readme.md
   boards:
     evkmimxrt1180@cm33:
     - -armgcc@debug

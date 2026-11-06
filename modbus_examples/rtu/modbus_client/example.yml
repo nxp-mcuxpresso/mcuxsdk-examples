@@ -7,6 +7,10 @@ modbus_rtu_client:
       name: modbus_rtu_client${core_id_suffix_name}
       category: modbus_examples
       brief: modbus rtu client example
+      example_readme:
+        - examples/modbus_examples/rtu/modbus_client/readme.md
+        - ${board_root}/${board}/modbus_examples/rtu/modbus_client/example_board_readme.md
+        - ${board_root}/${board}/examples_shared_readme.md
   boards:
     evkmimxrt1180@cm33:
     - -armgcc@hyperram_debug
