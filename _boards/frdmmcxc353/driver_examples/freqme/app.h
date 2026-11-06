@@ -37,7 +37,7 @@
 #define DEMO_FREQME                 FREQME0
 #define FREQME_IRQHANDLER           FREQME0_IRQHandler
 #define DEMO_MAXEXPECTVALUE         (0x6FFFFFFFUL)
-#define DEMO_MINEXPECTVALUE         (0xFUL)
+#define DEMO_MINEXPECTVALUE         (0x0UL)
 #define DEMO_REF_CLK_FREQ           CLOCK_GetFreq(kCLOCK_FroHfDiv)
 /*${macro:end}*/
 
