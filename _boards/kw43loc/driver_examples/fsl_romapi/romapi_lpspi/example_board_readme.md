@@ -19,7 +19,7 @@ Board settings
   Note: Short JP6 to disable U30 before running this example.
 - Ensure that ISP_SPI_CFG0 and ISP_SPI_CFG1 in IFR0 are configured to use pins PTB0, PTB1, PTB2, and PTB3.
   Note: You can update IFR0 to use PTB pins with the binary file:
-  1. While holding pressed the **SW2** on the KW43-LOC board, attach the USB connector J28 to your computer. Then, release the **SW2** after you plugged the USB cable on your computer then silicon will run into ISP mode. If not using the KW43-LOC board, PTA5 must be pulled high before powering on the board to enter ISP mode.
+  1. While holding pressed the **SW4** on the KW43-LOC board, attach the USB connector J28 to your computer. Then, release the **SW4** after you plugged the USB cable on your computer then silicon will run into ISP mode. If not using the KW43-LOC board, PTA5 must be pulled high before powering on the board to enter ISP mode.
   2. Verify which COM port is assigned to your KW43-LOC board. To check the assigned COM port, in the Windows **Device Manager** program, search for Ports **\(COM & LPT\)** and save the COM port number. In this example, the assigned COM port is **COM3**.
   3. blhost.exe -p COM3 -- flash-erase-region 0x01002000 0x1800
   4. blhost.exe -p COM3 -- write-memory 0x01002000 IFR0_ISP_SPI_CFG_SELECT_PTB0123.bin
