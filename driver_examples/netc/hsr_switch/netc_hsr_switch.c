@@ -536,8 +536,8 @@ int main(void)
 
     PRINTF("\r\n Configure HSR!\r\n");
     hsrConfig.enableHsr  = 1;
-    hsrConfig.srPortIdxA = (netc_hw_port_idx_t)0;
-    hsrConfig.srPortIdxB = (netc_hw_port_idx_t)2;
+    hsrConfig.srPortIdxA = (netc_hw_port_idx_t)EXAMPLE_HSR_PORT_A;
+    hsrConfig.srPortIdxB = (netc_hw_port_idx_t)EXAMPLE_HSR_PORT_B;
     hsrConfig.operMode   = kNETC_HSR_OPERATION_MODE_H;
     result               = APP_SWT_SetHSH(&g_swt_handle, &hsrConfig);
     if (result != kStatus_Success)
