@@ -199,6 +199,7 @@ mcuboot_opensource:
     frdmmcxa153:
     - -mdk@release
     - -mdk@debug
+    - -iar@debug
     frdmmcxa156:
     - -mdk@release
     - -mdk@debug

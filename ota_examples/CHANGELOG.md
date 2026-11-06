@@ -5,6 +5,8 @@ All notable changes to MCUboot fork in MCUXpresso SDK and related ota examples w
 ## [26.12.0] - 12/2026
 
 ### Added
+- MCUboot updated to v2.5.0
+- Added support for FRDM-RW610FML
 - Added an option allowing hash calculation functions to directly access the storage. This configuration can reduce boot times.
 - Added an option to measure boot time. Remove PERF_LOG_SILENT define from build to enable it.
 

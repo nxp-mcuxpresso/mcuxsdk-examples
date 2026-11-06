@@ -199,6 +199,7 @@ ota_mcuboot_basic:
     frdmmcxa153:
     - -mdk@debug
     - -mdk@release
+    - -iar@debug
     frdmmcxa156:
     - -mdk@debug
     - -mdk@release
