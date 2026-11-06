@@ -1,0 +1,17 @@
+iar:
+  shared-workspace: secure_faults_trdc
+  sharing-workspace:
+  - ../../secure_faults_trdc_ns/iar/secure_faults_trdc_ns
+  config:
+    xspi_nor_debug:
+      download-extra-image:
+      - path: "../../secure_faults_trdc_ns/iar/secure_faults_trdc_ns.out"
+        item: 1
+        offset: 0
+        debug_info_only: false
+    xspi_nor_release:
+      download-extra-image:
+      - path: ../../secure_faults_trdc_ns/iar/secure_faults_trdc_ns.out
+        item: 1
+        offset: 0
+        debug_info_only: false

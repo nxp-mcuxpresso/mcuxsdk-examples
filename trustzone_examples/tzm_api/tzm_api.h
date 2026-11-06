@@ -18,6 +18,10 @@
 #if defined(BOARD_TZM_SG_IN_SRAM)
 #define TZM_IS_NOSECURE_ENTRY \
     __attribute__((cmse_nonsecure_entry, section(".sg_ramfunc")))
+#elif defined(BOARD_TZM_SG_IN_TCM)
+/* Entry functions run from the TCM next to the SG veneers; the startup code copies .nsc_entry_code from Flash. */
+#define TZM_IS_NOSECURE_ENTRY \
+    __attribute__((cmse_nonsecure_entry, section(".nsc_entry_code")))
 #else
 #define TZM_IS_NOSECURE_ENTRY \
     __attribute__((cmse_nonsecure_entry))

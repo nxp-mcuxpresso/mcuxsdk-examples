@@ -1,0 +1,17 @@
+iar:
+  shared-workspace: hello_world
+  sharing-workspace:
+  - ../../hello_world_ns/iar/hello_world_ns
+  config:
+    xspi_nor_debug:
+      download-extra-image:
+      - path: "../../hello_world_ns/iar/hello_world_ns.out"
+        item: 1
+        offset: 0
+        debug_info_only: false
+    xspi_nor_release:
+      download-extra-image:
+      - path: ../../hello_world_ns/iar/hello_world_ns.out
+        item: 1
+        offset: 0
+        debug_info_only: false

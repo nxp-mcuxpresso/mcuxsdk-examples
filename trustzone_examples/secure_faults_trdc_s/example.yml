@@ -31,6 +31,11 @@ secure_faults_trdc_s:
     mcimx93evk@cm33: []
     frdmimx93w: []
     mcimx93qsb: []
+    mimxrt2660evk:
+    - -armgcc@xspi_nor_debug
+    - -armgcc@xspi_nor_release
+    - -iar@xspi_nor_debug
+    - -iar@xspi_nor_release
     frdmimxrt1186@cm33:
     - -armgcc@hyperram_debug
     - -armgcc@hyperram_release
