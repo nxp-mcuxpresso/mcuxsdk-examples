@@ -26,4 +26,4 @@ These instructions are displayed/shown on the terminal window:
 GPIO Driver example
 The LED is blinking.
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-If the FRDM board is used then the blue led will blink.
+If the LOC board is used then the blue led will blink.

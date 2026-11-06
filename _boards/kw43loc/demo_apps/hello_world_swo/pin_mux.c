@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 NXP
+ * All rights reserved.
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
@@ -17,7 +18,7 @@ product: Pins v17.0
 processor: KW43B43ZC7xxx
 package_id: KW43B43ZC7MFT
 mcu_data: ksdk2_0
-processor_version: 0.0.0
+processor_version: 26.06.10
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
  */
 /* clang-format on */
@@ -44,10 +45,10 @@ void BOARD_InitBootPins(void)
 BOARD_InitPins:
 - options: {callFromInitBoot: 'true', coreID: cm33, enableClock: 'true'}
 - pin_list:
-  - {pin_num: '24', peripheral: GPIO_D, signal: 'GPIO, 1', pin_signal: ADC0_A13/PTD1/SPC0_LPREQ/NMI_b/RF_GPO_4/TPM2_CLKIN/RF_GPO_7, direction: INPUT, pull_select: up,
-    pull_enable: enable, pull_value: low, passive_filter: disable, open_drain: disable}
-  - {pin_num: '7', peripheral: SWD, signal: SWO, pin_signal: ADC0_A2/PTA2/TPM1_CH1/TRGMUX0_OUT2/TDO/SWO/LPSPI2_SOUT, pull_select: down, pull_enable: disable, slew_rate: fast,
-    open_drain: disable, drive_strength: high, invert_input: disable}
+  - {pin_num: '10', peripheral: TPIU, signal: SWO, pin_signal: ADC0_A3/CMP0_IN0/PTA5/RF_GPO_9/TRACE_SWO/BOOT_CONFIG/LPSPI2_PCS0, pull_select: down, pull_enable: disable,
+    slew_rate: fast, open_drain: disable, drive_strength: low, invert_input: disable}
+  - {pin_num: '45', peripheral: GPIO_C, signal: 'GPIO, 7', pin_signal: PTC7/TRGMUX0_IN3/TRGMUX0_OUT3/SFA0_CLK/TPM0_CH2/SFA1_CLK/CLKOUT/NMI_b, direction: INPUT, pull_select: up,
+    pull_enable: enable, slew_rate: fast, open_drain: disable, drive_strength: low, invert_input: disable}
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
  */
 /* clang-format on */
@@ -60,31 +61,35 @@ BOARD_InitPins:
  * END ****************************************************************************************************************/
 void BOARD_InitPins(void)
 {
-    /* Clock Config: Peripheral clocks are enabled; module does not stall low power mode entry */
+    /* Clock Configuration: Peripheral clocks are enabled; module does not stall low power mode entry */
     CLOCK_EnableClock(kCLOCK_PortA);
+    /* Clock Configuration: Peripheral clocks are enabled; module does not stall low power mode entry */
+    CLOCK_EnableClock(kCLOCK_PortC);
+    /* Clock Configuration: Peripheral clocks are enabled; module does not stall low power mode entry */
+    CLOCK_EnableClock(kCLOCK_GpioC);
 
-    const port_pin_config_t port_a2_pin7_config = {/* Internal pull-up/down resistor is disabled */
-                                                   .pullSelect = (uint16_t)kPORT_PullDisable,
-                                                   /* Low internal pull resistor value is selected. */
-                                                   .pullValueSelect = (uint16_t)kPORT_LowPullResistor,
-                                                   /* Fast slew rate is configured */
-                                                   .slewRate = (uint16_t)kPORT_FastSlewRate,
-                                                   /* Passive input filter is disabled */
-                                                   .passiveFilterEnable = (uint16_t)kPORT_PassiveFilterDisable,
-                                                   /* Open drain output is disabled */
-                                                   .openDrainEnable = (uint16_t)kPORT_OpenDrainDisable,
-                                                   /* High drive strength is configured */
-                                                   .driveStrength = (uint16_t)kPORT_HighDriveStrength,
-                                                   /* Pin is configured as SWO */
-                                                   .mux = (uint16_t)kPORT_MuxAlt7,
-                                                   /* Digital input is not inverted */
-                                                   .invertInput = (uint16_t)kPORT_InputNormal,
-                                                   /* Pin Control Register fields [15:0] are not locked */
-                                                   .lockRegister = (uint16_t)kPORT_UnlockRegister};
-    /* PORT_A2 (pin 7) is configured as SWO */
-    PORT_SetPinConfig(PORT_A, 2U, &port_a2_pin7_config);
+    const port_pin_config_t port_a5_pin10_config = {/* Internal pull-up/down resistor is disabled */
+                                                    .pullSelect = (uint16_t)kPORT_PullDisable,
+                                                    /* Low internal pull resistor value is selected. */
+                                                    .pullValueSelect = (uint16_t)kPORT_LowPullResistor,
+                                                    /* Fast slew rate is configured */
+                                                    .slewRate = (uint16_t)kPORT_FastSlewRate,
+                                                    /* Passive input filter is disabled */
+                                                    .passiveFilterEnable = (uint16_t)kPORT_PassiveFilterDisable,
+                                                    /* Open drain output is disabled */
+                                                    .openDrainEnable = (uint16_t)kPORT_OpenDrainDisable,
+                                                    /* Low drive strength is configured */
+                                                    .driveStrength = (uint16_t)kPORT_LowDriveStrength,
+                                                    /* Pin is configured as TRACE_SWO */
+                                                    .mux = (uint16_t)kPORT_MuxAlt5,
+                                                    /* Digital input is not inverted */
+                                                    .invertInput = (uint16_t)kPORT_InputNormal,
+                                                    /* Pin Control Register fields [15:0] are not locked */
+                                                    .lockRegister = (uint16_t)kPORT_UnlockRegister};
+    /* PORT_A5 (pin 10) is configured as TRACE_SWO */
+    PORT_SetPinConfig(PORT_A, 5U, &port_a5_pin10_config);
 
-    const port_pin_config_t port_d1_pin24_config = {/* Internal pull-up resistor is enabled */
+    const port_pin_config_t port_c7_pin45_config = {/* Internal pull-up resistor is enabled */
                                                     .pullSelect = (uint16_t)kPORT_PullUp,
                                                     /* Low internal pull resistor value is selected. */
                                                     .pullValueSelect = (uint16_t)kPORT_LowPullResistor,
@@ -96,21 +101,21 @@ void BOARD_InitPins(void)
                                                     .openDrainEnable = (uint16_t)kPORT_OpenDrainDisable,
                                                     /* Low drive strength is configured */
                                                     .driveStrength = (uint16_t)kPORT_LowDriveStrength,
-                                                    /* Pin is configured as PTD1 */
+                                                    /* Pin is configured as PTC7 */
                                                     .mux = (uint16_t)kPORT_MuxAsGpio,
                                                     /* Digital input is not inverted */
                                                     .invertInput = (uint16_t)kPORT_InputNormal,
                                                     /* Pin Control Register fields [15:0] are not locked */
                                                     .lockRegister = (uint16_t)kPORT_UnlockRegister};
-    /* PORT_D1 (pin 24) is configured as PTD1 */
-    PORT_SetPinConfig(PORT_D, 1U, &port_d1_pin24_config);
+    /* PORT_C7 (pin 45) is configured as PTC7 */
+    PORT_SetPinConfig(PORT_C, 7U, &port_c7_pin45_config);
 
-    gpio_pin_config_t gpio_d_pin24_config = {
+    gpio_pin_config_t gpio_c_pin45_config = {
         .pinDirection = kGPIO_DigitalInput,
         .outputLogic = 0U
     };
-    /* Initialize GPIO functionality on pin PTD1 (pin 24)  */
-    GPIO_PinInit(GPIO_D, 1U, &gpio_d_pin24_config);
+    /* Initialize GPIO functionality on pin PTC7 (pin 45)  */
+    GPIO_PinInit(GPIO_C, 7U, &gpio_c_pin45_config);
 }
 /***********************************************************************************************************************
  * EOF

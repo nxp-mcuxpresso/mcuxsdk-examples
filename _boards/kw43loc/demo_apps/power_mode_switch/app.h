@@ -33,9 +33,23 @@
 #define APP_WUU   DEMO_WUU_PERIPHERAL
 #define APP_SPC   SPC0
 
-#define WUU_WAKEUP_LPTMR_IDX  1U
+#define WUU_WAKEUP_LPTMR_IDX   1U
 #define WUU_WAKEUP_BUTTON_NAME BOARD_SW4_NAME
-#define WUU_WAKEUP_BUTTON_IDX BOARD_SW4_GPIO_PIN
+/*
+ * WWU wakeup sources (KW43RM Section 45.1.2, Table 336):
+ *
+ * WWU input indices are defined by the WWU wakeup source mapping and should
+ * not be derived from GPIO pin numbers.
+ *
+ * Relevant mappings:
+ *   WUU0_P0  -> PTA0
+ *   WUU0_P18 -> PTA5
+ *
+ * Since SW4 is connected to PTA5, the corresponding WWU wakeup source is
+ * WUU0_P18. Therefore, the wakeup index must be configured as 18U rather
+ * than BOARD_SW4_GPIO_PIN.
+ */
+#define WUU_WAKEUP_BUTTON_IDX  (18U)
 #define WUU_WAKEUP_BUTTON_FLAG (1UL << WUU_WAKEUP_BUTTON_IDX)
 
 #define APP_LPTMR_IRQ_HANDLER DEMO_LPTMR_IRQHANDLER

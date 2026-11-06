@@ -1,19 +1,19 @@
 Hardware requirements
 =====================
 - Type-C USB cable
-- FRDM-KW43 Board
+- KW43-LOC Board
 - Personal Computer
 
 Board settings
 ==============
-AOI_OUT = EXT_TRIG_OUT3 PTB5 J19-10
-IO0     = EXT_TRIG_IN10 PTB4 J19-9
-IO1     = EXT_TRIG_IN11 PTA0 J24-1
+AOI_OUT = EXT_TRIG_OUT3 PTB5 J10-5
+IO0     = EXT_TRIG_IN10 PTB4 J10-6
+IO1     = EXT_TRIG_IN11 PTA0 J9-1
 AOI_OUT = IO0 & IO1
 
 Prepare the Demo
 ================
-1. Connect a USB cable between the host PC and the FRDM board J28.
+1. Connect a USB cable between the host PC and the LOC board J7.
 2. Open a serial terminal on PC for the serial device with these settings:
     - 115200 baud rate
     - 8 data bits
@@ -21,8 +21,7 @@ Prepare the Demo
     - One stop bit
     - No flow control
 3. Download the program to the target board.
-4. Either press the reset button on your board or launch the debugger in your IDE to begin running
-   the demo.
+4. Either press the reset button on your board or launch the debugger in your IDE to begin running the demo.
 
 Running the demo
 ================

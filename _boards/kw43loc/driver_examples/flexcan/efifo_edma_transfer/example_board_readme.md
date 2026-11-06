@@ -1,7 +1,7 @@
 Hardware requirements
 =====================
 - Type-C USB cable
-- FRDM-KW43 Board
+- KW43-LOC Board
 - Personal Computer
 
 Board settings
@@ -14,14 +14,14 @@ Board to board connections needed to be as follows:
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         Node A           connect to      Node B
 Pin Name   Board Location         Pin Name    Board Location
-CANH       J16-1                  CANH        J16-1
-CANL       J16-2                  CANL        J16-2
-GND        J16-4                  GND         J16-4
+CANH       J11-4                  CANH        J11-4
+CANL       J11-3                  CANL        J11-3
+GND        J11-1                  GND         J11-1
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Prepare the Demo
 ================
-1. Connect a USB cable between the host PC and the FRDM board J28.
+1. Connect a USB cable between the host PC and the LOC board J7.
 2. Open a serial terminal on PC for the serial device with these settings:
     - 115200 baud rate
     - 8 data bits

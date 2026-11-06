@@ -1,7 +1,7 @@
 Hardware requirements
 =====================
 - Type-C USB cable
-- FRDM-KW43 Board
+- KW43-LOC Board
 - Personal Computer
 
 Board settings
@@ -12,10 +12,10 @@ Jumper setting:
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 MASTER(SPI1)                connect to      SLAVE(SPI1)
 Pin Name   Board Location                   Pin Name    Board Location
-SOUT       J19 pin 5                        SIN         J19 pin 4
-SIN        J19 pin 4                        SOUT        J19 pin 5
-SCK        J19 pin 6                        SCK         J19 pin 6
-PCS0       J19 pin 3                        PCS0        J19 pin 3
+PCS0       J9 pin 3                         PCS0        J9 pin 3
+SCK        J9 pin 4                         SCK         J9 pin 4
+SIN        J9 pin 5                         SOUT        J9 pin 6
+SOUT       J9 pin 6                         SIN         J9 pin 5
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Other jumpers keep default configuration.

@@ -7,6 +7,9 @@ Hardware requirements
 Board settings
 ==============
 1. Connect 3.3V to JP4-3 (VDDA_ANA) to provide the ADC reference voltage.
+   Alternatively, 3.3V may be applied to J9-7 (V_BRD).
+   With the default JP4 jumper setting (2-4 installed),
+   V_BRD is connected to VDDA_ANA and provides the ADC reference voltage.
 2. Connect a voltage source to J9-1 (PTA0 ADC0_A0) as the ADC analog input.
 
 Note: JP4-3 is the VDDA_ANA supply pin which serves as the ADC reference voltage.

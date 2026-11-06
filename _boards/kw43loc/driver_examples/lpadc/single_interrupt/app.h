@@ -14,8 +14,8 @@
 #define DEMO_LPADC_BASE             HSADC_0
 #define DEMO_LPADC_IRQn             ADC0_IRQn
 #define DEMO_LPADC_IRQ_HANDLER_FUNC ADC0_IRQHandler
-#define DEMO_LPADC_USER_CHANNEL     6U
-#define DEMO_LPADC_USER_CMDID       1U
+#define DEMO_LPADC_USER_CHANNEL     (0U)
+#define DEMO_LPADC_USER_CMDID       (1U)
 /*${macro:end}*/
 
 /*******************************************************************************

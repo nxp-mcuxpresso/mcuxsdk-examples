@@ -1,9 +1,9 @@
-# FRDM-KW43 Power Manager Test
+# KW43-LOC Power Manager Test
 
 ## Hardware requirements
 
 - Type-C USB cable
-- FRDM-KW43 Board
+- KW43-LOC Board
 - Personal Computer
 
 ## Board settings
@@ -13,7 +13,7 @@
 
 ## Prepare the Demo
 
-1. Connect a USB cable between the host PC and the FRDM board J28.
+1. Connect a USB cable between the host PC and the LOC board J7.
 2. Open a serial terminal with the following settings:
    - 115200 baud rate
    - 8 data bits

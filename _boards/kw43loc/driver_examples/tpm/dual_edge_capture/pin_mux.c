@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 NXP
+ * All rights reserved.
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
@@ -17,7 +18,7 @@ product: Pins v17.0
 processor: KW43B43ZC7xxx
 package_id: KW43B43ZC7MFT
 mcu_data: ksdk2_0
-processor_version: 0.0.0
+processor_version: 26.06.10
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
  */
 /* clang-format on */
@@ -63,9 +64,9 @@ BOARD_InitPins:
  * END ****************************************************************************************************************/
 void BOARD_InitPins(void)
 {
-    /* Clock Config: Peripheral clocks are enabled; module does not stall low power mode entry */
+    /* Clock Configuration: Peripheral clocks are enabled; module does not stall low power mode entry */
     CLOCK_EnableClock(kCLOCK_PortB);
-    /* Clock Config: Peripheral clocks are enabled; module does not stall low power mode entry */
+    /* Clock Configuration: Peripheral clocks are enabled; module does not stall low power mode entry */
     CLOCK_EnableClock(kCLOCK_PortC);
 
     const port_pin_config_t port_b1_pin47_config = {/* Internal pull-up/down resistor is disabled */

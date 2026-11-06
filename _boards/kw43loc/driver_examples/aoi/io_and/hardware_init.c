@@ -16,7 +16,6 @@ void IO_Configuration(void)
 {
     TRGMUX_SetTriggerSource(TRGMUX_0, kTRGMUX_Trgmux0Aoi0, kTRGMUX_TriggerInput0, kTRGMUX_SourceTrgmux0Input0);
     TRGMUX_SetTriggerSource(TRGMUX_0, kTRGMUX_Trgmux0Aoi0, kTRGMUX_TriggerInput1, kTRGMUX_SourceTrgmux0Input1);
-
     TRGMUX_SetTriggerSource(TRGMUX_0, kTRGMUX_Trgmux0Output0, kTRGMUX_TriggerInput0, kTRGMUX_SourceAoiOut0);
 }
 

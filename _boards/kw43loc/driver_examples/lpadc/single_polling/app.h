@@ -12,8 +12,8 @@
  ******************************************************************************/
 /*${macro:start}*/
 #define DEMO_LPADC_BASE         HSADC_0
-#define DEMO_LPADC_USER_CHANNEL 6U
-#define DEMO_LPADC_USER_CMDID   1U
+#define DEMO_LPADC_USER_CHANNEL (0U)
+#define DEMO_LPADC_USER_CMDID   (1U)
 /*${macro:end}*/
 
 /*******************************************************************************

@@ -1,24 +1,27 @@
 Hardware requirements
 =====================
 - Type-C USB cable
-- FRDM-KW43 Board
+- KW43-LOC Board
 - Personal Computer
 - Oscilloscope
 
 Board settings
 ==============
 * Probe the pwm signal using an oscilloscope
- - PWM0_A0 output signal J24-6(PTC0).
- - PWM0_A1 output signal J19-2(PTA18).
- - PWM0_A2 output signal J23-3(PTA20).
- - PWM0_B0 output signal J24-5(PIC1).
-* Connet J19-8(MCU_3V3) to following pins to set PWM output in fault state
- - TRGMUX_IN1 input signal J24-1(PTA0).
- - TRGMUX_IN2 input signal J23-8(PTD3).
+ - PWM0_A0 output signal J10-3 (PTA16).
+ - PWM0_A1 output signal J10-1 (PTA18).
+ - PWM0_A2 output signal J13-2 (PTA20).
+ - PWM0_B0 output signal J10-4 (PIA17).
+* Connect the following pins to GND for normal PWM operation:
+ - TRGMUX_IN1 input signal J9-1  (PTA0).
+ - TRGMUX_IN2 input signal J14-1 (PTD3).
+* Connet J9-7(V_BRD) to following pins to set PWM output in fault state
+ - TRGMUX_IN1 input signal J9-1  (PTA0).
+ - TRGMUX_IN2 input signal J14-1 (PTD3).
 
 Prepare the Demo
 ================
-1. Connect a USB cable between the host PC and the FRDM board J28.
+1. Connect a USB cable between the host PC and the LOC board J7.
 2. Open a serial terminal on PC for the serial device with these settings:
     - 115200 baud rate
     - 8 data bits

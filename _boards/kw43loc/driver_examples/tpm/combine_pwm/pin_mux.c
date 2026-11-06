@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 NXP
+ * All rights reserved.
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
@@ -17,14 +18,13 @@ product: Pins v17.0
 processor: KW43B43ZC7xxx
 package_id: KW43B43ZC7MFT
 mcu_data: ksdk2_0
-processor_version: 0.0.0
+processor_version: 26.06.10
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
  */
 /* clang-format on */
 
 #include "fsl_common.h"
 #include "fsl_port.h"
-#include "fsl_gpio.h"
 #include "pin_mux.h"
 
 /* FUNCTION ************************************************************************************************************
@@ -48,10 +48,6 @@ BOARD_InitPins:
     open_drain: disable, drive_strength: low, invert_input: disable}
   - {pin_num: '40', peripheral: LPUART_1, signal: TX, pin_signal: PTC3/LPSPI1_SCK/LPUART1_TX/LPI2C1_SDAS/TPM0_CLKIN, pull_select: down, pull_enable: disable, slew_rate: fast,
     open_drain: disable, drive_strength: low, invert_input: disable}
-  - {pin_num: '25', peripheral: GPIO_D, signal: 'GPIO, 2', pin_signal: ADC0_A14/PTD2/LPTMR0_ALT3/TAMPER0/RF_GPO_5/TPM2_CH0/LPTMR1_TRIG_OUT_b, direction: OUTPUT, gpio_init_state: 'false',
-    pull_select: down, pull_enable: disable, pull_value: low, passive_filter: disable, open_drain: disable}
-  - {pin_num: '26', peripheral: GPIO_D, signal: 'GPIO, 3', pin_signal: ADC0_A15/PTD3/LPTMR1_ALT3/TAMPER1/RF_GPO_6/TPM2_CH1/TRGMUX0_IN2/LPTMR0_TRIG_OUT_b, direction: OUTPUT,
-    gpio_init_state: 'false', pull_select: down, pull_enable: disable, pull_value: low, passive_filter: disable, open_drain: disable}
   - {pin_num: '45', peripheral: TPM_0, signal: 'CH, 2', pin_signal: PTC7/TRGMUX0_IN3/TRGMUX0_OUT3/SFA0_CLK/TPM0_CH2/SFA1_CLK/CLKOUT/NMI_b, pull_select: down, pull_enable: disable,
     slew_rate: fast, open_drain: disable, drive_strength: low, invert_input: disable}
   - {pin_num: '46', peripheral: TPM_0, signal: 'CH, 3', pin_signal: ADC0_A9/PTB0/LPSPI1_PCS0/TPM0_CH3, pull_select: down, pull_enable: disable, slew_rate: fast, open_drain: disable,
@@ -68,9 +64,9 @@ BOARD_InitPins:
  * END ****************************************************************************************************************/
 void BOARD_InitPins(void)
 {
-    /* Clock Config: Peripheral clocks are enabled; module does not stall low power mode entry */
+    /* Clock Configuration: Peripheral clocks are enabled; module does not stall low power mode entry */
     CLOCK_EnableClock(kCLOCK_PortB);
-    /* Clock Config: Peripheral clocks are enabled; module does not stall low power mode entry */
+    /* Clock Configuration: Peripheral clocks are enabled; module does not stall low power mode entry */
     CLOCK_EnableClock(kCLOCK_PortC);
 
     const port_pin_config_t port_b0_pin46_config = {/* Internal pull-up/down resistor is disabled */
@@ -156,62 +152,6 @@ void BOARD_InitPins(void)
                                                     .lockRegister = (uint16_t)kPORT_UnlockRegister};
     /* PORT_C7 (pin 45) is configured as TPM0_CH2 */
     PORT_SetPinConfig(PORT_C, 7U, &port_c7_pin45_config);
-
-    const port_pin_config_t port_d2_pin25_config = {/* Internal pull-up/down resistor is disabled */
-                                                    .pullSelect = (uint16_t)kPORT_PullDisable,
-                                                    /* Low internal pull resistor value is selected. */
-                                                    .pullValueSelect = (uint16_t)kPORT_LowPullResistor,
-                                                    /* Fast slew rate is configured */
-                                                    .slewRate = (uint16_t)kPORT_FastSlewRate,
-                                                    /* Passive input filter is disabled */
-                                                    .passiveFilterEnable = (uint16_t)kPORT_PassiveFilterDisable,
-                                                    /* Open drain output is disabled */
-                                                    .openDrainEnable = (uint16_t)kPORT_OpenDrainDisable,
-                                                    /* Low drive strength is configured */
-                                                    .driveStrength = (uint16_t)kPORT_LowDriveStrength,
-                                                    /* Pin is configured as PTD2 */
-                                                    .mux = (uint16_t)kPORT_MuxAsGpio,
-                                                    /* Digital input is not inverted */
-                                                    .invertInput = (uint16_t)kPORT_InputNormal,
-                                                    /* Pin Control Register fields [15:0] are not locked */
-                                                    .lockRegister = (uint16_t)kPORT_UnlockRegister};
-    /* PORT_D2 (pin 25) is configured as PTD2 */
-    PORT_SetPinConfig(PORT_D, 2U, &port_d2_pin25_config);
-
-    const port_pin_config_t port_d3_pin26_config = {/* Internal pull-up/down resistor is disabled */
-                                                    .pullSelect = (uint16_t)kPORT_PullDisable,
-                                                    /* Low internal pull resistor value is selected. */
-                                                    .pullValueSelect = (uint16_t)kPORT_LowPullResistor,
-                                                    /* Fast slew rate is configured */
-                                                    .slewRate = (uint16_t)kPORT_FastSlewRate,
-                                                    /* Passive input filter is disabled */
-                                                    .passiveFilterEnable = (uint16_t)kPORT_PassiveFilterDisable,
-                                                    /* Open drain output is disabled */
-                                                    .openDrainEnable = (uint16_t)kPORT_OpenDrainDisable,
-                                                    /* Low drive strength is configured */
-                                                    .driveStrength = (uint16_t)kPORT_LowDriveStrength,
-                                                    /* Pin is configured as PTD3 */
-                                                    .mux = (uint16_t)kPORT_MuxAsGpio,
-                                                    /* Digital input is not inverted */
-                                                    .invertInput = (uint16_t)kPORT_InputNormal,
-                                                    /* Pin Control Register fields [15:0] are not locked */
-                                                    .lockRegister = (uint16_t)kPORT_UnlockRegister};
-    /* PORT_D3 (pin 26) is configured as PTD3 */
-    PORT_SetPinConfig(PORT_D, 3U, &port_d3_pin26_config);
-
-    gpio_pin_config_t gpio_d_pin25_config = {
-        .pinDirection = kGPIO_DigitalOutput,
-        .outputLogic = 0U
-    };
-    /* Initialize GPIO functionality on pin PTD2 (pin 25)  */
-    GPIO_PinInit(GPIO_D, 2U, &gpio_d_pin25_config);
-
-    gpio_pin_config_t gpio_d_pin26_config = {
-        .pinDirection = kGPIO_DigitalOutput,
-        .outputLogic = 0U
-    };
-    /* Initialize GPIO functionality on pin PTD3 (pin 26)  */
-    GPIO_PinInit(GPIO_D, 3U, &gpio_d_pin26_config);
 }
 /***********************************************************************************************************************
  * EOF

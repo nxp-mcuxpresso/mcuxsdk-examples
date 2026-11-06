@@ -13,12 +13,12 @@
 /*${macro:start}*/
 #define DEMO_LPCMP_BASE CMP_0
 /* VREF_OUT is of no use. This is renamed to VREFH, it can be used as REF voltage for ADC & ACMP if needed. */
-#define DEMO_LPCMP_REFERENCE    kLPCMP_VrefSourceVin2
-#define DEMO_LPCMP_USER_CHANNEL 0U
-#define DEMO_LPCMP_DAC_CHANNEL  7U
-#define LED_INIT()              LED3_INIT(LOGIC_LED_OFF)
-#define LED_ON()                LED3_ON()
-#define LED_OFF()               LED3_OFF()
+#define DEMO_LPCMP_REFERENCE    kLPCMP_VrefSourceVin1
+#define DEMO_LPCMP_USER_CHANNEL (1U)
+#define DEMO_LPCMP_DAC_CHANNEL  (7U)
+#define LED_INIT()              LED2_INIT(LOGIC_LED_OFF)
+#define LED_ON()                LED2_ON()
+#define LED_OFF()               LED2_OFF()
 /*${macro:end}*/
 
 /*******************************************************************************

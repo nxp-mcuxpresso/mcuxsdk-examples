@@ -1,16 +1,19 @@
 Hardware requirements
 =====================
 - Type-C USB cable
-- FRDM-KW43 Board
+- KW43-LOC Board
 - Personal Computer
 
 Board settings
 ==============
-No special settings are required.
+Connect PTC7 (J14-5) to PTC6 (J14-4) using a jumper wire.
+PTC7 is configured as the PWM output pin and
+PTC6 is connected to the LED,
+allowing the LED to be driven by the PWM signal.
 
 Prepare the Demo
 ================
-1. Connect a USB cable between the host PC and the FRDM board J28.
+1. Connect a USB cable between the host PC and the LOC board J7.
 2. Open a serial terminal on PC for the serial device with these settings:
     - 115200 baud rate
     - 8 data bits
@@ -39,5 +42,5 @@ For example: If enter '5', the duty cycle will be set to 50 percent.
 Value:
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Please monitor the PWM waveform on connector J19, pin 3 (PTB0) using an oscilloscope.
-Additionally, observe the blue LED for visual confirmation of the PWM signal.
+Please monitor the PWM waveform on connector J9, pin 3 (PTB0) using an oscilloscope.
+Additionally, observe the yellow LED for visual confirmation of the PWM signal.

@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 NXP
+ * All rights reserved.
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
@@ -37,14 +38,6 @@ void BOARD_InitBootPins(void);
  */
 void BOARD_InitPins(void);
 
-/*! @name LPUART1_RX (number 39), DEBUG_UART_RX
-  @{ */
-/* @} */
-
-/*! @name LPUART1_TX (number 40), DEBUG_UART_TX
-  @{ */
-/* @} */
-
 /*!
  * @brief Configures pin routing and optionally pin electrical features.
  *
@@ -60,7 +53,7 @@ void BOARD_InitDEBUG_UARTPins(void);
 #define BOARD_INITLEDSPINS_LED_BLUE_GPIO_PIN_MASK (1U << 0U) /*!<@brief GPIO pin mask */
 
 /* Symbols to be used with PORT driver */
-#define BOARD_INITLEDSPINS_LED_BLUE_PORT PORTC               /*!<@brief PORT peripheral base pointer */
+#define BOARD_INITLEDSPINS_LED_BLUE_PORT PORT_C              /*!<@brief PORT peripheral base pointer */
 #define BOARD_INITLEDSPINS_LED_BLUE_PIN 0U                   /*!<@brief PORT pin number */
 #define BOARD_INITLEDSPINS_LED_BLUE_PIN_MASK (1U << 0U)      /*!<@brief PORT pin mask */
                                                              /* @} */
@@ -74,7 +67,7 @@ void BOARD_InitDEBUG_UARTPins(void);
 #define BOARD_INITLEDSPINS_LED_GREEN_GPIO_PIN_MASK (1U << 6U) /*!<@brief GPIO pin mask */
 
 /* Symbols to be used with PORT driver */
-#define BOARD_INITLEDSPINS_LED_GREEN_PORT PORTC               /*!<@brief PORT peripheral base pointer */
+#define BOARD_INITLEDSPINS_LED_GREEN_PORT PORT_C              /*!<@brief PORT peripheral base pointer */
 #define BOARD_INITLEDSPINS_LED_GREEN_PIN 6U                   /*!<@brief PORT pin number */
 #define BOARD_INITLEDSPINS_LED_GREEN_PIN_MASK (1U << 6U)      /*!<@brief PORT pin mask */
                                                               /* @} */
@@ -93,7 +86,7 @@ void BOARD_InitLEDsPins(void);
 #define BOARD_INITBUTTONSPINS_SW4_GPIO_PIN_MASK (1U << 5U) /*!<@brief GPIO pin mask */
 
 /* Symbols to be used with PORT driver */
-#define BOARD_INITBUTTONSPINS_SW4_PORT PORTA               /*!<@brief PORT peripheral base pointer */
+#define BOARD_INITBUTTONSPINS_SW4_PORT PORT_A              /*!<@brief PORT peripheral base pointer */
 #define BOARD_INITBUTTONSPINS_SW4_PIN 5U                   /*!<@brief PORT pin number */
 #define BOARD_INITBUTTONSPINS_SW4_PIN_MASK (1U << 5U)      /*!<@brief PORT pin mask */
                                                            /* @} */
@@ -106,7 +99,7 @@ void BOARD_InitLEDsPins(void);
 #define BOARD_INITBUTTONSPINS_SW1_GPIO_PIN_MASK (1U << 1U) /*!<@brief GPIO pin mask */
 
 /* Symbols to be used with PORT driver */
-#define BOARD_INITBUTTONSPINS_SW1_PORT PORTC               /*!<@brief PORT peripheral base pointer */
+#define BOARD_INITBUTTONSPINS_SW1_PORT PORT_C              /*!<@brief PORT peripheral base pointer */
 #define BOARD_INITBUTTONSPINS_SW1_PIN 1U                   /*!<@brief PORT pin number */
 #define BOARD_INITBUTTONSPINS_SW1_PIN_MASK (1U << 1U)      /*!<@brief PORT pin mask */
                                                            /* @} */
@@ -119,7 +112,7 @@ void BOARD_InitLEDsPins(void);
 #define BOARD_INITBUTTONSPINS_SW2_GPIO_PIN_MASK (1U << 7U) /*!<@brief GPIO pin mask */
 
 /* Symbols to be used with PORT driver */
-#define BOARD_INITBUTTONSPINS_SW2_PORT PORTC               /*!<@brief PORT peripheral base pointer */
+#define BOARD_INITBUTTONSPINS_SW2_PORT PORT_C              /*!<@brief PORT peripheral base pointer */
 #define BOARD_INITBUTTONSPINS_SW2_PIN 7U                   /*!<@brief PORT pin number */
 #define BOARD_INITBUTTONSPINS_SW2_PIN_MASK (1U << 7U)      /*!<@brief PORT pin mask */
                                                            /* @} */
@@ -130,35 +123,11 @@ void BOARD_InitLEDsPins(void);
  */
 void BOARD_InitButtonsPins(void);
 
-/*! @name CAN0_RX (number 43), CAN_RX
-  @{ */
-/* @} */
-
-/*! @name CAN0_TX (number 42), CAN_TX
-  @{ */
-/* @} */
-
 /*!
  * @brief Configures pin routing and optionally pin electrical features.
  *
  */
 void BOARD_InitCANPins(void);
-
-/*! @name LPSPI1_SIN (number 47), FLASH_SIN
-  @{ */
-/* @} */
-
-/*! @name LPSPI1_SOUT (number 1), FLASH_SOUT
-  @{ */
-/* @} */
-
-/*! @name LPSPI1_SCK (number 48), FLASH_SCK
-  @{ */
-/* @} */
-
-/*! @name LPSPI1_PCS0 (number 46), FLASH_CS
-  @{ */
-/* @} */
 
 /*!
  * @brief Configures pin routing and optionally pin electrical features.
@@ -171,6 +140,12 @@ void BOARD_InitFlashPins(void);
  *
  */
 void BOARD_InitACCELPins(void);
+
+/*!
+ * @brief Configures pin routing and optionally pin electrical features.
+ *
+ */
+void BOARD_InitLIGHT_SENSORPins(void);
 
 #if defined(__cplusplus)
 }
