@@ -77,6 +77,12 @@ mcux_add_include(
         bluetooth/application/common/ble_port_fsci/core1
 )
 
+# fwk_platform_lcl.h: use the FSCI core1 proxy, not the wireless_nbu one
+# (framework.platform.lcl is not enabled for this app).
+target_include_directories(${MCUX_SDK_PROJECT_NAME} BEFORE PUBLIC
+    ${SdkRootDirPath}/middleware/wireless/bluetooth/application/common/ble_port_fsci/core1/lcl
+)
+
 mcux_add_source(
     PREINCLUDE TRUE
     BASE_PATH ${SdkRootDirPath}
