@@ -1,9 +1,7 @@
 
 # Add additional configuration
 mcux_add_macro(
-    CC "-DEC_MAXSLAVE=32\
-       -DPRINTF_ADVANCED_ENABLE=1\
-       -DSDK_NETC_USED=1"
+    CC "        -DSDK_NETC_USED=1"
 )
 
 mcux_add_armgcc_configuration(

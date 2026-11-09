@@ -53,8 +53,8 @@
 #define SOEM_PRIMARY_PORT              NETC_EP0_PORT
 #define SOEM_PRIMARY_PORT_NAME         NETC_EP0_PORT_NAME
 
-#define SOEM_SECONDARY_PORT            NETC_SWT_PORT0
-#define SOEM_SECONDARY_PORT_NAME       NETC_SWT_PORT0_NAME
+#define SOEM_SECONDARY_PORT            NETC_SWT_PORT1
+#define SOEM_SECONDARY_PORT_NAME       NETC_SWT_PORT1_NAME
 
 /* Buffer desciptor configuration. */
 #define NETC_RXBD_NUM          8U
@@ -100,6 +100,7 @@ void osal_get_system_time(struct timeval *current_time);
 void system_time_init(uint32_t priority, uint32_t  cyclePeriod_nsec);
 status_t BOARD_InitHardware(void);
 status_t if_port_init(void);
+void SysTick_Init(void);
 /*${prototype:end}*/
 
 #endif /* _APP_H_ */

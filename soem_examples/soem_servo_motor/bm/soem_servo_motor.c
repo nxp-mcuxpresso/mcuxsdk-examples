@@ -15,63 +15,64 @@
 
 #include "cia402.h"
 #include "servo.h"
+#include "err_def.h"
+#include "axis_nc.h"
+#include "trapezoidal_profile.h"
+#include "asda_b3.h"
+#include "hcfa_x3e.h"
+#include "Inovance_sv680.h"
+#include "nxp_servo.h"
 #include "app.h"
 
 /*******************************************************************************
  * Definitions
  ******************************************************************************/
-#define CYCLE_PERIOD_NS 2000000 // 2ms
+#define CONTROL_LOOP_NS 2000000 // 2ms
+#define PDO_TIMEOUT 2U // 2US
 
-#define asda_b3_VendorId 0x000001dd
-#define asda_b3_ProductId 0x00006080
-#define asda_b3_resolution 0xFFFFFF // 2^24bits Pulses per motor revolution
-
-#define hcfa_x3e_VendorId 0x000116c7
-#define hcfa_x3e_ProductId 0x003E0402
-#define hcfa_x3e_resolution 0x1FFFF // 2^17bits Pulses per motor revolution
-
-#define sv680_VendorId 0x00100000
-#define sv680_ProductId 0x000c0116
-#define sv680_resolution 0x3FFFFFF // 2^26bits Pulses per motor revolution
-
-#define nxp_VendorId 0x00000CC2
-#define nxp_ProductId 0x00000002
-
-/* The number of EtherCAT slaves in the network. */
-#define MAX_SERVO 	2
-/* Total number of motor axes in the network. */
-#define MAX_AXIS 	2
-
-#define EC_TIMEOUTMON 500
+#define MOVE_TIME_MS 1000   // 1 second
+#define AXES_NUM 2
+int32_t position_points[][AXES_NUM] = { // Unit is degree
+	{270,  270},
+	{180,  180},
+	{-180,   0},
+	{0,    180},
+	{45,   -45},
+	{45,   -45},
+	{270, 180}
+};
 
 /*******************************************************************************
  * Variables
  ******************************************************************************/
-struct servo_t servo[MAX_SERVO] = {
+struct servo_t servo[] = {
 	{
-		.slave_index = 0,  // the position EtherCAT slave in the network.
+		.slave_index = 0,
 		.VendorId = sv680_VendorId,
-		.ProductId = sv680_ProductId ,
-		.axes_num = 1 // the number of motor axes in this EtherCAT servo.
+		.period = CONTROL_LOOP_NS,
+		.ProductId = sv680_ProductId,
+		.PO2SOconfig = sv680_PO2SOconfig,
+		.axes_num = sv680_alex_num,
+		.resolutions = {sv680_resolution}
 	},
 	{
 		.slave_index = 1,
 		.VendorId = hcfa_x3e_VendorId,
 		.ProductId = hcfa_x3e_ProductId,
-		.axes_num = 1
+		.period = CONTROL_LOOP_NS,
+		.PO2SOconfig = hcha_x3e_PO2SOconfig,
+		.axes_num = hcfa_x3e_alex_num,
+		.resolutions = {hcfa_x3e_resolution}
 	}
 };
 
-struct axis_t axis[MAX_AXIS];
-
-static char *tp[MAX_AXIS] = {
-// sv680, Scale = sv680_resolution / 360
-"Cyclic=1; Scale=186414; Bias=0; Accel=8; Decel=8; Max_speed=3600; TpArrays=[(0:2000),(270:1000),(270:2000),(180:1000),(180:2000),(0:1000),(0:2000),(0:1000)];",
-// hcfa_x3e, Scale = hcfa_x3e_resolution / 360
-"Cyclic=1; Scale=364 ; Bias=0; Accel=8; Decel=8; Max_speed=3600; TpArrays=[(0:2000),(270:1000),(270:2000),(180:1000),(180:2000),(0:1000),(0:2000),(0:1000)];",
-};
-
 static char IOmap[200];
+
+bool all_axis_enabled = true;
+bool all_slave_OP = true;
+bool loop_start = false;
+int expectedWKC;
+
 /*******************************************************************************
  * Prototypes
  ******************************************************************************/
@@ -80,155 +81,57 @@ static char IOmap[200];
  * Code
  ******************************************************************************/
 
-static int servo_config_init(struct servo_t *svo, struct axis_t *ax)
+ int MoveAllAxisToInTime(int32_t *target_pos, int axes_num)
 {
-	int axes_num = 0;
-	int i, j, z = 0;
-	int ec_index = 0;
-
-	for (i = 0; i < MAX_SERVO; i++) {
-		if (svo[i].slave_index >= ec_slavecount) {
-			PRINTF("Invalid salve index for servo %d\r\n", i);
-			return -1;
-		}
-		axes_num += svo[i].axes_num;
-	}
-
-	if (axes_num > MAX_SERVO) {
-		PRINTF("The configured number of axes(%d) exceeds MAX_SERVO(%d).\r\n", axes_num, MAX_SERVO);
-		return -1;
-	}
-
-	for (i = 0; i < MAX_SERVO; i++) {
-		for (j = 0; j < svo[i].axes_num; j++) {
-			ax[z].servo = svo + i;
-			ax[z].axis_offset = j;
-			z++;
+	int ret = 0;
+	for (int i = 0; i < axes_num; i++) {
+		while(isTrajPlannerFull(&axis_list[i].axis_nc));
+		if ((ret = axis_nc_MoveToPositionInTime(&axis_list[i].axis_nc , target_pos[i], MOVE_TIME_MS)) < 0) {
+			if (ret == -ERR_TRAJ_FULL) {
+				PRINTF("Warr axis:%d Traj_planner is full\r\n", i);
+				return ret;
+			} else if (ret == -ERR_TRAJ_TARGET_UNREACHABLE) {
+				PRINTF("ERR: axis:%d Target position %d is unreachable in %dms\r\n", i, target_pos[i], MOVE_TIME_MS);
+				return ret;
+			} else if (ret == -ERR_TRAJ_EXCEED_MAX_VELOCITY) {
+				PRINTF("ERR: axis:%d The peak velocity will exceed the vmax to reach target %d in %dms\r\n", i, target_pos[i], MOVE_TIME_MS);
+				return ret;				
+			}
 		}
 	}
-
-	for (i = 0; i < MAX_SERVO; i++) {
-		ec_index = servo[i].slave_index + 1;
-		if (ec_slave[ec_index].eep_man != servo[i].VendorId ||
-			ec_slave[ec_index].eep_id != servo[i].ProductId) {
-			servo[i].slave = NULL;
-			PRINTF("Servo%d: The configured VendorId and ProductId don't match the actual values in the ESI\r\n");
-			PRINTF("\tThe configured VendorId and ProductId: 0x%x:0x%x\r\n", servo[i].VendorId, servo[i].ProductId);
-			PRINTF("\tThe actual VendorId and ProductId: 0x%x:0x%x\r\n", i, ec_slave[ec_index].eep_man, ec_slave[ec_index].eep_id);
-			return -1;
-		}
-		servo[i].slave = &ec_slave[ec_index];
-	}
-
-	return 0;
+	return ret;
 }
 
-static struct servo_t* slave2servo(uint16 slave)
+void MoveAllAxisToZero(int axes_num)
 {
-	int i;
-	for (i = 0; i < MAX_SERVO; i++) {
-		if (servo[i].slave_index + 1 == slave) {
-			return &servo[i];
-		}
-	}
-	return NULL;
-}
-
-static int general_servo_setup(uint16 slave)
-{
-	struct servo_t *svo = slave2servo(slave);
-	int8_t mode = op_mode_csp;
-
-	if (svo) {
-		if(servo_pdo_remap(svo) < 0) {
-			return -1;
-		}
-	}
-
-	if (ec_SDOwrite(slave, 0x6060, 0, FALSE, sizeof(mode), &mode, EC_TIMEOUTSAFE) < 0) {
-		return -1;
-	}
-
-	return 0;
-}
-
-static int nxp_servo_setup(uint16 slave)
-{
-	struct servo_t *svo = slave2servo(slave);
-	int8_t mode = op_mode_csp;
-	if (svo) {
-		if(servo_pdo_activate_map(svo) < 0) {
-			return -1;
-		}
-	}
-
-	if (ec_SDOwrite(slave, 0x6060, 0, FALSE, sizeof(mode), &mode, EC_TIMEOUTSAFE) < 0) {
-		return -1;
-	}
-
-	return 0;
-}
-
-static int asda_b3_servo_setup(uint16 slave)
-{
-	struct servo_t *svo = slave2servo(slave);
-	int8_t mode = op_mode_csp;
-	int8_t num_8b[2];
-	int wkc = 0;
-
-	if (svo) {
-		if(servo_pdo_remap(svo) < 0) {
-			return -1;
-		}
-	}
-
-	if (CYCLE_PERIOD_NS > 1000000) { // > 1ms
-		num_8b[0] = (int8_t)(CYCLE_PERIOD_NS / 1000000);
-		num_8b[1] = -3;
-	} else if (CYCLE_PERIOD_NS > 256000) {// > 256us
-		num_8b[0] = (int8_t)(CYCLE_PERIOD_NS / 1000);
-		num_8b[1] = -6;
-	} else if (CYCLE_PERIOD_NS > 256000) { // < 256us
-		num_8b[0] = (int8_t)(CYCLE_PERIOD_NS / 10000);
-		num_8b[1] = -5;
-	}
-	wkc += ec_SDOwrite(slave, 0x60c2, 0x01, FALSE, 1, &num_8b[0], EC_TIMEOUTSAFE);
-	wkc += ec_SDOwrite(slave, 0x60c2, 0x02, FALSE, 1, &num_8b[1], EC_TIMEOUTSAFE);
-	wkc += ec_SDOwrite(slave, 0x6060, 0x00, FALSE, 1, &mode, EC_TIMEOUTSAFE);
-
-	return wkc == 3 ? 0 : -1;
-}
-
-static void servo_setup(struct servo_t *servo, int servo_num) {
-	int i;
-	for (i = 0; i < servo_num; i++) {
-		if (servo[i].VendorId == asda_b3_VendorId && servo[i].ProductId == asda_b3_ProductId) {
-			servo[i].slave->PO2SOconfig = asda_b3_servo_setup;
-		} else if (servo[i].VendorId == nxp_VendorId && servo[i].ProductId == nxp_ProductId) {
-			servo[i].slave->PO2SOconfig = nxp_servo_setup;
+	int ret = 0;
+	uint32_t move_time = MOVE_TIME_MS;
+	int i = 0;
+	while (1) {
+		if ((ret = axis_nc_MoveToPositionInTime(&axis_list[i].axis_nc , 0, move_time)) < 0) {
+			if (ret == -ERR_TRAJ_FULL) {
+				PRINTF("Warr axis:%d Traj_planner is full\r\n", i);
+			}else if (ret == -ERR_TRAJ_TARGET_UNREACHABLE || ret == -ERR_TRAJ_EXCEED_MAX_VELOCITY) {
+				move_time += MOVE_TIME_MS;  // Add movement time.
+			}
 		} else {
-			servo[i].slave->PO2SOconfig = general_servo_setup;
+			i++;
+			if (i == axes_num) {
+				return;
+			}
+			move_time = MOVE_TIME_MS;
 		}
 	}
 }
 
-void control_task(void)
+int network_port_init(void)
 {
-	int expectedWKC;
-	volatile int wkc;
-	int i;
-	uint64_t target_time;
-    uint64_t curr_time;
-	bool all_axis_enabled = true;
-	bool all_slave_OP = true;
-	PRINTF("Starting motion task\r\n");
-
 	/* initialise SOEM, and if_port */
  #ifdef SOEM_SECONDARY_PORT
 	if (! ec_init_redundant(SOEM_PRIMARY_PORT_NAME, SOEM_SECONDARY_PORT_NAME)) {
 		PRINTF("ec_init_redundent failed on primary port: %s secondary port: %s succeeded.\r\n" \
 			   ,SOEM_PRIMARY_PORT_NAME, SOEM_SECONDARY_PORT_NAME);
-		return;
+		return -1;
 	} else {
 		PRINTF("ec_init_redundent succeeded on primary port: %s secondary port: %s succeeded.\r\n" \
 			   ,SOEM_PRIMARY_PORT_NAME, SOEM_SECONDARY_PORT_NAME);
@@ -236,170 +139,79 @@ void control_task(void)
 #else
 	if (!ec_init(SOEM_PRIMARY_PORT_NAME)) {
 		PRINTF("ec_init failed on %s .\r\n",SOEM_PRIMARY_PORT_NAME);
-		return;
+		return -1;
 	}else {
 		PRINTF("ec_init succeeded on %s .\r\n",SOEM_PRIMARY_PORT_NAME);
 	}
 #endif
+	return 0;
+}
 
-	/* find and auto-config slaves */
-	if (ec_config_init(FALSE) > 0 ) {
-		PRINTF("%d slaves found and configured.\r\n",ec_slavecount);
-		if (ec_slavecount < MAX_SERVO) {
-			PRINTF("The number of scanned servo does not match the configed value.\r\n");
-			return;
-		}
+int network_port_link_detect(void)
+{
+	ec_opt *port_opt;
+ #ifdef SOEM_SECONDARY_PORT
+      port_opt = &ecx_context.port->port_opt[0];
+	  if (port_opt->port_link_status(port_opt->port_pri)) {
+		return 1;
+	  }
 
-		if (servo_config_init(servo, axis) < 0) {
-			PRINTF("The servo config failed.\r\n");
-			return;
-		}
+      port_opt = &ecx_context.port->port_opt[1];
+	  if (port_opt->port_link_status(port_opt->port_pri)) {
+		return 1;
+	  }
+#else
+      port_opt = &ecx_context.port->port_opt[0];
+	  if (port_opt->port_link_status(port_opt->port_pri)) {
+		return 1;
+	  }
+#endif
+	return 0;
+}
 
-		ec_configdc();
+void wakeup_rt_task(void)
+{
+	volatile int wkc;
+	int i;
 
-		for (i = 0; i < MAX_SERVO; i++) {
-			if(servo[i].slave->hasdc > 0) {
-			ec_dcsync0(servo[i].slave_index + 1, TRUE, CYCLE_PERIOD_NS, CYCLE_PERIOD_NS * 3);
-			}
-		}
+	get_system_time(); // Call periodically in case the SysTick counter overflows.  
+	if (loop_start) {
 
-		servo_setup(servo, MAX_SERVO);
-		ec_config_map(&IOmap);
+		wkc = ec_receive_processdata(PDO_TIMEOUT);
 
-		for (i = 0; i < MAX_AXIS; i++) {
-			axis_nc_init(&axis[i], tp[i], CYCLE_PERIOD_NS);
-		}
-
-		/* wait for all slaves to reach SAFE_OP state */
-		PRINTF("Wait for all slaves to reach SAFE_OP state.\r\n");
-		if (ec_statecheck(0, EC_STATE_SAFE_OP,  EC_TIMEOUTSTATE * 4) != EC_STATE_SAFE_OP) {
-			ec_readstate();
-			for (int i = 1; i <= ec_slavecount; i++) {
-				if ((ec_slave[i].state & 0xF) != EC_STATE_SAFE_OP) {
-					printf("Slave %d state=0x%02x\r\n", i, ec_slave[i].state);
-				}
-			}
-			return;
-		}
-
-		PRINTF("\tAll slaves reach SAFE_OP state.\r\n");
-		for (i = 0; i < MAX_AXIS; i++) {
-			PDO_write_targe_position(&axis[i], axis[i].current_position);
-			axis_nc_start(&axis[i]);
-		}
-
-		PRINTF("segments : %d : %lu %lu %lu %lu\r\n",ec_group[0].nsegments ,ec_group[0].IOsegment[0],ec_group[0].IOsegment[1],ec_group[0].IOsegment[2],ec_group[0].IOsegment[3]);
-		PRINTF("Request operational state for all slaves\r\n");
-		expectedWKC = (ec_group[0].outputsWKC * 2) + ec_group[0].inputsWKC;
-		PRINTF("Calculated workcounter %d\r\n", expectedWKC);
-
-		/* send one valid process data to make outputs in slaves happy*/
-		ec_send_processdata();
-		ec_receive_processdata(EC_TIMEOUTRET);
-
-		/* request OP state for all slaves */
-		ec_slave[0].state = EC_STATE_OPERATIONAL;
-		ec_writestate(0);
-
-		/* send one valid process data to make outputs in slaves happy*/
-		ec_send_processdata();
-
-		target_time = get_system_time();
-		all_slave_OP = false;
-		all_axis_enabled = false;
-		while (1) {
-			target_time += CYCLE_PERIOD_NS;
-			/* SOEM receive data */
-			wkc = ec_receive_processdata(EC_TIMEOUTRET);
-
-			/* Wait for all axes enabled. */
-			if (all_slave_OP == true && all_axis_enabled == false) {
-				for(i = 0; i < MAX_AXIS; i++) {
-					if (cia402_enable_axis(&axis[i]) == false) {
-						all_axis_enabled = false;
-						break;
-					}
-				}
-
-				if (i == MAX_AXIS) {
-					all_axis_enabled = true;
+		/* Wait for all axes enabled. */
+		if (all_axis_enabled == false) {
+			for(i = 0; i < axes_num; i++) {
+				if (cia402_axis_enable(&axis_list[i]) == false) {
+					all_axis_enabled = false;
+					break;
 				}
 			}
 
-			if(wkc >= expectedWKC) {
-				if (all_axis_enabled == true && all_slave_OP == true) {
+			if (i == axes_num) {
+				all_axis_enabled = true;
+			}
+		}
+
+		if(wkc >= expectedWKC) {
+			if (all_axis_enabled == true && all_slave_OP == true) {
 				/* servo motor application processing code */
-					for(i = 0; i < MAX_AXIS; i++) {
-						axis[i].current_velocity = PDO_read_actual_velocity(&axis[i]);
-						axis[i].current_position = PDO_read_actual_position(&axis[i]);
-						if (axis[i].axis_status.csp_status == csp_status_running || axis[i].axis_status.csp_status == csp_status_pre_stop) {
-							int pos = axis_nc_get_next_pos(&axis[i]);
-							PDO_write_targe_position(&axis[i], pos);
-						}
-					}
-				}
-			} else {
-				all_axis_enabled = false;
-				all_slave_OP = false;
-			}
-
-			/* Check all slaves reach OP mode.*/
-			if (all_slave_OP == false) {
-				if (ec_statecheck(0, EC_STATE_OPERATIONAL, 1000) == EC_STATE_OPERATIONAL) {
-					all_slave_OP = true;
-				//} else {
-					// ec_readstate();
-					// for (i = 1; i <= ec_slavecount; i++) {
-					// 	if (ec_slave[i].state != EC_STATE_OPERATIONAL) {
-					// 		if (ec_slave[i].state == (EC_STATE_SAFE_OP + EC_STATE_ERROR)) {
-					// 			ec_slave[i].state = (EC_STATE_SAFE_OP + EC_STATE_ACK);
-					// 			ec_writestate(i);
-					// 		} else if (ec_slave[i].state == EC_STATE_SAFE_OP) {
-					// 			ec_slave[i].state = EC_STATE_OPERATIONAL;
-					// 			ec_writestate(i);
-					// 		} else if (ec_slave[i].state > EC_STATE_NONE) {
-					// 			if (ec_reconfig_slave(i, EC_TIMEOUTMON)) {
-					// 				ec_slave[i].islost = FALSE;
-					// 			}
-					// 		} else if (!ec_slave[i].islost) {
-					// 			/* re-check state */
-					// 			ec_statecheck(i, EC_STATE_OPERATIONAL, EC_TIMEOUTRET);
-					// 			if (ec_slave[i].state == EC_STATE_NONE) {
-					// 				ec_slave[i].islost = TRUE;
-					// 			}
-					// 		}
-
-					// 		if (ec_slave[i].islost) {
-					// 			if(ec_slave[i].state == EC_STATE_NONE) {
-					// 				if (ec_recover_slave(i, EC_TIMEOUTMON)) {
-					// 					ec_slave[i].islost = FALSE;
-					// 				}
-					// 			} else {
-					// 				ec_slave[i].islost = FALSE;
-					// 			}
-					// 		}
-					// 	}
-				//	}
+				for(i = 0; i < axes_num; i++) {
+					axis_list[i].current_velocity = PDO_read_actual_velocity(&axis_list[i]);
+					axis_list[i].current_position = PDO_read_actual_position(&axis_list[i]);
+					
+					int32_t pos = axis_nc_set_point(&axis_list[i].axis_nc);
+					PDO_write_targe_position(&axis_list[i], pos);
 				}
 			}
-
-			/* SOEM transmit data */
-			ec_send_processdata();
-			curr_time = get_system_time();
-			
-			if (curr_time < target_time) {
-				system_time_wait_until_nsec(target_time);
-			} else {
-				//PRINTF("expired\r\n");
-			}
+		} else {
+	//		all_axis_enabled = false;
+	//		all_slave_OP = false;
 		}
-	} else {
-		/* stop SOEM, close ports */
-		ec_close();
-		PRINTF("ec_config failed.\r\n");
-	}
 
-	return;
+		/* SOEM transmit data */
+		ec_send_processdata();
+	}
 }
 
 /*!
@@ -408,12 +220,122 @@ void control_task(void)
 int main(void)
 {
 	BOARD_InitHardware();
-
 	PRINTF("Start the soem_servo_motor baremetal example...\r\n");
-	system_time_init(0, CYCLE_PERIOD_NS);
+
+	loop_start = false;
+	system_time_init(0, CONTROL_LOOP_NS);
 	if_port_init();
+	SysTick_Init();
 
-	control_task();
-	while(1);
+	if (network_port_init() < 0) {
+		PRINTF("Network ports initialization failed.\r\n");
+		return -1;
+	}
+
+	while (!network_port_link_detect()); // Waiting until the link is up on at least one network port
+	SDK_DelayAtLeastUs(1000000, SDK_DEVICE_MAXIMUM_CPU_CLOCK_FREQUENCY);
+
+	if (ec_config_init(FALSE) <= 0 ) {
+		PRINTF("EtherCAT network scanning failed.\r\n");
+		return -1;
+	}
+	
+	PRINTF("%d slaves found and configured.\r\n",ec_slavecount);
+	if (ec_slavecount < sizeof(servo)/sizeof(struct servo_t)) {
+		PRINTF("The number of scanned servo does not match the configed value.\r\n");
+		return -1;
+	}
+
+	/*  Called when all slaves are in Init or Pre-op status */
+	 if (servo_init(servo, sizeof(servo)/sizeof(struct servo_t)) < 0) {
+	 	PRINTF("The servo config failed.\r\n");
+	 	return -1;
+	 }
+
+	ec_configdc();
+	for (int i = 0; i < sizeof(servo)/sizeof(struct servo_t); i++) {
+		if(servo[i].slave->hasdc > 0) {
+			ec_dcsync0(servo[i].slave_index + 1, TRUE, CONTROL_LOOP_NS, CONTROL_LOOP_NS * 3);
+		}
+	}
+
+	ec_config_map(&IOmap);
+
+    ec_statecheck(0, EC_STATE_SAFE_OP, EC_TIMEOUTSTATE * 4);
+	/* wait for all slaves to reach SAFE_OP state */
+	
+	if (ec_statecheck(0, EC_STATE_SAFE_OP,  EC_TIMEOUTSTATE * 4) != EC_STATE_SAFE_OP) {
+		ec_readstate();
+		for (int i = 1; i <= ec_slavecount; i++) {
+			if ((ec_slave[i].state & 0xF) != EC_STATE_SAFE_OP) {
+				PRINTF("Slave %d state=0x%02x\r\n", i, ec_slave[i].state);
+			}
+		}
+			return -1;
+	 }
+
+	 /*  Called after PDO Mapping */
+	for (int i = 0; i < axes_num; i++) {
+		if (!cia402_axis_init(&axis_list[i])) {
+			PRINTF("The CiA402 axie %d initialization failed.\r\n", 1);
+			return -1;
+		}
+	}
+
+	// vmax = 360 * 4,  4 revolutions per sencod.
+	// accel = 360,     The increase of the velocity is 1 revolution per sencod.
+	// decel = 360,     The decrease of the velocity is 1 revolution per sencod.
+	// ratio = 360      Conversion ratio to one revolution to one degree.
+	for (int i = 0; i < axes_num; i++) {
+		axis_nc_init(&axis_list[i], 360 * 10 , 360*4, 360*4, 360);
+	}
+
+	for (int i = 0; i < axes_num; i++) {
+		if (trape_planner_init(&axis_list[i].axis_nc, 2) < 0) {
+			PRINTF("trape_planner initialization failed.\r\n");
+			return -1;
+		}
+	}
+
+	PRINTF("Request operational state for all slaves\r\n");
+	
+	expectedWKC = (ec_group[0].outputsWKC * 2) + ec_group[0].inputsWKC;
+	PRINTF("Expected WKC %d\r\n", expectedWKC);
+
+	/* request OP state for all slaves */
+	ec_slave[0].state = EC_STATE_OPERATIONAL;
+	/* send one valid process data to make outputs in slaves happy*/
+	ec_send_processdata();
+	ec_receive_processdata(PDO_TIMEOUT);
+	ec_writestate(0);
+
+    for (int i = 0; i < 2000; i++) {
+	    ec_send_processdata();
+        ec_receive_processdata(PDO_TIMEOUT);
+        ec_statecheck(0, EC_STATE_OPERATIONAL, 5000);
+		if (ec_slave[0].state == EC_STATE_OPERATIONAL) {
+			break;
+		}
+	}
+
+    if (ec_slave[0].state != EC_STATE_OPERATIONAL) {
+        PRINTF("Cannot enter OP\n");
+        return false;
+    }
+
+    PRINTF("All slaves in OP\r\n");
+
+	all_slave_OP = true;
+	all_axis_enabled = false;
+	loop_start = true;
+
+	MoveAllAxisToZero(axes_num);
+	while(1) {
+		for (int i = 0; i < sizeof(position_points) / axes_num / sizeof(int32_t); i++) {
+			PRINTF("%d %d %d\r\n", i, axis_list[0].current_position / (int)axis_list[0].axis_nc.scale, axis_list[1].current_position / (int)axis_list[1].axis_nc.scale);
+			if (MoveAllAxisToInTime(&position_points[i][0], axes_num) < 0) {
+				return -1;
+			}
+		}
+	}
 }
-

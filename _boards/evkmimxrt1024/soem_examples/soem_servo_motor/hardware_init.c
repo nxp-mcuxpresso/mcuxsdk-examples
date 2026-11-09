@@ -53,8 +53,8 @@ struct enet_if_port if_pri_port = {
 #endif
 #endif
 volatile uint64_t system_time_nsec = 0;
-uint32_t system_time_cycle_nsec = 0;
-uint32_t system_time_granularity_nsec = 0;
+double system_time_granularity_nsec = 0.0;
+uint32_t system_time_systick_last = 0;
 
 /*${variable:end}*/
 
@@ -104,22 +104,48 @@ void BOARD_InitModuleClock(void)
     CLOCK_InitEnetPll(&config);
 }
 
+void SysTick_Init(void)
+{
+    SysTick->LOAD = 0x00FFFFFF;
+    SysTick->VAL  = 0U;
+    system_time_systick_last = SysTick->LOAD;
+    SysTick->CTRL =
+        SysTick_CTRL_CLKSOURCE_Msk |
+        SysTick_CTRL_ENABLE_Msk;
+    system_time_granularity_nsec = 1000000000UL / (double)SystemCoreClock;
+}
 
 uint64_t get_system_time(void)
 {
-    uint64_t base1;
-    uint64_t base2;
-    uint32_t cur_nsec;
+    uint64_t time_base;
+    uint64_t delta_ns;
+    uint32_t last_base;
+    uint32_t value;
+    uint32_t delta;
 
-    do
-    {
-        base1 = system_time_nsec;
-        cur_nsec = GPT_GetCurrentTimerCount(SYSTEM_TIMER);
-        base2 = system_time_nsec;
+    for (;;) {
+        time_base = system_time_nsec;
+        last_base = system_time_systick_last;
+        value = SysTick->VAL;
+
+        if (last_base < value) {
+            delta = last_base + (SysTick->LOAD - value);
+        } else {
+            delta = last_base - value;
+        }
+
+        delta_ns = (uint64_t)(delta * system_time_granularity_nsec);
+        DisableIRQ(SYSTEM_TIMER_IRQ_ID);
+        if ((time_base == system_time_nsec) &&
+            (last_base == system_time_systick_last)) {
+            system_time_systick_last = value;
+            system_time_nsec += delta_ns;
+            delta_ns = system_time_nsec;
+            EnableIRQ(SYSTEM_TIMER_IRQ_ID);
+            return delta_ns;
+        }
+        EnableIRQ(SYSTEM_TIMER_IRQ_ID);
     }
-    while (base1 != base2);
-
-    return base1 + (uint64_t)cur_nsec * system_time_granularity_nsec;
 }
 
 void system_time_wait_until_nsec(uint64_t nsec_target)
@@ -145,7 +171,6 @@ void SYSTEM_TIMER_IRQHandler(void)
 	/* Clear interrupt flag. */
 	GPT_ClearStatusFlags(SYSTEM_TIMER, kGPT_OutputCompare1Flag);
 
-	system_time_nsec += system_time_cycle_nsec;
     wakeup_rt_task();
 	/* Add for ARM errata 838869, affects Cortex-M4, Cortex-M4F, Cortex-M7, Cortex-M7F Store immediate overlapping
 	   exception return operation might vector to incorrect interrupt */
@@ -161,8 +186,6 @@ void system_time_init(uint32_t priority, uint32_t  cyclePeriod_nsec)
 
 	assert(priority < (1UL << __NVIC_PRIO_BITS));
     gptFreq = SYSTEM_TIMER_CLK_FREQ;
-    system_time_cycle_nsec = cyclePeriod_nsec;
-    system_time_granularity_nsec = 1000000000UL / gptFreq;
 	GPT_GetDefaultConfig(&gptConfig);
 	GPT_Init(SYSTEM_TIMER, &gptConfig);
 

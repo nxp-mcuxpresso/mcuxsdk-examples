@@ -84,6 +84,7 @@ void osal_get_system_time(struct timeval *current_time);
 void system_time_init(uint32_t priority, uint32_t  cyclePeriod_nsec);
 void BOARD_InitHardware(void);
 status_t if_port_init(void);
+void SysTick_Init(void);
 /*${prototype:end}*/
 
 

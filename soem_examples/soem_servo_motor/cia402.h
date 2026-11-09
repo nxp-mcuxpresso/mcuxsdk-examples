@@ -8,34 +8,45 @@
 #define __CIA_402__H__
 #include <inttypes.h>
 #include <stdbool.h>
+#include <axis_nc.h>
+struct axis_t {
+	struct servo_t *servo;
+	int axis_offset;
+	uint16_t *controlword;
+	uint16_t *statusword;
+	uint8_t *op_mode;
+	uint8_t *op_mode_display;
+	uint32_t *targe_position;
+	uint32_t *targe_velocity;
+	uint32_t *actual_position;
+	uint32_t *actual_velocity;
+	int32_t current_position;
+	int32_t current_velocity;
+	struct axis_nc_t axis_nc;
+};
 
-#include "axis_nc.h"
+#define PDO_write_control_word(axis, u16)		*((axis)->controlword) = (u16)
+#define PDO_write_op_mode(axis, u8) 			*((axis)->op_mode) = (u8)
+#define PDO_write_targe_position(axis, u32) 	*((axis)->targe_position) = (u32)
 
-#define status_word_offset 0
-#define actual_position_offset 2
-#define actual_velocity_offset 6
-#define op_mode_display_offset 10
+#define PDO_read_control_word(axis) 		*((axis)->controlword)
+#define PDO_read_op_mode(axis) 			*((axis)->op_mode)
+#define PDO_read_targe_position(axis) 	*((axis)->targe_position)
 
-#define control_word_offset 0
-#define target_position_offset 2
-#define target_velocity_offset 6
-#define op_mode_offset 10
+#define PDO_read_status_word(axis) 		*((axis)->statusword)
+#define PDO_read_actual_position(axis) 	*((axis)->actual_position)
+#define PDO_read_op_mode_display(axis) 	*((axis)->op_mode_display)
+#define PDO_read_actual_velocity(axis) 	*((axis)->actual_velocity)
 
-#define txpdos_axis_size 12 
-#define rxpdos_axis_size  12
-
-#define PDO_write_control_word(si, value) 		*((uint16 *)((si)->output_offset + control_word_offset)) = (value)
-#define PDO_write_op_mode(si, value) 			*((uint16 *)((si)->output_offset + op_mode_offset)) = (value)
-#define PDO_write_targe_position(si, value) 	*((int32 *)((si)->output_offset + target_position_offset)) = (value)
-
-#define PDO_read_control_word(si) 		*((uint16 *)((si)->output_offset + control_word_offset))
-#define PDO_read_op_mode(si) 			*((uint16 *)((si)->output_offset + op_mode_offset))
-#define PDO_read_targe_position(si) 	*((uint32 *)((si)->output_offset + target_position_offset))
-
-#define PDO_read_status_word(si) 		*((uint16 *)((si)->input_offset + status_word_offset))
-#define PDO_read_actual_position(si) 	*((uint32 *)((si)->input_offset + actual_position_offset))
-#define PDO_read_op_mode_display(si) 	*((uint16 *)((si)->input_offset + op_mode_display_offset))
-#define PDO_read_actual_velocity(si) 	*((uint32 *)((si)->input_offset + actual_velocity_offset))
+#define contrlword_shutdown(c)				(((c) | 0x6) & ~0x81)
+#define contrlword_switch_on(c)		 		(((c) | 0x7) & ~0x88)
+#define contrlword_disable_voltage(c)		((c)	& ~0x82)
+#define contrlword_quick_stop(c)			(((c) | 0x2) & ~0x84)
+#define contrlword_disable_operation(c)	 	(((c) | 0x7) & ~0x88)
+#define contrlword_enable_operation(c)		(((c) | 0xF) & ~0x80)
+#define contrlword_fault_reset(c)			((c) | 0x80)
+#define contrlword_new_set_point(c)	 		((c) | 0x10)
+#define contrlword_new_set_point_imm(c)	 	((c) | 0x30)
 
 typedef enum
 {
@@ -62,6 +73,8 @@ typedef enum
 
 int servo_pdo_remap(struct servo_t *servo);
 int servo_pdo_activate_map(struct servo_t *servo);
-bool cia402_enable_axis(struct axis_t *axis);
+bool cia402_axis_enable(struct axis_t *axis);
+bool cia402_axis_init(struct axis_t *axis);
+int general_pdo_mapping(uint16_t slave, uint16_t txPdoAssignIdx, uint16_t rxPdoAssignIdx);
 #endif
 

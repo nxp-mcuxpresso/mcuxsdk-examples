@@ -17,6 +17,10 @@ mcux_add_include(
     INCLUDES examples/soem_examples/soem_gpio_pulse/bm
 )
 
+mcux_add_macro(
+    CC "-DEC_MAXSLAVE=8"
+)
+
 include(${SdkRootDirPath}/${board_root}/${board}/soem_examples/soem_gpio_pulse/reconfig.cmake OPTIONAL)
 
 mcux_convert_binary(BINARY ${APPLICATION_BINARY_DIR}/${MCUX_SDK_PROJECT_NAME}.bin)
