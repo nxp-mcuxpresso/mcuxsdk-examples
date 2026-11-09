@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 NXP
+ * Copyright 2025-2026 NXP
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
@@ -43,29 +43,24 @@
 /*******************************************************************************
  * Definitions
  ******************************************************************************/
-#define LED_START_ADDR                  0		/*LED start address*/
 #define LED_NUMS                        2		    /*LED numbers*/
 
 static uint16_t     led1_status;
 static uint16_t     led2_status;
 
-#define EXAMPLE_EP_TXFRAME_NUM 20U
-#define EXAMPLE_TX_RX_INTERRUPT_HANDLE
 #define INIT_THREAD_STACKSIZE 1024
-
-#define REQUEST_IS_ZERO_BASED_INDEXING 1
 
 #define COIL_START_ADDR                 0           /*coil register start address*/
 #define COIL_NUMS                       2000          /*coil register numbers*/
 
  
-#define DISCRETE_INPUT_START_ADDR       10000	    /*discrete register start address*/
+#define DISCRETE_INPUT_START_ADDR       0            /*discrete register start address*/
 #define DISCRETE_INPUT_NUMS             2000          /*discrete register numbers*/
  
-#define INPUT_REGISTER_START_ADDR       30000		/*input register start address*/
+#define INPUT_REGISTER_START_ADDR       0            /*input register start address*/
 #define INPUT_REGISTER_NUMS             125		    /*input register numbers*/
  
-#define HOLDING_REGISTER_START_ADDR     40000		/*holding register start address*/
+#define HOLDING_REGISTER_START_ADDR     0            /*holding register start address*/
 #define HOLDING_REGISTER_NUMS           125		    /*holding register numbers*/
 
 #define MAX_COILS 2000
@@ -83,14 +78,6 @@ static uint8_t discreteInputBuffer[DISCRETE_INPUT_NUMS / 8] = {0};
 /*! @brief Network interface initialization function. */
 #define EXAMPLE_NETIF_INIT_FN ethernetif0_init
 #endif /* EXAMPLE_NETIF_INIT_FN */
-
-#ifndef HTTPD_STACKSIZE
-#define HTTPD_STACKSIZE DEFAULT_THREAD_STACKSIZE
-#endif
-
-#ifndef HTTPD_PRIORITY
-#define HTTPD_PRIORITY DEFAULT_THREAD_PRIO
-#endif
 
 /*! @brief Selection of GPIO perihperal and its pin for the reception of PHY interrupts. */
 #if ETH_LINK_POLLING_INTERVAL_MS == 0
@@ -120,8 +107,6 @@ static uint8_t discreteInputBuffer[DISCRETE_INPUT_NUMS / 8] = {0};
 #endif
 #endif // #ifndef EXAMPLE_PHY_INT_PIN
 #endif // #if ETH_LINK_POLLING_INTERVAL_MS == 0
-
-#define PROG                    "FreeModbus"
 
 #define TASK_PRIORITY DEFAULT_THREAD_PRIO
 
@@ -250,12 +235,7 @@ eMBRegInputCB( uint8_t * pucRegBuffer, uint16_t usAddress, uint16_t usNRegs )
     /* it already plus one in modbus function method. */
     usAddress--;
  
-#if REQUEST_IS_ZERO_BASED_INDEXING
- 	usAddress = usAddress + 30000;
-#endif
-
-    if( ( usAddress >= INPUT_REGISTER_START_ADDR )
-        && ( usAddress + usNRegs <= INPUT_REGISTER_START_ADDR + INPUT_REGISTER_NUMS ) )
+    if (usNRegs > 0 && (uint32_t)usAddress + usNRegs <= INPUT_REGISTER_NUMS)
     {
         iRegIndex = ( int )( usAddress - inputRegStart );
         while( usNRegs > 0 )
@@ -286,11 +266,22 @@ eMBErrorCode
 eMBLedStatusCB( uint8_t * pucRegBuffer, uint16_t usAddress, uint16_t usNRegs, eMBRegisterMode eMode )
 {
     eMBErrorCode    eStatus = MB_ENOERR;
+    if (usNRegs == 0) return MB_ENOREG;
+    if (usAddress == 0 || (uint32_t)(usAddress - 1U) + usNRegs > LED_NUMS) return MB_ENOREG;
+    if (eMode != MB_REG_READ && eMode != MB_REG_WRITE) return MB_EINVAL;
+    if (eMode == MB_REG_WRITE)
+    {
+        for (uint16_t index = 0; index < usNRegs; ++index)
+        {
+            if (pucRegBuffer[index * 2U] != 0 || pucRegBuffer[index * 2U + 1U] > 1)
+                return MB_EINVAL;
+        }
+    }
 
     /* it already plus one in modbus function method. */
     usAddress--;
 
-    if( usAddress +  usNRegs <= LED_NUMS )
+    if ((uint32_t)usAddress + usNRegs <= LED_NUMS)
     {
         if ( eMode == MB_REG_READ)
         {
@@ -326,6 +317,7 @@ eMBLedStatusCB( uint8_t * pucRegBuffer, uint16_t usAddress, uint16_t usNRegs, eM
                     led2_status |= *pucRegBuffer++;
                     RGPIO_WritePinOutput(BOARD_LED_RGPIO, BOARD_LED_RGPIO_PIN2, led2_status);
                 }
+                usAddress++;
                 usNRegs--;
             }
         }
@@ -355,16 +347,7 @@ eMBRegHoldingCB( uint8_t * pucRegBuffer, uint16_t usAddress, uint16_t usNRegs, e
     /* it already plus one in modbus function method. */
     usAddress--;
 
-    
-    /* If request follows zero byte addressing i.e  0x0000 or 0x0001 , then Update usAddress = usAddress + 40000 to match
-       starting address of simulation 40000 . Similarly follow for other data types */
-
-#if REQUEST_IS_ZERO_BASED_INDEXING
- 	usAddress = usAddress + 40000;
-#endif
-
-    if( ( usAddress >= HOLDING_REGISTER_START_ADDR ) &&
-        ( usAddress + usNRegs <= HOLDING_REGISTER_START_ADDR + HOLDING_REGISTER_NUMS ) )
+    if (usNRegs > 0 && (uint32_t)usAddress + usNRegs <= HOLDING_REGISTER_NUMS)
     {
         iRegIndex = ( int )( usAddress - holdingRegStart );
         if ( eMode == MB_REG_READ)
@@ -452,12 +435,8 @@ eMBRegDiscreteCB( uint8_t * pucRegBuffer, uint16_t usAddress, uint16_t usNDiscre
 
 	usAddress--;
 
-#if REQUEST_IS_ZERO_BASED_INDEXING
- 	usAddress = usAddress + 10000;
-#endif
-
 	uint16_t iInput = usAddress - DISCRETE_INPUT_START_ADDR;
-	if ((usAddress >= DISCRETE_INPUT_START_ADDR) && (iInput + usNDiscrete <= DISCRETE_INPUT_NUMS))
+    if (usNDiscrete > 0 && (uint32_t)iInput + usNDiscrete <= DISCRETE_INPUT_NUMS)
 	{
 		for (uint16_t i = 0; i < usNDiscrete; i++)
 		{
@@ -598,8 +577,8 @@ int main(void)
     RGPIO_PinInit(BOARD_LED_RGPIO, BOARD_LED_RGPIO_PIN1, &led1_config);
     RGPIO_PinInit(BOARD_LED_RGPIO, BOARD_LED_RGPIO_PIN2, &led2_config);
 
-    RGPIO_WritePinOutput(BOARD_LED_RGPIO, BOARD_LED_RGPIO_PIN1, 1);
-    RGPIO_WritePinOutput(BOARD_LED_RGPIO, BOARD_LED_RGPIO_PIN2, 1);
+    RGPIO_WritePinOutput(BOARD_LED_RGPIO, BOARD_LED_RGPIO_PIN1, 0);
+    RGPIO_WritePinOutput(BOARD_LED_RGPIO, BOARD_LED_RGPIO_PIN2, 0);
     
     /* Initialize lwIP from thread */
     if (sys_thread_new("stack_init", stack_init, NULL, INIT_THREAD_STACKSIZE, TASK_PRIORITY) == NULL)

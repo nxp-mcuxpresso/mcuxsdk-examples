@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 NXP
+ * Copyright 2025-2026 NXP
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
@@ -26,35 +26,10 @@
 #define TCP_PORT_DEFAULT    502 /* TCP listening port. */
 #define MAX_BUFFER_SIZE     ( 256 + 7 ) /* Must hold a complete Modbus TCP frame. */
 
-/* ----------------------- MBAP Header --------------------------------------*/
-#define HEADER_UID_POS          6
-#define HEADER_LEN_POS          4
-#define HEADER_FUNC_POS         7
-
-#define EXAMPLE_EP0_PORT  0x00U
-#define EXAMPLE_SWT_PORT0 0x01U
-#define EXAMPLE_SWT_PORT1 0x02U
-#define EXAMPLE_SWT_PORT2 0x03U
-#define EXAMPLE_SWT_PORT3 0x04U
-
 #define EXAMPLE_EP0_PHY_ADDR       0x03U
 #define EXAMPLE_SWT_PORT0_PHY_ADDR 0x02U
 #define EXAMPLE_SWT_PORT1_PHY_ADDR 0x05U
-#define EXAMPLE_SWT_PORT2_PHY_ADDR 0x04U
-#define EXAMPLE_SWT_PORT3_PHY_ADDR 0x08U
 #define EXAMPLE_NETC_FREQ          CLOCK_GetRootClockFreq(kCLOCK_Root_Netc)
-
-#define EXAMPLE_EP_RING_NUM          3U
-#define EXAMPLE_EP_RXBD_NUM          8U
-#define EXAMPLE_EP_TXBD_NUM          8U
-#define EXAMPLE_EP_BD_ALIGN          128U
-#define EXAMPLE_EP_BUFF_SIZE_ALIGN   64U
-#define EXAMPLE_EP_RXBUFF_SIZE       1518U
-#define EXAMPLE_EP_RXBUFF_SIZE_ALIGN SDK_SIZEALIGN(EXAMPLE_EP_RXBUFF_SIZE, EXAMPLE_EP_BUFF_SIZE_ALIGN)
-#define EXAMPLE_EP_TEST_FRAME_SIZE   1000U
-
-#define EXAMPLE_EP_TXFRAME_NUM 20U
-#define EXAMPLE_TX_RX_INTERRUPT_HANDLE
 
 /* @TEST_ANCHOR */
 

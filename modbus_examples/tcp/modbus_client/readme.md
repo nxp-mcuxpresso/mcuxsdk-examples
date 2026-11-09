@@ -10,8 +10,8 @@ FreeModbus supports bellow feature:
   - Read input registers(0x04)
   - Write single coil(0x05)
   - Write single holding register(0x06)
-  - Write board LED status(0x0d)
-  - Read board LED status(0x0e)
+  - Write board LED status(0x41, user-defined)
+  - Read board LED status(0x42, user-defined)
   - Write multiple coils(0x0f)
   - Write multiple holding registers(0x10)
 
@@ -36,13 +36,26 @@ If the test passes, serial port output:
     IPv4 Gateway : 10.91.20.254
 
     Enable LED1
-    0 1 0 0 0 6 1 13 0 0 0 1
+    0 1 0 0 0 6 1 65 0 0 0 1
     Enable LED2
-    0 1 0 0 0 6 1 13 0 1 0 1
+    0 2 0 0 0 6 1 65 0 1 0 1
     ...
 
-Use the MIMXRT1180-EVK board as modbus Server simulator, write board LED status(0x0d) to control LED light
+Use the MIMXRT1180-EVK board as modbus Server simulator, write board LED status(0x41) to control LED light.
+LED requests use user-defined function codes `0x41` (write) and `0x42` (read).
+
+## Server address input
+Enter a dotted-decimal IPv4 address containing four octets (0 through 255).
+Malformed addresses, leading zeros, and `0.0.0.0` are not accepted.
+
+## Connection and request handling
+The client sends one request at a time and advances the LED sequence only after
+a matching response. Modbus exceptions are reported on the console.
+Connection attempts time out after 5 seconds and responses after 3 seconds.
+Failed connections and timed-out requests are retried with a 1-second connection
+retry interval.
 
 ## Supported Boards
+
 - [MIMXRT1180-EVK](../../../_boards/evkmimxrt1180/modbus_examples/tcp/modbus_client/example_board_readme.md)
 - [IMX943-EVK](../../../_boards/imx943evk/modbus_examples/tcp/modbus_client/example_board_readme.md)

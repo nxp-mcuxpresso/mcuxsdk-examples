@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 NXP
+ * Copyright 2025-2026 NXP
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
@@ -21,11 +21,6 @@
 
 #define TCP_PORT_DEFAULT    502 /* TCP listening port. */
 #define MAX_BUFFER_SIZE     ( 256 + 7 ) /* Must hold a complete Modbus TCP frame. */
-
-/* ----------------------- MBAP Header --------------------------------------*/
-#define HEADER_UID_POS          6
-#define HEADER_LEN_POS          4
-#define HEADER_FUNC_POS         7
 
 /* IP address configuration. */
 #ifndef configIP_ADDR0

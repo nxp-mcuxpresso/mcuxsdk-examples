@@ -19,17 +19,14 @@ static QueueHandle_t QueueHandler;
 BOOL
 xMBPortEventInit( void )
 {
-    QueueHandler = xQueueCreate( 1, sizeof( eMBEventType ) );
+    QueueHandler = xQueueCreate( 3, sizeof( eMBEventType ) );
     return QueueHandler != NULL ? 1 : 0;
 }
  
 BOOL
 xMBPortEventPost( eMBEventType eEvent )
 {
-    portBASE_TYPE xEventSent = pdFALSE;
-
-    xEventSent = xQueueSendFromISR( QueueHandler, &eEvent, &xEventSent );
-    return xEventSent == pdTRUE ? 1 : 0;
+    return xQueueSend(QueueHandler, &eEvent, 0) == pdTRUE ? 1 : 0;
 }
  
 BOOL

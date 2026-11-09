@@ -12,6 +12,7 @@ mcux_add_source(
     SOURCES examples/modbus_examples/tcp/modbus_server/portevent.c
     SOURCES examples/modbus_examples/tcp/modbus_server/port.h
     SOURCES examples/modbus_examples/tcp/modbus_server/porttcp.c
+    SOURCES examples/modbus_examples/tcp/modbus_tcp_stream.h
     #SOURCES examples/modbus_examples/tcp/modbus_server/lwipopts.h
     #SOURCES examples/modbus_examples/tcp/modbus_server/FreeRTOSConfig.h
 )
@@ -19,6 +20,7 @@ mcux_add_source(
 mcux_add_include(
     BASE_PATH ${SdkRootDirPath}
     INCLUDES examples/modbus_examples/tcp/modbus_server
+    INCLUDES examples/modbus_examples/tcp
 )
 
 mcux_add_macro(

@@ -10,11 +10,13 @@ mcux_add_source(
     BASE_PATH ${SdkRootDirPath}
     SOURCES examples/modbus_examples/tcp/modbus_client/modbus_client.c
     SOURCES examples/modbus_examples/tcp/modbus_client/port.h
+    SOURCES examples/modbus_examples/tcp/modbus_tcp_stream.h
 )
 
 mcux_add_include(
     BASE_PATH ${SdkRootDirPath}
     INCLUDES examples/modbus_examples/tcp/modbus_client
+    INCLUDES examples/modbus_examples/tcp
 )
 
 include(${SdkRootDirPath}/${board_root}/${board}/modbus_examples/tcp/modbus_client/${core_id}/reconfig.cmake OPTIONAL)
