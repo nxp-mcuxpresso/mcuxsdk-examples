@@ -20,6 +20,31 @@
 
 /* ----------------------- static functions ---------------------------------*/
 static void prvvTIMERExpiredISR( void );
+static uint32_t timerT35Us;
+static uint32_t configuredPeriodUs;
+
+static void prvStartTimer(uint32_t periodUs)
+{
+    if (configuredPeriodUs != 0)
+    {
+        TPM_StopTimer(BOARD_TPM);
+    }
+    if (configuredPeriodUs != periodUs)
+    {
+        tpm_config_t config;
+        TPM_GetDefaultConfig(&config);
+        config.prescale = TPM_CalculateCounterClkDiv(BOARD_TPM, 1000000U / periodUs, TPM_SOURCE_CLOCK);
+        TPM_Init(BOARD_TPM, &config);
+        TPM_SetTimerPeriod(BOARD_TPM, USEC_TO_COUNT(periodUs, TPM_SOURCE_CLOCK / (1U << config.prescale)));
+        configuredPeriodUs = periodUs;
+    }
+    BOARD_TPM->CNT = 0;
+    TPM_ClearStatusFlags(BOARD_TPM, kTPM_TimeOverflowFlag);
+    IRQ_ClearPendingIRQ(BOARD_TPM_IRQ_NUM);
+    TPM_EnableInterrupts(BOARD_TPM, kTPM_TimeOverflowInterruptEnable);
+    EnableIRQ(BOARD_TPM_IRQ_NUM);
+    TPM_StartTimer(BOARD_TPM, kTPM_SystemClock);
+}
 
 /* ----------------------- Start implementation -----------------------------*/
 void BOARD_TPM_HANDLER(void)
@@ -33,96 +58,38 @@ void BOARD_TPM_HANDLER(void)
 BOOL
 xMBMasterPortTimersInit( USHORT usTimerT35_50us )
 {
-    tpm_config_t tpmInfo;
-    
-    TPM_GetDefaultConfig(&tpmInfo);
-
-    /* TPM clock divide by TPM_PRESCALER */
-    tpmInfo.prescale = TPM_PRESCALER;
-
-    /* Initialize TPM module */
-    TPM_Init(BOARD_TPM, &tpmInfo);
-
-    /* Set timer period */
-    TPM_SetTimerPeriod(BOARD_TPM, USEC_TO_COUNT(TIME_PERIOD_US, TPM_SOURCE_CLOCK / (1U << tpmInfo.prescale)));
-
-    TPM_EnableInterrupts(BOARD_TPM, kTPM_TimeOverflowInterruptEnable);
-
-    EnableIRQ(BOARD_TPM_IRQ_NUM);
-
-    return 1;
+        timerT35Us = (uint32_t)usTimerT35_50us * 50U;
+        configuredPeriodUs = 0;
+        return timerT35Us > 0 && timerT35Us <= 1000000U;
 }
 
 void vMBMasterPortTimersConvertDelayEnable()
 {
-  tpm_config_t tpmInfo;
-  TPM_GetDefaultConfig(&tpmInfo);
-
-  /* TPM clock divide by TPM_PRESCALER_CONVERT */
-  tpmInfo.prescale = TPM_PRESCALER_CONVERT;
-
-  /* Initialize TPM module */
-  TPM_Init(BOARD_TPM, &tpmInfo);
-
-  /* Set timer period */
-  TPM_SetTimerPeriod(BOARD_TPM, USEC_TO_COUNT(MB_MASTER_DELAY_US_CONVERT, TPM_SOURCE_CLOCK / (1U << tpmInfo.prescale)));
-  TPM_EnableInterrupts(BOARD_TPM, kTPM_TimeOverflowInterruptEnable);
-  EnableIRQ(BOARD_TPM_IRQ_NUM);
-
-  /* Set current timer mode, don't change it.*/
-  vMBMasterSetCurTimerMode(MB_TMODE_CONVERT_DELAY);
-
-  TPM_ClearStatusFlags(BOARD_TPM, kTPM_TimeOverflowFlag);
-  TPM_EnableInterrupts(BOARD_TPM, kTPM_TimeOverflowInterruptEnable);
-  EnableIRQ(BOARD_TPM_IRQ_NUM);
-  TPM_StartTimer(BOARD_TPM, kTPM_SystemClock);
-    
+        vMBMasterSetCurTimerMode(MB_TMODE_CONVERT_DELAY);
+        prvStartTimer(MB_MASTER_DELAY_US_CONVERT);
 }
 
 void vMBMasterPortTimersRespondTimeoutEnable()
 {
-  tpm_config_t tpmInfo;
-  TPM_GetDefaultConfig(&tpmInfo);
-
-  /* TPM clock divide by TPM_PRESCALER_RESPOND */
-  tpmInfo.prescale = TPM_PRESCALER_RESPOND;
-
-  /* Initialize TPM module */
-  TPM_Init(BOARD_TPM, &tpmInfo);
-
-  /* Set timer period */
-  TPM_SetTimerPeriod(BOARD_TPM, USEC_TO_COUNT(MB_MASTER_TIMEOUT_US_RESPOND, TPM_SOURCE_CLOCK / (1U << tpmInfo.prescale)));
-  TPM_EnableInterrupts(BOARD_TPM, kTPM_TimeOverflowInterruptEnable);
-  EnableIRQ(BOARD_TPM_IRQ_NUM);
-
-  /* Set current timer mode, don't change it.*/
-  vMBMasterSetCurTimerMode(MB_TMODE_RESPOND_TIMEOUT);
-
-  TPM_ClearStatusFlags(BOARD_TPM, kTPM_TimeOverflowFlag);
-  TPM_EnableInterrupts(BOARD_TPM, kTPM_TimeOverflowInterruptEnable);
-  EnableIRQ(BOARD_TPM_IRQ_NUM);
-  TPM_StartTimer(BOARD_TPM, kTPM_SystemClock);
-    
+        vMBMasterSetCurTimerMode(MB_TMODE_RESPOND_TIMEOUT);
+        prvStartTimer(MB_MASTER_TIMEOUT_US_RESPOND);
 }
 
 void vMBMasterPortTimersT35Enable()
 {
     /* Set current timer mode, don't change it.*/
     vMBMasterSetCurTimerMode(MB_TMODE_T35);
-    /* Enable the timer with the timeout passed to xMBPortTimersInit( ) */
-    TPM_ClearStatusFlags(BOARD_TPM, kTPM_TimeOverflowFlag);
-    TPM_EnableInterrupts(BOARD_TPM, kTPM_TimeOverflowInterruptEnable);
-    EnableIRQ(BOARD_TPM_IRQ_NUM);
-    TPM_StartTimer(BOARD_TPM, kTPM_SystemClock);
+    prvStartTimer(timerT35Us);
 }
 
 void vMBMasterPortTimersDisable()
 {
+    TPM_StopTimer(BOARD_TPM);
     /* Disable any pending timers. */
     TPM_ClearStatusFlags(BOARD_TPM, kTPM_TimeOverflowFlag);
     TPM_DisableInterrupts(BOARD_TPM, kTPM_TimeOverflowInterruptEnable);
     DisableIRQ(BOARD_TPM_IRQ_NUM);
-    TPM_StopTimer(BOARD_TPM);
+    IRQ_ClearPendingIRQ(BOARD_TPM_IRQ_NUM);
 }
 
 /* Create an ISR which is called whenever the timer has expired. This function

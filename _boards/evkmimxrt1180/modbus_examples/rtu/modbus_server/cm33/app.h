@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 NXP
+ * Copyright 2025-2026 NXP
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
@@ -28,12 +28,6 @@
 #define BOARD_TPM_HANDLER TPM1_IRQHandler
 /* Get source clock for TPM driver */
 #define TPM_SOURCE_CLOCK CLOCK_GetRootClockFreq(kCLOCK_Root_Bus_Aon)
-
-#define TIME_PERIOD_US  1750U
-#ifndef TPM_PRESCALER
-/* Calculate the clock division based on the PWM frequency to be obtained */
-#define TPM_PRESCALER TPM_CalculateCounterClkDiv(BOARD_TPM, 1000000U / TIME_PERIOD_US, TPM_SOURCE_CLOCK);
-#endif
 
 /*******************************************************************************
  * Prototypes

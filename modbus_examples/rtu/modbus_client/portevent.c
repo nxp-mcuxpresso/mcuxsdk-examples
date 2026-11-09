@@ -10,22 +10,30 @@
 #include "mbport.h"
 
 /* ----------------------- Variables ----------------------------------------*/
-static uint32_t eQueuedEvent;
-static BOOL     xEventInQueue;
+static volatile uint32_t eQueuedEvent;
+static BOOL xMasterReady;
+static BOOL xRequestBusy;
+
+#define MASTER_COMPLETION_EVENTS (EV_MASTER_PROCESS_SUCESS | EV_MASTER_ERROR_RESPOND_TIMEOUT | \
+                                  EV_MASTER_ERROR_RECEIVE_DATA | EV_MASTER_ERROR_EXECUTE_FUNCTION)
 
 /* ----------------------- Start implementation -----------------------------*/
 BOOL
 xMBMasterPortEventInit( void )
 {
-    xEventInQueue = FALSE;
+    ENTER_CRITICAL_SECTION();
+    eQueuedEvent = 0;
+    xMasterReady = FALSE;
+    EXIT_CRITICAL_SECTION();
     return TRUE;
 }
 
 BOOL
 xMBMasterPortEventPost( eMBMasterEventType eEvent )
 {
-    xEventInQueue = TRUE;
+    ENTER_CRITICAL_SECTION();
     eQueuedEvent |= eEvent;
+    EXIT_CRITICAL_SECTION();
     return TRUE;
 }
 
@@ -38,35 +46,28 @@ xMBMasterPortEventGet( eMBMasterEventType * eEvent )
 {
     BOOL            xEventHappened = FALSE;
 
-    if( xEventInQueue )
-    {
-      if(eQueuedEvent&EV_MASTER_READY){
-        *eEvent=EV_MASTER_READY;
-        eQueuedEvent&=~EV_MASTER_READY;
-      }else if(eQueuedEvent&EV_MASTER_FRAME_RECEIVED){
-         *eEvent=EV_MASTER_FRAME_RECEIVED;
-         eQueuedEvent&=~EV_MASTER_FRAME_RECEIVED;
-      }else if(eQueuedEvent&EV_MASTER_EXECUTE){
-        *eEvent=EV_MASTER_EXECUTE;
-        eQueuedEvent&=~EV_MASTER_EXECUTE;
-      }else if(eQueuedEvent&EV_MASTER_FRAME_SENT){
-        *eEvent=EV_MASTER_FRAME_SENT;
-        eQueuedEvent&=~EV_MASTER_FRAME_SENT;
-      }else if(eQueuedEvent&EV_MASTER_ERROR_PROCESS){
-        *eEvent=EV_MASTER_ERROR_PROCESS;
-        eQueuedEvent&=~EV_MASTER_ERROR_PROCESS;
-      }else if(eQueuedEvent&EV_MASTER_PROCESS_SUCESS){
-        *eEvent=EV_MASTER_PROCESS_SUCESS;
-        eQueuedEvent&=~EV_MASTER_PROCESS_SUCESS;
-      }else{
-        //no need event
-        xEventHappened=FALSE;
-        return xEventHappened;
-      }
-      if(eQueuedEvent==0)
-          xEventInQueue = FALSE;
-      xEventHappened=TRUE; 
+    ENTER_CRITICAL_SECTION();
+    if (eQueuedEvent & EV_MASTER_READY) {
+        *eEvent = EV_MASTER_READY;
+        xMasterReady = TRUE;
+        xEventHappened = TRUE;
+    } else if (eQueuedEvent & EV_MASTER_FRAME_RECEIVED) {
+        *eEvent = EV_MASTER_FRAME_RECEIVED;
+        xEventHappened = TRUE;
+    } else if (eQueuedEvent & EV_MASTER_EXECUTE) {
+        *eEvent = EV_MASTER_EXECUTE;
+        xEventHappened = TRUE;
+    } else if (xMasterReady && (eQueuedEvent & EV_MASTER_FRAME_SENT)) {
+        *eEvent = EV_MASTER_FRAME_SENT;
+        xEventHappened = TRUE;
+    } else if (eQueuedEvent & EV_MASTER_ERROR_PROCESS) {
+        *eEvent = EV_MASTER_ERROR_PROCESS;
+        xEventHappened = TRUE;
     }
+    if (xEventHappened) {
+        eQueuedEvent &= ~(*eEvent);
+    }
+    EXIT_CRITICAL_SECTION();
     return xEventHappened;
 }
 
@@ -77,7 +78,7 @@ xMBMasterPortEventGet( eMBMasterEventType * eEvent )
  */
 void vMBMasterOsResInit( void )
 {
-    
+  xRequestBusy = FALSE;
 }
 
 /**
@@ -90,8 +91,16 @@ void vMBMasterOsResInit( void )
  */
 BOOL xMBMasterRunResTake( LONG lTimeOut )
 {
-    
-    return TRUE;
+  BOOL taken;
+  (void)lTimeOut;
+  ENTER_CRITICAL_SECTION();
+  taken = !xRequestBusy;
+  if (taken) {
+    xRequestBusy = TRUE;
+    eQueuedEvent &= ~MASTER_COMPLETION_EVENTS;
+  }
+  EXIT_CRITICAL_SECTION();
+  return taken;
 }
 
 /**
@@ -101,8 +110,9 @@ BOOL xMBMasterRunResTake( LONG lTimeOut )
  */
 void vMBMasterRunResRelease( void )
 {
-    /* release resource */
-    
+  ENTER_CRITICAL_SECTION();
+  xRequestBusy = FALSE;
+  EXIT_CRITICAL_SECTION();
 }
 
 /**
@@ -180,42 +190,18 @@ void vMBMasterCBRequestScuuess( void ) {
  * @return request error code
  */
 eMBMasterReqErrCode eMBMasterWaitRequestFinish(void) {
-    eMBMasterReqErrCode    eErrStatus = MB_MRE_NO_ERR;
-    eMBMasterEventType event;
-    while(1){
-      if(xEventInQueue){
-        if((eQueuedEvent&EV_MASTER_PROCESS_SUCESS)||(eQueuedEvent&EV_MASTER_ERROR_RESPOND_TIMEOUT)
-           ||(eQueuedEvent&EV_MASTER_ERROR_RECEIVE_DATA)||(eQueuedEvent&EV_MASTER_ERROR_EXECUTE_FUNCTION))
-        {
-          //get the event
-          xMBMasterPortEventGet(&event);
-          break;
-        }
-      }
+  uint32_t completion;
+  for (;;) {
+    (void)eMBMasterPoll();
+    ENTER_CRITICAL_SECTION();
+    completion = eQueuedEvent & MASTER_COMPLETION_EVENTS;
+    eQueuedEvent &= ~completion;
+    EXIT_CRITICAL_SECTION();
+    if (completion & EV_MASTER_ERROR_RESPOND_TIMEOUT) return MB_MRE_TIMEDOUT;
+    if (completion & EV_MASTER_ERROR_RECEIVE_DATA) return MB_MRE_REV_DATA;
+    if (completion & EV_MASTER_ERROR_EXECUTE_FUNCTION) return MB_MRE_EXE_FUN;
+    if (completion & EV_MASTER_PROCESS_SUCESS) return MB_MRE_NO_ERR;
     }
-    switch (event)
-    {
-    case EV_MASTER_PROCESS_SUCESS:
-        break;
-    case EV_MASTER_ERROR_RESPOND_TIMEOUT:
-    {
-        eErrStatus = MB_MRE_TIMEDOUT;
-        break;
-    }
-    case EV_MASTER_ERROR_RECEIVE_DATA:
-    {
-        eErrStatus = MB_MRE_REV_DATA;
-        break;
-    }
-    case EV_MASTER_ERROR_EXECUTE_FUNCTION:
-    {
-        eErrStatus = MB_MRE_EXE_FUN;
-        break;
-    }
-    default:
-        break;
-    }
-    return eErrStatus;
 }
 
 

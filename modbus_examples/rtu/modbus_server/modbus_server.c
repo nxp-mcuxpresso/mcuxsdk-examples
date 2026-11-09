@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 NXP
+ * Copyright 2025-2026 NXP
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
@@ -25,23 +25,15 @@
 /*******************************************************************************
  * Definitions
  ******************************************************************************/
-#define BOARD_IMX_RT1180 (1)
 #define SLAVE_ADDRESS   0x01
 #define SLAVE_PORT      0x01
 
-#define COIL_START_ADDR                 0           /*coil register start address*/
-#define COIL_NUMS                       10          /*coil register numbers*/
- 
-#define DISCRETE_INPUT_START_ADDR       10000	    /*discrete register start address*/
-#define DISCRETE_INPUT_NUMS             10          /*discrete register numbers*/
- 
-#define INPUT_REGISTER_START_ADDR       30000		/*input register start address*/
+#define INPUT_REGISTER_START_ADDR       0            /*input register start address*/
 #define INPUT_REGISTER_NUMS             10		    /*input register numbers*/
  
-#define HOLDING_REGISTER_START_ADDR     40000		/*holding register start address*/
+#define HOLDING_REGISTER_START_ADDR     0            /*holding register start address*/
 #define HOLDING_REGISTER_NUMS           10		    /*holding register numbers*/
 
-#define LED_START_ADDR                  0		/*LED start address*/
 #define LED_NUMS                        2		    /*LED numbers*/
 
 /* ----------------------- Static variables ------------------------------- */
@@ -75,8 +67,7 @@ eMBRegInputCB( uint8_t * pucRegBuffer, uint16_t usAddress, uint16_t usNRegs )
     /* it already plus one in modbus function method. */
     usAddress--;
  
-    if( ( usAddress >= INPUT_REGISTER_START_ADDR )
-        && ( usAddress + usNRegs <= INPUT_REGISTER_START_ADDR + INPUT_REGISTER_NUMS ) )
+    if (usNRegs > 0 && (uint32_t)usAddress + usNRegs <= INPUT_REGISTER_NUMS)
     {
         iRegIndex = ( int )( usAddress - inputRegStart );
         while( usNRegs > 0 )
@@ -107,11 +98,22 @@ eMBErrorCode
 eMBLedStatusCB( uint8_t * pucRegBuffer, uint16_t usAddress, uint16_t usNRegs, eMBRegisterMode eMode )
 {
     eMBErrorCode    eStatus = MB_ENOERR;
+    if (usNRegs == 0) return MB_ENOREG;
+    if (usAddress == 0 || (uint32_t)(usAddress - 1U) + usNRegs > LED_NUMS) return MB_ENOREG;
+    if (eMode != MB_REG_READ && eMode != MB_REG_WRITE) return MB_EINVAL;
+    if (eMode == MB_REG_WRITE)
+    {
+        for (uint16_t index = 0; index < usNRegs; ++index)
+        {
+            if (pucRegBuffer[index * 2U] != 0 || pucRegBuffer[index * 2U + 1U] > 1)
+                return MB_EINVAL;
+        }
+    }
 
     /* it already plus one in modbus function method. */
     usAddress--;
 
-    if( usAddress +  usNRegs <= LED_NUMS )
+    if ((uint32_t)usAddress + usNRegs <= LED_NUMS)
     {
         if ( eMode == MB_REG_READ)
         {
@@ -119,12 +121,12 @@ eMBLedStatusCB( uint8_t * pucRegBuffer, uint16_t usAddress, uint16_t usNRegs, eM
             {
                 if (usAddress == 0)
                 {
-                    *pucRegBuffer++ = ( uint8_t ) ( led1_status> 8 );
+                    *pucRegBuffer++ = ( uint8_t ) ( led1_status >> 8 );
                     *pucRegBuffer++ = ( uint8_t ) ( led1_status & 0xFF );
                 }
                 else
                 {
-                    *pucRegBuffer++ = ( uint8_t ) ( led2_status> 8 );
+                    *pucRegBuffer++ = ( uint8_t ) ( led2_status >> 8 );
                     *pucRegBuffer++ = ( uint8_t ) ( led2_status & 0xFF );
                 }
                 usAddress++;
@@ -149,6 +151,7 @@ eMBLedStatusCB( uint8_t * pucRegBuffer, uint16_t usAddress, uint16_t usNRegs, eM
                     RGPIO_WritePinOutput(BOARD_LED_RGPIO, BOARD_LED_RGPIO_PIN2, led2_status);
                     PRINTF("LED2 status: %d\r\n", led2_status);
                 }
+                usAddress++;
                 usNRegs--;
             }
         }
@@ -178,8 +181,7 @@ eMBRegHoldingCB( uint8_t * pucRegBuffer, uint16_t usAddress, uint16_t usNRegs, e
  
     /* it already plus one in modbus function method. */
     usAddress--;
-    if( ( usAddress >= HOLDING_REGISTER_START_ADDR ) &&
-        ( usAddress + usNRegs <= HOLDING_REGISTER_START_ADDR + HOLDING_REGISTER_NUMS ) )
+    if (usNRegs > 0 && (uint32_t)usAddress + usNRegs <= HOLDING_REGISTER_NUMS)
     {
         iRegIndex = ( int )( usAddress - holdingRegStart );
         if ( eMode == MB_REG_READ)
@@ -246,8 +248,8 @@ int main(void)
     RGPIO_PinInit(BOARD_LED_RGPIO, BOARD_LED_RGPIO_PIN1, &led1_config);
     RGPIO_PinInit(BOARD_LED_RGPIO, BOARD_LED_RGPIO_PIN2, &led2_config);
 
-    RGPIO_WritePinOutput(BOARD_LED_RGPIO, BOARD_LED_RGPIO_PIN1, 1);
-    RGPIO_WritePinOutput(BOARD_LED_RGPIO, BOARD_LED_RGPIO_PIN2, 1);
+    RGPIO_WritePinOutput(BOARD_LED_RGPIO, BOARD_LED_RGPIO_PIN1, 0);
+    RGPIO_WritePinOutput(BOARD_LED_RGPIO, BOARD_LED_RGPIO_PIN2, 0);
 
     /* Select either ASCII or RTU Mode. */
     eMBInit( MB_RTU, SLAVE_ADDRESS, SLAVE_PORT, BOARD_DEBUG_UART_BAUDRATE, MB_PAR_NONE );

@@ -6,6 +6,7 @@
 
 #include <stdint.h>
 #include <assert.h>
+#include "fsl_common.h"
 
 #ifndef _PORT_H
 #define _PORT_H
@@ -30,8 +31,8 @@
  * \note : The slave ID must be continuous from 1.*/
 #define MB_MASTER_TOTAL_SLAVE_NUM               ( 16 )
   
-#define ENTER_CRITICAL_SECTION( ) 
-#define EXIT_CRITICAL_SECTION( )  
+#define ENTER_CRITICAL_SECTION( ) uint32_t mbCriticalMask = DisableGlobalIRQ()
+#define EXIT_CRITICAL_SECTION( ) EnableGlobalIRQ(mbCriticalMask)
   
 typedef int8_t    BOOL;
   

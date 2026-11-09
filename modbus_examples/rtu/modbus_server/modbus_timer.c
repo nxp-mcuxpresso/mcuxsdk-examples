@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 NXP
+ * Copyright 2025-2026 NXP
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
@@ -32,17 +32,21 @@ BOOL
 xMBPortTimersInit( USHORT usTimerT35_50us )
 {
     tpm_config_t tpmInfo;
+    uint32_t periodUs = (uint32_t)usTimerT35_50us * 50U;
+    if (periodUs == 0 || periodUs > 1000000U)
+    {
+        return FALSE;
+    }
     
     TPM_GetDefaultConfig(&tpmInfo);
 
-    /* TPM clock divide by TPM_PRESCALER */
-    tpmInfo.prescale = TPM_PRESCALER;
+    tpmInfo.prescale = TPM_CalculateCounterClkDiv(BOARD_TPM, 1000000U / periodUs, TPM_SOURCE_CLOCK);
 
     /* Initialize TPM module */
     TPM_Init(BOARD_TPM, &tpmInfo);
 
     /* Set timer period */
-    TPM_SetTimerPeriod(BOARD_TPM, USEC_TO_COUNT(TIME_PERIOD_US, TPM_SOURCE_CLOCK / (1U << tpmInfo.prescale)));
+    TPM_SetTimerPeriod(BOARD_TPM, USEC_TO_COUNT(periodUs, TPM_SOURCE_CLOCK / (1U << tpmInfo.prescale)));
 
     TPM_EnableInterrupts(BOARD_TPM, kTPM_TimeOverflowInterruptEnable);
 
@@ -54,6 +58,9 @@ xMBPortTimersInit( USHORT usTimerT35_50us )
 
 void vMBPortTimersEnable(  )
 {
+    TPM_StopTimer(BOARD_TPM);
+    BOARD_TPM->CNT = 0;
+    IRQ_ClearPendingIRQ(BOARD_TPM_IRQ_NUM);
     /* Enable the timer with the timeout passed to xMBPortTimersInit( ) */
     TPM_ClearStatusFlags(BOARD_TPM, kTPM_TimeOverflowFlag);
     TPM_EnableInterrupts(BOARD_TPM, kTPM_TimeOverflowInterruptEnable);
@@ -63,11 +70,12 @@ void vMBPortTimersEnable(  )
 
 void vMBPortTimersDisable(  )
 {
+    TPM_StopTimer(BOARD_TPM);
     /* Disable any pending timers. */
     TPM_ClearStatusFlags(BOARD_TPM, kTPM_TimeOverflowFlag);
     TPM_DisableInterrupts(BOARD_TPM, kTPM_TimeOverflowInterruptEnable);
     DisableIRQ(BOARD_TPM_IRQ_NUM);
-    TPM_StopTimer(BOARD_TPM);
+    IRQ_ClearPendingIRQ(BOARD_TPM_IRQ_NUM);
 }
 
 /* Create an ISR which is called whenever the timer has expired. This function
