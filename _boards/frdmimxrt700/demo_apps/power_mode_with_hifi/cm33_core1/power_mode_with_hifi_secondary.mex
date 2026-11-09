@@ -4,7 +4,7 @@
       <processor>MIMXRT798S</processor>
       <package>MIMXRT798SGVKB</package>
       <mcu_data>ksdk2_0</mcu_data>
-      <cores selected="cm33_core0">
+      <cores selected="cm33_core1">
          <core name="Cortex-M33 (Core #0)" id="cm33_core0" description=""/>
          <core name="Cortex-M33 (Core #1)" id="cm33_core1" description=""/>
       </cores>
