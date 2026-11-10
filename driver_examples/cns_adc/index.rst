@@ -9,3 +9,4 @@ cns_adc
 
    software_trigger/readme.md
    temperature_measurement/readme.md
+   light_sensor/readme.md

@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=../../../../../scripts/data_schema/example_description_schema.json
+cns_adc_light_sensor:
+  section-type: application
+  contents:
+    meta_path: examples/driver_examples/cns_adc/light_sensor
+    project-root-path: boards/${board}/driver_examples/adc/light_sensor/${multicore_foldername}
+    document:
+      name: cns_adc_light_sensor${core_id_suffix_name}
+      category: driver_examples/adc
+      brief: The adc_light_sensor example shows how how to use the LPADC driver to measure
+        the voltage value in the circuit with a light sensor. In this example, ADC resolution
+        is set as 16bit, the reference voltage is selected as the internal 1.2V bandgap, and
+        input gain is set as 1. So the input voltage range is from 0 to 1.2V. Users can
+        trigger ADC conversion by press any key in the terminal. ADC interrupt will be
+        asserted once the conversion is completed.
+      example_readme:
+      - examples/driver_examples/cns_adc/light_sensor/readme.md
+      - ${board_root}/${board}/driver_examples/adc/light_sensor/example_board_readme.md
+      - ${board_root}/${board}/examples_shared_readme.md
+  boards:
+    frdmrw610fml:
+    - -armgcc@debug
+    - -armgcc@release
+    - -iar@debug
+    - -iar@release
