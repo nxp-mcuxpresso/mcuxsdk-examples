@@ -19,7 +19,8 @@ void BOARD_InitHardware(void)
     BOARD_InitDEBUG_UARTPins();
     BOARD_InitDebugConsole();
 
-    /* TODO: Enable FRO 1MHz clock for UTICK.*/
-    /*SYSCON->CLOCK_CTRL |= SYSCON_CLOCK_CTRL_FRO1MHZ_UTICK_ENA_MASK;*/
+    /* 20 MHz clock is attached, update the divider if that changes */
+    CLOCK_EnableClock(kCLOCK_UtickPeriph);
+    CLOCK_SetClockDiv(kCLOCK_DivUtick, 20U);
 }
 /*${function:end}*/
