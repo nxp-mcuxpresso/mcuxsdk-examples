@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding= "UTF-8" ?>
-<configuration name="MIMXRT798S" xsi:schemaLocation="http://mcuxpresso.nxp.com/XSD/mex_configuration_17 http://mcuxpresso.nxp.com/XSD/mex_configuration_17.xsd" uuid="a7c8bfa4-a73f-4d30-9317-1294709e6f6f" version="17" xmlns="http://mcuxpresso.nxp.com/XSD/mex_configuration_17" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<configuration name="MIMXRT798S" xsi:schemaLocation="http://mcuxpresso.nxp.com/XSD/mex_configuration_19 http://mcuxpresso.nxp.com/XSD/mex_configuration_19.xsd" uuid="a7c8bfa4-a73f-4d30-9317-1294709e6f6f" version="19" xmlns="http://mcuxpresso.nxp.com/XSD/mex_configuration_19" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
    <common>
       <processor>MIMXRT798S</processor>
       <package>MIMXRT798SGFOB</package>
@@ -14,12 +14,23 @@
       <validate_boot_init_only>true</validate_boot_init_only>
       <generate_code_modified_registers_only>false</generate_code_modified_registers_only>
       <update_include_paths>true</update_include_paths>
+      <enable_parallel_routing>true</enable_parallel_routing>
       <generate_registers_defines>false</generate_registers_defines>
    </preferences>
    <tools>
       <pins name="Pins" version="17.0" enabled="true" update_project_code="true">
          <pins_profile>
-            <processor_version>0.2503.40</processor_version>
+            <processor_version>26.06.10</processor_version>
+            <pin_labels>
+               <pin_label pin_num="J3" pin_signal="PIO0_2/LP_FLEXCOMM8_P4/SCT0_GPIN2/SCT0_OUT2/CTIMER0_MAT1/SAI0_RX_DATA/LP_FLEXCOMM9_P0" label="" identifier="SAI0_RXD0"/>
+               <pin_label pin_num="J4" pin_signal="PIO0_3/LP_FLEXCOMM4_P0/SCT0_GPIN3/SCT0_OUT3/CTIMER0_MAT2/SAI0_TX_BCLK" label="" identifier="SAI0_TX_BCLK"/>
+               <pin_label pin_num="K4" pin_signal="PIO0_4/LP_FLEXCOMM4_P1/SCT0_GPIN4/SCT0_OUT4/CTIMER0_MAT3/SAI0_TX_DATA" label="" identifier="SAI0_TXD0"/>
+               <pin_label pin_num="K3" pin_signal="PIO0_5/LP_FLEXCOMM4_P4/SCT0_GPIN5/SCT0_OUT5/CTIMER2_MAT0/SAI0_TX_SYNC/CLKCTL0_MCLK/LP_FLEXCOMM9_P1" label="" identifier="SAI0_TX_SYNC"/>
+               <pin_label pin_num="M2" pin_signal="PIO0_21/LP_FLEXCOMM6_P0/SCT0_GPIN6/SCT0_OUT6/CTIMER_C_INP4/SAI1_TX_DATA/CLKCTL0_MCLK" label="" identifier="SAI0_MCLK"/>
+               <pin_label pin_num="P5" pin_signal="PIO1_16/LP_FLEXCOMM3_P2/CTIMER3_MAT2/I3C0_PUR" label="" identifier="I3C0_PUR"/>
+               <pin_label pin_num="R4" pin_signal="PIO1_17/LP_FLEXCOMM3_P1/USB0_OVERCURRENTN/CTIMER3_MAT3/I3C0_SCL" label="" identifier="I3C0_SCL"/>
+               <pin_label pin_num="R5" pin_signal="PIO1_18/LP_FLEXCOMM3_P0/USB0_PORTPWRN/CTIMER4_MAT0/I3C0_SDA" label="" identifier="I3C0_SDA"/>
+            </pin_labels>
          </pins_profile>
          <functions_list>
             <function name="BOARD_InitPins">
@@ -35,7 +46,23 @@
                         <data>true</data>
                      </feature>
                   </dependency>
-                  <dependency resourceType="SWComponent" resourceId="platform.drivers.lpc_iopctl" description="Pins initialization requires the LPC_IOPCTL Driver in the project." problem_level="2" source="Pins:BOARD_InitPins">
+               </dependencies>
+               <pins/>
+            </function>
+            <function name="BOARD_InitDEBUG_UARTPins">
+               <description>Configures pin routing and optionally pin electrical features.</description>
+               <options>
+                  <callFromInitBoot>true</callFromInitBoot>
+                  <coreID>cm33_core0</coreID>
+                  <enableClock>true</enableClock>
+               </options>
+               <dependencies>
+                  <dependency resourceType="SWComponent" resourceId="platform.drivers.common" description="Pins initialization requires the COMMON Driver in the project." problem_level="2" source="Pins:BOARD_InitDEBUG_UARTPins">
+                     <feature name="enabled" evaluation="equal" configuration="cm33_core0">
+                        <data>true</data>
+                     </feature>
+                  </dependency>
+                  <dependency resourceType="SWComponent" resourceId="platform.drivers.lpc_iopctl" description="Pins initialization requires the LPC_IOPCTL Driver in the project." problem_level="2" source="Pins:BOARD_InitDEBUG_UARTPins">
                      <feature name="enabled" evaluation="equal" configuration="cm33_core0">
                         <data>true</data>
                      </feature>
@@ -48,19 +75,949 @@
                      </pin_features>
                   </pin>
                   <pin peripheral="LP_FLEXCOMM0" signal="P1" pin_num="N5" pin_signal="PIO1_0/LP_FLEXCOMM0_P1/SCT0_OUT9/CTIMER4_MAT1"/>
-                  <pin peripheral="SWD" signal="SWO" pin_num="V11" pin_signal="PIO8_3/LP_FLEXCOMM17_P3/CTIMER_S_INP1/UTICK1_CAP0/JTAG_TDO">
+               </pins>
+            </function>
+            <function name="BOARD_InitEMMCPins">
+               <description>Configures pin routing and optionally pin electrical features.</description>
+               <options>
+                  <callFromInitBoot>false</callFromInitBoot>
+                  <coreID>cm33_core0</coreID>
+                  <enableClock>true</enableClock>
+               </options>
+               <dependencies>
+                  <dependency resourceType="SWComponent" resourceId="platform.drivers.common" description="Pins initialization requires the COMMON Driver in the project." problem_level="2" source="Pins:BOARD_InitEMMCPins">
+                     <feature name="enabled" evaluation="equal" configuration="cm33_core0">
+                        <data>true</data>
+                     </feature>
+                  </dependency>
+                  <dependency resourceType="SWComponent" resourceId="platform.drivers.lpc_iopctl" description="Pins initialization requires the LPC_IOPCTL Driver in the project." problem_level="2" source="Pins:BOARD_InitEMMCPins">
+                     <feature name="enabled" evaluation="equal" configuration="cm33_core0">
+                        <data>true</data>
+                     </feature>
+                  </dependency>
+               </dependencies>
+               <pins>
+                  <pin peripheral="USDHC0" signal="USDHC_CLK" pin_num="B6" pin_signal="PIO7_0/SDHC0_CLK/LP_FLEXCOMM3_P4/LP_FLEXCOMM7_P6">
                      <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="USDHC0" signal="USDHC_CMD" pin_num="C7" pin_signal="PIO7_1/SDHC0_CMD/LP_FLEXCOMM3_P5/LP_FLEXCOMM7_P5">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                        <pin_feature name="pull_select" value="up"/>
+                        <pin_feature name="pull_enable" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="USDHC0" signal="USDHC_DATA, 4" pin_num="F7" pin_signal="PIO7_2/SDHC0_DATA4/LP_FLEXCOMM12_P0">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                        <pin_feature name="pull_select" value="up"/>
+                        <pin_feature name="pull_enable" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="USDHC0" signal="USDHC_DATA, 5" pin_num="F6" pin_signal="PIO7_3/SDHC0_DATA5/LP_FLEXCOMM12_P1">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                        <pin_feature name="pull_select" value="up"/>
+                        <pin_feature name="pull_enable" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="USDHC0" signal="USDHC_DATA, 6" pin_num="E6" pin_signal="PIO7_4/SDHC0_DATA6/LP_FLEXCOMM12_P2">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                        <pin_feature name="pull_select" value="up"/>
+                        <pin_feature name="pull_enable" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="USDHC0" signal="USDHC_DATA, 7" pin_num="D6" pin_signal="PIO7_5/SDHC0_DATA7/LP_FLEXCOMM12_P3">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                        <pin_feature name="pull_select" value="up"/>
+                        <pin_feature name="pull_enable" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="USDHC0" signal="USDHC_DATA, 0" pin_num="B7" pin_signal="PIO7_6/SDHC0_DATA0/LP_FLEXCOMM12_P4">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                        <pin_feature name="pull_select" value="up"/>
+                        <pin_feature name="pull_enable" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="USDHC0" signal="USDHC_DATA, 1" pin_num="B8" pin_signal="PIO7_7/SDHC0_DATA1/LP_FLEXCOMM12_P5">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                        <pin_feature name="pull_select" value="up"/>
+                        <pin_feature name="pull_enable" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="USDHC0" signal="USDHC_DATA, 2" pin_num="C6" pin_signal="PIO7_8/SDHC0_DATA2/LP_FLEXCOMM12_P6/LP_FLEXCOMM7_P3">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                        <pin_feature name="pull_select" value="up"/>
+                        <pin_feature name="pull_enable" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="USDHC0" signal="USDHC_DATA, 3" pin_num="A6" pin_signal="PIO7_9/SDHC0_DATA3/LP_FLEXCOMM3_P6/LP_FLEXCOMM7_P4">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                        <pin_feature name="pull_select" value="up"/>
+                        <pin_feature name="pull_enable" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="USDHC0" signal="USDHC_STROBE" pin_num="E5" pin_signal="PIO7_10/SDHC0_WR_PRT/LP_FLEXCOMM1_P0/SDHC0_DS">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="USDHC0" signal="USDHC_RESET_B" pin_num="F8" pin_signal="PIO7_12/SDHC0_RESET_N/LP_FLEXCOMM1_P2">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+               </pins>
+            </function>
+            <function name="BOARD_InitSDHCPins">
+               <description>Configures pin routing and optionally pin electrical features.</description>
+               <options>
+                  <callFromInitBoot>false</callFromInitBoot>
+                  <coreID>cm33_core0</coreID>
+                  <enableClock>true</enableClock>
+               </options>
+               <dependencies>
+                  <dependency resourceType="SWComponent" resourceId="platform.drivers.common" description="Pins initialization requires the COMMON Driver in the project." problem_level="2" source="Pins:BOARD_InitSDHCPins">
+                     <feature name="enabled" evaluation="equal" configuration="cm33_core0">
+                        <data>true</data>
+                     </feature>
+                  </dependency>
+                  <dependency resourceType="SWComponent" resourceId="platform.drivers.lpc_iopctl" description="Pins initialization requires the LPC_IOPCTL Driver in the project." problem_level="2" source="Pins:BOARD_InitSDHCPins">
+                     <feature name="enabled" evaluation="equal" configuration="cm33_core0">
+                        <data>true</data>
+                     </feature>
+                  </dependency>
+               </dependencies>
+               <pins>
+                  <pin peripheral="USDHC1" signal="USDHC_CARD_DET" pin_num="G12" pin_signal="PIO7_24/SDHC1_CARD_DET_N/LP_FLEXCOMM13_P4">
+                     <pin_features>
+                        <pin_feature name="selects_transmitter_current_drive" value="O_33_or_full"/>
+                        <pin_feature name="input_buffer" value="enable"/>
+                        <pin_feature name="pull_select" value="up"/>
+                        <pin_feature name="pull_enable" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="USDHC1" signal="USDHC_CLK" pin_num="L17" pin_signal="PIO7_17/SDHC1_CLK/LP_FLEXCOMM2_P0">
+                     <pin_features>
+                        <pin_feature name="selects_transmitter_current_drive" value="O_33_or_full"/>
+                        <pin_feature name="input_buffer" value="enable"/>
+                        <pin_feature name="pull_select" value="up"/>
+                        <pin_feature name="pull_enable" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="USDHC1" signal="USDHC_CMD" pin_num="L16" pin_signal="PIO7_18/SDHC1_CMD/LP_FLEXCOMM2_P1">
+                     <pin_features>
+                        <pin_feature name="selects_transmitter_current_drive" value="O_33_or_full"/>
+                        <pin_feature name="input_buffer" value="enable"/>
+                        <pin_feature name="pull_select" value="up"/>
+                        <pin_feature name="pull_enable" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="USDHC1" signal="USDHC_DATA, 0" pin_num="M17" pin_signal="PIO7_19/SDHC1_DATA0/LP_FLEXCOMM1_P4/LP_FLEXCOMM7_P3">
+                     <pin_features>
+                        <pin_feature name="selects_transmitter_current_drive" value="O_33_or_full"/>
+                        <pin_feature name="input_buffer" value="enable"/>
+                        <pin_feature name="pull_select" value="up"/>
+                        <pin_feature name="pull_enable" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="USDHC1" signal="USDHC_DATA, 1" pin_num="M18" pin_signal="PIO7_20/SDHC1_DATA1/LP_FLEXCOMM1_P5/LP_FLEXCOMM2_P4">
+                     <pin_features>
+                        <pin_feature name="selects_transmitter_current_drive" value="O_33_or_full"/>
+                        <pin_feature name="input_buffer" value="enable"/>
+                        <pin_feature name="pull_select" value="up"/>
+                        <pin_feature name="pull_enable" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="USDHC1" signal="USDHC_DATA, 2" pin_num="K18" pin_signal="PIO7_21/SDHC1_DATA2/LP_FLEXCOMM1_P6/LP_FLEXCOMM2_P5">
+                     <pin_features>
+                        <pin_feature name="selects_transmitter_current_drive" value="O_33_or_full"/>
+                        <pin_feature name="input_buffer" value="enable"/>
+                        <pin_feature name="pull_select" value="up"/>
+                        <pin_feature name="pull_enable" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="USDHC1" signal="USDHC_DATA, 3" pin_num="K17" pin_signal="PIO7_22/SDHC1_DATA3/LP_FLEXCOMM2_P2">
+                     <pin_features>
+                        <pin_feature name="selects_transmitter_current_drive" value="O_33_or_full"/>
+                        <pin_feature name="input_buffer" value="enable"/>
+                        <pin_feature name="pull_select" value="up"/>
+                        <pin_feature name="pull_enable" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="GPIO7" signal="GPIO, 11" pin_num="C5" pin_signal="PIO7_11/SDHC0_CARD_DET_N/LP_FLEXCOMM1_P1"/>
+               </pins>
+            </function>
+            <function name="BOARD_InitI2CPins">
+               <description>Configures pin routing and optionally pin electrical features.</description>
+               <options>
+                  <callFromInitBoot>false</callFromInitBoot>
+                  <coreID>cm33_core0</coreID>
+                  <enableClock>true</enableClock>
+               </options>
+               <dependencies>
+                  <dependency resourceType="SWComponent" resourceId="platform.drivers.common" description="Pins initialization requires the COMMON Driver in the project." problem_level="2" source="Pins:BOARD_InitI2CPins">
+                     <feature name="enabled" evaluation="equal" configuration="cm33_core0">
+                        <data>true</data>
+                     </feature>
+                  </dependency>
+                  <dependency resourceType="SWComponent" resourceId="platform.drivers.lpc_iopctl" description="Pins initialization requires the LPC_IOPCTL Driver in the project." problem_level="2" source="Pins:BOARD_InitI2CPins">
+                     <feature name="enabled" evaluation="equal" configuration="cm33_core0">
+                        <data>true</data>
+                     </feature>
+                  </dependency>
+               </dependencies>
+               <pins>
+                  <pin peripheral="LP_FLEXCOMM8" signal="P0" pin_num="J5" pin_signal="PIO0_6/LP_FLEXCOMM4_P2/SCT0_GPIN6/SCT0_OUT6/CTIMER_C_INP10/LP_FLEXCOMM8_P0">
+                     <pin_features>
+                        <pin_feature name="open_drain" value="enable"/>
+                        <pin_feature name="input_buffer" value="enable"/>
+                        <pin_feature name="pull_select" value="up"/>
+                        <pin_feature name="pull_enable" value="disable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="LP_FLEXCOMM8" signal="P1" pin_num="K5" pin_signal="PIO0_7/LP_FLEXCOMM4_P3/SCT0_GPIN7/SCT0_OUT7/CTIMER_C_INP11/LP_FLEXCOMM8_P1">
+                     <pin_features>
+                        <pin_feature name="open_drain" value="enable"/>
+                        <pin_feature name="input_buffer" value="enable"/>
+                        <pin_feature name="pull_select" value="up"/>
+                        <pin_feature name="pull_enable" value="disable"/>
+                     </pin_features>
+                  </pin>
+               </pins>
+            </function>
+            <function name="BOARD_InitCODEC_I2CPins">
+               <description>Configures pin routing and optionally pin electrical features.</description>
+               <options>
+                  <callFromInitBoot>false</callFromInitBoot>
+                  <coreID>cm33_core0</coreID>
+                  <enableClock>true</enableClock>
+               </options>
+               <dependencies>
+                  <dependency resourceType="SWComponent" resourceId="platform.drivers.common" description="Pins initialization requires the COMMON Driver in the project." problem_level="2" source="Pins:BOARD_InitCODEC_I2CPins">
+                     <feature name="enabled" evaluation="equal" configuration="cm33_core0">
+                        <data>true</data>
+                     </feature>
+                  </dependency>
+                  <dependency resourceType="SWComponent" resourceId="platform.drivers.lpc_iopctl" description="Pins initialization requires the LPC_IOPCTL Driver in the project." problem_level="2" source="Pins:BOARD_InitCODEC_I2CPins">
+                     <feature name="enabled" evaluation="equal" configuration="cm33_core0">
+                        <data>true</data>
+                     </feature>
+                  </dependency>
+               </dependencies>
+               <pins>
+                  <pin peripheral="LP_FLEXCOMM2" signal="P0" pin_num="R2" pin_signal="PIO1_11/LP_FLEXCOMM2_P0/CTIMER2_MAT2/SWD_TRACEDATA0">
+                     <pin_features>
+                        <pin_feature name="open_drain" value="enable"/>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="LP_FLEXCOMM2" signal="P1" pin_num="R1" pin_signal="PIO1_12/LP_FLEXCOMM2_P1/SCT0_GPIN3/SCT0_OUT9/CTIMER1_MAT1/SWD_TRACEDATA1">
+                     <pin_features>
+                        <pin_feature name="open_drain" value="enable"/>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+               </pins>
+            </function>
+            <function name="BOARD_InitI2SPins">
+               <description>Configures pin routing and optionally pin electrical features.</description>
+               <options>
+                  <callFromInitBoot>false</callFromInitBoot>
+                  <coreID>cm33_core0</coreID>
+                  <enableClock>true</enableClock>
+               </options>
+               <dependencies>
+                  <dependency resourceType="SWComponent" resourceId="platform.drivers.common" description="Pins initialization requires the COMMON Driver in the project." problem_level="2" source="Pins:BOARD_InitI2SPins">
+                     <feature name="enabled" evaluation="equal" configuration="cm33_core0">
+                        <data>true</data>
+                     </feature>
+                  </dependency>
+                  <dependency resourceType="SWComponent" resourceId="platform.drivers.lpc_iopctl" description="Pins initialization requires the LPC_IOPCTL Driver in the project." problem_level="2" source="Pins:BOARD_InitI2SPins">
+                     <feature name="enabled" evaluation="equal" configuration="cm33_core0">
+                        <data>true</data>
+                     </feature>
+                  </dependency>
+               </dependencies>
+               <pins>
+                  <pin peripheral="SAI0" signal="RX_BCLK" pin_num="J1" pin_signal="PIO0_0/LP_FLEXCOMM8_P2/SCT0_GPIN0/SCT0_OUT0/CTIMER_C_INP9/SAI0_RX_BCLK/SAI1_TX_BCLK">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="SAI0" signal="RX_SYNC" pin_num="J2" pin_signal="PIO0_1/LP_FLEXCOMM8_P3/SCT0_GPIN1/SCT0_OUT1/CTIMER0_MAT0/SAI0_RX_SYNC/SAI1_RX_DATA">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="SAI0" signal="RXD0" pin_num="J3" pin_signal="PIO0_2/LP_FLEXCOMM8_P4/SCT0_GPIN2/SCT0_OUT2/CTIMER0_MAT1/SAI0_RX_DATA/LP_FLEXCOMM9_P0">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="SAI0" signal="TX_BCLK" pin_num="J4" pin_signal="PIO0_3/LP_FLEXCOMM4_P0/SCT0_GPIN3/SCT0_OUT3/CTIMER0_MAT2/SAI0_TX_BCLK">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="SAI0" signal="TXD0" pin_num="K4" pin_signal="PIO0_4/LP_FLEXCOMM4_P1/SCT0_GPIN4/SCT0_OUT4/CTIMER0_MAT3/SAI0_TX_DATA">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="SAI0" signal="TX_SYNC" pin_num="K3" pin_signal="PIO0_5/LP_FLEXCOMM4_P4/SCT0_GPIN5/SCT0_OUT5/CTIMER2_MAT0/SAI0_TX_SYNC/CLKCTL0_MCLK/LP_FLEXCOMM9_P1">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="CLKCTL0" signal="MCLK" pin_num="M2" pin_signal="PIO0_21/LP_FLEXCOMM6_P0/SCT0_GPIN6/SCT0_OUT6/CTIMER_C_INP4/SAI1_TX_DATA/CLKCTL0_MCLK">
+                     <pin_features>
+                        <pin_feature name="direction" value="OUTPUT"/>
+                        <pin_feature name="selects_transmitter_current_drive" value="O_33_or_full"/>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+               </pins>
+            </function>
+            <function name="BOARD_InitI3CPins">
+               <description>Configures pin routing and optionally pin electrical features.</description>
+               <options>
+                  <callFromInitBoot>false</callFromInitBoot>
+                  <coreID>cm33_core0</coreID>
+                  <enableClock>true</enableClock>
+               </options>
+               <dependencies>
+                  <dependency resourceType="SWComponent" resourceId="platform.drivers.common" description="Pins initialization requires the COMMON Driver in the project." problem_level="2" source="Pins:BOARD_InitI3CPins">
+                     <feature name="enabled" evaluation="equal" configuration="cm33_core0">
+                        <data>true</data>
+                     </feature>
+                  </dependency>
+                  <dependency resourceType="SWComponent" resourceId="platform.drivers.lpc_iopctl" description="Pins initialization requires the LPC_IOPCTL Driver in the project." problem_level="2" source="Pins:BOARD_InitI3CPins">
+                     <feature name="enabled" evaluation="equal" configuration="cm33_core0">
+                        <data>true</data>
+                     </feature>
+                  </dependency>
+               </dependencies>
+               <pins>
+                  <pin peripheral="I3C0" signal="PUR" pin_num="P5" pin_signal="PIO1_16/LP_FLEXCOMM3_P2/CTIMER3_MAT2/I3C0_PUR">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                        <pin_feature name="pull_select" value="up"/>
+                        <pin_feature name="pull_enable" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="I3C0" signal="SCL" pin_num="R4" pin_signal="PIO1_17/LP_FLEXCOMM3_P1/USB0_OVERCURRENTN/CTIMER3_MAT3/I3C0_SCL">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                        <pin_feature name="pull_select" value="up"/>
+                        <pin_feature name="pull_enable" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="I3C0" signal="SDA" pin_num="R5" pin_signal="PIO1_18/LP_FLEXCOMM3_P0/USB0_PORTPWRN/CTIMER4_MAT0/I3C0_SDA">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
                         <pin_feature name="pull_select" value="up"/>
                         <pin_feature name="pull_enable" value="enable"/>
                      </pin_features>
                   </pin>
                </pins>
             </function>
+            <function name="BOARD_InitBUTTONsPins">
+               <description>Configures pin routing and optionally pin electrical features.</description>
+               <options>
+                  <callFromInitBoot>false</callFromInitBoot>
+                  <coreID>cm33_core0</coreID>
+                  <enableClock>true</enableClock>
+               </options>
+               <dependencies>
+                  <dependency resourceType="SWComponent" resourceId="platform.drivers.common" description="Pins initialization requires the COMMON Driver in the project." problem_level="2" source="Pins:BOARD_InitBUTTONsPins">
+                     <feature name="enabled" evaluation="equal" configuration="cm33_core0">
+                        <data>true</data>
+                     </feature>
+                  </dependency>
+                  <dependency resourceType="SWComponent" resourceId="platform.drivers.lpc_iopctl" description="Pins initialization requires the LPC_IOPCTL Driver in the project." problem_level="2" source="Pins:BOARD_InitBUTTONsPins">
+                     <feature name="enabled" evaluation="equal" configuration="cm33_core0">
+                        <data>true</data>
+                     </feature>
+                  </dependency>
+                  <dependency resourceType="SWComponent" resourceId="platform.drivers.gpio" description="Pins initialization requires the GPIO Driver in the project." problem_level="2" source="Pins:BOARD_InitBUTTONsPins">
+                     <feature name="enabled" evaluation="equal" configuration="cm33_core0">
+                        <data>true</data>
+                     </feature>
+                  </dependency>
+               </dependencies>
+               <pins>
+                  <pin peripheral="GPIO0" signal="GPIO, 9" pin_num="L7" pin_signal="PIO0_9/LP_FLEXCOMM4_P6/SCT0_GPIN1/SCT0_OUT1/CTIMER0_MAT0/LP_FLEXCOMM1_P5">
+                     <pin_features>
+                        <pin_feature name="direction" value="INPUT"/>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="GPIO1" signal="GPIO, 3" pin_num="P6" pin_signal="PIO1_3/LP_FLEXCOMM0_P4/SCT0_GPIN1/SCT0_OUT7/CTIMER_C_INP8/LP_FLEXCOMM9_P6/32KHZ_CLKOUT">
+                     <pin_features>
+                        <pin_feature name="direction" value="INPUT"/>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+               </pins>
+            </function>
+            <function name="BOARD_InitLEDsPins">
+               <description>Configures pin routing and optionally pin electrical features.</description>
+               <options>
+                  <callFromInitBoot>false</callFromInitBoot>
+                  <coreID>cm33_core0</coreID>
+                  <enableClock>true</enableClock>
+               </options>
+               <dependencies>
+                  <dependency resourceType="SWComponent" resourceId="platform.drivers.common" description="Pins initialization requires the COMMON Driver in the project." problem_level="2" source="Pins:BOARD_InitLEDsPins">
+                     <feature name="enabled" evaluation="equal" configuration="cm33_core0">
+                        <data>true</data>
+                     </feature>
+                  </dependency>
+                  <dependency resourceType="SWComponent" resourceId="platform.drivers.lpc_iopctl" description="Pins initialization requires the LPC_IOPCTL Driver in the project." problem_level="2" source="Pins:BOARD_InitLEDsPins">
+                     <feature name="enabled" evaluation="equal" configuration="cm33_core0">
+                        <data>true</data>
+                     </feature>
+                  </dependency>
+                  <dependency resourceType="SWComponent" resourceId="platform.drivers.gpio" description="Pins initialization requires the GPIO Driver in the project." problem_level="2" source="Pins:BOARD_InitLEDsPins">
+                     <feature name="enabled" evaluation="equal" configuration="cm33_core0">
+                        <data>true</data>
+                     </feature>
+                  </dependency>
+               </dependencies>
+               <pins>
+                  <pin peripheral="GPIO0" signal="GPIO, 17" pin_num="N6" pin_signal="PIO0_17/LP_FLEXCOMM6_P5/SCT0_GPIN0/SCT0_OUT0/CTIMER2_MAT0/SAI1_RX_BCLK">
+                     <pin_features>
+                        <pin_feature name="direction" value="OUTPUT"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="GPIO0" signal="GPIO, 18" pin_num="M7" pin_signal="PIO0_18/LP_FLEXCOMM6_P6/SCT0_GPIN1/SCT0_OUT1/CTIMER2_MAT1/SAI1_RX_DATA">
+                     <pin_features>
+                        <pin_feature name="direction" value="OUTPUT"/>
+                     </pin_features>
+                  </pin>
+               </pins>
+            </function>
+            <function name="BOARD_InitXSPI0Pins">
+               <description>Configures pin routing and optionally pin electrical features.</description>
+               <options>
+                  <callFromInitBoot>false</callFromInitBoot>
+                  <coreID>cm33_core0</coreID>
+                  <enableClock>true</enableClock>
+               </options>
+               <dependencies>
+                  <dependency resourceType="SWComponent" resourceId="platform.drivers.common" description="Pins initialization requires the COMMON Driver in the project." problem_level="2" source="Pins:BOARD_InitXSPI0Pins">
+                     <feature name="enabled" evaluation="equal" configuration="cm33_core0">
+                        <data>true</data>
+                     </feature>
+                  </dependency>
+                  <dependency resourceType="SWComponent" resourceId="platform.drivers.lpc_iopctl" description="Pins initialization requires the LPC_IOPCTL Driver in the project." problem_level="2" source="Pins:BOARD_InitXSPI0Pins">
+                     <feature name="enabled" evaluation="equal" configuration="cm33_core0">
+                        <data>true</data>
+                     </feature>
+                  </dependency>
+               </dependencies>
+               <pins>
+                  <pin peripheral="XSPI0" signal="SCLK0" pin_num="D17" pin_signal="PIO6_1/XSPI0_SCLK0/LP_FLEXCOMM10_P0">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="XSPI0" signal="SS0_N" pin_num="G11" pin_signal="PIO6_2/XSPI0_SS0_N/LP_FLEXCOMM10_P1">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="XSPI0" signal="DATA, 0" pin_num="F13" pin_signal="PIO6_3/XSPI0_DATA0/LP_FLEXCOMM10_P2">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="XSPI0" signal="DATA, 1" pin_num="D14" pin_signal="PIO6_4/XSPI0_DATA1/LP_FLEXCOMM10_P3">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="XSPI0" signal="DATA, 2" pin_num="C15" pin_signal="PIO6_5/XSPI0_DATA2/LP_FLEXCOMM10_P4">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="XSPI0" signal="DATA, 3" pin_num="E13" pin_signal="PIO6_6/XSPI0_DATA3/LP_FLEXCOMM10_P5">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="XSPI0" signal="DQS0" pin_num="D15" pin_signal="PIO6_7/XSPI0_DQS0/LP_FLEXCOMM10_P6">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="XSPI0" signal="DATA, 4" pin_num="G13" pin_signal="PIO6_8/XSPI0_DATA4/LP_FLEXCOMM13_P0/LP_FLEXCOMM11_P2">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="XSPI0" signal="DATA, 5" pin_num="F15" pin_signal="PIO6_9/XSPI0_DATA5/LP_FLEXCOMM13_P1/LP_FLEXCOMM11_P3">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="XSPI0" signal="DATA, 6" pin_num="E14" pin_signal="PIO6_10/XSPI0_DATA6/LP_FLEXCOMM13_P2/LP_FLEXCOMM11_P0">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="XSPI0" signal="DATA, 7" pin_num="F14" pin_signal="PIO6_11/XSPI0_DATA7/LP_FLEXCOMM13_P3/LP_FLEXCOMM11_P1">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="XSPI0" signal="SCLK0_N" pin_num="D16" pin_signal="PIO6_0/XSPI0_SCLK0_N/LP_FLEXCOMM7_P2">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="XSPI0" signal="SS1_N" pin_num="G10" pin_signal="PIO6_12/XSPI0_SS1_N">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                        <pin_feature name="pull_select" value="down"/>
+                        <pin_feature name="pull_enable" value="disable"/>
+                     </pin_features>
+                  </pin>
+               </pins>
+            </function>
+            <function name="BOARD_InitXSPI1Pins">
+               <description>Configures pin routing and optionally pin electrical features.</description>
+               <options>
+                  <callFromInitBoot>false</callFromInitBoot>
+                  <coreID>cm33_core0</coreID>
+                  <enableClock>true</enableClock>
+               </options>
+               <dependencies>
+                  <dependency resourceType="SWComponent" resourceId="platform.drivers.common" description="Pins initialization requires the COMMON Driver in the project." problem_level="2" source="Pins:BOARD_InitXSPI1Pins">
+                     <feature name="enabled" evaluation="equal" configuration="cm33_core0">
+                        <data>true</data>
+                     </feature>
+                  </dependency>
+                  <dependency resourceType="SWComponent" resourceId="platform.drivers.lpc_iopctl" description="Pins initialization requires the LPC_IOPCTL Driver in the project." problem_level="2" source="Pins:BOARD_InitXSPI1Pins">
+                     <feature name="enabled" evaluation="equal" configuration="cm33_core0">
+                        <data>true</data>
+                     </feature>
+                  </dependency>
+               </dependencies>
+               <pins>
+                  <pin peripheral="XSPI1" signal="SS0_N" pin_num="H13" pin_signal="PIO5_0/XSPI1_SS0_N/LP_FLEXCOMM13_P4"/>
+                  <pin peripheral="XSPI1" signal="DATA, 0" pin_num="H17" pin_signal="PIO5_1/XSPI1_DATA0/LP_FLEXCOMM13_P5"/>
+                  <pin peripheral="XSPI1" signal="DATA, 1" pin_num="H18" pin_signal="PIO5_2/XSPI1_DATA1/LP_FLEXCOMM13_P6"/>
+                  <pin peripheral="XSPI1" signal="DATA, 2" pin_num="F18" pin_signal="PIO5_3/XSPI1_DATA2/LP_FLEXCOMM13_P0">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="XSPI1" signal="DATA, 3" pin_num="F16" pin_signal="PIO5_4/XSPI1_DATA3/LP_FLEXCOMM13_P1">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="XSPI1" signal="DQS0" pin_num="G16" pin_signal="PIO5_5/XSPI1_DQS0/LP_FLEXCOMM13_P2">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="XSPI1" signal="DATA, 4" pin_num="E16" pin_signal="PIO5_6/XSPI1_DATA4/LP_FLEXCOMM12_P3">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="XSPI1" signal="DATA, 5" pin_num="K16" pin_signal="PIO5_7/XSPI1_DATA5/LP_FLEXCOMM12_P0">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="XSPI1" signal="DATA, 6" pin_num="H16" pin_signal="PIO5_8/XSPI1_DATA6/LP_FLEXCOMM12_P1">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="XSPI1" signal="DATA, 7" pin_num="J16" pin_signal="PIO5_9/XSPI1_DATA7/LP_FLEXCOMM12_P2">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="XSPI1" signal="SCLK0" pin_num="F17" pin_signal="PIO5_10/XSPI1_SCLK0/LP_FLEXCOMM13_P3">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="XSPI1" signal="SS1_N" pin_num="G17" pin_signal="PIO5_11/XSPI1_SCLK0_N/LP_FLEXCOMM12_P4/XSPI1_SS1_N">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="XSPI1" signal="DATA, 8" pin_num="K15" pin_signal="PIO5_12/XSPI1_DATA8/LP_FLEXCOMM12_P5">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                        <pin_feature name="pull_enable" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="XSPI1" signal="DATA, 9" pin_num="H15" pin_signal="PIO5_13/XSPI1_DATA9/LP_FLEXCOMM12_P6">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                        <pin_feature name="pull_enable" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="XSPI1" signal="DATA, 10" pin_num="M13" pin_signal="PIO5_14/XSPI1_DATA10/LP_FLEXCOMM11_P0">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                        <pin_feature name="pull_enable" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="XSPI1" signal="DATA, 11" pin_num="J14" pin_signal="PIO5_15/XSPI1_DATA11/LP_FLEXCOMM11_P1">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                        <pin_feature name="pull_enable" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="XSPI1" signal="DQS1" pin_num="J15" pin_signal="PIO5_16/XSPI1_DQS1/LP_FLEXCOMM11_P2">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="XSPI1" signal="DATA, 12" pin_num="K13" pin_signal="PIO5_17/XSPI1_DATA12/LP_FLEXCOMM11_P3">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                        <pin_feature name="pull_enable" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="XSPI1" signal="DATA, 13" pin_num="H14" pin_signal="PIO5_18/XSPI1_DATA13/LP_FLEXCOMM11_P4">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                        <pin_feature name="pull_enable" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="XSPI1" signal="DATA, 14" pin_num="L13" pin_signal="PIO5_19/XSPI1_DATA14/LP_FLEXCOMM11_P5">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                        <pin_feature name="pull_enable" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="XSPI1" signal="DATA, 15" pin_num="K14" pin_signal="PIO5_20/XSPI1_DATA15/LP_FLEXCOMM11_P6">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                        <pin_feature name="pull_enable" value="enable"/>
+                     </pin_features>
+                  </pin>
+               </pins>
+            </function>
+            <function name="BOARD_InitXSPI2Pins">
+               <description>Configures pin routing and optionally pin electrical features.</description>
+               <options>
+                  <callFromInitBoot>false</callFromInitBoot>
+                  <coreID>cm33_core0</coreID>
+                  <enableClock>true</enableClock>
+               </options>
+               <dependencies>
+                  <dependency resourceType="SWComponent" resourceId="platform.drivers.common" description="Pins initialization requires the COMMON Driver in the project." problem_level="2" source="Pins:BOARD_InitXSPI2Pins">
+                     <feature name="enabled" evaluation="equal" configuration="cm33_core0">
+                        <data>true</data>
+                     </feature>
+                  </dependency>
+                  <dependency resourceType="SWComponent" resourceId="platform.drivers.lpc_iopctl" description="Pins initialization requires the LPC_IOPCTL Driver in the project." problem_level="2" source="Pins:BOARD_InitXSPI2Pins">
+                     <feature name="enabled" evaluation="equal" configuration="cm33_core0">
+                        <data>true</data>
+                     </feature>
+                  </dependency>
+               </dependencies>
+               <pins>
+                  <pin peripheral="XSPI2" signal="SS0_N" pin_num="D8" pin_signal="PIO4_0/XSPI2_SS0_N/LP_FLEXCOMM8_P0">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="XSPI2" signal="DATA, 0" pin_num="D9" pin_signal="PIO4_1/XSPI2_DATA0/LP_FLEXCOMM8_P1/LCD_D20">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="XSPI2" signal="DATA, 1" pin_num="C11" pin_signal="PIO4_2/XSPI2_DATA1/LP_FLEXCOMM8_P2/LCD_D21">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="XSPI2" signal="DATA, 2" pin_num="C10" pin_signal="PIO4_3/XSPI2_DATA2/LP_FLEXCOMM8_P3/LCD_D22">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="XSPI2" signal="DATA, 3" pin_num="C9" pin_signal="PIO4_4/XSPI2_DATA3/LP_FLEXCOMM8_P4/LCD_D23">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="XSPI2" signal="DQS0" pin_num="A10" pin_signal="PIO4_5/XSPI2_DQS0/LP_FLEXCOMM8_P5">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="XSPI2" signal="DATA, 4" pin_num="C8" pin_signal="PIO4_6/XSPI2_DATA4/LP_FLEXCOMM8_P6/LCD_D16">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="XSPI2" signal="DATA, 5" pin_num="C13" pin_signal="PIO4_7/XSPI2_DATA5/LP_FLEXCOMM9_P0/LCD_D17">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="XSPI2" signal="DATA, 6" pin_num="B12" pin_signal="PIO4_8/XSPI2_DATA6/LP_FLEXCOMM9_P1/LCD_D18">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="XSPI2" signal="DATA, 7" pin_num="C12" pin_signal="PIO4_9/XSPI2_DATA7/LP_FLEXCOMM9_P2/LCD_D19">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="XSPI2" signal="SCLK0" pin_num="B10" pin_signal="PIO4_10/XSPI2_SCLK0/LP_FLEXCOMM9_P3">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="XSPI2" signal="DATA, 8" pin_num="F11" pin_signal="PIO4_12/XSPI2_DATA8/LP_FLEXCOMM9_P5/LCD_DATA8/LCD_DBI_DATA8">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="XSPI2" signal="DATA, 9" pin_num="E8" pin_signal="PIO4_13/XSPI2_DATA9/LP_FLEXCOMM9_P6/LCD_D9/LCD_DBI_D9">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="XSPI2" signal="DATA, 10" pin_num="E12" pin_signal="PIO4_14/XSPI2_DATA10/LP_FLEXCOMM10_P0/LCD_D10/LCD_DBI_D10">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="XSPI2" signal="DATA, 11" pin_num="E10" pin_signal="PIO4_15/XSPI2_DATA11/LP_FLEXCOMM10_P1/LCD_D11/LCD_DBI_D11">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="XSPI2" signal="DQS1" pin_num="F10" pin_signal="PIO4_16/XSPI2_DQS1/LP_FLEXCOMM10_P2">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="XSPI2" signal="DATA, 12" pin_num="F12" pin_signal="PIO4_17/XSPI2_DATA12/LP_FLEXCOMM10_P3/LCD_D12/LCD_DBI_D12">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="XSPI2" signal="DATA, 13" pin_num="E9" pin_signal="PIO4_18/XSPI2_DATA13/LP_FLEXCOMM10_P4/LCD_D13/LCD_DBI_D13">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="XSPI2" signal="DATA, 14" pin_num="D12" pin_signal="PIO4_19/XSPI2_DATA14/LP_FLEXCOMM10_P5/LCD_D14/LCD_DBI_D14">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="XSPI2" signal="DATA, 15" pin_num="D10" pin_signal="PIO4_20/XSPI2_DATA15/LP_FLEXCOMM10_P6/LCD_D15/LCD_DBI_D15">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="XSPI2" signal="SCLK0_N" pin_num="B11" pin_signal="PIO4_11/XSPI2_SCLK0_N/LP_FLEXCOMM9_P4/XSPI2_SS1_N">
+                     <pin_features>
+                        <pin_feature name="input_buffer" value="enable"/>
+                        <pin_feature name="pull_select" value="down"/>
+                        <pin_feature name="pull_enable" value="disable"/>
+                     </pin_features>
+                  </pin>
+               </pins>
+            </function>
+            <function name="BOARD_InitPMIC_I2CPins">
+               <description>Configures pin routing and optionally pin electrical features.</description>
+               <options>
+                  <callFromInitBoot>false</callFromInitBoot>
+                  <coreID>cm33_core0</coreID>
+                  <enableClock>true</enableClock>
+               </options>
+               <dependencies>
+                  <dependency resourceType="SWComponent" resourceId="platform.drivers.common" description="Pins initialization requires the COMMON Driver in the project." problem_level="2" source="Pins:BOARD_InitPMIC_I2CPins">
+                     <feature name="enabled" evaluation="equal" configuration="cm33_core0">
+                        <data>true</data>
+                     </feature>
+                  </dependency>
+               </dependencies>
+               <pins>
+                  <pin peripheral="LPI2C15" signal="SCL" pin_num="U8" pin_signal="PMIC_I2C_SCL">
+                     <pin_features>
+                        <pin_feature name="open_drain" value="enable"/>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="LPI2C15" signal="SDA" pin_num="U7" pin_signal="PMIC_I2C_SDA">
+                     <pin_features>
+                        <pin_feature name="open_drain" value="enable"/>
+                        <pin_feature name="input_buffer" value="enable"/>
+                     </pin_features>
+                  </pin>
+               </pins>
+            </function>
+            <function name="BOARD_InitPMIC_DVSPins">
+               <description>Configures pin routing and optionally pin electrical features.</description>
+               <options>
+                  <callFromInitBoot>false</callFromInitBoot>
+                  <coreID>cm33_core0</coreID>
+                  <enableClock>true</enableClock>
+               </options>
+               <dependencies>
+                  <dependency resourceType="SWComponent" resourceId="platform.drivers.common" description="Pins initialization requires the COMMON Driver in the project." problem_level="2" source="Pins:BOARD_InitPMIC_DVSPins">
+                     <feature name="enabled" evaluation="equal" configuration="cm33_core0">
+                        <data>true</data>
+                     </feature>
+                  </dependency>
+                  <dependency resourceType="SWComponent" resourceId="platform.drivers.lpc_iopctl" description="Pins initialization requires the LPC_IOPCTL Driver in the project." problem_level="2" source="Pins:BOARD_InitPMIC_DVSPins">
+                     <feature name="enabled" evaluation="equal" configuration="cm33_core0">
+                        <data>true</data>
+                     </feature>
+                  </dependency>
+               </dependencies>
+               <pins>
+                  <pin peripheral="GPIO7" signal="GPIO, 14" pin_num="P14" pin_signal="PIO7_14/SDHC1_DATA5/LP_FLEXCOMM7_P0"/>
+                  <pin peripheral="GPIO7" signal="GPIO, 15" pin_num="M14" pin_signal="PIO7_15/SDHC1_DATA6/LP_FLEXCOMM7_P1"/>
+                  <pin peripheral="GPIO7" signal="GPIO, 16" pin_num="M15" pin_signal="PIO7_16/SDHC1_DATA7/LP_FLEXCOMM7_P2"/>
+               </pins>
+            </function>
+            <function name="BOARD_InitFLEXIO_PANELPins">
+               <description>Configures pin routing and optionally pin electrical features.</description>
+               <options>
+                  <callFromInitBoot>false</callFromInitBoot>
+                  <coreID>cm33_core0</coreID>
+                  <enableClock>true</enableClock>
+               </options>
+               <dependencies>
+                  <dependency resourceType="SWComponent" resourceId="platform.drivers.common" description="Pins initialization requires the COMMON Driver in the project." problem_level="2" source="Pins:BOARD_InitFLEXIO_PANELPins">
+                     <feature name="enabled" evaluation="equal" configuration="cm33_core0">
+                        <data>true</data>
+                     </feature>
+                  </dependency>
+                  <dependency resourceType="SWComponent" resourceId="platform.drivers.lpc_iopctl" description="Pins initialization requires the LPC_IOPCTL Driver in the project." problem_level="2" source="Pins:BOARD_InitFLEXIO_PANELPins">
+                     <feature name="enabled" evaluation="equal" configuration="cm33_core0">
+                        <data>true</data>
+                     </feature>
+                  </dependency>
+                  <dependency resourceType="SWComponent" resourceId="platform.drivers.gpio" description="Pins initialization requires the GPIO Driver in the project." problem_level="2" source="Pins:BOARD_InitFLEXIO_PANELPins">
+                     <feature name="enabled" evaluation="equal" configuration="cm33_core0">
+                        <data>true</data>
+                     </feature>
+                  </dependency>
+               </dependencies>
+               <pins>
+                  <pin peripheral="FLEXIO" signal="IO, 3" pin_num="G1" pin_signal="PIO2_3/LPSPI16_SCK/EZH_PIO3/FLEXIO_D3/LCD_DOTCLK/LCD_DBI_RWDX">
+                     <pin_features>
+                        <pin_feature name="slew_rate" value="slow"/>
+                        <pin_feature name="input_buffer" value="enable"/>
+                        <pin_feature name="pull_enable" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="FLEXIO" signal="IO, 4" pin_num="G3" pin_signal="PIO2_4/LPSPI16_SIN/EZH_PIO4/FLEXIO_D4/LCD_HSYNC/LCD_DBI_WRX">
+                     <pin_features>
+                        <pin_feature name="slew_rate" value="slow"/>
+                        <pin_feature name="input_buffer" value="enable"/>
+                        <pin_feature name="pull_enable" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="FLEXIO" signal="IO, 6" pin_num="H6" pin_signal="PIO2_6/LPSPI16_PCS3/FLEXIO_D6/LCD_DATA0/LCD_DBI_DATA0">
+                     <pin_features>
+                        <pin_feature name="slew_rate" value="slow"/>
+                        <pin_feature name="input_buffer" value="enable"/>
+                        <pin_feature name="pull_enable" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="FLEXIO" signal="IO, 7" pin_num="G6" pin_signal="PIO2_7/LPSPI16_PCS2/EZH_PIO7/FLEXIO_D7/LCD_D1/LCD_DBI_D1">
+                     <pin_features>
+                        <pin_feature name="slew_rate" value="slow"/>
+                        <pin_feature name="input_buffer" value="enable"/>
+                        <pin_feature name="pull_enable" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="FLEXIO" signal="IO, 8" pin_num="G4" pin_signal="PIO2_8/LPSPI16_PCS1/EZH_PIO8/FLEXIO_D8/LCD_D2/LCD_DBI_D2">
+                     <pin_features>
+                        <pin_feature name="slew_rate" value="slow"/>
+                        <pin_feature name="input_buffer" value="enable"/>
+                        <pin_feature name="pull_enable" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="FLEXIO" signal="IO, 9" pin_num="G5" pin_signal="PIO2_9/EZH_PIO9/FLEXIO_D9/LCD_D3/LCD_DBI_D3">
+                     <pin_features>
+                        <pin_feature name="slew_rate" value="slow"/>
+                        <pin_feature name="input_buffer" value="enable"/>
+                        <pin_feature name="pull_enable" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="FLEXIO" signal="IO, 10" pin_num="F5" pin_signal="PIO2_10/EZH_PIO10/FLEXIO_D10/LCD_D4/LCD_DBI_D4">
+                     <pin_features>
+                        <pin_feature name="slew_rate" value="slow"/>
+                        <pin_feature name="input_buffer" value="enable"/>
+                        <pin_feature name="pull_enable" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="FLEXIO" signal="IO, 11" pin_num="F3" pin_signal="PIO2_11/EZH_PIO11/FLEXIO_D11/LCD_D5/LCD_DBI_D5">
+                     <pin_features>
+                        <pin_feature name="slew_rate" value="slow"/>
+                        <pin_feature name="input_buffer" value="enable"/>
+                        <pin_feature name="pull_enable" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="FLEXIO" signal="IO, 12" pin_num="E3" pin_signal="PIO2_12/EZH_PIO12/FLEXIO_D12/LCD_D6/LCD_DBI_D6">
+                     <pin_features>
+                        <pin_feature name="slew_rate" value="slow"/>
+                        <pin_feature name="input_buffer" value="enable"/>
+                        <pin_feature name="pull_enable" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="FLEXIO" signal="IO, 13" pin_num="E4" pin_signal="PIO2_13/EZH_PIO13/FLEXIO_D13/LCD_D7/LCD_DBI_D7">
+                     <pin_features>
+                        <pin_feature name="slew_rate" value="slow"/>
+                        <pin_feature name="input_buffer" value="enable"/>
+                        <pin_feature name="pull_enable" value="enable"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="GPIO2" signal="GPIO, 0" pin_num="H2" pin_signal="PIO2_0/USB0_OVERCURRENTN/EZH_PIO0/FLEXIO_D0/LCD_DBI_CSX_AB">
+                     <pin_features>
+                        <pin_feature name="direction" value="OUTPUT"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="GPIO2" signal="GPIO, 1" pin_num="G2" pin_signal="PIO2_1/USB0_PORTPWRN/EZH_PIO1/FLEXIO_D1/LCD_DBI_DCX_AB">
+                     <pin_features>
+                        <pin_feature name="direction" value="OUTPUT"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="GPIO2" signal="GPIO, 15" pin_num="D3" pin_signal="PIO2_15/EZH_PIO15/FLEXIO_D15/CLKCTL0_LOW_FREQ_CLKOUT_N">
+                     <pin_features>
+                        <pin_feature name="direction" value="OUTPUT"/>
+                     </pin_features>
+                  </pin>
+               </pins>
+            </function>
          </functions_list>
       </pins>
-      <clocks name="Clocks" version="15.0" enabled="true" update_project_code="true">
+      <clocks name="Clocks" version="20.0" enabled="true" update_project_code="true">
          <clocks_profile>
-            <processor_version>0.2503.40</processor_version>
+            <processor_version>26.06.10</processor_version>
          </clocks_profile>
          <clock_configurations>
             <clock_configuration name="BOARD_BootClockRUN" id_prefix="" prefix_user_defined="false">
@@ -163,7 +1120,7 @@
                   <clock_output id="baseclk_md2.outFreq" value="192 MHz" locked="false" accuracy=""/>
                   <clock_output id="baseclk_mdn.outFreq" value="192 MHz" locked="false" accuracy=""/>
                   <clock_output id="baseclk_sense.outFreq" value="66 MHz" locked="false" accuracy=""/>
-                  <clock_output id="ckil_32k.outFreq" value="976.5625 Hz" locked="false" accuracy=""/>
+                  <clock_output id="ckil_32k.outFreq" value="31.25 kHz" locked="false" accuracy=""/>
                   <clock_output id="fro0_div2.outFreq" value="125 MHz" locked="false" accuracy=""/>
                   <clock_output id="fro0_div3.outFreq" value="250/3 MHz" locked="false" accuracy=""/>
                   <clock_output id="fro0_div6.outFreq" value="125/3 MHz" locked="false" accuracy=""/>
@@ -225,11 +1182,12 @@
                   <clock_output id="osc_clk.outFreq" value="24 MHz" locked="false" accuracy=""/>
                   <clock_output id="osc_clk_eusb.outFreq" value="24 MHz" locked="false" accuracy=""/>
                   <clock_output id="osc_clk_usb.outFreq" value="24 MHz" locked="false" accuracy=""/>
-                  <clock_output id="wake32k_clk.outFreq" value="976.5625 Hz" locked="false" accuracy=""/>
+                  <clock_output id="wake32k_clk.outFreq" value="31.25 kHz" locked="false" accuracy=""/>
                </clock_outputs>
                <clock_settings>
                   <setting id="AUDIO_VDD1_CLK_SEL_INIT_Config" value="custom" locked="false"/>
                   <setting id="AUDIO_VDD2_CLK_SEL_INIT_Config" value="custom" locked="false"/>
+                  <setting id="CKIL_32K_CLK_INIT_Config" value="custom" locked="false"/>
                   <setting id="CLK_ROOT_COMM2_CLKOUT_INIT_Config" value="runtime" locked="false"/>
                   <setting id="CLK_ROOT_COMPUTE_SYSTICK_FCLK_INIT_Config" value="custom" locked="false"/>
                   <setting id="CLK_ROOT_COMPUTE_TPIU_CLK_INIT_Config" value="custom" locked="false"/>
@@ -479,7 +1437,7 @@
                   <clock_output id="baseclk_md2.outFreq" value="192 MHz" locked="false" accuracy=""/>
                   <clock_output id="baseclk_mdn.outFreq" value="192 MHz" locked="false" accuracy=""/>
                   <clock_output id="baseclk_sense.outFreq" value="64 MHz" locked="false" accuracy=""/>
-                  <clock_output id="ckil_32k.outFreq" value="976.5625 Hz" locked="false" accuracy=""/>
+                  <clock_output id="ckil_32k.outFreq" value="31.25 kHz" locked="false" accuracy=""/>
                   <clock_output id="fro0_div2.outFreq" value="162.5 MHz" locked="false" accuracy=""/>
                   <clock_output id="fro0_div3.outFreq" value="325/3 MHz" locked="false" accuracy=""/>
                   <clock_output id="fro0_div6.outFreq" value="162.5/3 MHz" locked="false" accuracy=""/>
@@ -540,11 +1498,12 @@
                   <clock_output id="osc_clk.outFreq" value="24 MHz" locked="false" accuracy=""/>
                   <clock_output id="osc_clk_eusb.outFreq" value="24 MHz" locked="false" accuracy=""/>
                   <clock_output id="osc_clk_usb.outFreq" value="24 MHz" locked="false" accuracy=""/>
-                  <clock_output id="wake32k_clk.outFreq" value="976.5625 Hz" locked="false" accuracy=""/>
+                  <clock_output id="wake32k_clk.outFreq" value="31.25 kHz" locked="false" accuracy=""/>
                </clock_outputs>
                <clock_settings>
                   <setting id="AUDIO_VDD1_CLK_SEL_INIT_Config" value="custom" locked="false"/>
                   <setting id="AUDIO_VDD2_CLK_SEL_INIT_Config" value="custom" locked="false"/>
+                  <setting id="CKIL_32K_CLK_INIT_Config" value="custom" locked="false"/>
                   <setting id="CLK_ROOT_COMM2_CLKOUT_INIT_Config" value="runtime" locked="false"/>
                   <setting id="CLK_ROOT_COMPUTE_SYSTICK_FCLK_INIT_Config" value="custom" locked="false"/>
                   <setting id="CLK_ROOT_COMPUTE_TPIU_CLK_INIT_Config" value="custom" locked="false"/>
@@ -692,7 +1651,7 @@
       </dcdx>
       <periphs name="Peripherals" version="15.0" enabled="true" update_project_code="true">
          <peripherals_profile>
-            <processor_version>0.2503.40</processor_version>
+            <processor_version>26.06.10</processor_version>
          </peripherals_profile>
          <functional_groups>
             <functional_group name="BOARD_InitPeripherals" uuid="ff293811-761b-4e74-bf0d-90ced63423a8" called_from_default_init="true" id_prefix="" core="cm33_core0">

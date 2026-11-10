@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding= "UTF-8" ?>
-<configuration name="MIMXRT798S" xsi:schemaLocation="http://mcuxpresso.nxp.com/XSD/mex_configuration_17 http://mcuxpresso.nxp.com/XSD/mex_configuration_17.xsd" uuid="0500f6f0-d578-45c5-accf-98176af1d787" version="17" xmlns="http://mcuxpresso.nxp.com/XSD/mex_configuration_17" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<configuration name="MIMXRT798S" xsi:schemaLocation="http://mcuxpresso.nxp.com/XSD/mex_configuration_19 http://mcuxpresso.nxp.com/XSD/mex_configuration_19.xsd" uuid="0500f6f0-d578-45c5-accf-98176af1d787" version="19" xmlns="http://mcuxpresso.nxp.com/XSD/mex_configuration_19" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
    <common>
       <processor>MIMXRT798S</processor>
       <package>MIMXRT798SGFOB</package>
@@ -14,12 +14,13 @@
       <validate_boot_init_only>true</validate_boot_init_only>
       <generate_code_modified_registers_only>false</generate_code_modified_registers_only>
       <update_include_paths>true</update_include_paths>
+      <enable_parallel_routing>true</enable_parallel_routing>
       <generate_registers_defines>false</generate_registers_defines>
    </preferences>
    <tools>
       <pins name="Pins" version="17.0" enabled="true" update_project_code="true">
          <pins_profile>
-            <processor_version>0.2503.40</processor_version>
+            <processor_version>26.06.10</processor_version>
          </pins_profile>
          <functions_list>
             <function name="BOARD_InitPins">
@@ -57,9 +58,9 @@
             </function>
          </functions_list>
       </pins>
-      <clocks name="Clocks" version="15.0" enabled="true" update_project_code="true">
+      <clocks name="Clocks" version="20.0" enabled="true" update_project_code="true">
          <clocks_profile>
-            <processor_version>0.2503.40</processor_version>
+            <processor_version>26.06.10</processor_version>
          </clocks_profile>
          <clock_configurations>
             <clock_configuration name="BOARD_BootClockRUN" id_prefix="" prefix_user_defined="false">
@@ -156,7 +157,7 @@
                   <clock_output id="baseclk_md2.outFreq" value="1 MHz" locked="false" accuracy=""/>
                   <clock_output id="baseclk_mdn.outFreq" value="1 MHz" locked="false" accuracy=""/>
                   <clock_output id="baseclk_sense.outFreq" value="64 MHz" locked="false" accuracy=""/>
-                  <clock_output id="ckil_32k.outFreq" value="976.5625 Hz" locked="false" accuracy=""/>
+                  <clock_output id="ckil_32k.outFreq" value="31.25 kHz" locked="false" accuracy=""/>
                   <clock_output id="fro0_div3.outFreq" value="64 MHz" locked="false" accuracy=""/>
                   <clock_output id="fro0_div6.outFreq" value="32 MHz" locked="false" accuracy=""/>
                   <clock_output id="fro0_max_vdd2_comp.outFreq" value="192 MHz" locked="false" accuracy=""/>
@@ -182,11 +183,12 @@
                   <clock_output id="osc_clk.outFreq" value="24 MHz" locked="false" accuracy=""/>
                   <clock_output id="osc_clk_eusb.outFreq" value="24 MHz" locked="false" accuracy=""/>
                   <clock_output id="osc_clk_usb.outFreq" value="24 MHz" locked="false" accuracy=""/>
-                  <clock_output id="wake32k_clk.outFreq" value="976.5625 Hz" locked="false" accuracy=""/>
+                  <clock_output id="wake32k_clk.outFreq" value="31.25 kHz" locked="false" accuracy=""/>
                </clock_outputs>
                <clock_settings>
                   <setting id="AUDIO_VDD1_CLK_SEL_INIT_Config" value="custom" locked="false"/>
                   <setting id="AUDIO_VDD2_CLK_SEL_INIT_Config" value="custom" locked="false"/>
+                  <setting id="CKIL_32K_CLK_INIT_Config" value="custom" locked="false"/>
                   <setting id="CLK_ROOT_COMM2_CLKOUT_INIT_Config" value="runtime" locked="false"/>
                   <setting id="CLK_ROOT_COMMON_RAM_CLK_INIT_Config" value="runtime" locked="false"/>
                   <setting id="CLK_ROOT_COMPUTE_MAIN_CLK_INIT_Config" value="runtime" locked="false"/>
@@ -349,7 +351,7 @@
       </dcdx>
       <periphs name="Peripherals" version="15.0" enabled="true" update_project_code="true">
          <peripherals_profile>
-            <processor_version>0.2503.40</processor_version>
+            <processor_version>26.06.10</processor_version>
          </peripherals_profile>
          <functional_groups>
             <functional_group name="BOARD_InitPeripherals" uuid="ff293811-761b-4e74-bf0d-90ced63423a8" called_from_default_init="true" id_prefix="" core="cm33_core0">

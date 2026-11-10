@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding= "UTF-8" ?>
-<configuration name="MIMXRT798S" xsi:schemaLocation="http://mcuxpresso.nxp.com/XSD/mex_configuration_18 http://mcuxpresso.nxp.com/XSD/mex_configuration_18.xsd" uuid="7b438c21-e39e-4801-80f2-9bec50a85005" version="18" xmlns="http://mcuxpresso.nxp.com/XSD/mex_configuration_18" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<configuration name="MIMXRT798S" xsi:schemaLocation="http://mcuxpresso.nxp.com/XSD/mex_configuration_19 http://mcuxpresso.nxp.com/XSD/mex_configuration_19.xsd" uuid="7b438c21-e39e-4801-80f2-9bec50a85005" version="19" xmlns="http://mcuxpresso.nxp.com/XSD/mex_configuration_19" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
    <common>
       <processor>MIMXRT798S</processor>
       <package>MIMXRT798SGVKB</package>
@@ -20,7 +20,7 @@
    <tools>
       <pins name="Pins" version="17.0" enabled="true" update_project_code="true">
          <pins_profile>
-            <processor_version>0.2509.40</processor_version>
+            <processor_version>26.06.10</processor_version>
          </pins_profile>
          <functions_list>
             <function name="BOARD_InitPins">
@@ -43,13 +43,13 @@
                   </dependency>
                </dependencies>
                <pins>
-                  <pin peripheral="LP_FLEXCOMM19" signal="P0" pin_num="R10" pin_signal="PIO8_14/LP_FLEXCOMM19_P0/CTIMER7_MAT2/SAI3_TX_SYNC/I3C2_SDA">
+                  <pin peripheral="LP_FLEXCOMM19" signal="P0" pin_num="AE12" pin_signal="PIO8_14/LP_FLEXCOMM19_P0/CTIMER7_MAT2/SAI3_TX_SYNC/I3C2_SDA">
                      <pin_features>
                         <pin_feature name="input_buffer" value="enable"/>
                      </pin_features>
                   </pin>
-                  <pin peripheral="LP_FLEXCOMM19" signal="P1" pin_num="T10" pin_signal="PIO8_15/LP_FLEXCOMM19_P1/CTIMER7_MAT3/SAI3_TX_BCLK/I3C2_SCL"/>
-                  <pin peripheral="GPIO8" signal="GPIO, 6" pin_num="T13" pin_signal="PIO8_6/LP_FLEXCOMM17_P1/CTIMER6_MATCH0/CMP0_OUT">
+                  <pin peripheral="LP_FLEXCOMM19" signal="P1" pin_num="Y12" pin_signal="PIO8_15/LP_FLEXCOMM19_P1/CTIMER7_MAT3/SAI3_TX_BCLK/I3C2_SCL"/>
+                  <pin peripheral="GPIO8" signal="GPIO, 6" pin_num="AA8" pin_signal="PIO8_6/LP_FLEXCOMM17_P1/CTIMER6_MATCH0/CMP0_OUT">
                      <pin_features>
                         <pin_feature name="input_buffer" value="enable"/>
                      </pin_features>
@@ -58,9 +58,9 @@
             </function>
          </functions_list>
       </pins>
-      <clocks name="Clocks" version="17.0" enabled="true" update_project_code="true">
+      <clocks name="Clocks" version="20.0" enabled="true" update_project_code="true">
          <clocks_profile>
-            <processor_version>0.2509.40</processor_version>
+            <processor_version>26.06.10</processor_version>
          </clocks_profile>
          <clock_configurations>
             <clock_configuration name="BOARD_BootClockRUN" id_prefix="" prefix_user_defined="false">
@@ -337,7 +337,7 @@
       </dcdx>
       <periphs name="Peripherals" version="15.0" enabled="true" update_project_code="true">
          <peripherals_profile>
-            <processor_version>0.2509.40</processor_version>
+            <processor_version>26.06.10</processor_version>
          </peripherals_profile>
          <functional_groups>
             <functional_group name="BOARD_InitPeripherals" uuid="ff293811-761b-4e74-bf0d-90ced63423a8" called_from_default_init="true" id_prefix="" core="cm33_core0">
