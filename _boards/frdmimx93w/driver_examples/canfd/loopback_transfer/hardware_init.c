@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 NXP
+ * Copyright 2025-2026 NXP
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
@@ -21,11 +21,6 @@ void BOARD_InitHardware(void)
 	.mux = 0,
 	.div = 1
     };
-    const clock_root_config_t lpi2cClkCfg = {
-        .clockOff = false,
-        .mux = 0, // 24MHz oscillator source
-        .div = 1
-    };
     /* clang-format on */
     BOARD_InitBootPins();
     BOARD_BootClockRUN();
@@ -33,7 +28,5 @@ void BOARD_InitHardware(void)
 
     CLOCK_SetRootClock(FLEXCAN_CLOCK_ROOT, &flexcanClkCfg);
     CLOCK_EnableClock(FLEXCAN_CLOCK_GATE);
-    CLOCK_SetRootClock(kCLOCK_Root_Lpi2c1, &lpi2cClkCfg);
-    CLOCK_EnableClock(kCLOCK_Lpi2c1);
 }
 /*${function:end}*/

@@ -11,5 +11,4 @@ The example will read WHO_AM_I value from lsm6dso.
 - [MIMXRT1180-EVK](../../../_boards/evkmimxrt1180/driver_examples/i3c/master_read_sensor_lsm6dso/example_board_readme.md)
 - [MCIMX93AUTO-EVK](../../../_boards/mcimx93autoevk/driver_examples/i3c/master_read_sensor_lsm6dso/example_board_readme.md)
 - [MCIMX93-EVK](../../../_boards/mcimx93evk/driver_examples/i3c/master_read_sensor_lsm6dso/example_board_readme.md)
-- [FRDM-IMX93W](../../../_boards/frdmimx93w/driver_examples/i3c/master_read_sensor_lsm6dso/example_board_readme.md)
 - [MCIMX93-QSB](../../../_boards/mcimx93qsb/driver_examples/i3c/master_read_sensor_lsm6dso/example_board_readme.md)

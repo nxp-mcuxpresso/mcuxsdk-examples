@@ -1,8 +1,14 @@
-# Copyright 2025 NXP
+# Copyright 2025-2026 NXP
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
 menu "Project Settings"
+
+config APP_USES_LOOPBACK_CABLE
+    bool "Loopback Cable instead of PHY loopback"
+    default y
+    help
+        No prefix in generated macro
 
 config APP_PHY_AUTONEGO_TIMEOUT_COUNT
     int "PHY Autonegotiation Timeout Count"

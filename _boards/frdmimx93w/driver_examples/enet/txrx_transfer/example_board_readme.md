@@ -1,7 +1,6 @@
 Hardware requirements
 ===================
 - USB Type-C cable
-- Loopback network cable RJ45 standard (optional)
 - FRDM-IMX93W board
 - Personal Computer
 
@@ -45,24 +44,3 @@ The 20 frame transmitted success.
 The transmitted frame is a 1000 length broadcast frame.
 When a 1000 length frame is received, the log would be added to the terminal like:
 A frame received. the length 1000 Dest Address xx:xx:xx:xx:xx:xx Src Address xx:xx:xx:xx:xx:xx
-
-Optionally, you may use a loop back cable
-====================================
-Make a loopback network cable:
-      568B standard 	 Unknowed standard
-J1    orange+white       green+white
-J2    orange             green
-J3    green+white        orange+white
-J4    blue               brown+white
-J5    blue+white         brown
-J6    green              orange
-J7    brown+white        blue
-J8    brown              blue+white
-
-Connect J1 => J3, J2 => J6, J4 => J7, J5 => J8. 10/100M transfer only requires J1, J2, J3, J6, and 1G transfer requires all 8 pins.
-Check your net cable color order and refer to the 568B standard or the other standard. If your cable's color order is not showed in the list,
-please connect J1~J8 based on your situation.
-
-1.  Set CONFIG_APP_USES_LOOPBACK_CABLE=y in .config (or add/change #define APP_USES_LOOPBACK_CABLE 1 in mcux_config.h if you don't use Kconfig) and rebuild the example.
-2.  Insert loopback network cable to Ethernet RJ45 port.
-3.  Run the demo in the same way as described earlier.

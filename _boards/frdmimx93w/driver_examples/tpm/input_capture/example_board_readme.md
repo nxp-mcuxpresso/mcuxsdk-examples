@@ -8,7 +8,7 @@ Hardware requirements
 
 Board settings
 ==============
-- CM33: Connect input signal to J1005-3 and J1005-7(GND).
+- CM33: Connect input signal to P12-7 and P12-6(GND).
 
 Prepare the Demo
 ===============

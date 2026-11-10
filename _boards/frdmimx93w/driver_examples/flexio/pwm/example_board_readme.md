@@ -8,7 +8,7 @@ Hardware requirements
 
 Board settings
 ============
-Connect J1001-3(IOMUXC_PAD_GPIO_IO02__FLEXIO1_FLEXIO02) and J1005-7(GND) to Oscilloscope
+Connect P11-3(IOMUXC_PAD_GPIO_IO02__FLEXIO1_FLEXIO02) and P11-39(GND) to Oscilloscope
 
 Note
 ====

@@ -12,9 +12,9 @@ Connection as below:
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 MASTER(LPI2C1)                connect to        SLAVE(LPI2C1)
 Pin Name    Board Location                      Pin Name    Board Location
-SCL         J1005 pin 3                         SCL         J1005 pin 3
-SDA         J1005 pin 5                         SDA         J1005 pin 5
-GND         J1005 pin 7                         GND         J1005 pin 7
+SCL         P12 pin 7                           SCL         P12 pin 7  
+SDA         P12 pin 9                           SDA         P12 pin 9  
+GND         P12 pin 6                           GND         P12 pin 6  
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Note

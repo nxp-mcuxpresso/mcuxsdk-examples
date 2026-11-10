@@ -10,7 +10,7 @@ Board settings
 ============
 - Connect ADC channel0 (ADC_CH_00) to voltage supply which is 1.8v.
 - Connect ADC channel1 (ADC_CH_01) to voltage supply which is 1.65v.
-- Connect ADC channel2 (ADC_CH_02) to voltage supply which is 0.9v.
+- ADC channel2 (ADC_CH_02) is forced pulled down with resistance. Please ignore its test result.
 
 #### Please note this application can't support running with Linux BSP! ####
 

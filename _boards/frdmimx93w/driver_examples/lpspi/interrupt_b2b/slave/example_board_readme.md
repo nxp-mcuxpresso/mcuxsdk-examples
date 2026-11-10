@@ -13,10 +13,10 @@ SPI3 pins are connected with SPI3 pins of another board
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 INSTANCE0(SPI3)     CONNECTS TO         INSTANCE0(SPI3)
 Pin Name   Board Location       Pin Name  Board Location
-SPI3_SCK    J1001 pin 23        SPI3_SCK  J1001 pin 23
-SPI3_SIN    J1001 pin 21        SPI3_SOUT J1001 pin 19
-SPI3_SOUT   J1001 pin 19        SPI3_SIN  J1001 pin 21
-SPI3_PCS0   J1001 pin 24        SPI3_PCS0 J1001 pin 24
+SPI3_SCK    P11   pin 23        SPI3_SCK  P11   pin 23
+SPI3_SIN    P11   pin 21        SPI3_SOUT P11   pin 19
+SPI3_SOUT   P11   pin 19        SPI3_SIN  P11   pin 21
+SPI3_PCS0   P11   pin 24        SPI3_PCS0 P11   pin 24
 GND                             GND
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

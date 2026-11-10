@@ -9,7 +9,7 @@ Hardware requirements
 
 Board settings
 ==============
-- CM33: Connect J1005-3 and J1005-7(GND) to Oscilloscope
+- CM33: Connect P12-7 and P12-6(GND) to Oscilloscope
 
 Prepare the Demo
 ===============

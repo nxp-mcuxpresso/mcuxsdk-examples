@@ -9,8 +9,8 @@ Hardware requirements
 
 Board settings
 ==============
-- CM33: connect J1005-3(TPM2_CHN0), J1005-7(GND) to Oscilloscope
-- CM33: connect J1005-5(TPM2_CHN1), J1005-7(GND) to Oscilloscope
+- CM33: connect P12-7(TPM2_CHN0), P12-6(GND) to Oscilloscope
+- CM33: connect P12-9(TPM2_CHN1), P12-6(GND) to Oscilloscope
 
 Prepare the Demo
 ===============

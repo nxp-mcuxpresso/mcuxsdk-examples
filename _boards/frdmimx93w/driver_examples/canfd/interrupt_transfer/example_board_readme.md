@@ -8,14 +8,14 @@ Hardware requirements
 
 Board settings
 ==============
-Switch S1101 to "ON" for two boards.
+Switch SW4 to "ON", and SW3 to all "ON" for two boards.
 The example requires connecting between CAN pins of two boards.
 The connection should be set as follows:
 
 Between two boards:
-- J1101-2(CANH) node A, J1101-2(CANH) node B
-- J1101-3(CANL) node A, J1101-3(CANL) node B
-- J1005-7(GND) node A, J1005-7(GND) node B
+- P12-8 (CANH) node A, P12-8 (CANH) node B
+- P12-10(CANL) node A, P12-10(CANL) node B
+- P12-6  (GND) node A, P12-6  (GND) node B
 
 Note
 ====

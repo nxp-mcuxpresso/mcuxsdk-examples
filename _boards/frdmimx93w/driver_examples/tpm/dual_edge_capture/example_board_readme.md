@@ -8,7 +8,7 @@ Hardware requirements
 
 Board settings
 ==============
-- CM33: Connect input signal to J1005-3
+- CM33: Connect input signal to P12-7
 - note: square wave at fixed rate is recommended as the input signal for easily checking the result. 
 
 Prepare the Demo

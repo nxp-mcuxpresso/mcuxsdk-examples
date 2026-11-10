@@ -7,7 +7,7 @@ Hardware requirements
 
 Board settings
 ============
-This example uses 1G port(J501) as default.
+This example uses ENETC1 port as default.
 
 Note
 ====

@@ -20,5 +20,4 @@ the virtual serial port on board.
 - [FRDM-KE17Z](../../../_boards/frdmke17z/driver_examples/lpi2c/read_accel_value_transfer/example_board_readme.md)
 - [MCIMX93AUTO-EVK](../../../_boards/mcimx93autoevk/driver_examples/lpi2c/read_accel_value_transfer/example_board_readme.md)
 - [MCIMX93-EVK](../../../_boards/mcimx93evk/driver_examples/lpi2c/read_accel_value_transfer/example_board_readme.md)
-- [FRDM-IMX93W](../../../_boards/frdmimx93w/driver_examples/lpi2c/read_accel_value_transfer/example_board_readme.md)
 - [MCIMX93-QSB](../../../_boards/mcimx93qsb/driver_examples/lpi2c/read_accel_value_transfer/example_board_readme.md)

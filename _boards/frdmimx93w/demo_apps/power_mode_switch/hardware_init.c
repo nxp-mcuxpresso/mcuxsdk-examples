@@ -22,11 +22,6 @@
 void BOARD_InitHardware(void)
 {
     /* clang-format off */
-    const clock_root_config_t lpi2cClkCfg = {
-        .clockOff = false,
-	.mux = 0, // 24MHz oscillator source
-	.div = 1
-    };
     const clock_root_config_t lptmrClkCfg = {
         .clockOff = false,
 	.mux = 0, // 24MHz oscillator source
@@ -41,8 +36,4 @@ void BOARD_InitHardware(void)
     CLOCK_EnableClock(kCLOCK_Lptmr1);
     CLOCK_SetRootClock(kCLOCK_Root_Lptmr2, &lptmrClkCfg);
     CLOCK_EnableClock(kCLOCK_Lptmr2);
-    CLOCK_SetRootClock(kCLOCK_Root_Lpi2c1, &lpi2cClkCfg);
-    CLOCK_EnableClock(kCLOCK_Lpi2c1);
-    CLOCK_SetRootClock(BOARD_ADP5585_I2C_CLOCK_ROOT, &lpi2cClkCfg);
-    CLOCK_EnableClock(BOARD_ADP5585_I2C_CLOCK_GATE);
 }

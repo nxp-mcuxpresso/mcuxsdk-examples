@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 NXP
+ * Copyright 2025-2026 NXP
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
@@ -11,7 +11,7 @@
 /*${header:end}*/
 
 /*${variable:start}*/
-phy_rtl8211f_resource_t g_phy_resource;
+phy_yt8521_resource_t g_phy_resource;
 /*${variable:end}*/
 
 /*${function:start}*/
@@ -65,8 +65,7 @@ void BOARD_InitHardware(void)
     CLOCK_SetRootClock(BOARD_PCAL6524_I2C_CLOCK_ROOT, &lpi2cClkCfg);
     CLOCK_EnableClock(BOARD_PCAL6524_I2C_CLOCK_GATE);
 
-    /* For a complete PHY reset of RTL8211FDI-CG, this pin must be asserted low for at least 10ms. And
-     * wait for a further 30ms(for internal circuits settling time) before accessing the PHY register */
+    /* For a complete PHY reset */
     pcal6524_handle_t handle;
     BOARD_InitPCAL6524(&handle);
     PCAL6524_SetDirection(&handle, (1 << BOARD_PCAL6524_ENET2_NRST), kPCAL6524_Output);

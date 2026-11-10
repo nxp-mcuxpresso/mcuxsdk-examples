@@ -120,7 +120,6 @@ int main(void)
     uint32_t length        = 0;
     uint32_t count         = 0;
     bool link              = false;
-    bool autonego          = false;
     uint32_t txnumber      = 0;
     enet_config_t config;
     phy_speed_t speed;
@@ -128,7 +127,10 @@ int main(void)
     status_t result;
 
     enet_ptp_time_t ptpTime;
+#if APP_USES_LOOPBACK_CABLE
     status_t status;
+    bool autonego          = false;
+#endif
 
     /* Hardware Initialization. */
     BOARD_InitHardware();
@@ -180,6 +182,7 @@ int main(void)
 
     /* Initialize PHY and wait auto-negotiation over. */
     PRINTF("Wait for PHY init...\r\n");
+#if APP_USES_LOOPBACK_CABLE
     do
     {
         status = PHY_Init(&phyHandle, &phyConfig);
@@ -203,6 +206,16 @@ int main(void)
             }
         }
     } while (!(link && autonego));
+#else
+    while (PHY_Init(&phyHandle, &phyConfig) != kStatus_Success)
+    {
+        PRINTF("PHY_Init failed\r\n");
+    }
+
+    /* set PHY link speed/duplex and enable loopback. */
+    PHY_SetLinkSpeedDuplex(&phyHandle, (phy_speed_t)config.miiSpeed, (phy_duplex_t)config.miiDuplex);
+    PHY_EnableLoopback(&phyHandle, kPHY_LocalLoop, (phy_speed_t)config.miiSpeed, true);
+#endif /* APP_USES_LOOPBACK_CABLE */
 
 #if APP_PHY_STABILITY_DELAY_US
     /* Wait a moment for PHY status to be stable. */

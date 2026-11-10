@@ -60,5 +60,4 @@ i3c_master_read_sensor_lsm6dso:
     - -mdk@release
     mcimx93autoevk@cm33: []
     mcimx93evk@cm33: []
-    frdmimx93w: []
     mcimx93qsb: []

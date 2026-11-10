@@ -9,8 +9,8 @@ Hardware requirements
 Board settings
 ============
 The example requires doing connection between FLEXIO1(as master) pins and LPI2C1(as slave) pins.
-- LPI2C1_SCL(J1005-3), IOMUXC_PAD_GPIO_IO02__FLEXIO1_FLEXIO02(J1001-3) connected
-- LPI2C1_SDA(J1005-5), IOMUXC_PAD_GPIO_IO03__FLEXIO1_FLEXIO03(J1001-5) connected
+- LPI2C1_SCL(P12-7), IOMUXC_PAD_GPIO_IO02__FLEXIO1_FLEXIO02(P11-3) connected
+- LPI2C1_SDA(P12-9), IOMUXC_PAD_GPIO_IO03__FLEXIO1_FLEXIO03(P11-5) connected
 
 Note
 ====

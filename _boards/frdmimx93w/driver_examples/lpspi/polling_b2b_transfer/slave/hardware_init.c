@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 NXP
+ * Copyright 2025-2026 NXP
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
@@ -21,11 +21,6 @@ void BOARD_InitHardware(void)
 	.mux = 0,
 	.div = 1
     };
-    const clock_root_config_t lpi2cClkCfg = {
-        .clockOff = false,
-        .mux = 0, // 24MHz oscillator source
-        .div = 1
-    };
     /* clang-format on */
     BOARD_InitBootPins();
     BOARD_BootClockRUN();
@@ -33,13 +28,5 @@ void BOARD_InitHardware(void)
 
     CLOCK_SetRootClock(LPSPI_SLAVE_CLOCK_ROOT, &lpspiClkCfg);
     CLOCK_EnableClock(LPSPI_SLAVE_CLOCK_GATE);
-    CLOCK_SetRootClock(BOARD_ADP5585_I2C_CLOCK_ROOT, &lpi2cClkCfg);
-    CLOCK_EnableClock(BOARD_ADP5585_I2C_CLOCK_GATE);
-
-    /* Select SPI3 signals */
-    adp5585_handle_t handle;
-    BOARD_InitADP5585(&handle);
-    ADP5585_SetDirection(&handle, (1 << BOARD_ADP5585_EXP_SEL), kADP5585_Output);
-    ADP5585_SetPins(&handle, (1 << BOARD_ADP5585_EXP_SEL));
 }
 /*${function:end}*/

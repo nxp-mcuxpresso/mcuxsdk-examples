@@ -7,7 +7,7 @@ Hardware requirements
 
 Board settings
 ============
-This example uses 1G port(J601) as default.
+This example uses ENET2 port as default.
 
 Note
 ====

@@ -245,13 +245,15 @@ int main(void)
     enet_avb_config_t avbConfig;
     phy_config_t phyConfig = {0};
     bool link              = false;
-    bool autonego          = false;
     uint32_t ringId        = 0;
     uint32_t testTxNum     = 0;
-    status_t result;
     phy_speed_t speed;
     phy_duplex_t duplex;
+#if APP_USES_LOOPBACK_CABLE
+    bool autonego          = false;
+    status_t result;
     volatile uint32_t count = 0;
+#endif
 
     /* Hardware Initialization. */
     BOARD_InitHardware();
@@ -314,6 +316,7 @@ int main(void)
 
     /* Initialize PHY and wait auto-negotiation over. */
     PRINTF("Wait for PHY init...\r\n");
+#if APP_USES_LOOPBACK_CABLE
     do
     {
         result = PHY_Init(&phyHandle, &phyConfig);
@@ -337,6 +340,16 @@ int main(void)
             }
         }
     } while (!(link && autonego));
+#else
+    while (PHY_Init(&phyHandle, &phyConfig) != kStatus_Success)
+    {
+        PRINTF("PHY_Init failed\r\n");
+    }
+
+    /* set PHY link speed/duplex and enable loopback. */
+    PHY_SetLinkSpeedDuplex(&phyHandle, (phy_speed_t)config.miiSpeed, (phy_duplex_t)config.miiDuplex);
+    PHY_EnableLoopback(&phyHandle, kPHY_LocalLoop, (phy_speed_t)config.miiSpeed, true);
+#endif /* APP_USES_LOOPBACK_CABLE */
 
     /* Wait a moment for PHY status to be stable. */
     SDK_DelayAtLeastUs(APP_PHY_STABILITY_DELAY_US, SDK_DEVICE_MAXIMUM_CPU_CLOCK_FREQUENCY);

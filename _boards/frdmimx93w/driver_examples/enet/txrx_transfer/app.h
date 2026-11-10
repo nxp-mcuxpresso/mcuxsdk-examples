@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 NXP
+ * Copyright 2025-2026 NXP
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
@@ -7,17 +7,17 @@
 #define _APP_H_
 
 /*${header:start}*/
-#include "fsl_phyrtl8211f.h"
+#include "fsl_phyyt8521.h"
 /*${header:end}*/
 
 /*******************************************************************************
  * Definitions
  ******************************************************************************/
 /*${macro:start}*/
-extern phy_rtl8211f_resource_t g_phy_resource;
+extern phy_yt8521_resource_t g_phy_resource;
 #define EXAMPLE_ENET                ENET
 #define EXAMPLE_PHY_ADDRESS         (0x02U)
-#define EXAMPLE_PHY_OPS             &phyrtl8211f_ops
+#define EXAMPLE_PHY_OPS             &phyyt8521_ops
 #define EXAMPLE_PHY_RESOURCE        &g_phy_resource
 #define EXAMPLE_PHY_INTERFACE_RGMII 1
 
