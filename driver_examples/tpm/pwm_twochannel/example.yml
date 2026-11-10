@@ -67,4 +67,6 @@ tpm_pwm_twochannel:
     frdmimx93w: []
     mcimx93qsb: []
     frdmkw43: []
+    kw43loc: []
     frdmmcxw70: []
+    mcxw70loc: []

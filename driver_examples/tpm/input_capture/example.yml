@@ -80,4 +80,6 @@ tpm_input_capture:
     - +iar@release
     - +iar@debug
     frdmkw43: []
+    kw43loc: []
     frdmmcxw70: []
+    mcxw70loc: []

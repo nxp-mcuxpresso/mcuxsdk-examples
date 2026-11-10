@@ -24,4 +24,6 @@ power_mode_switch_k4:
     mcxw72evk@cm33_core0: []
     mcxw72loc@cm33_core0: []
     frdmkw43: []
+    kw43loc: []
     frdmmcxw70: []
+    mcxw70loc: []

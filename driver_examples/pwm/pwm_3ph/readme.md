@@ -69,5 +69,7 @@ The log below shows example output of the PWM driver demo in the oscilloscope :
 - [IMX943-EVK](../../../_boards/imx943evk/driver_examples/pwm/example_board_readme.md)
 - [MIMXRT2660-EVK](../../../_boards/mimxrt2660evk/driver_examples/pwm/example_board_readme.md)
 - [FRDM-KW43](../../../_boards/frdmkw43/driver_examples/pwm/example_board_readme.md)
+- [KW43-LOC](../../../_boards/kw43loc/driver_examples/pwm/example_board_readme.md)
 - [FRDM-MCXW70](../../../_boards/frdmmcxw70/driver_examples/pwm/example_board_readme.md)
+- [MCXW70-LOC](../../../_boards/mcxw70loc/driver_examples/pwm/example_board_readme.md)
 - [FRDM-MCXC353](../../../_boards/frdmmcxc353/driver_examples/pwm/example_board_readme.md)

@@ -34,4 +34,6 @@ And if the board do not support LEDs to show, the outputs can be observed by osc
 - [MCXW72-LOC](../../../_boards/mcxw72loc/driver_examples/tpm/combine_pwm/example_board_readme.md)
 - [FRDM-MCXW72](../../../_boards/frdmmcxw72/driver_examples/tpm/combine_pwm/example_board_readme.md)
 - [FRDM-KW43](../../../_boards/frdmkw43/driver_examples/tpm/combine_pwm/example_board_readme.md)
+- [KW43-LOC](../../../_boards/kw43loc/driver_examples/tpm/combine_pwm/example_board_readme.md)
 - [FRDM-MCXW70](../../../_boards/frdmmcxw70/driver_examples/tpm/combine_pwm/example_board_readme.md)
+- [MCXW70-LOC](../../../_boards/mcxw70loc/driver_examples/tpm/combine_pwm/example_board_readme.md)

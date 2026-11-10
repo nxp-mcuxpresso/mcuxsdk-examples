@@ -269,5 +269,7 @@ pwm:
     frdmmcxc162: []
     mimxrt2660evk: []
     frdmkw43: []
+    kw43loc: []
     frdmmcxw70: []
+    mcxw70loc: []
     frdmmcxc353: []

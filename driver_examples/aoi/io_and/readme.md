@@ -27,5 +27,7 @@ aoi_io_and project.
 - [FRDM-MCXA577](../../../_boards/frdmmcxa577/driver_examples/aoi/io_and/example_board_readme.md)
 - [FRDM-MCXA287](../../../_boards/frdmmcxa287/driver_examples/aoi/io_and/example_board_readme.md)
 - [FRDM-KW43](../../../_boards/frdmkw43/driver_examples/aoi/io_and/example_board_readme.md)
+- [KW43-LOC](../../../_boards/kw43loc/driver_examples/aoi/io_and/example_board_readme.md)
 - [FRDM-MCXW70](../../../_boards/frdmmcxw70/driver_examples/aoi/io_and/example_board_readme.md)
+- [MCXW70-LOC](../../../_boards/mcxw70loc/driver_examples/aoi/io_and/example_board_readme.md)
 - [FRDM-MCXC353](../../../_boards/frdmmcxc353/driver_examples/aoi/io_and/example_board_readme.md)

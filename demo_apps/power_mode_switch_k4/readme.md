@@ -68,3 +68,6 @@ picks at the menu, which is application state rather than device state.
 - [MCX-W71-EVK](../../_boards/mcxw71evk/demo_apps/power_mode_switch/example_board_readme.md)
 - [MCXW72-LOC](../../_boards/mcxw72loc/demo_apps/power_mode_switch/example_board_readme.md)
 - [FRDM-KW43](../../_boards/frdmkw43/demo_apps/power_mode_switch/example_board_readme.md)
+- [KW43-LOC](../../_boards/kw43loc/demo_apps/power_mode_switch/example_board_readme.md)
+- [FRDM-MCXW70](../../_boards/frdmmcxw70/demo_apps/power_mode_switch/example_board_readme.md)
+- [MCXW70-LOC](../../_boards/mcxw70loc/demo_apps/power_mode_switch/example_board_readme.md)

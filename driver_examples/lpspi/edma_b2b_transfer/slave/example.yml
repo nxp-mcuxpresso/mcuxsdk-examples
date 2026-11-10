@@ -320,6 +320,8 @@ lpspi_edma_b2b_transfer_slave:
     frdmmcxa287: []
     frdmmcxc162: []
     frdmkw43: []
+    kw43loc: []
     frdmmcxw70: []
+    mcxw70loc: []
     mimxrt2660evk: []
     frdmmcxc353: []

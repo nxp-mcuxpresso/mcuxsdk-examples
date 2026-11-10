@@ -43,7 +43,9 @@ power_manager_test_bm:
     frdmrw612: []
     frdmrw610fml: []
     frdmkw43: []
+    kw43loc: []
     frdmmcxw70: []
+    mcxw70loc: []
     kw45b41zevk:
     - +armgcc@debug
     - +armgcc@release

@@ -313,6 +313,8 @@ lpspi_interrupt_b2b_slave:
     frdmmcxa287: []
     frdmmcxc162: []
     frdmkw43: []
+    kw43loc: []
     frdmmcxw70: []
+    mcxw70loc: []
     mimxrt2660evk: []
     frdmmcxc353: []

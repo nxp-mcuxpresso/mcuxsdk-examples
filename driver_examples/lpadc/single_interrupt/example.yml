@@ -68,4 +68,6 @@ lpadc_single_interrupt:
     - -mdk@debug
     - -mdk@release
     frdmkw43: []
+    kw43loc: []
     frdmmcxw70: []
+    mcxw70loc: []

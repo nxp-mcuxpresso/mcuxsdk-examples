@@ -34,5 +34,7 @@ This example will print the capture values and period of the input signal on the
 - [MCXW72-LOC](../../../_boards/mcxw72loc/driver_examples/tpm/dual_edge_capture/example_board_readme.md)
 - [FRDM-MCXW72](../../../_boards/frdmmcxw72/driver_examples/tpm/dual_edge_capture/example_board_readme.md)
 - [FRDM-KW43](../../../_boards/frdmkw43/driver_examples/tpm/dual_edge_capture/example_board_readme.md)
+- [KW43-LOC](../../../_boards/kw43loc/driver_examples/tpm/dual_edge_capture/example_board_readme.md)
 - [FRDM-MCXW70](../../../_boards/frdmmcxw70/driver_examples/tpm/dual_edge_capture/example_board_readme.md)
+- [MCXW70-LOC](../../../_boards/mcxw70loc/driver_examples/tpm/dual_edge_capture/example_board_readme.md)
 - [IMX943-EVK](../../../_boards/imx943evk/driver_examples/tpm/dual_edge_capture/example_board_readme.md)

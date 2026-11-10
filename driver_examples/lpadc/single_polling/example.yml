@@ -69,4 +69,6 @@ lpadc_single_polling:
     - -mdk@debug
     - -mdk@release
     frdmkw43: []
+    kw43loc: []
     frdmmcxw70: []
+    mcxw70loc: []
