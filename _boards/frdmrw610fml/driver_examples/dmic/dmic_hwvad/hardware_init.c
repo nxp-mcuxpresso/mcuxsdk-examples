@@ -1,9 +1,7 @@
 /*
  * Copyright 2026 NXP
  *
- *
  * SPDX-License-Identifier: BSD-3-Clause
- *
  */
 /*${header:start}*/
 #include "pin_mux.h"

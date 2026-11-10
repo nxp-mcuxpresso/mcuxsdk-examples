@@ -67,8 +67,6 @@ void BOARD_InitPins(void)
     IO_MUX_SetPinMux(IO_MUX_FC3_USART_DATA);
     /* Initialize PDM functionality on pin GPIO_51, GPIO_53, GPIO_52, GPIO_54 (pin M8_L11_K8_M10) */
     IO_MUX_SetPinMux(IO_MUX_PDM);
-    /* Initialize GPIO2 functionality on pin GPIO_2 (pin F10) */
-    IO_MUX_SetPinMux(IO_MUX_GPIO2);
 }
 /***********************************************************************************************************************
  * EOF

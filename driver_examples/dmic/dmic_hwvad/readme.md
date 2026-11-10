@@ -11,3 +11,4 @@ wake up the device from sleep mode
 - [LPCXpresso55S36](../../../_boards/lpcxpresso55s36/driver_examples/dmic/dmic_hwvad/example_board_readme.md)
 - [MIMXRT685-AUD-EVK](../../../_boards/mimxrt685audevk/driver_examples/dmic/dmic_hwvad/example_board_readme.md)
 - [RD-RW612-BGA](../../../_boards/rdrw612bga/driver_examples/dmic/dmic_hwvad/example_board_readme.md)
+- [FRDM-RW610FML](../../../_boards/frdmrw610fml/driver_examples/dmic/dmic_hwvad/example_board_readme.md)

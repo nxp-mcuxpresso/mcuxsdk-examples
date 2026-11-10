@@ -44,3 +44,4 @@ dmic_hwvad:
     - -iar@release
     - -mdk@debug
     - -mdk@release
+    frdmrw610fml: []
