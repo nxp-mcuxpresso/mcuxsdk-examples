@@ -29,6 +29,15 @@ mcux_add_macro(
         -D__STARTUP_INITIALIZE_QADATA"
 )
 
+# Enable GPU driver cache synchronization for the RAM (non-PSRAM) targets.
+# These targets store memory used by the GPU outside of the .ncache region and
+# require cache maintenance.
+mcux_add_macro(
+    CC "-DTN_CONFIG_CACHE_SYNC=1"
+    CX "-DTN_CONFIG_CACHE_SYNC=1"
+    TARGETS debug release
+)
+
 # Provide explicit heap/stack sizes to the linkers, matching the proven recipe.
 mcux_add_iar_configuration(
     LD "--config_def=__heap_size__=0x8000\
