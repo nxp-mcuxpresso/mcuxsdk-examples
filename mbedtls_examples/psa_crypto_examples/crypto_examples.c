@@ -429,6 +429,125 @@ exit:
     psa_destroy_key(key);
     return status;
 }
+
+static psa_status_t ecc_example_hash_verify() { 
+  
+    psa_status_t status = PSA_ERROR_CORRUPTION_DETECTED;
+    psa_key_id_t key = 0;
+   
+    psa_key_attributes_t attributes = PSA_KEY_ATTRIBUTES_INIT;
+    const psa_algorithm_t alg = PSA_ALG_ECDSA(PSA_ALG_SHA_256);
+    
+    //set attributes
+    psa_set_key_type(&attributes,
+    PSA_KEY_TYPE_ECC_KEY_PAIR(PSA_ECC_FAMILY_SECP_R1));
+    psa_set_key_bits(&attributes, 256);
+    psa_set_key_algorithm(&attributes, alg);
+    psa_set_key_usage_flags(&attributes,
+                            PSA_KEY_USAGE_SIGN_HASH | PSA_KEY_USAGE_VERIFY_HASH);
+    
+    status = psa_generate_key(&attributes, &key);
+    ASSERT_STATUS(status, PSA_SUCCESS);
+    
+    const uint8_t message[] = "Lorem ipsum dolor sit amet, consectetur adipiscing elit.";
+
+    uint8_t hash[PSA_HASH_MAX_SIZE];
+    size_t hash_length;
+
+    status = psa_hash_compute( PSA_ALG_SHA_256, message, sizeof(message) - 1, hash, sizeof(hash), &hash_length);
+    ASSERT_STATUS(status, PSA_SUCCESS);
+    
+    //sign hash
+    uint8_t sig[PSA_SIGNATURE_MAX_SIZE];
+    size_t sig_len;
+
+    status = psa_sign_hash(key, PSA_ALG_ECDSA(PSA_ALG_SHA_256), hash, 32, sig, sizeof(sig), &sig_len);
+    ASSERT_STATUS(status, PSA_SUCCESS);
+    
+    status = psa_verify_hash(key, PSA_ALG_ECDSA(PSA_ALG_SHA_256), hash, hash_length, sig, sig_len);
+    ASSERT_STATUS(status, PSA_SUCCESS);
+    
+exit:
+    psa_destroy_key(key);
+    return status;
+}
+
+static psa_status_t ecc_example_message_verify() {
+  
+    psa_status_t status = PSA_ERROR_CORRUPTION_DETECTED;
+    psa_key_id_t key = 0;
+    
+    enum{
+        pub_key_size = PSA_EXPORT_PUBLIC_KEY_OUTPUT_SIZE(PSA_KEY_TYPE_ECC_PUBLIC_KEY(PSA_ECC_FAMILY_BRAINPOOL_P_R1), 256)
+    };
+    
+    psa_key_attributes_t attributes = PSA_KEY_ATTRIBUTES_INIT;
+    const psa_algorithm_t alg = PSA_ALG_ECDSA(PSA_ALG_SHA_256);
+    
+    //set attributes
+    psa_set_key_type(&attributes,
+    PSA_KEY_TYPE_ECC_KEY_PAIR(PSA_ECC_FAMILY_BRAINPOOL_P_R1));
+    psa_set_key_bits(&attributes, 256);
+    psa_set_key_algorithm(&attributes, alg);
+    psa_set_key_usage_flags(&attributes,
+                            PSA_KEY_USAGE_SIGN_MESSAGE | PSA_KEY_USAGE_VERIFY_MESSAGE);
+    
+    status = psa_generate_key(&attributes, &key);
+    ASSERT_STATUS(status, PSA_SUCCESS);
+    
+    uint8_t pubkey[pub_key_size];
+    size_t pubkey_len;
+    
+    status = psa_export_public_key(key, pubkey, sizeof(pubkey), &pubkey_len);
+    ASSERT_STATUS(status, PSA_SUCCESS);
+    
+    const uint8_t message[] = "Lorem ipsum dolor sit amet, consectetur adipiscing elit.";
+    
+    uint8_t sig[PSA_SIGNATURE_MAX_SIZE];
+    size_t sig_len;
+    
+    status = psa_sign_message(key, PSA_ALG_ECDSA(PSA_ALG_SHA_256), message, sizeof(message), sig,  sizeof(sig), &sig_len);
+    ASSERT_STATUS(status, PSA_SUCCESS);
+    
+    psa_key_id_t in_key = 0;
+    psa_key_attributes_t in_attributes = PSA_KEY_ATTRIBUTES_INIT;
+    
+    psa_set_key_type(&in_attributes,
+    PSA_KEY_TYPE_ECC_PUBLIC_KEY(PSA_ECC_FAMILY_BRAINPOOL_P_R1));
+    psa_set_key_bits(&in_attributes, 256);
+    psa_set_key_algorithm(&in_attributes, alg);
+    psa_set_key_usage_flags(&in_attributes,
+                            PSA_KEY_USAGE_SIGN_MESSAGE | PSA_KEY_USAGE_VERIFY_MESSAGE);
+    
+    status = psa_import_key(&in_attributes, pubkey, pubkey_len, &in_key); 
+    ASSERT_STATUS(status, PSA_SUCCESS);
+    
+    status = psa_verify_message(in_key, PSA_ALG_ECDSA(PSA_ALG_SHA_256), message,  sizeof(message), sig, sig_len);
+    ASSERT_STATUS(status, PSA_SUCCESS);
+    
+exit:
+    psa_destroy_key(key);
+    psa_destroy_key(in_key);
+    return status;
+}
+
+static void ecc_example() {
+    
+    psa_status_t status;
+    
+    printf("SEC random curves over prime fields. Hash, sign, verify:\r\n");
+    status = ecc_example_hash_verify();
+    if (status == PSA_SUCCESS) {
+        printf("\tsuccess!\r\n");
+    }
+    
+    printf("Brainpool P random curves. Message, sign, verify:\r\n");
+    status = ecc_example_message_verify();
+    if (status == PSA_SUCCESS) {
+        printf("\tsuccess!\r\n");
+    }
+    
+}
                           
 int main(void)
 {
@@ -443,6 +562,11 @@ int main(void)
     cipher_example_encrypt_decrypt_aes_cbc_onego( false );
     cipher_example_encrypt_decrypt_aes_cbc_onego( true );
     hash_example( );
+    
+    /*ECC*/
+    ecc_example();
+    
+    
 exit:
     mbedtls_psa_crypto_free();
 

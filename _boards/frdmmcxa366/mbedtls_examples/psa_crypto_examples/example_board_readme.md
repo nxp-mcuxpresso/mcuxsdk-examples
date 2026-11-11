@@ -20,25 +20,3 @@ Prepare the Demo
     - No flow control
 3.  Download the program to the target board.
 4.  Either press the reset button on your board or launch the debugger in your IDE to begin running the demo.
-
-Running the demo
-================
-When the demo runs successfully, the terminal will display similar information like the following:
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
- * PSA crypto example *
-
-cipher encrypt/decrypt AES CBC no padding:
-        success!
-cipher encrypt/decrypt AES CBC PKCS7 multipart:
-        success!
-cipher encrypt/decrypt AES CTR multipart:
-        success!
-cipher encrypt/decrypt AES CBC no padding one go:
-        success!
-cipher encrypt/decrypt AES CBC PKCS7 padding one go:
-        success!
-Hash a message SHA-256:
-        success!
-
- * Example End *
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

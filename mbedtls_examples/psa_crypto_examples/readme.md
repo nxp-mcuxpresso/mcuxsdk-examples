@@ -74,6 +74,10 @@ cipher encrypt/decrypt AES CBC PKCS7 padding one go:
         success!
 Hash a message SHA-256:
         success!
+SEC random curves over prime fields. Hash, sign, verify:
+        success!
+Brainpool P random curves. Message, sign, verify:
+        success!
 
  * Example End *
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
