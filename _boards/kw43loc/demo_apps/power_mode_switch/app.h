@@ -36,21 +36,13 @@
 #define WUU_WAKEUP_LPTMR_IDX   1U
 #define WUU_WAKEUP_BUTTON_NAME BOARD_SW4_NAME
 /*
- * WWU wakeup sources (KW43RM Section 45.1.2, Table 336):
- *
- * WWU input indices are defined by the WWU wakeup source mapping and should
- * not be derived from GPIO pin numbers.
- *
- * Relevant mappings:
- *   WUU0_P0  -> PTA0
- *   WUU0_P18 -> PTA5
- *
- * Since SW4 is connected to PTA5, the corresponding WWU wakeup source is
- * WUU0_P18. Therefore, the wakeup index must be configured as 18U rather
- * than BOARD_SW4_GPIO_PIN.
+ * SW4 is connected to PTA5 (WUU0_P18), not WUU0_P5.
+ * PTA5 also serves as BOOT_CONFIG, so only falling-edge wakeup is supported
+ * while boot configuration is enabled.
  */
 #define WUU_WAKEUP_BUTTON_IDX  (18U)
 #define WUU_WAKEUP_BUTTON_FLAG (1UL << WUU_WAKEUP_BUTTON_IDX)
+#define WUU_WAKEUP_BUTTON_EDGE kWUU_ExternalPinFallingEdge
 
 #define APP_LPTMR_IRQ_HANDLER DEMO_LPTMR_IRQHANDLER
 
@@ -60,7 +52,7 @@
  *   Bit 1: VDD_IO_D
  *   Bit 2: VDD_ANA
  *
- * VDD_IO_ABC (bit 0) hosts both the wakeup button SW4 (PTA0) and the debug
+ * VDD_IO_ABC (bit 0) hosts both the wakeup button SW4 (PTA5) and the debug
  * console (PTC2/PTC3, driven by MCU-Link through a 74AVC4TD245BQ voltage
  * translation buffer). The reference manual also states that VDD_IO_ABC should
  * only be set in EVD_CFG[EVDLPISO] when moving to Deep Power Down, so it is
@@ -79,7 +71,7 @@
 #define APP_LP_ISO_DOMAINS_DEEP_POWER_DOWN (0x5U) /* DeepPowerDown1..2:      VDD_ANA + VDD_IO_ABC.  */
 
 #define APP_LPTMR_WAKEUP_ISO_DOMAINS         (0x0U) /* LPTMR is internal, no external domain.  */
-#define APP_WAKEUP_BUTTON_WAKEUP_ISO_DOMAINS (0x1U) /* SW4 is PTA0, so VDD_IO_ABC.             */
+#define APP_WAKEUP_BUTTON_WAKEUP_ISO_DOMAINS (0x1U) /* SW4 is PTA5, so VDD_IO_ABC.             */
 
 /* KW43 hardware does not provide VBAT or Smart Power Switch. */
 #define DEMO_NOT_SUPPORT_WAKEUP_BOOT           1

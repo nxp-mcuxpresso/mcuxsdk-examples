@@ -31,6 +31,10 @@
 #define APP_CLEAR_POWER_DOMAIN3_REQUEST 0
 #endif
 
+#ifndef WUU_WAKEUP_BUTTON_EDGE
+#define WUU_WAKEUP_BUTTON_EDGE kWUU_ExternalPinRisingEdge
+#endif
+
 /*
  * External voltage domain low-power isolation (SPC EVD_CFG[EVDLPISO]) policy.
  *
@@ -555,7 +559,7 @@ static void APP_GetWakeupConfig(app_power_mode_t targetMode)
                 "isolated.\r\n");
             PRINTF("Please press %s to wakeup device.\r\n", WUU_WAKEUP_BUTTON_NAME);
             wuu_external_wakeup_pin_config_t wakeupButtonConfig;
-            wakeupButtonConfig.edge  = kWUU_ExternalPinRisingEdge;
+            wakeupButtonConfig.edge  = WUU_WAKEUP_BUTTON_EDGE;
             wakeupButtonConfig.event = kWUU_ExternalPinInterrupt;
             wakeupButtonConfig.mode  = kWUU_ExternalPinActiveAlways;
             WUU_SetExternalWakeUpPinsConfig(APP_WUU, WUU_WAKEUP_BUTTON_IDX, &wakeupButtonConfig);

@@ -8,7 +8,7 @@
 
 ## Board settings
 
-This demo does not require special jumper changes for the default LPTMR and SW3 wakeup flows.
+This demo does not require special jumper changes for the default LPTMR and SW4 wakeup flows.
 
 ## Prepare the Demo
 
@@ -27,6 +27,10 @@ This demo does not require special jumper changes for the default LPTMR and SW3 
 When running the demo, the debug console shows the menu to command the MCU to the target power mode.
 
 Use LPTMR or SW4 as the wakeup source when prompted by the console.
+
+SW4 connects to PTA5/WUU0_P18, which also serves as BOOT_CONFIG. While the boot configuration function is enabled, PTA5 supports only falling-edge wakeup, so the demo wakes on button release. Press and release SW4; no IFR changes are required.
+
+To check PowerDown1 button wakeup, select `G`, then `B`, and press and release SW4. Wakeup restarts the application through Normal Boot and displays the power-mode menu again.
 
 NOTE: Only input when the demo asks for input. Input entered at any other time might cause the debug console to overflow
 and receive the wrong input value.
@@ -53,4 +57,3 @@ Please Select the desired power mode:
 
         Waiting for power mode select...
 ```
-
