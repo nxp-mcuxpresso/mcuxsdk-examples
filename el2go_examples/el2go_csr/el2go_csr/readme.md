@@ -201,6 +201,7 @@ The configuration block integrity is verified using the algorithm specified in t
 
 ## Supported Boards
 - [FRDM-MCXE31B](../../../_boards/frdmmcxe31b/el2go_examples/el2go_csr/el2go_csr/example_board_readme.md)
+- [FRDM-MCXE32B](../../../_boards/frdmmcxe32b/el2go_examples/el2go_csr/el2go_csr/example_board_readme.md)
 - [FRDM-KW43](../../../_boards/frdmkw43/el2go_examples/el2go_csr/el2go_csr/example_board_readme.md)
 - [FRDM-MCXA266](../../../_boards/frdmmcxa266/el2go_examples/el2go_csr/el2go_csr/example_board_readme.md)
 - [FRDM-MCXA366](../../../_boards/frdmmcxa366/el2go_examples/el2go_csr/el2go_csr/example_board_readme.md)
