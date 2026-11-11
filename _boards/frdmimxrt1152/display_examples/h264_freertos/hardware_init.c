@@ -11,6 +11,13 @@
 #include "board.h"
 #include "fsl_common.h"
 #include "display_support.h"
+#if defined(__ARMCC_VERSION) && defined(SDK_DEBUGCONSOLE_UART)
+#include <stdio.h>
+
+__asm(".global __use_no_semihosting");
+/* Complete the SDK-retargeted streams used by C++ allocation diagnostics. */
+FILE __stderr;
+#endif
 /*${header:end}*/
 
 /*${function:start}*/

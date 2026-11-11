@@ -47,6 +47,11 @@ mcux_add_macro(
     TOOLCHAINS armgcc
     AS "-D__STARTUP_INITIALIZE_RAMFUNCTION"
 )
+mcux_add_macro(
+    TOOLCHAINS mdk
+    CC "-DSDK_DEBUGCONSOLE_UART"
+    CX "-DSDK_DEBUGCONSOLE_UART"
+)
 
 # Add or remove Linker File Configurations
 mcux_remove_iar_linker_script(

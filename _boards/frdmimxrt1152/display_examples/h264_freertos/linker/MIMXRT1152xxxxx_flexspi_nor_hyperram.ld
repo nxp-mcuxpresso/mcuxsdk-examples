@@ -68,6 +68,8 @@ SECTIONS
 	KEEP(* (.boot_hdr.ivt))           /* ivt section */
 	KEEP(* (.boot_hdr.boot_data))     /* boot section */
 	KEEP(* (.boot_hdr.dcd_data))      /* dcd section */
+    . = 0x40;                       /* Boot ROM expects XMCD at IVT + 0x40. */
+    KEEP(* (.boot_hdr.xmcd_data))
     . = ALIGN(4);
   } > m_ivt
 

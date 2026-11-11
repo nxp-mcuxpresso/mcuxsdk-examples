@@ -80,6 +80,10 @@ LR_m_text m_flash_config_start m_text_start+m_text_size-m_flash_config_start {  
     * (.boot_hdr.boot_data)
     * (.boot_hdr.dcd_data)
   }
+
+  RW_m_xmcd_text (m_ivt_start + 0x40) FIXED { ; Boot ROM expects XMCD at IVT + 0x40.
+    * (.boot_hdr.xmcd_data)
+  }
 #else
 LR_m_text m_interrupts_start m_text_start+m_text_size-m_interrupts_start {   ; load region size_region
 #endif
