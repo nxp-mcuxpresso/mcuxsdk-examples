@@ -2,7 +2,6 @@
  * Copyright 2026 NXP
  *
  * SPDX-License-Identifier: BSD-3-Clause
- *
  */
 
 /***********************************************************************************************************************
@@ -27,11 +26,11 @@
 /* clang-format off */
 /* TEXT BELOW IS USED AS SETTING FOR TOOLS *************************************
 !!GlobalInfo
-product: Clocks v11.0
+product: Clocks v20.0
 processor: KW43B43ZC7xxx
 package_id: KW43B43ZC7MFT
 mcu_data: ksdk2_0
-processor_version: 14.0.0
+processor_version: 0.2609.70
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS **********/
 /* clang-format on */
 
@@ -59,7 +58,7 @@ processor_version: 14.0.0
  *END**************************************************************************/
 static void CLOCK_CONFIG_SetScgOutSel(clock_clkout_src_t setting)
 {
-     SCG_0->CLKOUTCNFG = SCG_CLKOUTCNFG_CLKOUTSEL(setting);
+    SCG_0->CLKOUTCNFG = SCG_CLKOUTCNFG_CLKOUTSEL(setting);
 }
 
 /*FUNCTION**********************************************************************
@@ -68,7 +67,7 @@ static void CLOCK_CONFIG_SetScgOutSel(clock_clkout_src_t setting)
  * Description   : This function is used to safely configure FIRC clock.
  *                 In default out of reset, the CPU is clocked from FIRC.
  *                 Before setting FIRC, change to use SIRC as system clock,
- *                 then configure FIRC. 
+ *                 then configure FIRC.
  * Param fircConfig  : FIRC configuration.
  *
  *END**************************************************************************/
@@ -76,9 +75,9 @@ static void CLOCK_CONFIG_FircSafeConfig(const scg_firc_config_t *fircConfig)
 {
     scg_sys_clk_config_t curConfig;
     scg_sys_clk_config_t sysClkSafeConfigSource = {
-         .divSlow = (uint32_t)kSCG_SysClkDivBy4, /* Slow clock divider */
-         .divCore = (uint32_t)kSCG_SysClkDivBy1, /* Core clock divider */
-         .src = (uint32_t)kSCG_SysClkSrcSirc,    /* System clock source */
+        .divSlow = (uint32_t)kSCG_SysClkDivBy4,  /* Slow clock divider */
+        .divCore = (uint32_t)kSCG_SysClkDivBy1,  /* Core clock divider */
+        .src     = (uint32_t)kSCG_SysClkSrcSirc, /* System clock source */
     };
     /* Change to use SIRC as system clock source to prepare to change FIRCCFG register */
     CLOCK_SetRunModeSysClkConfig(&sysClkSafeConfigSource);
@@ -110,15 +109,15 @@ static void CLOCK_CONFIG_SetCoreLDOForFreq(uint32_t targetFreqHz)
 
     if (targetFreqHz > 64000000U)
     {
-        targetVoltage = kSPC_CoreLDO_SafeModeVoltage;  /* 11b, OD mode 1.2 V */
+        targetVoltage = kSPC_CoreLDO_SafeModeVoltage; /* 11b, OD mode 1.2 V */
     }
     else if (targetFreqHz > 48000000U)
     {
-        targetVoltage = kSPC_CoreLDO_NormalVoltage;    /* 10b, SD mode 1.1 V */
+        targetVoltage = kSPC_CoreLDO_NormalVoltage; /* 10b, SD mode 1.1 V */
     }
     else
     {
-        targetVoltage = kSPC_CoreLDO_MidDriveVoltage;  /* 01b, MD mode 1.0 V */
+        targetVoltage = kSPC_CoreLDO_MidDriveVoltage; /* 01b, MD mode 1.0 V */
     }
 
     if (SPC_GetActiveModeCoreLDOVDDVoltageLevel(SPC0) != targetVoltage)
@@ -150,11 +149,11 @@ name: BOARD_BootClockRUN
 called_from_default_init: true
 outputs:
 - {id: BUS_CLK.outFreq, value: 96 MHz}
+- {id: CLK1M_CLK.outFreq, value: 1 MHz}
+- {id: CORE1_CLK.outFreq, value: 96 MHz}
 - {id: CPU_CLK.outFreq, value: 96 MHz}
 - {id: FIRC_CLK.outFreq, value: 96 MHz}
-- {id: FRO16K_CLK.outFreq, value: 16 kHz}
-- {id: RADIO_FRO192M_CLK.outFreq, value: 32 MHz}
-- {id: RADIO_FRO192M_FRODIV_CLK.outFreq, value: 16 MHz}
+- {id: FRO200M_FRO200M_CLK.outFreq, value: 200 MHz}
 - {id: ROSC_CLK.outFreq, value: 32.768 kHz}
 - {id: SCG.FIRC_EXT_REF_TRIM_CLK.outFreq, value: 1 MHz}
 - {id: SCGCLKOUT_CLK.outFreq, value: 24 MHz}
@@ -163,7 +162,6 @@ outputs:
 - {id: SOSC_CLK.outFreq, value: 32 MHz}
 - {id: System_clock.outFreq, value: 96 MHz}
 settings:
-- {id: VDDCore, value: voltage_1v1}
 - {id: CCM32K.CCM32K_32K_SEL.sel, value: CCM32K.OSC_32K}
 - {id: CCM32K_OSC32K_CTRL_CAP_SEL_EN_CFG, value: Enabled}
 - {id: CCM32K_OSC32K_CTRL_EXTAL_CAP_SEL_CFG, value: 8PF}
@@ -176,8 +174,6 @@ settings:
 - {id: SCG_SOSCCSR_SOSCEN_CFG, value: Enabled}
 sources:
 - {id: CCM32K.OSC_32K.outFreq, value: 32.768 kHz, enabled: true}
-- {id: RADIO.RADIO_FRO192M.outFreq, value: 32 MHz}
-- {id: SCG.FIRC.outFreq, value: 96 MHz}
 - {id: SCG.SOSC.outFreq, value: 32 MHz, enabled: true}
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS **********/
 /* clang-format on */
@@ -198,6 +194,7 @@ const scg_sys_clk_config_t g_sysClkConfig_BOARD_BootClockRUN =
     .divSlow = (uint32_t)kSCG_SysClkDivBy4,       /* Slow Clock Divider: divided by 4 */
     .divBus = (uint32_t)kSCG_SysClkDivBy1,        /* Bus Clock Divider: divided by 1 */
     .divCore = (uint32_t)kSCG_SysClkDivBy1,       /* Core Clock Divider: divided by 1 */
+    .divCore1 = (uint32_t)kSCG_SysClkDivBy1,      /* Core1 Clock Divider: divided by 1 */
     .src = (uint32_t)kSCG_SysClkSrcFirc,          /* Fast IRC is selected as System Clock Source */
 };
 const scg_sosc_config_t g_scgSysOscConfig_BOARD_BootClockRUN =
@@ -240,16 +237,17 @@ void BOARD_BootClockRUN(void)
     /* Get the CPU Core frequency */
     coreFreq = CLOCK_GetSysClkFreq(kSCG_SysClkCore);
 
-    if (coreFreq <= BOARD_BOOTCLOCKRUN_CORE_CLOCK) {
+    if (coreFreq <= BOARD_BOOTCLOCKRUN_CORE_CLOCK)
+    {
         CLOCK_CONFIG_SetCoreLDOForFreq(BOARD_BOOTCLOCKRUN_CORE_CLOCK);
         /* Configure Flash to support different voltage level and frequency */
         FMU->FCTRL = (FMU->FCTRL & ~((uint32_t)FMU_FCTRL_RWSC_MASK)) | (FMU_FCTRL_RWSC(0x2U));
-        /* SRAM read/write timing margin. Skip when VSM already matches:
-         * without an actual voltage change the hardware does not assert
-         * SRAMCTL[ACK] and SPC_SetSRAMOperateVoltage() spins forever
-         * (KW43RM 40.7.8). */
-        if (((SPC0->SRAMCTL & SPC_SRAMCTL_VSM_MASK) >> SPC_SRAMCTL_VSM_SHIFT) !=
-            (uint32_t)kSPC_SRAM_OperatVoltage1P1V) {
+        /* SRAM read/write timing margin -- skip when VSM already matches so
+         * that an unchanged-voltage REQ does not stall on a missing ACK
+         */
+        if (((SPC0->SRAMCTL & SPC_SRAMCTL_VSM_MASK) >> SPC_SRAMCTL_VSM_SHIFT) != (uint32_t)kSPC_SRAM_OperatVoltage1P1V)
+        {
+            /* Specifies the operating voltage for the SRAM's read/write timing margin */
             (void)SPC_SetSRAMOperateVoltage(SPC0, kSPC_SRAM_OperatVoltage1P1V);
         }
     }
@@ -291,14 +289,16 @@ void BOARD_BootClockRUN(void)
     /* Set SystemCoreClock variable */
     SystemCoreClock = BOARD_BOOTCLOCKRUN_CORE_CLOCK;
 
-    if (coreFreq > BOARD_BOOTCLOCKRUN_CORE_CLOCK) {
+    if (coreFreq > BOARD_BOOTCLOCKRUN_CORE_CLOCK)
+    {
         /* Configure Flash to support different voltage level and frequency */
         FMU->FCTRL = (FMU->FCTRL & ~((uint32_t)FMU_FCTRL_RWSC_MASK)) | (FMU_FCTRL_RWSC(0x2U));
         /* SRAM read/write timing margin -- skip when VSM already matches so
          * that an unchanged-voltage REQ does not stall on a missing ACK
          */
-        if (((SPC0->SRAMCTL & SPC_SRAMCTL_VSM_MASK) >> SPC_SRAMCTL_VSM_SHIFT) !=
-            (uint32_t)kSPC_SRAM_OperatVoltage1P1V) {
+        if (((SPC0->SRAMCTL & SPC_SRAMCTL_VSM_MASK) >> SPC_SRAMCTL_VSM_SHIFT) != (uint32_t)kSPC_SRAM_OperatVoltage1P1V)
+        {
+            /* Specifies the operating voltage for the SRAM's read/write timing margin */
             (void)SPC_SetSRAMOperateVoltage(SPC0, kSPC_SRAM_OperatVoltage1P1V);
         }
         CLOCK_CONFIG_SetCoreLDOForFreq(BOARD_BOOTCLOCKRUN_CORE_CLOCK);
