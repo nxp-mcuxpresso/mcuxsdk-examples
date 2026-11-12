@@ -26,7 +26,6 @@ mcux_add_iar_configuration(
 )
 
 mcux_add_armgcc_configuration(
-    CC "-Xlinker --defsym=__stack_size__=0xC00"
     LD "-Xlinker --defsym=gUseNVMLink_d=1\
         -Xlinker --defsym=gEraseNVMLink_d=1\
         -Xlinker --defsym=__ram_vector_table__=1\
