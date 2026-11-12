@@ -13,7 +13,7 @@ In this example, a static test image ("stopwatch") is evaluated for classificati
 - **Output**: Classification into 1000 classes
 - **Detection Threshold**: 23%
 - **Benchmark Mode**: Optional multi-run inference with a trimmed-mean timing result (`BENCHMARK_MODE`, disabled by default)
-- **Neutron Software Version**: MCU SDK 26.09.00 comes with a default Neutron Software Version of 3.2.2
+- **Neutron Software Version**: MCU SDK 26.12.00 comes with a default Neutron Software Version of 3.3.1
 
 ### Network Structure
 

@@ -441,6 +441,8 @@ int Model_RunInference(NNServer* server) {
     }
 
     if (not server->interpreter){
+        /* Clear new or reused arena memory before creating any kernel state. */
+        memset(server->m_tensor_arena, 0, server->m_tensor_arena_size);
         interpreter = new tflite::MicroInterpreter(model, resolver, (uint8_t*)server->m_tensor_arena, server->m_tensor_arena_size, nullptr, &profiler);
         TfLiteStatus allocate_status = interpreter->AllocateTensors();
         if (allocate_status != kTfLiteOk) {
