@@ -159,6 +159,12 @@ soem_gpio_pulse_bm:
     frdmimxrt1186@cm33:
     - -armgcc@debug
     - -armgcc@release
+    - -armgcc@hyperram_debug
+    - -armgcc@hyperram_release
+    - -iar@hyperram_debug
+    - -iar@hyperram_release
+    - -mdk@hyperram_debug
+    - -mdk@hyperram_release
     - +armgcc@flexspi_nor_hyperram_debug
     - +armgcc@flexspi_nor_hyperram_release
     - +iar@flexspi_nor_hyperram_debug
