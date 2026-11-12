@@ -10,6 +10,7 @@
 #include "board.h"
 #include "pin_mux.h"
 #include "fsl_power.h"
+#include "fsl_llc.h"
 #if defined(SDK_I2C_BASED_COMPONENT_USED) && SDK_I2C_BASED_COMPONENT_USED
 #include "fsl_lpi2c.h"
 #endif /* SDK_I2C_BASED_COMPONENT_USED */
@@ -19,12 +20,389 @@
 #include "fsl_iomuxc.h"
 #include "pin_mux.h"
 
-/*******************************************************************************
- * Variables
- ******************************************************************************/
+#if defined(FSL_SDK_DRIVER_QUICK_ACCESS_DISABLE) && (FSL_SDK_DRIVER_QUICK_ACCESS_DISABLE != 0)
+#error "RT2660 XSPI clock hooks require QuickAccess code and data."
+#endif
+
 /*******************************************************************************
  * Code
  ******************************************************************************/
+/* Force these helpers into the RAM hooks; the QuickAccess code macro adds
+ * noinline on GCC/Armclang and must not be used on these definitions. */
+__STATIC_FORCEINLINE void BOARD_QuiesceXSPI(XSPI_Type *controller)
+{
+    uint32_t i;
+
+    controller->SPTRCLR |= XSPI_SPTRCLR_PREFETCH_DIS_MASK;
+    controller->SPTRCLR |= XSPI_SPTRCLR_ABRT_CLR_MASK;
+    __DSB();
+    __ISB();
+    for (i = 0U;
+         ((controller->SR & (XSPI_SR_BUSY_MASK | XSPI_SR_AHB_ACC_MASK | XSPI_SR_IP_ACC_MASK)) != 0U) &&
+             (i < 1000000U);
+         i++)
+    {
+    }
+    controller->MCR |= XSPI_MCR_MDIS_MASK;
+    __DSB();
+    __ISB();
+}
+
+AT_QUICKACCESS_SECTION_CODE(__WEAK status_t BOARD_PreClockToolXSPIClockHook(void))
+{
+    XSPI_Type *volatile xspiBase[2] = {MAIN__XSPI_0, MAIN__XSPI_1};
+    volatile clock_ip_name_t xspiClockGate[2] = {kCLOCK_MAIN_xspi0, kCLOCK_MAIN_xspi1};
+    volatile clock_root_t xspiPeripheralRoot[2] = {kCLOCK_Root_CGU_PERI_ROOTCLK0, kCLOCK_Root_CGU_PERI_ROOTCLK1};
+    volatile uint32_t xspiRootInput[2] = {kCLOCK_PERI0_ClockRoot_BASE, kCLOCK_PERI1_ClockRoot_BASE};
+    /* MAIN CCM clock-root indices: XSPI0 = 1, XSPI1 = 2. */
+    volatile const uint32_t xspiClockRootIndex[2] = {1U, 2U};
+    volatile uint32_t xspiClockRootInput[2] = {kCLOCK_XSPI0_ClockRoot_MAIN_PERI0_DIV2,
+                                             kCLOCK_XSPI1_ClockRoot_MAIN_PERI1_DIV2};
+    XSPI_Type *controller;
+    clock_root_t peripheralRoot;
+    uint32_t clockGate;
+    uint32_t samplingTap;
+    uint32_t instance;
+    uint32_t v;
+    bool controllerWasEnabled[2];
+    bool dCacheWasEnabled;
+    bool iCacheWasEnabled;
+    uint32_t savedLlcControl;
+    volatile uint32_t savedDllControl[2];
+    volatile uint32_t savedPrefetchPolicy[2];
+    volatile status_t switchStatus = kStatus_Success;
+    /* Clear SHUTDOWN along with the mux/dividers; never stop the clock roots. */
+    volatile const uint32_t rootControlFields = CCM_SLICE_CONTROL_MUX_MASK | CCM_SLICE_CONTROL_DIV_MASK |
+                                                CCM_SLICE_CONTROL_SND_DIV_MASK | CCM_SLICE_CONTROL_SHUTDOWN_MASK;
+    volatile const uint32_t prefetchPolicyFields = XSPI_SPTRCLR_PREFETCH_DIS_MASK | XSPI_SPTRCLR_STREAM_EN_MASK |
+                                                   XSPI_SPTRCLR_OSD4GBIT_MASK | XSPI_SPTRCLR_OS4GASFT_MASK;
+    volatile const uint32_t parkedRootHz = 192000000U / 2U;
+
+    /* Keep the tested FRO divider, sampling and DLL policy for live memories. */
+    for (instance = 0U; instance < 2U; instance++)
+    {
+        controller = xspiBase[instance];
+        clockGate = (uint32_t)xspiClockGate[instance];
+        controllerWasEnabled[instance] =
+            ((MAIN__CCM->CGC_ROOT[clockGate - (uint32_t)kCLOCK_MAIN_START].SLICE_CONTROL &
+              CCM_SLICE_CONTROL_LPCG_CFG_MASK) != 0U);
+        savedDllControl[instance] = 0U;
+        savedPrefetchPolicy[instance] = 0U;
+        if (!controllerWasEnabled[instance])
+        {
+            continue;
+        }
+        controllerWasEnabled[instance] = (controller->MCR & XSPI_MCR_MDIS_MASK) == 0U;
+        if (!controllerWasEnabled[instance])
+        {
+            continue;
+        }
+        savedDllControl[instance] = controller->DLLCR[0];
+        savedPrefetchPolicy[instance] = controller->SPTRCLR & prefetchPolicyFields;
+        if (((controller->MCR & (XSPI_MCR_DDR_EN_MASK | XSPI_MCR_X16_EN_MASK)) != 0U) &&
+            ((savedDllControl[instance] & XSPI_DLLCR_SLV_EN_MASK) == 0U))
+        {
+            return kStatus_InvalidArgument;
+        }
+    }
+
+    /* Prevent speculative fills from caching data sampled during the clock/DLL transition. */
+    dCacheWasEnabled = (SCB->CCR & SCB_CCR_DC_Msk) != 0U;
+    iCacheWasEnabled = (SCB->CCR & SCB_CCR_IC_Msk) != 0U;
+    if (dCacheWasEnabled)
+    {
+        SCB_DisableDCache();
+    }
+    if (iCacheWasEnabled)
+    {
+        SCB_DisableICache();
+    }
+    savedLlcControl = CMPT__LLC->CCUCTCR;
+    CMPT__LLC->CCUCTCR = savedLlcControl & ~(LLC_CCUCTCR_LOOKUPEN_MASK | LLC_CCUCTCR_FILLEN_MASK);
+    __DSB();
+    __ISB();
+
+    /* Establish the reference's BASE source before parking either XSPI path. */
+    v = (SYSCON__CCM->CLOCK_ROOT[kCLOCK_Root_CGU_BASE_CLK].SLICE_CONTROL & ~rootControlFields) |
+        CCM_SLICE_CONTROL_MUX(kCLOCK_BASE_ClockRoot_FRO_192M);
+    SYSCON__CCM->CLOCK_ROOT[kCLOCK_Root_CGU_BASE_CLK].SLICE_CONTROL = v;
+    __DSB();
+    __ISB();
+    (void)SYSCON__CCM->CLOCK_ROOT[kCLOCK_Root_CGU_BASE_CLK].SLICE_CONTROL;
+
+    for (instance = 0U; instance < 2U; instance++)
+    {
+        controller = xspiBase[instance];
+        if (controllerWasEnabled[instance])
+        {
+            BOARD_QuiesceXSPI(controller);
+        }
+    }
+    /* Preserve /1 PERI roots and /1, /2 XSPI clock roots: nominal 96 MHz. */
+    for (instance = 0U; instance < 2U; instance++)
+    {
+        peripheralRoot = xspiPeripheralRoot[instance];
+
+        v = (SYSCON__CCM->CLOCK_ROOT[peripheralRoot].SLICE_CONTROL & ~rootControlFields) |
+            CCM_SLICE_CONTROL_MUX(xspiRootInput[instance]);
+        SYSCON__CCM->CLOCK_ROOT[peripheralRoot].SLICE_CONTROL = v;
+        __DSB();
+        __ISB();
+        (void)SYSCON__CCM->CLOCK_ROOT[peripheralRoot].SLICE_CONTROL;
+
+        v = (MAIN__CCM->CLOCK_ROOT[xspiClockRootIndex[instance]].SLICE_CONTROL & ~rootControlFields) |
+            CCM_SLICE_CONTROL_MUX(xspiClockRootInput[instance]) | CCM_SLICE_CONTROL_SND_DIV(2U - 1U);
+        MAIN__CCM->CLOCK_ROOT[xspiClockRootIndex[instance]].SLICE_CONTROL = v;
+        __DSB();
+        __ISB();
+        (void)MAIN__CCM->CLOCK_ROOT[xspiClockRootIndex[instance]].SLICE_CONTROL;
+    }
+    /* Restore every participating memory before returning to NOR/PSRAM. SMPR is changed
+     * under MDIS, but DLL calibration needs the module's reference clock on. */
+    for (instance = 0U; instance < 2U; instance++)
+    {
+        controller = xspiBase[instance];
+        if (!controllerWasEnabled[instance])
+        {
+            continue;
+        }
+        samplingTap = ((controller->MCR & (XSPI_MCR_DDR_EN_MASK | XSPI_MCR_X16_EN_MASK)) != 0U) ?
+                          FSL_FEATURE_XSPI_DLL_REF_VALUE_DDR_DELAY_TAP_NUM :
+                          FSL_FEATURE_XSPI_DLL_REF_VALUE_SDR_DELAY_TAP_NUM;
+        controller->SMPR = (controller->SMPR & ~XSPI_SMPR_DLLFSMPFA_MASK) | XSPI_SMPR_DLLFSMPFA(samplingTap);
+        /* The enabled module supplies the reference clock for DLL calibration. */
+        controller->MCR &= ~XSPI_MCR_MDIS_MASK;
+        __DSB();
+        __ISB();
+        if ((savedDllControl[instance] & XSPI_DLLCR_SLV_EN_MASK) != 0U)
+        {
+            savedDllControl[instance] &= ~(XSPI_DLLCR_FREQEN_MASK | XSPI_DLLCR_SLV_UPD_MASK);
+            if (parkedRootHz >= FSL_FEATURE_XSPI_DLL_REF_VALUE_AUTOUPDATE_FREQ_THRESHOLD)
+            {
+                savedDllControl[instance] |= XSPI_DLLCR_FREQEN_MASK;
+            }
+            /* Observe a fresh unlock/lock transition rather than accepting a
+             * lock bit left over from the previous clock. Keep all other saved
+             * DLL policy bits; only range/update handling is adjusted here. */
+            controller->DLLCR[0] = 0U;
+            __DSB();
+            while ((controller->DLLSR & XSPI_DLLSR_SLVA_LOCK_MASK) != 0U)
+            {
+            }
+            controller->DLLCR[0] = savedDllControl[instance] | XSPI_DLLCR_SLV_UPD_MASK;
+            if ((savedDllControl[instance] & XSPI_DLLCR_DLLEN_MASK) != 0U)
+            {
+                controller->DLLCR[0] = savedDllControl[instance];
+            }
+            while ((controller->DLLSR & XSPI_DLLSR_SLVA_LOCK_MASK) == 0U)
+            {
+            }
+            if ((controller->DLLSR & (XSPI_DLLSR_DLLA_FINE_UNDERFLOW_MASK | XSPI_DLLSR_DLLA_RANGE_ERR_MASK)) != 0U)
+            {
+                switchStatus = kStatus_Fail;
+            }
+            controller->DLLCR[0] = savedDllControl[instance];
+        }
+        /* Restore persistent prefetch policy, not the abort command bit. The
+         * XSPI1 serial-domain reset below does not issue a memory-device reset. */
+        controller->SPTRCLR = savedPrefetchPolicy[instance];
+        if ((instance == 1U) && ((controller->MCR & (XSPI_MCR_DDR_EN_MASK | XSPI_MCR_X16_EN_MASK)) != 0U))
+        {
+            controller->MCR |= XSPI_MCR_SWRSTSD_MASK;
+            __DSB();
+            controller->MCR &= ~XSPI_MCR_SWRSTSD_MASK;
+        }
+    }
+    __DSB();
+    __ISB();
+    CMPT__LLC->CCUCTCR = savedLlcControl;
+    __DSB();
+    __ISB();
+    if (iCacheWasEnabled)
+    {
+        SCB_EnableICache();
+    }
+    if (dCacheWasEnabled)
+    {
+        SCB_EnableDCache();
+    }
+    return switchStatus;
+}
+
+AT_QUICKACCESS_SECTION_CODE(__WEAK status_t BOARD_PostClockToolXSPIClockHook(
+    const clock_root_config_t *xspi0RootConfig, uint32_t xspi0Hz,
+    const clock_root_config_t *xspi1RootConfig, uint32_t xspi1Hz))
+{
+    XSPI_Type *volatile xspiBase[2] = {MAIN__XSPI_0, MAIN__XSPI_1};
+    volatile clock_ip_name_t xspiClockGate[2] = {kCLOCK_MAIN_xspi0, kCLOCK_MAIN_xspi1};
+    volatile clock_root_t xspiRootClock[2] = {kCLOCK_Root_MAIN_xspi0_fclk_divided,
+                                           kCLOCK_Root_MAIN_xspi1_fclk_divided};
+    /* MAIN CCM clock-root indices: XSPI0 = 1, XSPI1 = 2. */
+    volatile const uint32_t xspiClockRootIndex[2] = {1U, 2U};
+    const clock_root_config_t *volatile xspiRootConfig[2] = {xspi0RootConfig, xspi1RootConfig};
+    XSPI_Type *controller;
+    const clock_root_config_t *rootConfig;
+    clock_root_t xspiClockRoot;
+    uint32_t clockGate;
+    uint32_t xspiClockRootControl;
+    bool livePsram;
+    volatile clock_root_config_t requestedRoots[2];
+    volatile uint32_t requestedRootHz[2];
+    volatile clock_name_t inputClockSource;
+    volatile uint32_t inputClockHz;
+    volatile uint32_t calculatedRootHz[2];
+    volatile status_t switchStatus = kStatus_Success;
+    uint32_t instance;
+    uint32_t i;
+    bool controllerWasEnabled[2];
+    bool dCacheWasEnabled;
+    bool iCacheWasEnabled;
+    uint32_t savedLlcControl;
+    volatile const uint32_t rootControlFields = CCM_SLICE_CONTROL_MUX_MASK | CCM_SLICE_CONTROL_DIV_MASK |
+                                                CCM_SLICE_CONTROL_SND_DIV_MASK | CCM_SLICE_CONTROL_SHUTDOWN_MASK;
+    if ((xspi0RootConfig == NULL) || (xspi1RootConfig == NULL))
+    {
+        return kStatus_InvalidArgument;
+    }
+    /* Root objects may be in the Flash being switched. Finish all reads
+     * now and keep the by-value Hz arguments in local RAM as well. After this
+     * loop, never dereference either caller pointer again. The final linked
+     * copy instructions/callees/literals must also satisfy the RAM contract. */
+    requestedRootHz[0] = xspi0Hz;
+    requestedRootHz[1] = xspi1Hz;
+    for (instance = 0U; instance < 2U; instance++)
+    {
+        rootConfig = xspiRootConfig[instance];
+        requestedRoots[instance].clockShutdown = rootConfig->clockShutdown;
+        requestedRoots[instance].mux = rootConfig->mux;
+        requestedRoots[instance].div = rootConfig->div;
+        requestedRoots[instance].sndDiv = rootConfig->sndDiv;
+        if (requestedRoots[instance].clockShutdown || (requestedRoots[instance].div == 0U) ||
+            (requestedRoots[instance].sndDiv == 0U))
+        {
+            return kStatus_InvalidArgument;
+        }
+    }
+    __COMPILER_BARRIER();
+    __DSB();
+    /* Compare both XSPI clock-root targets before changing either controller.
+     * Valid SDK mux/divider settings and ready upstream clocks are supplied by
+     * Clock Tool; this is not another upstream precondition-validation pass.
+     * Controller participation and saved policies are local to this invocation;
+     * no clock-gated or disabled instance is initialized as a side effect. */
+    for (instance = 0U; instance < 2U; instance++)
+    {
+        controller = xspiBase[instance];
+        clockGate = (uint32_t)xspiClockGate[instance];
+        xspiClockRoot = xspiRootClock[instance];
+        controllerWasEnabled[instance] =
+            ((MAIN__CCM->CGC_ROOT[clockGate - (uint32_t)kCLOCK_MAIN_START].SLICE_CONTROL &
+              CCM_SLICE_CONTROL_LPCG_CFG_MASK) != 0U) &&
+            ((controller->MCR & XSPI_MCR_MDIS_MASK) == 0U);
+        /* Mux 0 means the instance's PERI0/1 path; muxes 1/2/3 share the
+         * MAINPFDX/SYSPLL inputs. Resolve the requested XSPI clock root. */
+        inputClockSource = CLOCK_GetRootClockSource(xspiClockRoot, requestedRoots[instance].mux);
+        if (inputClockSource == kCLOCK_SRC_Invalid)
+        {
+            return kStatus_InvalidArgument;
+        }
+        inputClockHz = CLOCK_GetClockSrcFreq(inputClockSource);
+        if (inputClockHz == 0U)
+        {
+            return kStatus_Fail;
+        }
+        /* The SDK input already includes upstream dividers.
+         * Apply only actual leaf factors, using sequential integer
+         * truncation. This is post-SND_DIV Hz, not a 2x or pin measurement. */
+        calculatedRootHz[instance] =
+            (inputClockHz / requestedRoots[instance].div) / requestedRoots[instance].sndDiv;
+        if (calculatedRootHz[instance] != requestedRootHz[instance])
+        {
+            return kStatus_InvalidArgument;
+        }
+    }
+    dCacheWasEnabled = (SCB->CCR & SCB_CCR_DC_Msk) != 0U;
+    iCacheWasEnabled = (SCB->CCR & SCB_CCR_IC_Msk) != 0U;
+    if (dCacheWasEnabled)
+    {
+        SCB_DisableDCache();
+    }
+    if (iCacheWasEnabled)
+    {
+        SCB_DisableICache();
+    }
+    savedLlcControl = CMPT__LLC->CCUCTCR;
+    CMPT__LLC->CCUCTCR = savedLlcControl & ~(LLC_CCUCTCR_LOOKUPEN_MASK | LLC_CCUCTCR_FILLEN_MASK);
+    __DSB();
+    __ISB();
+
+    /* Pre returns with memory running on FRO, so quiesce it again before switching. */
+    for (instance = 0U; instance < 2U; instance++)
+    {
+        controller = xspiBase[instance];
+        if (!controllerWasEnabled[instance])
+        {
+            continue;
+        }
+        BOARD_QuiesceXSPI(controller);
+    }
+    /* Commit only MAIN XSPI0/1 clock roots. Clock Tool owns BASE/PERI/PLL.
+     * Convert actual factors to hardware factor-minus-one fields here. */
+    for (instance = 0U; instance < 2U; instance++)
+    {
+        controller = xspiBase[instance];
+        xspiClockRootControl =
+            MAIN__CCM->CLOCK_ROOT[xspiClockRootIndex[instance]].SLICE_CONTROL & ~rootControlFields;
+        xspiClockRootControl |= CCM_SLICE_CONTROL_MUX(requestedRoots[instance].mux) |
+                                CCM_SLICE_CONTROL_DIV((uint32_t)requestedRoots[instance].div - 1U) |
+                                CCM_SLICE_CONTROL_SND_DIV((uint32_t)requestedRoots[instance].sndDiv - 1U);
+        MAIN__CCM->CLOCK_ROOT[xspiClockRootIndex[instance]].SLICE_CONTROL = xspiClockRootControl;
+        __DSB();
+        __ISB();
+        (void)MAIN__CCM->CLOCK_ROOT[xspiClockRootIndex[instance]].SLICE_CONTROL;
+        if (!controllerWasEnabled[instance])
+        {
+            continue;
+        }
+        livePsram = (instance == 1U) && ((controller->MCR & XSPI_MCR_X16_EN_MASK) != 0U);
+        /* Match the reference's SysPLL DLL sequence for ROM-initialized PSRAM. */
+        if (livePsram)
+        {
+            controller->DLLCR[0] = 0U;
+            controller->DLLCR[0] = 0xC260001CU;
+            for (i = 0U; ((controller->DLLSR & XSPI_DLLSR_SLVA_LOCK_MASK) == 0U) && (i < 100000U); i++)
+            {
+            }
+            if ((controller->DLLSR & XSPI_DLLSR_SLVA_LOCK_MASK) == 0U)
+            {
+                switchStatus = kStatus_Timeout;
+            }
+            controller->SMPR = 0x04000000U;
+        }
+        controller->SPTRCLR &= ~XSPI_SPTRCLR_PREFETCH_DIS_MASK;
+        controller->MCR &= ~XSPI_MCR_MDIS_MASK;
+        if (livePsram)
+        {
+            controller->MCR |= XSPI_MCR_SWRSTSD_MASK;
+            controller->MCR &= ~XSPI_MCR_SWRSTSD_MASK;
+        }
+        __DSB();
+        __ISB();
+    }
+    CMPT__LLC->CCUCTCR = savedLlcControl;
+    __DSB();
+    __ISB();
+    if (iCacheWasEnabled)
+    {
+        SCB_EnableICache();
+    }
+    if (dCacheWasEnabled)
+    {
+        SCB_EnableDCache();
+    }
+    return switchStatus;
+}
+
 
 #if defined(__ARMCC_VERSION)
 __attribute__((section("InRoot$$Sections"), __noinline__))
@@ -62,6 +440,12 @@ void BOARD_EarlyConfigLLC(void)
 {
     LLC_Type *llc = CMPT__LLC;
 
+#if defined(BOARD_DEFER_LLC_PARTIAL_WRITE_ALLOC) && BOARD_DEFER_LLC_PARTIAL_WRITE_ALLOC
+    /* Large PSRAM BSS clears can stall with partial-write allocation before CRT completes. */
+    llc->CCUCAOR &= ~LLC_CCUCAOR_WRALLOCPARTIALEN_MASK;
+    __DSB();
+#endif
+
     /* Skip if LLC is already up (LOOKUPEN or FILLEN already set). ROM /
      * BootROM / prior boot stage may have initialized LLC; re-running the
      * init sequence on a live LLC risks disturbing valid tags in-flight. */
@@ -97,7 +481,9 @@ void BOARD_EarlyConfigLLC(void)
     llc->CCUUEDR = LLC_CCUUEDR_PROTERRDETEN(1U) | LLC_CCUUEDR_MEMERRDETEN(1U);
 
     /* Step 7: Enable LLC partial write allocation. */
+#if !defined(BOARD_DEFER_LLC_PARTIAL_WRITE_ALLOC) || !BOARD_DEFER_LLC_PARTIAL_WRITE_ALLOC
     llc->CCUCAOR = LLC_CCUCAOR_WRALLOCPARTIALEN(1U);
+#endif
 }
 
 /*
