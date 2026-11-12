@@ -1,5 +1,6 @@
 /*
- * Copyright 2025 NXP
+ * Copyright 2026 NXP
+ * All rights reserved.
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
@@ -13,6 +14,9 @@
  * Definitions
  **********************************************************************************************************************/
 
+
+/* Symbols to be used with GPIO driver */
+#define BOARD_INITRGPIOPINS_GPIO_IO04_GPIO_PIN_MASK                   (1U << 4U)   /*!< GPIO pin mask */
 /*!
  * @addtogroup pin_mux
  * @{
@@ -91,18 +95,6 @@ void BOARD_InitLPSPI3Pins(void);                           /*!< Function assigne
  * @brief Configures pin routing and optionally pin electrical features.
  *
  */
-void BOARD_InitLCDPins(void);                              /*!< Function assigned for the core: Cortex-M33[cm33] */
-
-/*!
- * @brief Configures pin routing and optionally pin electrical features.
- *
- */
-void BOARD_InitSAIPins(void);                              /*!< Function assigned for the core: Cortex-M33[cm33] */
-
-/*!
- * @brief Configures pin routing and optionally pin electrical features.
- *
- */
 void BOARD_InitRGPIOPins(void);                            /*!< Function assigned for the core: Cortex-M33[cm33] */
 
 /*!
@@ -110,12 +102,6 @@ void BOARD_InitRGPIOPins(void);                            /*!< Function assigne
  *
  */
 void BOARD_InitTPMPins(void);                              /*!< Function assigned for the core: Cortex-M33[cm33] */
-
-/*!
- * @brief Configures pin routing and optionally pin electrical features.
- *
- */
-void BOARD_InitLPI2C2Pins(void);                           /*!< Function assigned for the core: Cortex-M33[cm33] */
 
 #if defined(__cplusplus)
 }
@@ -129,3 +115,4 @@ void BOARD_InitLPI2C2Pins(void);                           /*!< Function assigne
 /***********************************************************************************************************************
  * EOF
  **********************************************************************************************************************/
+

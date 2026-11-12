@@ -14,6 +14,18 @@
  * Definitions
  **********************************************************************************************************************/
 
+
+/* Symbols to be used with GPIO driver */
+#define LPSPI3_DEINITPINS_GPIO_IO08_GPIO_PIN_MASK                     (1U << 8U)   /*!< GPIO pin mask */
+
+/* Symbols to be used with GPIO driver */
+#define LPSPI3_DEINITPINS_GPIO_IO09_GPIO_PIN_MASK                     (1U << 9U)   /*!< GPIO pin mask */
+
+/* Symbols to be used with GPIO driver */
+#define LPSPI3_DEINITPINS_GPIO_IO10_GPIO_PIN_MASK                    (1U << 10U)   /*!< GPIO pin mask */
+
+/* Symbols to be used with GPIO driver */
+#define LPSPI3_DEINITPINS_GPIO_IO11_GPIO_PIN_MASK                    (1U << 11U)   /*!< GPIO pin mask */
 /*!
  * @addtogroup pin_mux
  * @{
@@ -64,3 +76,4 @@ void LPSPI3_DeinitPins(void);                              /*!< Function assigne
 /***********************************************************************************************************************
  * EOF
  **********************************************************************************************************************/
+

@@ -58,8 +58,8 @@ void BOARD_InitPins(void) {                                /*!< Function assigne
 LPUART2_InitPins:
 - options: {callFromInitBoot: 'true', coreID: cm33}
 - pin_list:
+  - {pin_num: D18, peripheral: LPUART2, signal: lpuart_tx, pin_signal: UART2_TXD, PD: DISABLED, FSEL1: SlOW_SLEW_RATE, DSE: X4}
   - {pin_num: H22, peripheral: LPUART2, signal: lpuart_rx, pin_signal: UART2_RXD, PD: ENABLED, FSEL1: SlOW_SLEW_RATE, DSE: NO_DRIVE}
-  - {pin_num: D18, peripheral: LPUART2, signal: lpuart_tx, pin_signal: UART2_TXD, PD: DISABLED, FSEL1: SlOW_SLEW_RATE}
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
  */
 
@@ -84,8 +84,8 @@ void LPUART2_InitPins(void) {                              /*!< Function assigne
 LPUART2_DeinitPins:
 - options: {callFromInitBoot: 'false', coreID: cm33}
 - pin_list:
-  - {pin_num: D18, peripheral: GPIO1, signal: 'gpio_io, 07', pin_signal: UART2_TXD}
   - {pin_num: H22, peripheral: GPIO1, signal: 'gpio_io, 06', pin_signal: UART2_RXD}
+  - {pin_num: D18, peripheral: GPIO1, signal: 'gpio_io, 07', pin_signal: UART2_TXD}
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
  */
 
@@ -103,3 +103,4 @@ void LPUART2_DeinitPins(void) {                            /*!< Function assigne
 /***********************************************************************************************************************
  * EOF
  **********************************************************************************************************************/
+

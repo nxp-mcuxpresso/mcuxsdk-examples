@@ -14,6 +14,12 @@
  * Definitions
  **********************************************************************************************************************/
 
+
+/* Symbols to be used with GPIO driver */
+#define LPI2C1_DEINITPINS_A14_I2C1_SCL_GPIO_PIN_MASK                  (1U << 0U)   /*!< GPIO pin mask */
+
+/* Symbols to be used with GPIO driver */
+#define LPI2C1_DEINITPINS_A15_I2C1_SDA_GPIO_PIN_MASK                  (1U << 1U)   /*!< GPIO pin mask */
 /*!
  * @addtogroup pin_mux
  * @{
@@ -64,3 +70,4 @@ void LPI2C1_DeinitPins(void);                              /*!< Function assigne
 /***********************************************************************************************************************
  * EOF
  **********************************************************************************************************************/
+

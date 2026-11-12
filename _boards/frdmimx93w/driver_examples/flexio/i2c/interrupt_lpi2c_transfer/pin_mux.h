@@ -40,12 +40,6 @@ void BOARD_InitBootPins(void);
  */
 void BOARD_InitPins(void);                                 /*!< Function assigned for the core: Cortex-M33[cm33] */
 
-/*!
- * @brief Configures pin routing and optionally pin electrical features.
- *
- */
-void BOARD_I2C_ConfigurePins(void);                        /*!< Function assigned for the core: Cortex-M33[cm33] */
-
 #if defined(__cplusplus)
 }
 #endif
@@ -58,3 +52,4 @@ void BOARD_I2C_ConfigurePins(void);                        /*!< Function assigne
 /***********************************************************************************************************************
  * EOF
  **********************************************************************************************************************/
+

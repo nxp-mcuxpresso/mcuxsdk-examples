@@ -14,6 +14,12 @@
  * Definitions
  **********************************************************************************************************************/
 
+
+/* Symbols to be used with GPIO driver */
+#define LPUART2_DEINITPINS_UART2_RXD_GPIO_PIN_MASK                    (1U << 6U)   /*!< GPIO pin mask */
+
+/* Symbols to be used with GPIO driver */
+#define LPUART2_DEINITPINS_UART2_TXD_GPIO_PIN_MASK                    (1U << 7U)   /*!< GPIO pin mask */
 /*!
  * @addtogroup pin_mux
  * @{
@@ -64,3 +70,4 @@ void LPUART2_DeinitPins(void);                             /*!< Function assigne
 /***********************************************************************************************************************
  * EOF
  **********************************************************************************************************************/
+
