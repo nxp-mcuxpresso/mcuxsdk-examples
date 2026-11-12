@@ -1,5 +1,5 @@
 #
-# Copyright 2024, 2026 NXP
+# Copyright 2024 NXP
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
@@ -49,9 +49,4 @@ mcux_add_include(
     TOOLCHAINS mdk armgcc
     BASE_PATH ${APPLICATION_BINARY_DIR}
     INCLUDES ../rpmsg_lite_pingpong_secondary_core/${CONFIG_TOOLCHAIN}/
-)
-
-mcux_add_binary_dependency(
-    BINARY ${APPLICATION_BINARY_DIR}/../rpmsg_lite_pingpong_secondary_core/${CONFIG_TOOLCHAIN}/core1_image.bin
-    SOURCES ${SdkRootDirPath}/components/misc_utilities/fsl_incbin.S
 )

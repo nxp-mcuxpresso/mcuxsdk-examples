@@ -89,8 +89,3 @@ mcux_add_include(
         BASE_PATH ${APPLICATION_BINARY_DIR}
         INCLUDES ../rpmsg_lite_pingpong_tzm_secondary_core_s/${CONFIG_TOOLCHAIN}/
 )
-
-mcux_add_binary_dependency(
-    BINARY ${APPLICATION_BINARY_DIR}/../rpmsg_lite_pingpong_tzm_secondary_core_s/${CONFIG_TOOLCHAIN}/core1_image.bin
-    SOURCES ${SdkRootDirPath}/components/misc_utilities/fsl_incbin.S
-)
