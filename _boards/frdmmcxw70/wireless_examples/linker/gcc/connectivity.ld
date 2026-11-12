@@ -172,7 +172,7 @@ m_text_size                         = m_text_end - m_text_start + 1;
 /********************************************** RAM **********************************************/
 m_ram_vector_table_size             = m_vector_table_size;
 HEAP_SIZE                           = DEFINED(__heap_size__)  ? __heap_size__  : 0x0800;
-STACK_SIZE                          = DEFINED(__stack_size__) ? __stack_size__ : 0x01000;
+STACK_SIZE                          = DEFINED(__stack_size__) ? __stack_size__ : 0x01600;
 
 m_interrupts_ram_start              = m_core0_ram_start;
 m_interrupts_ram_end                = m_interrupts_ram_start + m_ram_vector_table_size - 1;
