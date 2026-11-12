@@ -452,11 +452,14 @@ void InitCMP(void)
     /* Enable high speed */
     WAKE__ACMP_2->C0 |= CMP_C0_PMODE_MASK;
 
-    /* Configure channel: positive port input (2U) from DAC, negative port input (7U) from minus mux */
-    WAKE__ACMP_2->C1 |= CMP_C1_PSEL(2U) | CMP_C1_MSEL(7U);
+    /* Keep the positive and negative channel resistor dividers enabled (3V inputs, 1.8V comparator core) */
+    WAKE__ACMP_2->C3 = 0U;
 
-    /* Voltage reference 3V PAD, DAC value 150, High speed mode */
-    WAKE__ACMP_2->C1 |= (CMP_C1_VRSEL(1U) | CMP_C1_VOSEL(150U) | CMP_C1_DACEN_MASK | CMP_C1_DMODE_MASK);
+    /* Configure channel: positive port input (3U) from external input INA2 (PIO3_18), negative port input (7U) from
+     * internal DAC. Mux channel number = INAx index + 1 (see the acmp driver example: INA0 -> channel 1).
+     * Voltage reference Vin2 (3.3V), DAC value 127 -> threshold = 3.3V * (149 + 1) / 256 = 1.93V, high speed mode */
+    WAKE__ACMP_2->C1 = CMP_C1_PSEL(3U) | CMP_C1_MSEL(7U) | CMP_C1_VRSEL(1U) | CMP_C1_VOSEL(149U) |
+                       CMP_C1_DACEN_MASK | CMP_C1_DMODE_MASK;
 
     /* Enable CMP */
     WAKE__ACMP_2->C0 |= CMP_C0_EN_MASK;

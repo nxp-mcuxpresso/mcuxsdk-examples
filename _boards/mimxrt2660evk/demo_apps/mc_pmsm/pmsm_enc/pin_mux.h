@@ -132,6 +132,12 @@ void BOARD_InitADCPin(void);                  /* Function assigned for the Corte
 @brief Configures pin routing and optionally pin electrical features.
  *
  */
+void BOARD_InitEQDCPins(void);                /* Function assigned for the Cortex-M85 */
+
+/*!
+@brief Configures pin routing and optionally pin electrical features.
+ *
+ */
 void BOARD_InitCMP(void);                     /* Function assigned for the Cortex-M85 */
 
 #if defined(__cplusplus)

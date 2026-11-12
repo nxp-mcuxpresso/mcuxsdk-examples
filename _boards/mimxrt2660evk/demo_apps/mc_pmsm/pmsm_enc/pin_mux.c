@@ -52,6 +52,7 @@ void BOARD_InitBootPins(void) {
     BOARD_InitDEBUG_UARTPins();
     BOARD_InitPWMPins();
     BOARD_InitADCPin();
+    BOARD_InitEQDCPins();
     BOARD_InitCMP();
 }
 
@@ -204,6 +205,42 @@ void BOARD_InitADCPin(void) {
 
 /*
  * TEXT BELOW IS USED AS SETTING FOR TOOLS *************************************
+BOARD_InitEQDCPins:
+- options: {callFromInitBoot: 'false', coreID: cm85, enableClock: 'true', fullInit: 'true'}
+- pin_list:
+  - {pin_num: P4, peripheral: HSP__EQDC_1, signal: 'PHASE, A', pin_signal: PIO3_12, gpio_mon_ena: Disables, ibena: Enables, iiena: Disables, lock: DoesNotLock, odena: Disables,
+    pullena: DisablesPullupPulldown, slewrate: LowSpeedMode}
+  - {pin_num: P3, peripheral: HSP__EQDC_1, signal: 'PHASE, B', pin_signal: PIO3_13, gpio_mon_ena: Disables, ibena: Enables, iiena: Disables, lock: DoesNotLock, odena: Disables,
+    pullena: DisablesPullupPulldown, slewrate: LowSpeedMode}
+ * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
+ */
+
+/* FUNCTION ************************************************************************************************************
+ *
+ * Function Name : BOARD_InitEQDCPins, assigned for the Cortex-M85 core.
+Description   : Configures pin routing and optionally pin electrical features.
+ *
+ * END ****************************************************************************************************************/
+void BOARD_InitEQDCPins(void) {
+  CLOCK_EnableClock(kCLOCK_MAIN_hsp_xbar0);   /* Enable HSP XBAR0 clock gate */
+  CLOCK_EnableClock(kCLOCK_MAIN_iomuxc);      /* Enable MAIN IOMUXC clock gate */
+  XBAR_SetSignalsConnection(kHSP__XBAR_0_InputHspXbar0In12, kHSP__XBAR_0_OutputHspEqdc1PhaseAIn); /* HSP__XBAR_0_IN12 output assigned to HSP__XBAR_0_IN98 input is connected to HSP__XBAR_0_OUT131 output assigned to HSP__EQDC_1_PHASE_A_IN */
+  XBAR_SetSignalsConnection(kHSP__XBAR_0_InputHspXbar0In13, kHSP__XBAR_0_OutputHspEqdc1PhaseBIn); /* HSP__XBAR_0_IN13 output assigned to HSP__XBAR_0_IN99 input is connected to HSP__XBAR_0_OUT132 output assigned to HSP__EQDC_1_PHASE_B_IN */
+  IOMUXC_SetPin_Mux_Config(
+      IOMUXC_PIO3_12_HSP__XBAR_0_INOUT12,     /* PIO3_12 is configured as HSP__XBAR_0_INOUT12 */
+      0x80U);                                 /* Input Buffer Enable: Enables */
+  IOMUXC_SetPin_Mux_Config(
+      IOMUXC_PIO3_13_HSP__XBAR_0_INOUT13,     /* PIO3_13 is configured as HSP__XBAR_0_INOUT13 */
+      0x80U);                                 /* Input Buffer Enable: Enables */
+  MAIN__MODCON->IP[51].CFG[0] = ((MAIN__MODCON->IP[51].CFG[0] &
+    (~(MODCON_CFG_DIR_MASK)))                 /* Mask bits to zero which are setting */
+      | MODCON_CFG_DIR(0x3000U)               /* Direction: 0x3000U */
+    );
+}
+
+
+/*
+ * TEXT BELOW IS USED AS SETTING FOR TOOLS *************************************
 BOARD_InitCMP:
 - options: {callFromInitBoot: 'true', coreID: cm85, enableClock: 'true'}
 - pin_list:
@@ -222,6 +259,15 @@ void BOARD_InitCMP(void) {
   IOMUXC_SetPin_Mux_Config(
       IOMUXC_PIO3_18_HSP__GPIO_1_GPIO18,        /* PIO3_18 is configured as HSP_GPIO1_GPIO18 */
       0x80U);                                 /* Input Buffer Enable: Enables */
+  
+  XBAR_Init(kXBAR_WAKE);                        /* Initialize WAKE XBAR module */
+  
+  XBAR_Init(kXBAR_HSP_XBAR0);                   /* Initialize HSP XBAR0 module */
+
+  /* ACMP2_OUT -> WAKE_XBAR_OUT21 -> HSP_XBAR_0_IN78 -> HSP_XBAR_0_OUT49 (FLEXPWM1_FAULT_IN0) */
+  XBAR_SetSignalsConnection(kWAKE__XBAR_InputWakeAcmp2Cout, kWAKE__XBAR_OutputHspXbar0In78Xbar1In46);
+  XBAR_SetSignalsConnection(kHSP__XBAR_0_InputWakeXbarOut21, kHSP__XBAR_0_OutputHspEflexpwm1FaultIn0);
+  
 }
 
 /***********************************************************************************************************************
