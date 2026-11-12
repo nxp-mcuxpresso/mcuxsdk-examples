@@ -9,6 +9,9 @@ ModelRunner_hifi4 is a benchmarking tool for running TensorFlow Lite models on N
 ##  Supported Boards
 - MIMXRT700-EVK
 
+##  Neutron Execution Mode
+In MCU SDK releases after 26.12, `tflm_modelrunner_hifi4` on MIMXRT700-EVK uses Neutron interrupt (IRQ) mode instead of the previous polling mode. This change applies specifically to this example on this board and does not change the default Neutron mode for other examples. The model upload and benchmark commands described below remain unchanged.
+
 ##  Running the Demo
 1. **Flash the board with the firmware**
 
