@@ -171,4 +171,5 @@ soem_gpio_pulse_freertos:
     - +mdk@flexspi_nor_hyperram_release
     evkmimx8mm@cm4: []
     evkmimx8mp@cm7: []
-    mcimx93evk@cm33: []
+    mcimx93evk@cm33:
+    - -iar@release
