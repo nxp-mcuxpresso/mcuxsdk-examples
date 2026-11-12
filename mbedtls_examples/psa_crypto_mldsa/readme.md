@@ -13,7 +13,8 @@ key imports, exports, message signing and signature verification.
 - [FRDM-MCXL255](../../_boards/frdmmcxl255/mbedtls_examples/psa_crypto_mldsa/cm33/example_board_readme.md)
 - [FRDM-KW43](../../_boards/frdmkw43/mbedtls_examples/psa_crypto_mldsa/example_board_readme.md)
 - [KW43-LOC](../../_boards/kw43loc/mbedtls_examples/psa_crypto_mldsa/example_board_readme.md)
-- [FRDM-MCXW70](../../_boards/mcxw70loc/mbedtls_examples/psa_crypto_mldsa/example_board_readme.md)
+- [FRDM-MCXW70](../../_boards/frdmmcxw70/mbedtls_examples/psa_crypto_mldsa/example_board_readme.md)
+- [MCXW70-LOC](../../_boards/mcxw70loc/mbedtls_examples/psa_crypto_mldsa/example_board_readme.md)
 
 ## Running the demo
 The log below shows the output of the example in the terminal window:

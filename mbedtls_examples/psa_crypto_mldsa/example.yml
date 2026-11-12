@@ -20,4 +20,5 @@ psa_crypto_mldsa:
     frdmmcxl255@cm33: []
     frdmkw43: []
     kw43loc: []
+    frdmmcxw70: []
     mcxw70loc: []
