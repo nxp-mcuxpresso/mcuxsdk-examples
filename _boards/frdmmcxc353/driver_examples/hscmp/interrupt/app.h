@@ -17,9 +17,9 @@
 #define DEMO_HSCMP_FUNC_CLK_SEL     kHSCMP_FuncClockSource3
 #define DEMO_HSCMP_IRQ_ID           CMP0_IRQn
 #define DEMO_HSCMP_IRQ_HANDLER_FUNC CMP0_IRQHandler
-#define LED_INIT()                  LED_RED_INIT(LOGIC_LED_ON)
-#define LED_ON()                    LED_RED_OFF()
-#define LED_OFF()                   LED_RED_ON()
+#define LED_INIT()                  LED_RED_INIT(LOGIC_LED_OFF)
+#define LED_ON()                    LED_RED_ON()
+#define LED_OFF()                   LED_RED_OFF()
 /*${macro:end}*/
 
 /*******************************************************************************

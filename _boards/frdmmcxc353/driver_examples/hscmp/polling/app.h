@@ -15,9 +15,9 @@
 #define DEMO_HSCMP_USER_CHANNEL     0U      /* CMP0_INP0 */
 #define DEMO_HSCMP_DAC_CHANNEL      4U      /* DAC0_OUT */
 #define DEMO_HSCMP_FUNC_CLK_SEL     kHSCMP_FuncClockSource3
-#define LED_INIT()                  LED_RED_INIT(LOGIC_LED_ON)
-#define LED_ON()                    LED_RED_OFF()
-#define LED_OFF()                   LED_RED_ON()
+#define LED_INIT()                  LED_RED_INIT(LOGIC_LED_OFF)
+#define LED_ON()                    LED_RED_ON()
+#define LED_OFF()                   LED_RED_OFF()
 /*${macro:end}*/
 
 /*******************************************************************************
