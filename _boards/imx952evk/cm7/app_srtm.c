@@ -925,7 +925,7 @@ static void APP_SRTM_InitAudioService(void)
     pdmConfig.pdmSrcClk                 = CLOCK_GetRate(kCLOCK_pdm);;
     pdmConfig.config.qualityMode        = APP_PDM_QUALITY_MODE;
     pdmConfig.config.enableDoze         = false;
-    pdmConfig.config.fifoWatermark      = FSL_FEATURE_PDM_FIFO_DEPTH / 2U;
+    pdmConfig.config.fifoWatermark      = 1;
     pdmConfig.config.cicOverSampleRate  = APP_PDM_CICOVERSAMPLE_RATE;
     pdmConfig.channelConfig.gain        = APP_PDM_CHANNEL_GAIN;
     pdmConfig.channelConfig.cutOffFreq  = APP_PDM_CHANNEL_CUTOFF_FREQ;

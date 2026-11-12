@@ -68,7 +68,7 @@
 #define APP_SRTM_PDM_DMA       (EDMA1)
 #define APP_PDM_RX_DMA_CHANNEL (kDma1RequestMuxPdm)
 #define APP_PDM_QUALITY_MODE        (kPDM_QualityModeHigh)
-#define APP_PDM_CICOVERSAMPLE_RATE  (0U)
+#define APP_PDM_CICOVERSAMPLE_RATE  (16U)
 #define APP_PDM_CHANNEL_GAIN        (kPDM_DfOutputGain4)
 #define APP_PDM_CHANNEL_CUTOFF_FREQ (kPDM_DcRemoverCutOff152Hz)
 
