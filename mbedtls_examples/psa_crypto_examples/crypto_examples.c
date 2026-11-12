@@ -3,7 +3,7 @@
  *  SPDX-License-Identifier: Apache-2.0 OR GPL-2.0-or-later
  */
 /*
- * Copyright 2024 NXP
+ * Copyright 2024, 2026 NXP
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
@@ -438,7 +438,7 @@ static psa_status_t ecc_example_hash_verify() {
     psa_key_attributes_t attributes = PSA_KEY_ATTRIBUTES_INIT;
     const psa_algorithm_t alg = PSA_ALG_ECDSA(PSA_ALG_SHA_256);
     
-    //set attributes
+    /* set attributes */
     psa_set_key_type(&attributes,
     PSA_KEY_TYPE_ECC_KEY_PAIR(PSA_ECC_FAMILY_SECP_R1));
     psa_set_key_bits(&attributes, 256);
@@ -457,7 +457,7 @@ static psa_status_t ecc_example_hash_verify() {
     status = psa_hash_compute( PSA_ALG_SHA_256, message, sizeof(message) - 1, hash, sizeof(hash), &hash_length);
     ASSERT_STATUS(status, PSA_SUCCESS);
     
-    //sign hash
+    /* sign hash */
     uint8_t sig[PSA_SIGNATURE_MAX_SIZE];
     size_t sig_len;
 
@@ -484,7 +484,7 @@ static psa_status_t ecc_example_message_verify() {
     psa_key_attributes_t attributes = PSA_KEY_ATTRIBUTES_INIT;
     const psa_algorithm_t alg = PSA_ALG_ECDSA(PSA_ALG_SHA_256);
     
-    //set attributes
+    /* set attributes */
     psa_set_key_type(&attributes,
     PSA_KEY_TYPE_ECC_KEY_PAIR(PSA_ECC_FAMILY_BRAINPOOL_P_R1));
     psa_set_key_bits(&attributes, 256);
@@ -506,6 +506,7 @@ static psa_status_t ecc_example_message_verify() {
     uint8_t sig[PSA_SIGNATURE_MAX_SIZE];
     size_t sig_len;
     
+    /* sign message */ 
     status = psa_sign_message(key, PSA_ALG_ECDSA(PSA_ALG_SHA_256), message, sizeof(message), sig,  sizeof(sig), &sig_len);
     ASSERT_STATUS(status, PSA_SUCCESS);
     
@@ -535,7 +536,7 @@ static void ecc_example() {
     
     psa_status_t status;
     
-    printf("SEC random curves over prime fields. Hash, sign, verify:\r\n");
+    printf("SEC random curves over prime fields, SECP R1 256. Hash, sign, verify:\r\n");
     status = ecc_example_hash_verify();
     if (status == PSA_SUCCESS) {
         printf("\tsuccess!\r\n");
@@ -562,10 +563,7 @@ int main(void)
     cipher_example_encrypt_decrypt_aes_cbc_onego( false );
     cipher_example_encrypt_decrypt_aes_cbc_onego( true );
     hash_example( );
-    
-    /*ECC*/
     ecc_example();
-    
     
 exit:
     mbedtls_psa_crypto_free();

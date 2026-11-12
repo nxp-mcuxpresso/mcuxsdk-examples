@@ -2,7 +2,7 @@
 
 ## Overview
 
-PSA Crypto example to demonstrate cipher operation.
+PSA Crypto example to demonstrate cipher operation and ECC operation.
 
 ## Supported Boards
 - [EVKB-IMXRT1050](../../_boards/evkbimxrt1050/mbedtls_examples/psa_crypto_examples/example_board_readme.md)
@@ -49,8 +49,6 @@ PSA Crypto example to demonstrate cipher operation.
 - FRDM-MCXN236
 - MCX-N5XX-EVK
 - [FRDM-IMXRT1152](../../_boards/frdmimxrt1152/mbedtls_examples/psa_crypto_examples/example_board_readme.md)
-- [LPCXpresso55S06](../../_boards/lpcxpresso55s06/mbedtls_examples/psa_crypto_examples/example_board_readme.md)
-- [LPCXpresso55S16](../../_boards/lpcxpresso55s16/mbedtls_examples/psa_crypto_examples/example_board_readme.md)
 - [LPCXpresso55S28](../../_boards/lpcxpresso55s28/mbedtls_examples/psa_crypto_examples/example_board_readme.md)
 - [LPCXpresso55S69](../../_boards/lpcxpresso55s69/mbedtls_examples/psa_crypto_examples/example_board_readme.md)
 - [LPCXpresso55S36](../../_boards/lpcxpresso55s36/mbedtls_examples/psa_crypto_examples/example_board_readme.md)
@@ -74,7 +72,7 @@ cipher encrypt/decrypt AES CBC PKCS7 padding one go:
         success!
 Hash a message SHA-256:
         success!
-SEC random curves over prime fields. Hash, sign, verify:
+SEC random curves over prime fields, SECP R1 256. Hash, sign, verify:
         success!
 Brainpool P random curves. Message, sign, verify:
         success!
