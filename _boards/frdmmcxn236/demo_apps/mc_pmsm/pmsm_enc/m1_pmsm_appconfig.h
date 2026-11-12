@@ -15,23 +15,23 @@
         "midInParamINom": 4,
         "midInParamNNom": 3000,
         "midPolePairIAPp": 4,
-        "midElParamMeasRs": 0,
-        "midElParamMeasLd": 0,
-        "midElParamMeasLq": 0,
-        "midElParamMeasUdt": 0,
-        "midMechParamMeasKe": 0,
-        "midMechParamMeasKt": 0,
-        "midMechParamMeasJ": 0,
-        "midMechParamMeasB": 0,
-        "midMechParamMeasA": 0
+        "midElParamMeasRs": 0.43717148900032043,
+        "midElParamMeasLd": 0.0003316632646601647,
+        "midElParamMeasLq": 0.0003825982566922903,
+        "midElParamMeasUdt": 0.2803845703601837,
+        "midMechParamMeasKe": 0.008928756229579449,
+        "midMechParamMeasKt": 0.05357253551483154,
+        "midMechParamMeasJ": 0.000008948396498453803,
+        "midMechParamMeasB": 0.0000408980376960244,
+        "midMechParamMeasA": 0.0076518882997334
     },
     "parameters": {
         "parametersPp": 4,
-        "parametersRs": 0.54,
-        "parametersLd": 0.0003356,
-        "parametersLq": 0.000218,
-        "parametersKt": 0.05477461,
-        "parametersJ": 0.00001,
+        "parametersRs": 0.43717148900032043,
+        "parametersLd": 0.0003316632646601647,
+        "parametersLq": 0.0003825982566922903,
+        "parametersKt": 0.05357253551483154,
+        "parametersJ": 0.000008948396498453803,
         "parametersIphNom": 8,
         "parametersUphNom": 15,
         "parametersNnom": 4000,
@@ -138,27 +138,27 @@
 #define M1_SCALAR_RAMP_UP (0.0208333F)
 #define M1_SCALAR_RAMP_DOWN (0.0208333F)
 /* CURRENTLOOP*/
-#define M1_D_KP_GAIN (0.674575F)
-#define M1_D_KI_GAIN (0.0343413F)
-#define M1_Q_KP_GAIN (0.248967F)
-#define M1_Q_KI_GAIN (0.0223075F)
-#define M1_Q_IIR_ZC_B0 (0.0822323F)
-#define M1_Q_IIR_ZC_B1 (0.0822323F)
-#define M1_Q_IIR_ZC_A1 (0.835535F)
+#define M1_D_KP_GAIN (0.763156F)
+#define M1_D_KI_GAIN (0.0678769F)
+#define M1_Q_KP_GAIN (0.947496F)
+#define M1_Q_KI_GAIN (0.0783011F)
+#define M1_Q_IIR_ZC_B0 (0.0763320F)
+#define M1_Q_IIR_ZC_B1 (0.0763320F)
+#define M1_Q_IIR_ZC_A1 (0.847336F)
 #define M1_CLOOP_LIMIT (0.519615F)
 /* SPEEDLOOP*/
 #define M1_SPEED_RAMP_UP (2.09440F)
 #define M1_SPEED_RAMP_DOWN (2.09440F)
 #define M1_SPEED_LOOP_HIGH_LIMIT (2.0F)
 #define M1_SPEED_LOOP_LOW_LIMIT (-2.0F)
-#define M1_SPEED_PI_PROP_GAIN (0.00286775F)
-#define M1_SPEED_PI_INTEG_GAIN (0.0000225232F)
+#define M1_SPEED_PI_PROP_GAIN (0.00262375F)
+#define M1_SPEED_PI_INTEG_GAIN (0.0000412138F)
 #define M1_SPEED_IIR_B0 (0.239057F)
 #define M1_SPEED_IIR_B1 (0.239057F)
 #define M1_SPEED_IIR_A1 (0.521886F)
-#define M1_SPEED_IIR_ZC_B0 (0.00779278F)
-#define M1_SPEED_IIR_ZC_B1 (0.00779278F)
-#define M1_SPEED_IIR_ZC_A1 (0.984414F)
+#define M1_SPEED_IIR_ZC_B0 (0.0154650F)
+#define M1_SPEED_IIR_ZC_B1 (0.0154650F)
+#define M1_SPEED_IIR_ZC_A1 (0.969070F)
 /* POSITIONLOOP*/
 #define M1_SERVO_POSITION_P_HIGH_LIMIT (837.758F)
 #define M1_SERVO_POSITION_P_LOW_LIMIT (-837.758F)
@@ -168,8 +168,8 @@
 #define M1_SERVO_IIR_ZC_B0 (0.0154650F)
 #define M1_SERVO_IIR_ZC_B1 (0.0154650F)
 #define M1_SERVO_IIR_ZC_A1 (0.969070F)
-#define M1_SERVO_SPEED_PI_PROP_GAIN (0.00430162F)
-#define M1_SERVO_SPEED_PI_INTEG_GAIN (0.0000675697F)
+#define M1_SERVO_SPEED_PI_PROP_GAIN (0.00393563F)
+#define M1_SERVO_SPEED_PI_INTEG_GAIN (0.000123641F)
 #define M1_SERVO_SPEED_PI_HIGH_LIMIT (2.0F)
 #define M1_SERVO_SPEED_PI_LOW_LIMIT (-2.0F)
 /* SENSORLESS*/
@@ -177,12 +177,12 @@
 #define M1_OL_START_I (0.65F)
 #define M1_MERG_SPEED_TRH (209.440F)
 #define M1_MERG_COEFF FRAC16(0.00207520)
-#define M1_I_SCALE (0.908623F)
-#define M1_U_SCALE (0.169216F)
-#define M1_E_SCALE (0.169216F)
-#define M1_WI_SCALE (0.0000368891F)
-#define M1_BEMF_DQ_KP_GAIN (0.725182F)
-#define M1_BEMF_DQ_KI_GAIN (0.0745254F)
+#define M1_I_SCALE (0.923888F)
+#define M1_U_SCALE (0.174101F)
+#define M1_E_SCALE (0.174101F)
+#define M1_WI_SCALE (0.0000666108F)
+#define M1_BEMF_DQ_KP_GAIN (0.813170F)
+#define M1_BEMF_DQ_KI_GAIN (0.0736512F)
 #define M1_TO_KP_GAIN (879.646F)
 #define M1_TO_KI_GAIN (12.0903F)
 #define M1_TO_THETA_GAIN (0.0000198944F)
@@ -190,12 +190,5 @@
 #define M1_TO_SPEED_IIR_B1 (0.0728205F)
 #define M1_TO_SPEED_IIR_A1 (0.854359F)
 /* USER INPUT START */
-
-
-
-#define AA 1
-#define BB 3
-#define CC 4
-#define DD 2
 /* USER INPUT END */
 #endif /* __M1_PMSM_APPCONFIG_H */

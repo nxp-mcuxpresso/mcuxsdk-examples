@@ -15,23 +15,23 @@
         "midInParamINom": 4,
         "midInParamNNom": 3000,
         "midPolePairIAPp": 4,
-        "midElParamMeasRs": 0,
-        "midElParamMeasLd": 0,
-        "midElParamMeasLq": 0,
-        "midElParamMeasUdt": 0,
-        "midMechParamMeasKe": 0,
-        "midMechParamMeasKt": 0,
-        "midMechParamMeasJ": 0,
-        "midMechParamMeasB": 0,
-        "midMechParamMeasA": 0
+        "midElParamMeasRs": 0.43717148900032043,
+        "midElParamMeasLd": 0.0003316632646601647,
+        "midElParamMeasLq": 0.0003825982566922903,
+        "midElParamMeasUdt": 0.2803845703601837,
+        "midMechParamMeasKe": 0.008928756229579449,
+        "midMechParamMeasKt": 0.05357253551483154,
+        "midMechParamMeasJ": 0.000008948396498453803,
+        "midMechParamMeasB": 0.0000408980376960244,
+        "midMechParamMeasA": 0.0076518882997334
     },
     "parameters": {
         "parametersPp": 4,
-        "parametersRs": 0.54,
-        "parametersLd": 0.0003356,
-        "parametersLq": 0.000218,
-        "parametersKt": 0.05477461,
-        "parametersJ": 0.00001,
+        "parametersRs": 0.43717148900032043,
+        "parametersLd": 0.0003316632646601647,
+        "parametersLq": 0.0003825982566922903,
+        "parametersKt": 0.05357253551483154,
+        "parametersJ": 0.000008948396498453803,
         "parametersIphNom": 8,
         "parametersUphNom": 15,
         "parametersNnom": 4000,
@@ -56,7 +56,7 @@
     },
     "currentLoop": {
         "currentLoopSampleTime": 0.0000625,
-        "currentLoopF0": 1000,
+        "currentLoopF0": 600,
         "currentLoopKsi": 1,
         "currentLoopOutputLimit": 90
     },
@@ -138,13 +138,13 @@
 #define M1_SCALAR_RAMP_UP (0.0208333F)
 #define M1_SCALAR_RAMP_DOWN (0.0208333F)
 /* CURRENTLOOP*/
-#define M1_D_KP_GAIN (3.67727F)
-#define M1_D_KI_GAIN (0.414030F)
-#define M1_Q_KP_GAIN (2.19947F)
-#define M1_Q_KI_GAIN (0.268947F)
-#define M1_Q_IIR_ZC_B0 (0.108955F)
-#define M1_Q_IIR_ZC_B1 (0.108955F)
-#define M1_Q_IIR_ZC_A1 (0.782090F)
+#define M1_D_KP_GAIN (1.99036F)
+#define M1_D_KI_GAIN (0.298102F)
+#define M1_Q_KP_GAIN (1.10368F)
+#define M1_Q_KI_GAIN (0.193642F)
+#define M1_Q_IIR_ZC_B0 (0.149262F)
+#define M1_Q_IIR_ZC_B1 (0.149262F)
+#define M1_Q_IIR_ZC_A1 (0.701475F)
 #define M1_CLOOP_LIMIT (0.519615F)
 /* SPEEDLOOP*/
 #define M1_SPEED_RAMP_UP (2.09440F)
@@ -152,13 +152,13 @@
 #define M1_SPEED_LOOP_HIGH_LIMIT (4.0F)
 #define M1_SPEED_LOOP_LOW_LIMIT (-4.0F)
 #define M1_SPEED_PI_PROP_GAIN (0.00573549F)
-#define M1_SPEED_PI_INTEG_GAIN (0.0000900929F)
+#define M1_SPEED_PI_INTEG_GAIN (0.000180186F)
 #define M1_SPEED_IIR_B0 (0.239057F)
 #define M1_SPEED_IIR_B1 (0.239057F)
 #define M1_SPEED_IIR_A1 (0.521886F)
-#define M1_SPEED_IIR_ZC_B0 (0.0154650F)
-#define M1_SPEED_IIR_ZC_B1 (0.0154650F)
-#define M1_SPEED_IIR_ZC_A1 (0.969070F)
+#define M1_SPEED_IIR_ZC_B0 (0.0304590F)
+#define M1_SPEED_IIR_ZC_B1 (0.0304590F)
+#define M1_SPEED_IIR_ZC_A1 (0.939082F)
 /* POSITIONLOOP*/
 #define M1_SERVO_POSITION_P_HIGH_LIMIT (1256.64F)
 #define M1_SERVO_POSITION_P_LOW_LIMIT (-1256.64F)
@@ -169,7 +169,7 @@
 #define M1_SERVO_IIR_ZC_B1 (0.0154650F)
 #define M1_SERVO_IIR_ZC_A1 (0.969070F)
 #define M1_SERVO_SPEED_PI_PROP_GAIN (0.00430162F)
-#define M1_SERVO_SPEED_PI_INTEG_GAIN (0.0000675697F)
+#define M1_SERVO_SPEED_PI_INTEG_GAIN (0.000135139F)
 #define M1_SERVO_SPEED_PI_HIGH_LIMIT (4.0F)
 #define M1_SERVO_SPEED_PI_LOW_LIMIT (-4.0F)
 /* SENSORLESS*/
@@ -190,12 +190,5 @@
 #define M1_TO_SPEED_IIR_B1 (0.0728205F)
 #define M1_TO_SPEED_IIR_A1 (0.854359F)
 /* USER INPUT START */
-
-
-
-#define AA 1
-#define BB 3
-#define CC 4
-#define DD 2
 /* USER INPUT END */
 #endif /* __M1_PMSM_APPCONFIG_H */
