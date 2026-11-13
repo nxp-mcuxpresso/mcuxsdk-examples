@@ -64,3 +64,8 @@ Calculated workcounter 2
 - [MIMXRT1040-EVK](../../../_boards/evkmimxrt1040/soem_examples/soem_gpio_pulse/example_board_readme.md)
 - [EVK-MIMXRT1064](../../../_boards/evkmimxrt1064/soem_examples/soem_gpio_pulse/example_board_readme.md)
 - [MIMXRT1160-EVK](../../../_boards/evkmimxrt1160/soem_examples/soem_gpio_pulse/example_board_readme.md)
+- [MIMXRT1180-EVK](../../../_boards/evkmimxrt1180/soem_examples/soem_gpio_pulse/example_board_readme.md)
+- [FRDM-MIMXRT1186](../../../_boards/frdmimxrt1186/soem_examples/soem_gpio_pulse/example_board_readme.md)
+- [i.MX8MM-EVK](../../../_boards/evkmimx8mm/soem_examples/soem_gpio_pulse/example_board_readme.md)
+- [i.MX8MP-EVK](../../../_boards/evkmimx8mp/soem_examples/soem_gpio_pulse/example_board_readme.md)
+- [i.MX93-EVK](../../../_boards/mcimx93evk/soem_examples/soem_gpio_pulse/example_board_readme.md)

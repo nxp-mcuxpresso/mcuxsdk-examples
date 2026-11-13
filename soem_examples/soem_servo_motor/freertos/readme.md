@@ -51,6 +51,18 @@ Operational state reached for all slaves.
 
 | Board | Board specific readme |
 |-------|-----------------------|
+| EVKB-IMXRT1050 | [example_board_readme.md](../../../_boards/evkbimxrt1050/soem_examples/soem_servo_motor/example_board_readme.md) |
+| MIMXRT1060-EVKB | [example_board_readme.md](../../../_boards/evkbmimxrt1060/soem_examples/soem_servo_motor/example_board_readme.md) |
+| MIMXRT1170-EVKB | [example_board_readme.md](../../../_boards/evkbmimxrt1170/soem_examples/soem_servo_motor/example_board_readme.md) |
+| MIMXRT1060-EVKC | [example_board_readme.md](../../../_boards/evkcmimxrt1060/soem_examples/soem_servo_motor/example_board_readme.md) |
+| FRDM-IMXRT1152 | [example_board_readme.md](../../../_boards/frdmimxrt1152/soem_examples/soem_servo_motor/example_board_readme.md) |
+| EVK-MIMXRT1020 | [example_board_readme.md](../../../_boards/evkmimxrt1020/soem_examples/soem_servo_motor/example_board_readme.md) |
+| MIMXRT1024-EVK | [example_board_readme.md](../../../_boards/evkmimxrt1024/soem_examples/soem_servo_motor/example_board_readme.md) |
+| MIMXRT1040-EVK | [example_board_readme.md](../../../_boards/evkmimxrt1040/soem_examples/soem_servo_motor/example_board_readme.md) |
+| EVK-MIMXRT1064 | [example_board_readme.md](../../../_boards/evkmimxrt1064/soem_examples/soem_servo_motor/example_board_readme.md) |
+| MIMXRT1160-EVK | [example_board_readme.md](../../../_boards/evkmimxrt1160/soem_examples/soem_servo_motor/example_board_readme.md) |
 | MIMXRT1180-EVK | [example_board_readme.md](../../../_boards/evkmimxrt1180/soem_examples/soem_servo_motor/example_board_readme.md) |
 | FRDM-MIMXRT1186 | [example_board_readme.md](../../../_boards/frdmimxrt1186/soem_examples/soem_servo_motor/example_board_readme.md) |
-| i.MX943-EVK | [example_board_readme.md](../../../_boards/imx943evk/soem_examples/soem_servo_motor/example_board_readme.md) |
+| i.MX8MM-EVK | [example_board_readme.md](../../../_boards/evkmimx8mm/soem_examples/soem_servo_motor/example_board_readme.md) |
+| i.MX8MP-EVK | [example_board_readme.md](../../../_boards/evkmimx8mp/soem_examples/soem_servo_motor/example_board_readme.md) |
+| i.MX93-EVK | [example_board_readme.md](../../../_boards/mcimx93evk/soem_examples/soem_servo_motor/example_board_readme.md) |
