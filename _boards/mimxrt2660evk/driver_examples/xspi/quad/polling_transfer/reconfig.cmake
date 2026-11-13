@@ -63,3 +63,24 @@ mcux_add_iar_linker_script(
     TARGETS xspi_nor_psram_debug xspi_nor_psram_release
     LINKER ${board_root}/${board}/driver_examples/xspi/quad/polling_transfer/linker_files/MIMXRT2663xxxxx_xspi_nor_psram.icf
 )
+
+mcux_remove_mdk_linker_script(
+    BASE_PATH ${SdkRootDirPath}
+    TARGETS xspi_nor_debug xspi_nor_release
+    LINKER ${device_root}/RT/RT2660/MIMXRT2663/arm/MIMXRT2663xxxxx_xspi_nor.scf
+)
+mcux_add_mdk_linker_script(
+    BASE_PATH ${SdkRootDirPath}
+    TARGETS xspi_nor_debug xspi_nor_release
+    LINKER ${board_root}/${board}/driver_examples/xspi/quad/polling_transfer/linker_files/MIMXRT2663xxxxx_xspi_nor.scf
+)
+mcux_remove_mdk_linker_script(
+    BASE_PATH ${SdkRootDirPath}
+    TARGETS xspi_nor_psram_debug xspi_nor_psram_release
+    LINKER ${device_root}/RT/RT2660/MIMXRT2663/arm/MIMXRT2663xxxxx_xspi_nor_psram.scf
+)
+mcux_add_mdk_linker_script(
+    BASE_PATH ${SdkRootDirPath}
+    TARGETS xspi_nor_psram_debug xspi_nor_psram_release
+    LINKER ${board_root}/${board}/driver_examples/xspi/quad/polling_transfer/linker_files/MIMXRT2663xxxxx_xspi_nor_psram.scf
+)
