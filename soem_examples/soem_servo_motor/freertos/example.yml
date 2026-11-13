@@ -9,7 +9,7 @@ soem_servo_motor_freertos:
       brief: SOEM servo motor example
       example_readme:
       - examples/soem_examples/soem_servo_motor/freertos/readme.md
-      - ${board_root}/${board}/soem_examples/soem_servo_motor/freertos/example_board_readme.md
+      - ${board_root}/${board}/soem_examples/soem_servo_motor/example_board_readme.md
       - ${board_root}/${board}/examples_shared_readme.md
   boards:
     evkbimxrt1050:
