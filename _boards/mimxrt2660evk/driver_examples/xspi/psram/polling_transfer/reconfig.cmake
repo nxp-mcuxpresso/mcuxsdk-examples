@@ -90,3 +90,34 @@ mcux_add_iar_linker_script(
     BASE_PATH ${SdkRootDirPath}
     LINKER examples/_boards/${board}/driver_examples/xspi/psram/linker/MIMXRT2663_xspi_psram_xspi_nor_psram.icf
 )
+
+mcux_remove_mdk_linker_script(
+    TARGETS psram_debug psram_release
+    BASE_PATH ${SdkRootDirPath}
+    LINKER ${device_root}/RT/RT2660/MIMXRT2663/arm/MIMXRT2663xxxxx_psram.scf
+)
+mcux_add_mdk_linker_script(
+    TARGETS psram_debug psram_release
+    BASE_PATH ${SdkRootDirPath}
+    LINKER ${board_root}/${board}/driver_examples/xspi/psram/linker/MIMXRT2663_xspi_psram_psram.scf
+)
+mcux_remove_mdk_linker_script(
+    TARGETS psram_txt_debug psram_txt_release
+    BASE_PATH ${SdkRootDirPath}
+    LINKER ${device_root}/RT/RT2660/MIMXRT2663/arm/MIMXRT2663xxxxx_psram_txt.scf
+)
+mcux_add_mdk_linker_script(
+    TARGETS psram_txt_debug psram_txt_release
+    BASE_PATH ${SdkRootDirPath}
+    LINKER ${board_root}/${board}/driver_examples/xspi/psram/linker/MIMXRT2663_xspi_psram_psram_txt.scf
+)
+mcux_remove_mdk_linker_script(
+    TARGETS xspi_nor_psram_debug xspi_nor_psram_release
+    BASE_PATH ${SdkRootDirPath}
+    LINKER ${device_root}/RT/RT2660/MIMXRT2663/arm/MIMXRT2663xxxxx_xspi_nor_psram.scf
+)
+mcux_add_mdk_linker_script(
+    TARGETS xspi_nor_psram_debug xspi_nor_psram_release
+    BASE_PATH ${SdkRootDirPath}
+    LINKER ${board_root}/${board}/driver_examples/xspi/psram/linker/MIMXRT2663_xspi_psram_xspi_nor_psram.scf
+)

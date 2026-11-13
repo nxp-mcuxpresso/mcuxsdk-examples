@@ -25,6 +25,4 @@ xspi_quad_edma_transfer:
       - -iar@release
       - -mdk@debug
       - -mdk@release
-    mimxrt2660evk:
-    - -mdk@xspi_nor_debug
-    - -mdk@xspi_nor_release
+    mimxrt2660evk: []

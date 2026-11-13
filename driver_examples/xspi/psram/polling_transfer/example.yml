@@ -33,16 +33,14 @@ xspi_psram_polling_transfer:
     - +iar@psram_txt_release
     - +iar@xspi_nor_psram_debug
     - +iar@xspi_nor_psram_release
-#    - +mdk@debug
-#    - +mdk@release
-#    - +mdk@psram_debug
-#    - +mdk@psram_release
-#    - +mdk@psram_txt_debug
-#    - +mdk@psram_txt_release
-#    - +mdk@xspi_nor_psram_debug
-#    - +mdk@xspi_nor_psram_release
-    - -mdk@xspi_nor_debug
-    - -mdk@xspi_nor_release
+    - +mdk@debug
+    - +mdk@release
+    - +mdk@psram_debug
+    - +mdk@psram_release
+    - +mdk@psram_txt_debug
+    - +mdk@psram_txt_release
+    - +mdk@xspi_nor_psram_debug
+    - +mdk@xspi_nor_psram_release
     mimxrt700evk@cm33_core0:
     - -armgcc@debug
     - -armgcc@release

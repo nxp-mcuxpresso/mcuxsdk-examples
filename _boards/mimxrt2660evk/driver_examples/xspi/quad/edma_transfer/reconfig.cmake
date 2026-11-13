@@ -29,6 +29,10 @@ mcux_add_armgcc_configuration(
     TARGETS xspi_nor_debug xspi_nor_release xspi_nor_psram_debug xspi_nor_psram_release
     LD "-Xlinker --defsym=__ram_vector_table__=1"
 )
+mcux_add_mdk_configuration(
+    TARGETS xspi_nor_debug xspi_nor_release
+    LD "--predefine=\"-D__ram_vector_table__=1\""
+)
 
 mcux_remove_armgcc_linker_script(
     BASE_PATH ${SdkRootDirPath}
@@ -113,4 +117,15 @@ mcux_add_iar_linker_script(
     BASE_PATH ${SdkRootDirPath}
     TARGETS psram_txt_debug psram_txt_release
     LINKER ${board_root}/${board}/driver_examples/xspi/quad/edma_transfer/linker_files/MIMXRT2663xxxxx_psram_txt.icf
+)
+
+mcux_remove_mdk_linker_script(
+    BASE_PATH ${SdkRootDirPath}
+    TARGETS xspi_nor_debug xspi_nor_release
+    LINKER ${device_root}/RT/RT2660/MIMXRT2663/arm/MIMXRT2663xxxxx_xspi_nor.scf
+)
+mcux_add_mdk_linker_script(
+    BASE_PATH ${SdkRootDirPath}
+    TARGETS xspi_nor_debug xspi_nor_release
+    LINKER ${board_root}/${board}/driver_examples/xspi/quad/edma_transfer/linker_files/MIMXRT2663xxxxx_xspi_nor.scf
 )

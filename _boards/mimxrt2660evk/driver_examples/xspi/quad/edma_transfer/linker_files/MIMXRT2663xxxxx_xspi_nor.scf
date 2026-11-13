@@ -1,0 +1,232 @@
+#!armclang --target=arm-arm-none-eabi -mcpu=cortex-m85 -E -x c
+/*
+** ###################################################################
+**     Processors:          MIMXRT2663AHP8A
+**                          MIMXRT2663AVV8A
+**                          MIMXRT2663CHPAA
+**                          MIMXRT2663CVVAA
+**                          MIMXRT2663DHPAA
+**                          MIMXRT2663DVVAA
+**                          MIMXRT2663XHP8A
+**                          MIMXRT2663XHPAA
+**                          MIMXRT2663XVV8A
+**                          MIMXRT2663XVVAA
+**
+**     Compiler:            Keil ARM C/C++ Compiler
+**     Reference manual:    iMXRT2660RM Rev.1 DraftN, 08/2026
+**     Version:             rev. 1.0, 2026-08-18
+**     Build:               b260818
+**
+**     Abstract:
+**         XSPI Quad EDMA: execute flash operations and DMA IRQs from ITCM.
+**
+**     Copyright 2016 Freescale Semiconductor, Inc.
+**     Copyright 2016-2026 NXP
+**     SPDX-License-Identifier: BSD-3-Clause
+**
+**     http:                 www.nxp.com
+**     mail:                 support@nxp.com
+**
+** ###################################################################
+*/
+
+/* ========================== Hardware addresses ========================== */
+/* ======================================================================== */
+#define m_flash_start                  0x60000000
+#define m_flash_size                   0x04000000
+#define m_itcm_start                   0x00000000
+#define m_itcm_size                    0x00040000
+#define m_dtcm_start                   0x20000000
+#define m_dtcm_size                    0x00040000
+#define m_sram0_start                  0x22000000
+#define m_sram0_size                   0x00040000
+#define m_sram1_start                  0x22040000
+#define m_sram1_size                   0x00040000
+#define m_sram2_start                  0x22080000
+#define m_sram2_size                   0x00040000
+#define m_psram_start                  0x88000000
+#define m_psram_size                   0x02000000
+
+/* ========================== Offsets and sizes =========================== */
+/* ======================================================================== */
+#define m_fcb_offset                   0x400
+#define m_fcb_size                     0x300
+#define m_xmcd_offset                  0xA00
+#define m_xmcd_size                    0x300
+#define m_container_offset             0x1000
+#define m_container_size               0x9000
+#define m_vector_table_size            0x600
+#define m_app_image_offset             0xC000
+#define m_ncache_alloc_size            0x20000
+
+/* ====================== Region start/end addresses ====================== */
+/* ======================================================================== */
+#define m_fcb_start                    ((m_flash_start) + (m_fcb_offset))
+#define m_xmcd_start                   ((m_flash_start) + (m_xmcd_offset))
+#define m_container_start              ((m_flash_start) + (m_container_offset))
+#define m_text_start                   ((m_flash_start) + (m_app_image_offset))
+#define m_text_size                    ((m_flash_size) - (m_app_image_offset))
+#define m_interrupts_start             m_text_start
+#define m_dataext_start                m_sram0_start
+#define m_dataext_size                 ((m_sram0_size) + (m_sram1_size))
+
+#if defined(__stack_size__)
+  #define m_stack_size                 __stack_size__
+#else
+  #define m_stack_size                 0x1000
+#endif
+
+#if defined(__heap_size__)
+  #define m_heap_size                  __heap_size__
+#else
+  #define m_heap_size                  0x1000
+#endif
+
+#if defined(__ram_vector_table__)
+  #define m_rvt_offset                 m_vector_table_size
+#else
+  #define m_rvt_offset                 0
+#endif
+
+#define m_heap_region_start            m_sram2_start
+#define m_heap_region_size             ((m_sram2_size) - (m_ncache_alloc_size))
+
+#define m_ncache_start                 ((m_sram2_start) + (m_sram2_size) - (m_ncache_alloc_size))
+#if defined(__heap_noncacheable__)
+  #define m_ncache_size                ((m_ncache_alloc_size) - (m_heap_size))
+  #define m_heap_start                 ((m_ncache_start) + (m_ncache_alloc_size) - (m_heap_size))
+#else
+  #define m_ncache_size                m_ncache_alloc_size
+  #define m_heap_start                 ((m_heap_region_start) + (m_heap_region_size) - (m_heap_size))
+#endif
+
+#define m_qacode_start                 ((m_itcm_start) + (m_rvt_offset))
+#define m_qacode_size                  ((m_itcm_size) - (m_rvt_offset))
+#define m_qadata_start                 m_dtcm_start
+#define m_qadata_size                  ((m_dtcm_size) - (m_stack_size))
+
+/* ================ Target specific CODE / DATA addresses ================= */
+/* ======================================================================== */
+#define m_code_start                   ((m_text_start) + (m_vector_table_size))
+#define m_code_size                    ((m_text_size) - (m_vector_table_size))
+#define m_data_start                   m_dtcm_start
+#define m_data_size                    ((m_dtcm_size) - (m_stack_size))
+
+/* ====================== Load and execution regions ====================== */
+/* ======================================================================== */
+#if defined(XIP_BOOT_HEADER_ENABLE) && (XIP_BOOT_HEADER_ENABLE == 1)
+LR_m_header   m_fcb_start   (m_container_start) + (m_container_size) - (m_fcb_start)
+{
+  /* ------------ Boot headers (Flash: FCB / XMCD / Container) ------------ */
+  FCB                          m_fcb_start                            FIXED         m_fcb_size
+  {
+    .ANY (.boot_hdr.fcb)
+  }
+
+  XMCD                         m_xmcd_start                           FIXED         m_xmcd_size
+  {
+    .ANY (.boot_hdr.xmcd_data)
+  }
+
+  Container                    m_container_start                      FIXED         m_container_size
+  {
+    .ANY (.boot_hdr.container)
+  }
+
+}
+#endif
+
+LR_m_text   m_text_start   m_text_size
+{
+  /* ------------------------ Vector table (Flash) ------------------------ */
+  VECTOR_ROM              m_interrupts_start                 FIXED         m_vector_table_size
+  {
+    * (.isr_vector,+FIRST)
+  }
+
+  /* ------------- RAM vector table (ITCM, copy destination) -------------- */
+  VECTOR_RAM              m_itcm_start                       EMPTY         m_rvt_offset
+  {
+  }
+
+  /* --------------- Main code and rodata (XIP from Flash) ---------------- */
+  ER_m_text               m_code_start                       FIXED         m_code_size
+  {
+    * (InRoot$$Sections)
+    .ANY (+RO)
+  }
+
+  /* ------------- QuickAccess: fast-execute code (VMA=ITCM) -------------- */
+  ER_m_QuickAccessCode    m_qacode_start                                   m_qacode_size
+  {
+    .ANY (CodeQuickAccess)
+    .ANY (.ramfunc)
+  }
+
+  /* Flash operations and the EDMA completion path must remain in ITCM. */
+  ER_m_app_qacode         +0                         (m_qacode_size - ImageLength(ER_m_QuickAccessCode))
+  {
+    fsl_xspi.o (+RO)
+    xspi_quad_flash_edma_ops.o (+RO)
+    fsl_xspi_edma.o (+RO)
+    fsl_edma.o (+RO)
+  }
+
+  /* -------------- QuickAccess: fast-access data (VMA=DTCM) -------------- */
+  ER_m_QuickAccessData    m_qadata_start                                   m_qadata_size
+  {
+    .ANY (DataQuickAccess)
+  }
+
+  /* -------------------- Standard RW data (VMA=DTCM) --------------------- */
+  RW_m_data               +0
+  {
+    .ANY (+RW +ZI)
+  }
+
+  /* ---- Cache-line-aligned data (32B aligned, for D-cache-safe DMA) ----- */
+  RW_m_CacheLineData      +0             ALIGN 32                          ((m_data_size) - ImageLength(ER_m_QuickAccessData) - ImageLength(RW_m_data))/32*32
+  {
+    * (CacheLineData)
+    * (CacheLineData.init)
+  }
+
+  RW_m_CacheLineData_Aux  +0             ALIGN 32            EMPTY         0
+  {
+  }
+
+  /* -- Non-cacheable data (framebuffer / DMA / shared with peripherals) -- */
+  RW_m_ncache             m_ncache_start                                   m_ncache_size
+  {
+    .ANY (NonCacheable.init)
+    .ANY (.bss.NonCacheable)
+  }
+
+  RW_m_ncache_aux         (m_ncache_start) + (m_ncache_alloc_size)         EMPTY         0
+  {
+  }
+
+  /* -------- Heap and Stack (both in dedicated execution regions) -------- */
+  ARM_LIB_HEAP            m_heap_start                       ALIGN 8       EMPTY         m_heap_size
+  {
+  }
+
+  ARM_LIB_STACK           (m_dtcm_start) + (m_dtcm_size)     EMPTY         -m_stack_size
+  {
+  }
+
+  /* ---- DATAEXT: user overflow region (SRAM0+SRAM1, 512 KB, opt-in) ----- */
+  RW_m_dataext            m_dataext_start                    EMPTY         0
+  {
+  }
+}
+
+#if defined(XIP_BOOT_HEADER_ENABLE) && (XIP_BOOT_HEADER_ENABLE == 1)
+/* Export the image offset without reserving execution memory at that address. */
+LR_m_container_image_offset (ImageBase(VECTOR_ROM) - ImageBase(Container))
+{
+  ER_m_container_image_offset_marker ImageLimit(Container) EMPTY 0
+  {
+  }
+}
+#endif
