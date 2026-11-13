@@ -284,9 +284,6 @@ const app_lpcg_config_t APP_LPCG_TABLE[] = {
 #define _OFF_0()            _C(kPDCON_EventPowerOff)                  /*!< Domain: powered off. */
 #define _OFF_3(c0, c1, c2)  _CT(false, APP_HSKSEL(c0, c1, c2))       /*!< Clock/root-clock: gate OFF in standby, routed to CMC(c0,c1,c2). */
 
-#define _ON_1()  _ON_0()
-#define _OFF_1() _OFF_0()
-
 /*
  * RT2660 has no PDCON domain retention (omitted for die size), so domains are
  * only ever On (ON()) or Off (OFF()).

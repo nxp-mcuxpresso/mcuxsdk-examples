@@ -22,4 +22,6 @@ power_mode_switch_rt2660:
       - examples/demo_apps/power_mode_switch_rt2660/readme.md
       - examples/_boards/${board}/demo_apps/power_mode_switch/example_board_readme.md
   boards:
-    mimxrt2660evk: []
+    mimxrt2660evk:
+    - -mdk@xspi_nor_debug
+    - -mdk@xspi_nor_release
