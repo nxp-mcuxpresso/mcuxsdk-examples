@@ -2,8 +2,8 @@
 
 ## 1. Overview
 
-This example shows how to use the Simple Open EtherCAT MainDevice (SOEM) library to control a
-motor over EtherCAT. It runs on FreeRTOS and needs two NXP EVK boards.
+This example shows how to use the Simple Open EtherCAT MainDevice (SOEM) library to control
+commercial EtherCAT servo drives. It runs on FreeRTOS.
 
 | Item | Value |
 |------|-------|
@@ -12,14 +12,10 @@ motor over EtherCAT. It runs on FreeRTOS and needs two NXP EVK boards.
 | Ethernet port | NETC (netc0) |
 | SubDevices on the segment | 2 |
 
-Boards in the setup:
-
-| Role | Software | Board |
-|------|----------|-------|
-| EtherCAT MainDevice | this SOEM example | i.MXRT1180 EVK / FRDM-1186 / i.MX943 EVK |
-| EtherCAT SubDevice | `ecat_servo_motor` example | i.MXRT1180 EVK |
-
-> **Note:** `ecat_servo_motor` path: `.../boards/evkmimxrt1180/ecat_examples/servo_motor`
+Use servo drives and motors matching the device identities, axis counts and
+connection order in the `servo[]` configuration in
+[soem_servo_motor.c](soem_servo_motor.c). Provide suitable drive power supplies
+and secure the motors before running the example.
 
 ## 2. Expected result
 

@@ -12,12 +12,10 @@ commercial EtherCAT servo drives. It runs bare metal (no RTOS).
 | Ethernet port | NETC (netc0) |
 | SubDevices on the segment | 2 servo drives |
 
-Servo drives used:
-
-| Servo drive | Quantity |
-|-------------|----------|
-| DELTA_ASDA_B3 | 1 |
-| INOVANCE_SV680 | 1 |
+Use servo drives and motors matching the device identities, axis counts and
+connection order in the `servo[]` configuration in
+[soem_servo_motor.c](soem_servo_motor.c). Provide suitable drive power supplies
+and secure the motors before running the example.
 
 ## 2. Expected output
 

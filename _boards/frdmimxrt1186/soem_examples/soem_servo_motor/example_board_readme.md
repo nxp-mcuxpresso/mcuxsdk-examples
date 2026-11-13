@@ -1,4 +1,4 @@
-# soem_gpio_pulse_bm on FRDM-IMXRT1186
+# soem_servo_motor on FRDM-IMXRT1186
 
 ## 1. Hardware requirements
 
@@ -7,9 +7,8 @@
 | FRDM-IMXRT1186 board | Target board |
 | Type-C USB cable | Debug console and flashing |
 | RJ45 network cable (standard) | EtherCAT connection |
-| BECKHOFF EK1100 EtherCAT coupler x1 | EtherCAT SubDevice |
-| BECKHOFF EL2008 digital output terminal x1 | EtherCAT SubDevice |
-| BECKHOFF EL1018 digital input terminal x1 | EtherCAT SubDevice |
+| EtherCAT servo drives and motors | Match the application's `servo[]` configuration |
+| Servo drive power supplies | Match the drive requirements |
 | Personal computer | Host PC |
 
 ## 2. Board settings
@@ -22,7 +21,7 @@
 ## 3. Prepare the demo
 
 1. Connect a USB cable between the host PC and the OpenSDA USB port on the target board.
-2. Power up the EtherCAT coupler and connect it to the target board (J56-A) with the Ethernet cable.
+2. Secure the motors and connect the drives in the order specified by `servo[]`. Connect the first drive's EtherCAT input to the target board (J56-A), then power the drives with the motor area clear.
 3. Open a serial terminal with the following settings:
 
 | Parameter | Value |

@@ -3,9 +3,8 @@ Hardware requirements
 - Mini/micro USB cable
 - Network cable RJ45 standard
 - EVKB-MIMXRT1060 board
-- BECKHOFF EK1100 EtherCAT Coupler *1
-- BECKHOFF EL2008 *1
-- BECKHOFF EL1018 *1
+- EtherCAT servo drives and motors matching the application's `servo[]` configuration
+- Suitable power supplies for the servo drives
 - Personal Computer
 
 Board settings
@@ -15,7 +14,7 @@ No special settings are required.
 Prepare the Demo
 ================
 1.  Connect a USB cable between the host PC and the OpenSDA USB port on the target board.
-2.  Power up the EtherCAT Coupler and connect it to the target board via an Ethernet Cable.
+2.  Secure the motors, connect the servo drives in the order specified by `servo[]`, and connect the first drive's EtherCAT input to the target board. Power the drives with the motor area clear.
 3.  Open a serial terminal with the following settings:
     - 115200 baud rate
     - 8 data bits
