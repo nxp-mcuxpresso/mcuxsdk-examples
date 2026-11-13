@@ -35,14 +35,16 @@ xspi_quad_polling_transfer:
       - +iar@psram_release
       - +iar@psram_txt_debug
       - +iar@psram_txt_release
-      - +mdk@xspi_nor_debug
-      - +mdk@xspi_nor_release
-      - +mdk@xspi_nor_psram_debug
-      - +mdk@xspi_nor_psram_release
-      - +mdk@psram_debug
-      - +mdk@psram_release
-      - +mdk@psram_txt_debug
-      - +mdk@psram_txt_release
+#      - +mdk@xspi_nor_debug
+#      - +mdk@xspi_nor_release
+#      - +mdk@xspi_nor_psram_debug
+#      - +mdk@xspi_nor_psram_release
+#      - +mdk@psram_debug
+#      - +mdk@psram_release
+#      - +mdk@psram_txt_debug
+#      - +mdk@psram_txt_release
+      - -mdk@xspi_nor_debug
+      - -mdk@xspi_nor_release
     frdmimxrt700@cm33_core0:
       - -armgcc@debug
       - -armgcc@release

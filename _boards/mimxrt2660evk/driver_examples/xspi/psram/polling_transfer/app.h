@@ -31,8 +31,8 @@
  *    from device offset 0 of the LLC-cached window;
  *  - PSRAM-resident targets (psram/psram_txt/xspi_nor_psram): the private
  *    linker scripts carve the last 32 KB of the mapped PSRAM out of NCACHE
- *    (__PSRAM_TEST_START__, or the MDK NCACHE end marker) so the sweep
- *    cannot touch the linked image.
+ *    (__PSRAM_TEST_START__, a 0x8800_0000-based address) so the sweep cannot
+ *    touch the linked image.
  * BOARD_InitHardware covers the active window with an inner-non-cacheable /
  * outer-write-back MPU region: the L1 cache stays out (keeps the AHB memcpy
  * path coherent with the IP-command path) while the LLC stays in. */
@@ -66,10 +66,7 @@
 /*${prototype:start}*/
 void BOARD_InitHardware(void);
 
-#if defined(__CC_ARM) || defined(__ARMCC_VERSION)
-extern uint8_t Image$$RW_m_ncache$$Base[];
-extern uint8_t Image$$RW_m_ncache_aux$$Base[];
-#elif defined(__ICCARM__)
+#if defined(__ICCARM__)
 extern __weak uint8_t __NCACHE_REGION_START[];
 extern __weak uint8_t __PSRAM_TEST_START__[];
 #else
@@ -83,20 +80,12 @@ extern uint8_t __PSRAM_TEST_START__[] __attribute__((weak));
  * reference of 0 reads as non-resident). */
 static inline bool BOARD_IsPsramResident(void)
 {
-#if defined(__CC_ARM) || defined(__ARMCC_VERSION)
-    return ((uint32_t)Image$$RW_m_ncache$$Base >= 0x88000000U);
-#else
     return ((uint32_t)__NCACHE_REGION_START >= 0x88000000U);
-#endif
 }
 
 static inline uint32_t BOARD_PsramTestWindowBase(void)
 {
-#if defined(__CC_ARM) || defined(__ARMCC_VERSION)
-    return BOARD_IsPsramResident() ? (uint32_t)Image$$RW_m_ncache_aux$$Base : BOARD_XSPI1_AMBA_BASE;
-#else
     return BOARD_IsPsramResident() ? (uint32_t)__PSRAM_TEST_START__ : BOARD_XSPI1_AMBA_BASE;
-#endif
 }
 /*${prototype:end}*/
 
