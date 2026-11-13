@@ -12,7 +12,7 @@
 /*
 {
     "mid": {
-        "midInParamINom": 4,
+        "midInParamIMeas": 4,
         "midInParamNNom": 3000,
         "midPolePairIAPp": 4,
         "midElParamMeasRs": 0,
