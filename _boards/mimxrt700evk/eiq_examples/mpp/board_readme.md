@@ -2,7 +2,7 @@
 
 ## Hardware requirements
 
-- MIMXRT700-EVK board (versions A1, A2, A3, B0)
+- MIMXRT700-EVK board (versions A1, A2, A3, B0 through B2)
 - Mini/micro USB cable
 - Personal computer
 - RK055AHD091 or RK055MHD091 MIPI DSI display
@@ -12,7 +12,10 @@
 
 - Connect external 5V power to J45.
 - Connect the MIPI DSI display to J25.
-- If using OV7670 FlexIO camera: connect it to J53 (3.3V on pin 1) and move JP7 to 2-3 to enable 3.3V FlexIO.
+- If using the OV7670 FlexIO camera: move JP7 to 2-3 to enable 3.3V FlexIO, then connect the camera to J53.
+  On older board revisions J53 provided 3.3V on pin 1; on the current revision J53 was rewired so 3.3V is
+  on pin 2 and the camera module plugs straight in. Check the silkscreen/schematic for your board revision
+  before connecting.
 - If using USB camera (Logitech C920 PRO HD WEBCAM): use a USB OTG adapter to connect it to J40 (USB_OTGO).
   If nothing appears on the screen after flashing, try unplugging and re-plugging the USB cable.
 

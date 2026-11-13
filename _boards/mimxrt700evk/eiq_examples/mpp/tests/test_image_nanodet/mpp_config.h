@@ -50,6 +50,9 @@
  * ERR:   0
  * INFO:  1
  * DEBUG: 2
+ * FULL:  3 (all logs with func:line)
+ * Kconfig FORCE_HAL_LOG_LEVEL, when enabled, takes precedence over this
+ * value and over -DHAL_LOG_LEVEL (build_mpp.py -d).
  */
 #ifndef HAL_LOG_LEVEL
 #define HAL_LOG_LEVEL                         0

@@ -11,7 +11,7 @@
 #include "atomic.h"
 
 #include "fsl_common.h"
-#include "fsl_debug_console.h"
+#include "hal_log.h"
 
 #include "mpp_api.h"
 #include "mpp_config.h"
@@ -70,7 +70,7 @@ int mpp_event_listener(mpp_t mpp, mpp_evt_t evt, void *evt_data, void *user_data
                 }
             }
             if (ret != kStatus_Success)
-                PRINTF("mpp_event_listener: process output error!");
+                MPP_LOGE("mpp_event_listener: process output error!");
 
             app_priv->inference_time_ms = inf_output->inference_time_ms;
 
@@ -81,7 +81,7 @@ int mpp_event_listener(mpp_t mpp, mpp_evt_t evt, void *evt_data, void *user_data
                 {
                     strcpy((char *)app_priv->labels[0].label, ZONE_LABEL_RECOGNIZED);
                     strcat((char *)app_priv->labels[0].label, app_priv->result.recognized_name);
-                    PRINTF("*** Recognized %s ***\r\n", app_priv->result.recognized_name);
+                    MPP_LOG("*** Recognized %s ***", app_priv->result.recognized_name);
 
                     if (app_priv->state == STATE_RECOGNIZING)
                         app_priv->state = STATE_RECOGNIZED;
@@ -89,8 +89,8 @@ int mpp_event_listener(mpp_t mpp, mpp_evt_t evt, void *evt_data, void *user_data
                 }
                 else
                 {
-                    PRINTF("*** Face not recognized, register it! ***\r\n");
-                    PRINTF("*** Type 'Add <person_name>' to register the face.***\r\n");
+                    MPP_LOG("*** Face not recognized, register it! ***");
+                    MPP_LOG("*** Type 'Add <person_name>' to register the face.***");
 
                     if (app_priv->state == STATE_RECOGNIZING)
                         app_priv->state = STATE_REGISTERING;

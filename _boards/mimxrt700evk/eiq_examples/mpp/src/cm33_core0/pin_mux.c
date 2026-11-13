@@ -1,5 +1,5 @@
 /*
- * Copyright 2023-2025 NXP
+ * Copyright 2023-2026 NXP
  * All rights reserved.
  *
  * SPDX-License-Identifier: BSD-3-Clause
@@ -1337,6 +1337,138 @@ void BOARD_InitPmicPins(void)
 
                              /* Open-drain Mode Enable: Enables for simulated open-drain output (high drive disabled) */
                              | IOPCTL1_PMIC_I2C_SDA_ODENA(PMIC_I2C_SDA_ODENA_ODENA_1));
+}
+
+/* FUNCTION ************************************************************************************************************
+ *
+ * Function Name : BOARD_InitSDCARD
+ * Description   : Configures USDHC1 pin routing for SD card (CLK, CMD, DATA0-3, CARD_DET).
+ *
+ * END ****************************************************************************************************************/
+/* Function assigned for the Cortex-M33 (Core #0) */
+void BOARD_InitSDCARD(void)
+{
+    /* Reset IOPCTL2 module */
+    RESET_ClearPeripheralReset(kIOPCTL2_RST_SHIFT_RSTn);
+
+    const uint32_t port7_pin17_config = (/* Pin is configured as SDHC1_CLK */
+                                         IOPCTL_PIO_FUNC1 |
+                                         /* Enable pull-up / pull-down function */
+                                         IOPCTL_PIO_PUPD_EN |
+                                         /* Enable pull-up function */
+                                         IOPCTL_PIO_PULLUP_EN |
+                                         /* Enables input buffer function */
+                                         IOPCTL_PIO_INBUF_EN |
+                                         /* Pseudo Output Drain is disabled */
+                                         IOPCTL_PIO_PSEDRAIN_DI |
+                                         /* Input function is not inverted */
+                                         IOPCTL_PIO_INV_DI |
+                                         /* Selects transmitter current drive 33ohm */
+                                         IOPCTL_PIO_DRIVE_33OHM);
+    /* PORT7 PIN17 (coords: L17) is configured as SDHC1_CLK */
+    IOPCTL_PinMuxSet(7U, 17U, port7_pin17_config);
+
+    const uint32_t port7_pin18_config = (/* Pin is configured as SDHC1_CMD */
+                                         IOPCTL_PIO_FUNC1 |
+                                         /* Enable pull-up / pull-down function */
+                                         IOPCTL_PIO_PUPD_EN |
+                                         /* Enable pull-up function */
+                                         IOPCTL_PIO_PULLUP_EN |
+                                         /* Enables input buffer function */
+                                         IOPCTL_PIO_INBUF_EN |
+                                         /* Pseudo Output Drain is disabled */
+                                         IOPCTL_PIO_PSEDRAIN_DI |
+                                         /* Input function is not inverted */
+                                         IOPCTL_PIO_INV_DI |
+                                         /* Selects transmitter current drive 33ohm */
+                                         IOPCTL_PIO_DRIVE_33OHM);
+    /* PORT7 PIN18 (coords: L16) is configured as SDHC1_CMD */
+    IOPCTL_PinMuxSet(7U, 18U, port7_pin18_config);
+
+    const uint32_t port7_pin19_config = (/* Pin is configured as SDHC1_DATA0 */
+                                         IOPCTL_PIO_FUNC1 |
+                                         /* Enable pull-up / pull-down function */
+                                         IOPCTL_PIO_PUPD_EN |
+                                         /* Enable pull-up function */
+                                         IOPCTL_PIO_PULLUP_EN |
+                                         /* Enables input buffer function */
+                                         IOPCTL_PIO_INBUF_EN |
+                                         /* Pseudo Output Drain is disabled */
+                                         IOPCTL_PIO_PSEDRAIN_DI |
+                                         /* Input function is not inverted */
+                                         IOPCTL_PIO_INV_DI |
+                                         /* Selects transmitter current drive 33ohm */
+                                         IOPCTL_PIO_DRIVE_33OHM);
+    /* PORT7 PIN19 (coords: M17) is configured as SDHC1_DATA0 */
+    IOPCTL_PinMuxSet(7U, 19U, port7_pin19_config);
+
+    const uint32_t port7_pin20_config = (/* Pin is configured as SDHC1_DATA1 */
+                                         IOPCTL_PIO_FUNC1 |
+                                         /* Enable pull-up / pull-down function */
+                                         IOPCTL_PIO_PUPD_EN |
+                                         /* Enable pull-up function */
+                                         IOPCTL_PIO_PULLUP_EN |
+                                         /* Enables input buffer function */
+                                         IOPCTL_PIO_INBUF_EN |
+                                         /* Pseudo Output Drain is disabled */
+                                         IOPCTL_PIO_PSEDRAIN_DI |
+                                         /* Input function is not inverted */
+                                         IOPCTL_PIO_INV_DI |
+                                         /* Selects transmitter current drive 33ohm */
+                                         IOPCTL_PIO_DRIVE_33OHM);
+    /* PORT7 PIN20 (coords: M18) is configured as SDHC1_DATA1 */
+    IOPCTL_PinMuxSet(7U, 20U, port7_pin20_config);
+
+    const uint32_t port7_pin21_config = (/* Pin is configured as SDHC1_DATA2 */
+                                         IOPCTL_PIO_FUNC1 |
+                                         /* Enable pull-up / pull-down function */
+                                         IOPCTL_PIO_PUPD_EN |
+                                         /* Enable pull-up function */
+                                         IOPCTL_PIO_PULLUP_EN |
+                                         /* Enables input buffer function */
+                                         IOPCTL_PIO_INBUF_EN |
+                                         /* Pseudo Output Drain is disabled */
+                                         IOPCTL_PIO_PSEDRAIN_DI |
+                                         /* Input function is not inverted */
+                                         IOPCTL_PIO_INV_DI |
+                                         /* Selects transmitter current drive 33ohm */
+                                         IOPCTL_PIO_DRIVE_33OHM);
+    /* PORT7 PIN21 (coords: K18) is configured as SDHC1_DATA2 */
+    IOPCTL_PinMuxSet(7U, 21U, port7_pin21_config);
+
+    const uint32_t port7_pin22_config = (/* Pin is configured as SDHC1_DATA3 */
+                                         IOPCTL_PIO_FUNC1 |
+                                         /* Enable pull-up / pull-down function */
+                                         IOPCTL_PIO_PUPD_EN |
+                                         /* Enable pull-up function */
+                                         IOPCTL_PIO_PULLUP_EN |
+                                         /* Enables input buffer function */
+                                         IOPCTL_PIO_INBUF_EN |
+                                         /* Pseudo Output Drain is disabled */
+                                         IOPCTL_PIO_PSEDRAIN_DI |
+                                         /* Input function is not inverted */
+                                         IOPCTL_PIO_INV_DI |
+                                         /* Selects transmitter current drive 33ohm */
+                                         IOPCTL_PIO_DRIVE_33OHM);
+    /* PORT7 PIN22 (coords: K17) is configured as SDHC1_DATA3 */
+    IOPCTL_PinMuxSet(7U, 22U, port7_pin22_config);
+
+    const uint32_t port7_pin24_config = (/* Pin is configured as SDHC1_CARD_DET_N */
+                                         IOPCTL_PIO_FUNC1 |
+                                         /* Enable pull-up / pull-down function */
+                                         IOPCTL_PIO_PUPD_EN |
+                                         /* Enable pull-up function */
+                                         IOPCTL_PIO_PULLUP_EN |
+                                         /* Enables input buffer function */
+                                         IOPCTL_PIO_INBUF_EN |
+                                         /* Pseudo Output Drain is disabled */
+                                         IOPCTL_PIO_PSEDRAIN_DI |
+                                         /* Input function is not inverted */
+                                         IOPCTL_PIO_INV_DI |
+                                         /* Selects transmitter current drive 33ohm */
+                                         IOPCTL_PIO_DRIVE_33OHM);
+    /* PORT7 PIN24 (coords: G12) is configured as SDHC1_CARD_DET_N */
+    IOPCTL_PinMuxSet(7U, 24U, port7_pin24_config);
 }
 
 /***********************************************************************************************************************

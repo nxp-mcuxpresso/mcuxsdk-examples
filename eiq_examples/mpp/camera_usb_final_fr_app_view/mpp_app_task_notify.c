@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 NXP
+ * Copyright 2025-2026 NXP
  * All rights reserved.
  *
  * SPDX-License-Identifier: BSD-3-Clause
@@ -7,7 +7,7 @@
 
 #include "FreeRTOS.h"
 #include "queue.h"
-#include "fsl_debug_console.h"
+#include "hal_log.h"
 #include "app_msg.h"
 #include "mpp_app_task_notify.h"
 
@@ -29,7 +29,7 @@ void mpp_task_notify(uint8_t cmd, msg_t* para)
 
     if (s_MppTaskQueue == NULL)
     {
-        PRINTF("Error: MPP task queue not initialized\r\n");
+        MPP_LOGE("Error: MPP task queue not initialized");
         vPortFree(para);
         return;
     }

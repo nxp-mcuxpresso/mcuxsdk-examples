@@ -1,5 +1,5 @@
 /*
- * Copyright 2022-2025 NXP
+ * Copyright 2022-2026 NXP
  * All rights reserved.
  *
  * SPDX-License-Identifier: BSD-3-Clause
@@ -22,7 +22,7 @@
 
 /* Freescale includes. */
 #include "fsl_device_registers.h"
-#include "fsl_debug_console.h"
+#include "hal_log.h"
 #include "pin_mux.h"
 #include "clock_config.h"
 #include "board.h"
@@ -86,7 +86,7 @@ int main(int argc, char *argv[])
     BOARD_Init();
     args_t *args = pvPortMalloc(sizeof(args_t));
     if (!args) {
-        PRINTF("Allocation failed\n");
+        MPP_LOGE("Allocation failed");
         goto err;
     }
 
@@ -107,7 +107,7 @@ int main(int argc, char *argv[])
 err:
     if (pdPASS != ret)
     {
-        PRINTF("Failed to create app_task task");
+        MPP_LOGE("Failed to create app_task task");
         while (1);
     }
 
@@ -124,7 +124,7 @@ static void app_task(void *params) {
     args_t *args = (args_t *) params;
     bool stripe_mode = (APP_STRIPE_MODE > 0)? true : false;
 
-    PRINTF("[%s]\r\n", mpp_get_version());
+    MPP_LOG("[%s]", mpp_get_version());
 
     /* init API */
     mpp_api_params_t api_param = {0};
@@ -153,7 +153,9 @@ static void app_task(void *params) {
     cam_params.width  = APP_CAMERA_WIDTH;
     cam_params.format = args->src_format;
     cam_params.stripe = stripe_mode;
-#ifndef USE_USB_CAMERA
+#ifdef APP_CAMERA_FPS
+    cam_params.fps    = APP_CAMERA_FPS;
+#else
     cam_params.fps    = 30;
 #endif
 #ifdef USE_USB_CAMERA
@@ -168,7 +170,7 @@ static void app_task(void *params) {
 #endif
     ret = mpp_camera_add(mp, args->camera_name, &cam_params, NULL);
     if (ret) {
-        PRINTF("Failed to add camera %s\n", args->camera_name);
+        MPP_LOGE("Failed to add camera %s", args->camera_name);
         goto err;
     }
 
@@ -188,11 +190,11 @@ static void app_task(void *params) {
     	ret = mpp_element_add(mp, MPP_ELEMENT_IMG_DECODE, &elem_params_decoder, NULL);
     	if (ret)
     	{
-    		PRINTF("Failed to add element DECODE\n");
+    		MPP_LOGE("Failed to add element DECODE");
     		goto err;
     	}
     	else{
-    		PRINTF("Added HW jpeg decoder to the branch mp !\r\n");
+    		MPP_LOG("Added HW jpeg decoder to the branch mp !");
     	}
     }
 
@@ -211,7 +213,7 @@ static void app_task(void *params) {
     elem_params.convert.ops = MPP_CONVERT_COLOR;
     ret = mpp_element_add(mp, MPP_ELEMENT_CONVERT, &elem_params, NULL);
     if (ret) {
-        PRINTF("Failed to add element CONVERT - op COLOR (CPU)\n");
+        MPP_LOGE("Failed to add element CONVERT - op COLOR (CPU)");
         goto err;
     }
 
@@ -232,7 +234,7 @@ static void app_task(void *params) {
 #endif
     ret = mpp_element_add(mp, MPP_ELEMENT_CONVERT, &elem_params, NULL);
     if (ret) {
-        PRINTF("Failed to add element CONVERT - op ROTATE|SCALE (GPU)\n");
+        MPP_LOGE("Failed to add element CONVERT - op ROTATE|SCALE (GPU)");
         goto err;
     }
 
@@ -257,7 +259,7 @@ static void app_task(void *params) {
 #endif
     ret = mpp_element_add(mp, MPP_ELEMENT_CONVERT, &elem_params, NULL);
     if (ret) {
-        PRINTF("Failed to add element CONVERT - op COLOR|ROTATE\n");
+        MPP_LOGE("Failed to add element CONVERT - op COLOR|ROTATE");
         goto err;
     }
 #endif /* APP_COLOR_BACKEND_NAME */
@@ -275,14 +277,14 @@ static void app_task(void *params) {
 #endif
     ret = mpp_display_add(mp, args->display_name, &disp_params);
     if (ret) {
-        PRINTF("Failed to add display %s\n", args->display_name);
+        MPP_LOGE("Failed to add display %s", args->display_name);
         goto err;
     }
 
     /* start mpp and run application pipeline */
     ret = mpp_start(mp, 1, false);
     if (ret) {
-        PRINTF("Failed to start pipeline\n");
+        MPP_LOGE("Failed to start pipeline");
         goto err;
     }
 
@@ -292,7 +294,7 @@ static void app_task(void *params) {
     /* stop the pipeline */
     ret = mpp_stop(mp);
     if (ret) {
-        PRINTF("Failed to stop pipeline\n");
+        MPP_LOGE("Failed to stop pipeline");
         goto err;
     }
     /* wait 3 seconds */
@@ -301,7 +303,7 @@ static void app_task(void *params) {
     /* restart the pipeline */
     ret = mpp_start(mp, 0, false);
     if (ret) {
-        PRINTF("Failed to restart pipeline\n");
+        MPP_LOGE("Failed to restart pipeline");
         goto err;
     }
 
@@ -311,7 +313,7 @@ static void app_task(void *params) {
 err:
     for (;;)
     {
-        PRINTF("Error building application pipeline : ret %d\r\n", ret);
+        MPP_LOGE("Error building application pipeline : ret %d", ret);
         vTaskSuspend(NULL);
     }
 }

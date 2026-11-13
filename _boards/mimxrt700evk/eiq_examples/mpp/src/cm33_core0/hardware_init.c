@@ -184,6 +184,9 @@ void BOARD_Init(void)
     BOARD_InitI2cPins();
 #endif
     BOARD_InitMipiPanelPinsEvk();
+#ifdef SD_CARD_ENABLED
+    BOARD_InitSDCARD();
+#endif /* SD_CARD_ENABLED */
 
     CLOCK_EnableClock(kCLOCK_Gpio1);
     RESET_PeripheralReset(kGPIO1_RST_SHIFT_RSTn);

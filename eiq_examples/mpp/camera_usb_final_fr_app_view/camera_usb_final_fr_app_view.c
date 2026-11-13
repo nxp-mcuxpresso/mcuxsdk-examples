@@ -25,7 +25,7 @@
 
 /* NXP includes. */
 #include "fsl_device_registers.h"
-#include "fsl_debug_console.h"
+#include "hal_log.h"
 #include "fsl_cache.h"
 
 /* MPP includes */
@@ -76,11 +76,13 @@
 uint8_t g_text_img[TEXT_WIDTH*TEXT_HEIGHT*TEXT_BPP] __attribute__((section(".noinit.$cam_buff_sh_mem"), aligned(64)));
 /* image buffer for the inference preview area */
 #ifdef DEBUG_PREVIEW_RECOGNITION
-__ALIGNED(64) uint8_t  g_inf_img[INFPVW_WIDTH * INFPVW_HEIGHT * INFPVW_BPP];
+AT_NONCACHEABLE_SECTION_ALIGN(uint8_t  g_inf_img[INFPVW_WIDTH * INFPVW_HEIGHT * INFPVW_BPP], 64);
 #endif
 
 /* logo image array */
-#include "NXP_Logo_RGB_Colour_320.h"
+#if DISPLAY_NXP_LOGO
+#include "internal/images/NXP_Logo_RGB_Colour_320.h"
+#endif
 
 #ifndef APP_STRIPE_MODE
 #define APP_STRIPE_MODE 0
@@ -163,7 +165,7 @@ float face_reco_threshold = 0.0f;
  */
 static void init_text_area(void* buf, uint32_t size, text_info_t* text)
 {
-    int space4items  = get_font_height() + 6;
+    int space4items  = get_font_height() + 2;
     int start_y_middle = get_font_height()/2 + 2;
     int row_indentation = get_font_width()/2;
     int x_pos = 0;
@@ -219,7 +221,7 @@ static void init_text_area(void* buf, uint32_t size, text_info_t* text)
  */
 static void draw_text_area(text_info_t* text)
 {
-    int space4items  = get_font_height() + 6;
+    int space4items  = get_font_height() + 2;
     int start_y_middle = get_font_height()/2 + 2;
     char tmp[MAX_STRING_SIZE];
     int x_start, clear_width = 0;
@@ -284,7 +286,7 @@ void mpp_app_start(mpp_app_params_t *params)
 
     args_t *args = pvPortMalloc(sizeof(args_t));
     if (!args) {
-        PRINTF("Allocation failed\n\rCannot start MPP task\r\n");
+        MPP_LOGE("Allocation failed\n\rCannot start MPP task");
         return;
     }
 
@@ -307,12 +309,12 @@ void mpp_app_start(mpp_app_params_t *params)
 
     if (ret != pdTRUE)
     {
-        PRINTF("Failed to create MPP task\r\n");
+        MPP_LOGE("Failed to create MPP task");
         vPortFree(args);
         return;
     }
 
-    PRINTF("mpp start\r\n");
+    MPP_LOG("mpp start");
 }
 
 // Timer callback function
@@ -342,7 +344,7 @@ int user_data_access(user_data_t *user_data, uint32_t timeout)
         crt_tick =  xTaskGetTickCount();
         if ((crt_tick - tick) > tick_timeout)
         {
-            PRINTF("ERR: Got timeout while waiting for user data access for more than %d ms\r\n", 
+            MPP_LOGE("ERR: Got timeout while waiting for user data access for more than %d ms", 
                     (crt_tick - tick) * portTICK_PERIOD_MS);
             return 0;
         }
@@ -367,9 +369,9 @@ void print_conditional(user_data_t *user_data)
             {
                 if (user_data->final_boxes[i].area > 0)
                 {
-                    PRINTF("%s : box %d score %d(%%)\r\n", SCRFD_KPS_NAME, i,
+                    MPP_LOG("%s : box %d score %d(%%)", SCRFD_KPS_NAME, i,
                             (int)(user_data->final_boxes[i].score * 100.0f));
-                    PRINTF("SCRFD inference time %u ms \r\n", user_data->inference_time_ms);
+                    MPP_LOG("SCRFD inference time %u ms", user_data->inference_time_ms);
                 }
             }
         }
@@ -378,34 +380,34 @@ void print_conditional(user_data_t *user_data)
     {
         if (strcmp(user_data->result.recognized_name, "") != 0)
         {
-            PRINTF("%s : name %s score %d(%%)\r\n", MOBILEFACENET_NAME,
+            MPP_LOG("%s : name %s score %d(%%)", MOBILEFACENET_NAME,
                                                 user_data->result.recognized_name, user_data->result.similarity_percentage);
-            PRINTF("Mobilefacenet inference time %u ms \r\n", user_data->inference_time_ms);
+            MPP_LOG("Mobilefacenet inference time %u ms", user_data->inference_time_ms);
         }
     }
     else // MODEL_ANTISPOOFING
     {
-        PRINTF("The antispoofing inference time %u ms \r\n", user_data->inference_time_ms);
+        MPP_LOG("The antispoofing inference time %u ms", user_data->inference_time_ms);
         if(user_data->liveness.result[1] > SPOOFING_THRESHOLD)
         {
-            PRINTF("%s : Real face, confidence score %d\r\n", ANTISPOOFING_NAME, user_data->liveness.result[1]);
+            MPP_LOG("%s : Real face, confidence score %d", ANTISPOOFING_NAME, user_data->liveness.result[1]);
         }
         else
         {
-            PRINTF("%s : Fake face, confidence score %d\r\n", ANTISPOOFING_NAME, user_data->liveness.result[0]);
+            MPP_LOG("%s : Fake face, confidence score %d", ANTISPOOFING_NAME, user_data->liveness.result[0]);
         }
     
     }
 
 #ifdef DISPLAY_CPU_LOAD
     mpp_stats_disable(MPP_STATS_GRP_API);
-    PRINTF("CPU Load: %u(%%)\n\r", user_data->api_stats->api.cpu_load);
+    MPP_LOG("CPU Load: %u(%%)", user_data->api_stats->api.cpu_load);
     mpp_stats_enable(MPP_STATS_GRP_API);
 #endif
 
 #ifdef DISPLAY_FPS
     mpp_stats_disable(MPP_STATS_GRP_MPP);
-    PRINTF("FPS: %d, IPS: %d\n\r", user_data->mp_stats->mpp.fps, user_data->mp_bg_stats->mpp.fps);
+    MPP_LOG("FPS: %d, IPS: %d", user_data->mp_stats->mpp.fps, user_data->mp_bg_stats->mpp.fps);
     mpp_stats_enable(MPP_STATS_GRP_MPP);
 #endif
 
@@ -426,7 +428,7 @@ void enable_camera_ir_stream(user_data_t *user_data)
 
     if (mpp_element_update(user_data->mp, user_data->cam_elem, &update_cam_params, false) != MPP_SUCCESS)
     {
-        PRINTF("FAILED to update camera parameters\r\n");
+        MPP_LOGE("FAILED to update camera parameters");
     }
 }
 
@@ -444,7 +446,7 @@ void disable_camera_ir_stream(user_data_t *user_data)
 
     if (mpp_element_update(user_data->mp, user_data->cam_elem, &update_cam_params, false) != MPP_SUCCESS)
     {
-        PRINTF("FAILED to update camera parameters\r\n");
+        MPP_LOGE("FAILED to update camera parameters");
     }
 }
 
@@ -477,13 +479,13 @@ static int add_camera_element(mpp_t mp, args_t *args, bool stripe_mode,
     cam_params.stream[1].width = INFERENCE_STREAM_TYPE == IR_STREAM ? IR_CAMERA_WIDTH : RGB_CAMERA_WIDTH;
     cam_params.in_advance_enqueue = IN_ADVANCE_FRAME_ENQUEUE;
 
-    PRINTF("Debug: About to add a USB camera\r\n");
+    MPP_LOG("Debug: About to add a USB camera");
     int ret = mpp_camera_add(mp, args->camera_name, &cam_params, cam_elem);
     if (ret) {
-        PRINTF("Failed to add camera %s\n", args->camera_name);
+        MPP_LOGE("Failed to add camera %s", args->camera_name);
         return ret;
     }
-    PRINTF("Debug: Added an USB camera \r\n");
+    MPP_LOG("Debug: Added an USB camera");
     return 0;
 }
 
@@ -506,10 +508,10 @@ static int add_jpeg_decoder_element(mpp_t mp, args_t *args, int width, int heigh
 
     int ret = mpp_element_add(mp, MPP_ELEMENT_IMG_DECODE, &elem_params_decoder, NULL);
     if (ret) {
-        PRINTF("Failed to add element DECODE\n");
+        MPP_LOGE("Failed to add element DECODE");
         return ret;
     }
-    PRINTF("Added HW jpeg decoder to the branch!\r\n");
+    MPP_LOG("Added HW jpeg decoder to the branch!");
     return 0;
 }
 
@@ -544,17 +546,17 @@ static int add_inference_convert_element(mpp_t mp_bg, mpp_elem_handle_t *infer_c
     infer_conv_params->convert.stripe_in = false;
     infer_conv_params->convert.stripe_out = false;
 
-    HAL_LOGI("parameters of first image conversion for inference branch: \r\n");
-    HAL_LOGI("infer_conv_params.convert.crop.top = %d\r\n", infer_conv_params->convert.crop.top);
-    HAL_LOGI("infer_conv_params.convert.crop.bottom = %d\r\n", infer_conv_params->convert.crop.bottom);
-    HAL_LOGI("infer_conv_params.convert.crop.left = %d\r\n", infer_conv_params->convert.crop.left);
-    HAL_LOGI("infer_conv_params.convert.crop.right = %d\r\n", infer_conv_params->convert.crop.right);
-    HAL_LOGI("infer_conv_params.convert.scale.width = %d\r\n", infer_conv_params->convert.scale.width);
-    HAL_LOGI("infer_conv_params.convert.scale.height = %d\r\n", infer_conv_params->convert.scale.height);
+    MPP_LOG("parameters of first image conversion for inference branch:");
+    MPP_LOG("infer_conv_params.convert.crop.top = %d", infer_conv_params->convert.crop.top);
+    MPP_LOG("infer_conv_params.convert.crop.bottom = %d", infer_conv_params->convert.crop.bottom);
+    MPP_LOG("infer_conv_params.convert.crop.left = %d", infer_conv_params->convert.crop.left);
+    MPP_LOG("infer_conv_params.convert.crop.right = %d", infer_conv_params->convert.crop.right);
+    MPP_LOG("infer_conv_params.convert.scale.width = %d", infer_conv_params->convert.scale.width);
+    MPP_LOG("infer_conv_params.convert.scale.height = %d", infer_conv_params->convert.scale.height);
 
     int ret = mpp_element_add(mp_bg, MPP_ELEMENT_CONVERT, infer_conv_params, infer_conv_h);
     if (ret) {
-        PRINTF("Failed to add element CONVERT\n");
+        MPP_LOGE("Failed to add element CONVERT");
         return ret;
     }
     return 0;
@@ -570,7 +572,7 @@ static int add_image_quality_check_element(mpp_t mp_bg, mpp_stats_t *img_quality
 
     int ret = mpp_element_add(mp_bg, MPP_ELEMENT_IMG_QUALITY_CHECK, img_quality_check_elem_params, img_quality_check_h);
     if (ret ) {
-        PRINTF("Failed to add image quality check element\n");
+        MPP_LOGE("Failed to add image quality check element");
         return ret;
     }
 
@@ -621,7 +623,7 @@ static int add_inference_element(mpp_t mp_bg, mpp_element_params_t *scrfd_kps_pa
     /* configure TFlite element with scrfd_kps model */
     int ret = mpp_element_add(mp_bg, MPP_ELEMENT_INFERENCE, scrfd_kps_params, infer_elem);
     if (ret) {
-        PRINTF("Failed to add element MPP_ELEMENT_INFERENCE");
+        MPP_LOGE("Failed to add element MPP_ELEMENT_INFERENCE");
         return ret;
     }
     return 0;
@@ -642,11 +644,11 @@ static int add_display_convert_element(mpp_t mp)
     elem_params.convert.scale.width =  VIEW_WIDTH;
     elem_params.convert.scale.height = VIEW_HEIGHT;
 
-    HAL_LOGI("parameters of first image conversion for display branch: \r\n");
-    HAL_LOGI("elem_params.convert.scale.width = %d\r\n", elem_params.convert.scale.width);
-    HAL_LOGI("elem_params.convert.scale.height = %d\r\n", elem_params.convert.scale.height);
-    HAL_LOGI("elem_params.convert.out_buf.width = %d\r\n", elem_params.convert.out_buf.width);
-    HAL_LOGI("elem_params.convert.out_buf.height = %d\r\n", elem_params.convert.out_buf.height);
+    MPP_LOG("parameters of first image conversion for display branch:");
+    MPP_LOG("elem_params.convert.scale.width = %d", elem_params.convert.scale.width);
+    MPP_LOG("elem_params.convert.scale.height = %d", elem_params.convert.scale.height);
+    MPP_LOG("elem_params.convert.out_buf.width = %d", elem_params.convert.out_buf.width);
+    MPP_LOG("elem_params.convert.out_buf.height = %d", elem_params.convert.out_buf.height);
 
     if (SRC_DISPLAY_FLIP != FLIP_NONE)
         elem_params.convert.flip = SRC_DISPLAY_FLIP;
@@ -655,7 +657,7 @@ static int add_display_convert_element(mpp_t mp)
 
     int ret = mpp_element_add(mp, MPP_ELEMENT_CONVERT, &elem_params, NULL);
     if (ret) {
-        PRINTF("Failed to add element CONVERT\n");
+        MPP_LOGE("Failed to add element CONVERT");
         return ret;
     }
     return 0;
@@ -683,7 +685,7 @@ static int add_labeled_rectangle_element(mpp_t mp, user_data_t *user_data, mpp_e
 
     int ret = mpp_element_add(mp, MPP_ELEMENT_LABELED_RECTANGLE, elem_params, &user_data->labrect_elem);
     if (ret) {
-        PRINTF("Failed to add element LABELED_RECTANGLE (0x%x)\r\n", ret);
+        MPP_LOGE("Failed to add element LABELED_RECTANGLE (0x%x)", ret);
         return ret;
     }
 
@@ -718,7 +720,11 @@ static int add_compose_element(mpp_t mp, user_data_t *user_data, text_info_t *tx
     elem_params_compose.compose.image_list[COMPOSE_LOGO_INDEX].width = LOGO_WIDTH;
     elem_params_compose.compose.image_list[COMPOSE_LOGO_INDEX].height = LOGO_HEIGHT;
     elem_params_compose.compose.image_list[COMPOSE_LOGO_INDEX].format = MPP_PIXEL_RGB;
+#if DISPLAY_NXP_LOGO
     elem_params_compose.compose.image_list[COMPOSE_LOGO_INDEX].buffer = (void *) NXP_Logo_RGB888_Colour_320_map;
+#else
+    elem_params_compose.compose.image_list[COMPOSE_LOGO_INDEX].buffer = NULL;
+#endif
     elem_params_compose.compose.image_list[COMPOSE_LOGO_INDEX].dest_area.left   = LOGO_LEFT_POS;
     elem_params_compose.compose.image_list[COMPOSE_LOGO_INDEX].dest_area.top    = LOGO_TOP_POS;
     elem_params_compose.compose.image_list[COMPOSE_LOGO_INDEX].dest_area.right  = LOGO_RIGHT_POS;
@@ -753,7 +759,7 @@ static int add_compose_element(mpp_t mp, user_data_t *user_data, text_info_t *tx
 
     int ret = mpp_element_add(mp, MPP_ELEMENT_IMG_COMPOSE, &elem_params_compose, &user_data->compose_elem);
     if (ret) {
-        PRINTF("Failed to add element IMG_COMPOSE (0x%x)\r\n", ret);
+        MPP_LOGE("Failed to add element IMG_COMPOSE (0x%x)", ret);
         return ret;
     }
     return 0;
@@ -770,7 +776,7 @@ static int add_display_element(mpp_t mp, args_t *args)
 
     int ret = mpp_display_add(mp, args->display_name, &disp_params);
     if (ret) {
-        PRINTF("Failed to add display %s\n", args->display_name);
+        MPP_LOGE("Failed to add display %s", args->display_name);
         return ret;
     }
     return 0;
@@ -810,7 +816,7 @@ static int setup_pipeline_elements(mpp_t mp, args_t *args, bool stripe_mode,
     mpp_params.exec_flag = MPP_EXEC_PREEMPT;
     ret = mpp_split(mp, 1, &mpp_params, &mp_split);
     if (ret) {
-        PRINTF("Failed to split pipeline\n");
+        MPP_LOGE("Failed to split pipeline");
         goto err;
     }
     user_data->mp_split = mp_split;
@@ -827,7 +833,7 @@ static int setup_pipeline_elements(mpp_t mp, args_t *args, bool stripe_mode,
     mpp_params.stats = &mp_bg_stats;
     ret = mpp_background(mp_split, &mpp_params, &mp_bg);
     if (ret) {
-        PRINTF("Failed to split pipeline\n");
+        MPP_LOGE("Failed to split pipeline");
         goto err;
     }
     user_data->mp_bg = mp_bg;
@@ -852,7 +858,7 @@ static int setup_pipeline_elements(mpp_t mp, args_t *args, bool stripe_mode,
     // Close the inference pipeline with a null sink
     ret = mpp_nullsink_add(mp_bg);
     if (ret) {
-        PRINTF("Failed to add NULL sink\n");
+        MPP_LOGE("Failed to add NULL sink");
         goto err;
     }
 
@@ -895,7 +901,7 @@ int mpp_face_reg_request_handler(user_data_t *user_data, msg_t *received_msg, mp
 
     if (!user_data_access(user_data, USER_DATA_WAIT_TIMEOUT_MS))
     {
-        PRINTF("ERR: Could not start face registration\r\n");
+        MPP_LOGE("ERR: Could not start face registration");
         return 1;
     }
 
@@ -916,19 +922,19 @@ int mpp_face_reg_request_handler(user_data_t *user_data, msg_t *received_msg, mp
             /* start preempt-able pipeline branch */
             ret = mpp_start(user_data->mp_bg, 0, false);
             if (ret) {
-                PRINTF("Failed to start preempt-able pipeline branch");
+                MPP_LOGE("Failed to start preempt-able pipeline branch");
                 return ret;
             }
             /* start secondary pipeline branch */
             ret = mpp_start(user_data->mp_split, 0, false);
             if (ret) {
-                PRINTF("Failed to start secondary pipeline branch");
+                MPP_LOGE("Failed to start secondary pipeline branch");
                 return ret;
             }
             /* start main pipeline branch */
             ret = mpp_start(user_data->mp, first_mpp_start, false);
             if (ret) {
-                PRINTF("Failed to start main pipeline branch");
+                MPP_LOGE("Failed to start main pipeline branch");
                 return ret;
             }
 
@@ -964,27 +970,27 @@ int mpp_face_reg_request_handler(user_data_t *user_data, msg_t *received_msg, mp
             infer_conv_params->convert.pixel_format = SCRFD_KPS_PIXEL_FORMAT;
             ret = mpp_element_update(user_data->mp_bg, infer_conv_h, infer_conv_params, false);
             if (ret) {
-                PRINTF("Failed to update element convert for scrfd_kps\r\n");
+                MPP_LOGE("Failed to update element convert for scrfd_kps");
                 return ret;
             }
 
             /* switch to SCRFD_KPS */
             ret = mpp_element_update(user_data->mp_bg, user_data->infer_elem, scrfd_kps_params, false);
             if (ret) {
-                PRINTF("Failed to update element inference for scrfd_kps\r\n");
+                MPP_LOGE("Failed to update element inference for scrfd_kps");
                 return ret;
             }
             enable_camera_ir_stream(user_data);
             /* start preempt-able pipeline branch */
             ret = mpp_start(user_data->mp_bg, 0, false);
             if (ret) {
-                PRINTF("Failed to start preempt-able pipeline branch");
+                MPP_LOGE("Failed to start preempt-able pipeline branch");
                 return ret;
             }
             /* start secondary pipeline branch */
             ret = mpp_start(user_data->mp_split, 0, false);
             if (ret) {
-                PRINTF("Failed to start secondary pipeline branch");
+                MPP_LOGE("Failed to start secondary pipeline branch");
                 return ret;
             }
         }
@@ -1000,15 +1006,15 @@ int mpp_face_reg_request_handler(user_data_t *user_data, msg_t *received_msg, mp
             xTimerChangePeriod(registration_timer, pdMS_TO_TICKS(user_data->registration_timeout), 0);
             registration_timer_expired = false;
             xTimerStart(registration_timer, 0);
-            PRINTF("Registration timer started for %d ms\r\n", user_data->registration_timeout);
+            MPP_LOG("Registration timer started for %d ms", user_data->registration_timeout);
         }
     }
     else
     {
         if (registration_name == NULL || registration_name[0] == '\0')
-            PRINTF("[ERR] Provided registration name is NULL. Could not start face registration\r\n");
+            MPP_LOGE("[ERR] Provided registration name is NULL. Could not start face registration");
         if (registration_timeout == 0)
-            PRINTF("[ERR] Provided registration timeout is 0. Could not start face registration\r\n");
+            MPP_LOGE("[ERR] Provided registration timeout is 0. Could not start face registration");
     }
 
     user_data_release(user_data);
@@ -1025,7 +1031,7 @@ int mpp_fr_enable_lcd_on_handler(user_data_t *user_data, mpp_element_params_t *i
 
     if (!user_data_access(user_data, USER_DATA_WAIT_TIMEOUT_MS))
     {
-        PRINTF("ERR: Could not start lcd and FR\r\n");
+        MPP_LOGE("ERR: Could not start lcd and FR");
         return 1;
     }
 
@@ -1056,7 +1062,7 @@ int mpp_fr_enable_lcd_on_handler(user_data_t *user_data, mpp_element_params_t *i
         infer_conv_params->convert.pixel_format = SCRFD_KPS_PIXEL_FORMAT;
         ret = mpp_element_update(user_data->mp_bg, infer_conv_h, infer_conv_params, false);
         if (ret) {
-            PRINTF("Failed to update element convert for scrfd_kps\r\n");
+            MPP_LOGE("Failed to update element convert for scrfd_kps");
             return ret;
         }
 
@@ -1064,14 +1070,14 @@ int mpp_fr_enable_lcd_on_handler(user_data_t *user_data, mpp_element_params_t *i
         img_quality_check_elem_params->img_quality_check.disable = true;
         ret = mpp_element_update(user_data->mp_bg, img_quality_check_h, img_quality_check_elem_params, false);
         if (ret) {
-            PRINTF("Failed to update image quality check element for scrfd_kps\r\n");
+            MPP_LOGE("Failed to update image quality check element for scrfd_kps");
             return ret;
         }
 
         /* switch to SCRFD_KPS */
         ret = mpp_element_update(user_data->mp_bg, user_data->infer_elem, scrfd_kps_params, false);
         if (ret) {
-            PRINTF("Failed to update element inference for scrfd_kps\r\n");
+            MPP_LOGE("Failed to update element inference for scrfd_kps");
             return ret;
         }
 
@@ -1085,20 +1091,20 @@ int mpp_fr_enable_lcd_on_handler(user_data_t *user_data, mpp_element_params_t *i
     /* start preempt-able pipeline branch */
     ret = mpp_start(user_data->mp_bg, 0, false);
     if (ret) {
-        PRINTF("Failed to start preempt-able pipeline branch");
+        MPP_LOGE("Failed to start preempt-able pipeline branch");
         return ret;
     }
     /* start secondary pipeline branch */
     ret = mpp_start(user_data->mp_split, 0, false);
     if (ret) {
-        PRINTF("Failed to start secondary pipeline branch");
+        MPP_LOGE("Failed to start secondary pipeline branch");
         return ret;
     }
     if (!mpp_is_running(user_data->mp)) {
         /* start main pipeline branch */
         ret = mpp_start(user_data->mp, first_mpp_start, false);
         if (ret) {
-            PRINTF("Failed to start main pipeline branch");
+            MPP_LOGE("Failed to start main pipeline branch");
             return ret;
         }
     }
@@ -1148,7 +1154,7 @@ int mpp_fr_disable_lcd_on_handler(user_data_t *user_data)
         /* In case this is the first mpp start, we need to allocated the memory for the pipelines */
         ret = mpp_start(user_data->mp, first_mpp_start, false);
         if (ret) {
-            PRINTF("Failed to start main pipeline branch");
+            MPP_LOGE("Failed to start main pipeline branch");
             return ret;
         }
         first_mpp_start = false;
@@ -1201,9 +1207,9 @@ static int handle_state_detected(user_data_t *user_data, mpp_t mp, mpp_t mp_bg,
     
 #if USE_ANTISPOOFING
     /* update convert params for the antispoofing model */
-    if (get_face_crop_area(&user_data->final_boxes[0], &infer_conv_params->convert.crop))
+    if (get_face_crop_area(&user_data->final_boxes[0], &infer_conv_params->convert.crop, true))
     {
-        PRINTF("Failed to get face crop area\r\n");
+        MPP_LOGE("Failed to get face crop area");
         return -1;
     }
     
@@ -1223,7 +1229,7 @@ static int handle_state_detected(user_data_t *user_data, mpp_t mp, mpp_t mp_bg,
     ret = mpp_element_update(mp_bg, infer_conv_h, infer_conv_params, true);
     if (ret)
     {
-        PRINTF("Failed to update element convert for the antispoofing model\r\n");
+        MPP_LOGE("Failed to update element convert for the antispoofing model");
         return ret;
     }
 
@@ -1231,7 +1237,7 @@ static int handle_state_detected(user_data_t *user_data, mpp_t mp, mpp_t mp_bg,
     ret = mpp_element_update(mp_bg, user_data->infer_elem, antispoofing_params, true);
     if (ret)
     {
-        PRINTF("Failed to update element inference for the antispoofing model\r\n");
+        MPP_LOGE("Failed to update element inference for the antispoofing model");
         return ret;
     }
     
@@ -1294,9 +1300,9 @@ static int handle_state_real(user_data_t *user_data, mpp_t mp, mpp_t mp_bg,
     mpp_stop(mp_bg);
 #endif
     
-    if (get_face_crop_area(&user_data->final_boxes[0], &infer_conv_params->convert.crop))
+    if (get_face_crop_area(&user_data->final_boxes[0], &infer_conv_params->convert.crop, true))
     {
-        PRINTF("Failed to get face crop area\r\n");
+        MPP_LOGE("Failed to get face crop area");
         return -1;
     }
     
@@ -1316,14 +1322,14 @@ static int handle_state_real(user_data_t *user_data, mpp_t mp, mpp_t mp_bg,
     ret = mpp_element_update(user_data->mp_bg, infer_conv_h, infer_conv_params, true);
     if (ret)
     {
-        PRINTF("Failed to update element convert for mobilefacenet\r\n");
+        MPP_LOGE("Failed to update element convert for mobilefacenet");
         return ret;
     }
 
     img_quality_check_elem_params->img_quality_check.disable = false;
     ret = mpp_element_update(user_data->mp_bg, img_quality_check_h, img_quality_check_elem_params, true);
     if (ret) {
-        PRINTF("Failed to update image quality check element for mobilefacenet\r\n");
+        MPP_LOGE("Failed to update image quality check element for mobilefacenet");
         return ret;
     }
 
@@ -1331,7 +1337,7 @@ static int handle_state_real(user_data_t *user_data, mpp_t mp, mpp_t mp_bg,
     ret = mpp_element_update(user_data->mp_bg, user_data->infer_elem, mobilefacenet_params, true);
     if (ret)
     {
-        PRINTF("Failed to update element inference for mobilefacenet\r\n");
+        MPP_LOGE("Failed to update element inference for mobilefacenet");
         return ret;
     }
 
@@ -1414,7 +1420,7 @@ static int handle_state_not_recognized(user_data_t *user_data, mpp_t mp,
         else
         {
             ctrl_task_msg = CTRL_TASK_FACE_REG_COMPLETE;
-            PRINTF("Registration completed successfully in %d ms\r\n",
+            MPP_LOG("Registration completed successfully in %d ms",
                     (registration_end_time - registration_start_time) * portTICK_PERIOD_MS);
         }
 
@@ -1517,14 +1523,14 @@ static int handle_state_user_notified(user_data_t *user_data, mpp_elem_handle_t 
     ret = mpp_element_update(user_data->mp_bg, infer_conv_h, infer_conv_params, false);
     if (ret) 
     {
-        PRINTF("Failed to update element convert for scrfd_kps\r\n");
+        MPP_LOGE("Failed to update element convert for scrfd_kps");
         return ret;
     }
 
     img_quality_check_elem_params->img_quality_check.disable = true;
     ret = mpp_element_update(user_data->mp_bg, img_quality_check_h, img_quality_check_elem_params, false);
     if (ret) {
-        PRINTF("Failed to update image quality check element for scrfd_kps\r\n");
+        MPP_LOGE("Failed to update image quality check element for scrfd_kps");
         return ret;
     }
 
@@ -1532,7 +1538,7 @@ static int handle_state_user_notified(user_data_t *user_data, mpp_elem_handle_t 
     ret = mpp_element_update(user_data->mp_bg, user_data->infer_elem, scrfd_kps_params, false);
     if (ret) 
     {
-        PRINTF("Failed to update element inference for scrfd_kps\r\n");
+        MPP_LOGE("Failed to update element inference for scrfd_kps");
         return ret;
     }
     enable_camera_ir_stream(user_data);
@@ -1572,32 +1578,32 @@ static void app_task(void *params)
 #if USE_ANTISPOOFING
     txt_info.antispoofing_inference_time = 0;
 #endif
-    PRINTF("[%s]\r\n", mpp_get_version());
+    MPP_LOG("[%s]", mpp_get_version());
 
-    PRINTF("Inference Engine: TensorFlow-Lite Micro \r\n");
+    MPP_LOG("Inference Engine: TensorFlow-Lite Micro");
 
     /* show constants */
-    PRINTF("VIEW_SRC_WIDTH = %d\r\n", VIEW_SRC_WIDTH);
-    PRINTF("VIEW_SRC_HEIGHT = %d\r\n", VIEW_SRC_HEIGHT);
-    PRINTF("INF_SRC_WIDTH = %d\r\n", INF_SRC_WIDTH);
-    PRINTF("INF_SRC_HEIGHT = %d\r\n", INF_SRC_HEIGHT);
-    PRINTF("CROP_LEFT = %d\r\n", CROP_LEFT);
-    PRINTF("CROP_TOP = %d\r\n", CROP_TOP);
-    PRINTF("CROP_SIZE_LEFT = %d\r\n", CROP_SIZE_LEFT);
-    PRINTF("CROP_SIZE_TOP = %d\r\n", CROP_SIZE_TOP);
-    PRINTF("RECO_CROP_LEFT = %d\r\n", RECO_CROP_LEFT);
-    PRINTF("RECO_CROP_TOP = %d\r\n", RECO_CROP_TOP);
-    PRINTF("RECO_CROP_SIZE_LEFT = %d\r\n", RECO_CROP_SIZE_LEFT);
-    PRINTF("RECO_CROP_SIZE_TOP = %d\r\n", RECO_CROP_SIZE_TOP);
-    PRINTF("\r\n");
-    PRINTF("DISPLAY_LARGE_DIM = %d\r\n", DISPLAY_LARGE_DIM);
-    PRINTF("DISPLAY_SMALL_DIM = %d\r\n", DISPLAY_SMALL_DIM);
-    PRINTF("VIEW_WIDTH = %d\r\n", VIEW_WIDTH);
-    PRINTF("VIEW_HEIGHT = %d\r\n", VIEW_HEIGHT);
-    PRINTF("DETECTION_ZONE_RECT_TOP = %d\r\n", DETECTION_ZONE_RECT_TOP);
-    PRINTF("DETECTION_ZONE_RECT_LEFT = %d\r\n", DETECTION_ZONE_RECT_LEFT);
-    PRINTF("DETECTION_ZONE_RECT_WIDTH = %d\r\n", DETECTION_ZONE_RECT_WIDTH);
-    PRINTF("DETECTION_ZONE_RECT_HEIGHT = %d\r\n", DETECTION_ZONE_RECT_HEIGHT);
+    MPP_LOG("VIEW_SRC_WIDTH = %d", VIEW_SRC_WIDTH);
+    MPP_LOG("VIEW_SRC_HEIGHT = %d", VIEW_SRC_HEIGHT);
+    MPP_LOG("INF_SRC_WIDTH = %d", INF_SRC_WIDTH);
+    MPP_LOG("INF_SRC_HEIGHT = %d", INF_SRC_HEIGHT);
+    MPP_LOG("CROP_LEFT = %d", CROP_LEFT);
+    MPP_LOG("CROP_TOP = %d", CROP_TOP);
+    MPP_LOG("CROP_SIZE_LEFT = %d", CROP_SIZE_LEFT);
+    MPP_LOG("CROP_SIZE_TOP = %d", CROP_SIZE_TOP);
+    MPP_LOG("RECO_CROP_LEFT = %d", RECO_CROP_LEFT);
+    MPP_LOG("RECO_CROP_TOP = %d", RECO_CROP_TOP);
+    MPP_LOG("RECO_CROP_SIZE_LEFT = %d", RECO_CROP_SIZE_LEFT);
+    MPP_LOG("RECO_CROP_SIZE_TOP = %d", RECO_CROP_SIZE_TOP);
+    MPP_LOG("");
+    MPP_LOG("DISPLAY_LARGE_DIM = %d", DISPLAY_LARGE_DIM);
+    MPP_LOG("DISPLAY_SMALL_DIM = %d", DISPLAY_SMALL_DIM);
+    MPP_LOG("VIEW_WIDTH = %d", VIEW_WIDTH);
+    MPP_LOG("VIEW_HEIGHT = %d", VIEW_HEIGHT);
+    MPP_LOG("DETECTION_ZONE_RECT_TOP = %d", DETECTION_ZONE_RECT_TOP);
+    MPP_LOG("DETECTION_ZONE_RECT_LEFT = %d", DETECTION_ZONE_RECT_LEFT);
+    MPP_LOG("DETECTION_ZONE_RECT_WIDTH = %d", DETECTION_ZONE_RECT_WIDTH);
+    MPP_LOG("DETECTION_ZONE_RECT_HEIGHT = %d", DETECTION_ZONE_RECT_HEIGHT);
 
     init_database(g_embedding_db);
 
@@ -1635,7 +1641,7 @@ static void app_task(void *params)
     mp = mpp_create(&mpp_params, &ret);
     if (mp == MPP_INVALID)
         goto err;
-    PRINTF("Debug: MPP created \r\n");
+    MPP_LOG("Debug: MPP created");
     user_data.mp = mp;
 
     static mpp_elem_handle_t infer_conv_h;
@@ -1668,7 +1674,7 @@ static void app_task(void *params)
 
     s_mpp_task_queue = xQueueCreate(MPP_CMD_QUEUE_SIZE, sizeof(msg_t *));
     if (s_mpp_task_queue == NULL) {
-        PRINTF("Failed to create mpp receive queue\r\n");
+        MPP_LOGE("Failed to create mpp receive queue");
         goto err;
     }
     mpp_task_set_queue(s_mpp_task_queue);
@@ -1683,7 +1689,7 @@ static void app_task(void *params)
     );
 
     if (registration_timer == NULL) {
-        PRINTF("Failed to create registration timer\r\n");
+        MPP_LOGE("Failed to create registration timer");
         goto err;
     }
 
@@ -1725,7 +1731,7 @@ static void app_task(void *params)
                     break;
 
                 default:
-                    PRINTF("Command %d not supported\r\n", received_msg->msgID);
+                    MPP_LOGE("Command %d not supported", received_msg->msgID);
                     break;
             }
 
@@ -1744,7 +1750,7 @@ static void app_task(void *params)
             /* until the user is notified */
             mpp_stop(user_data.mp_bg);
 
-            PRINTF("Registration timeout - forcing cancellation after %d ms\r\n",
+            MPP_LOGE("Registration timeout - forcing cancellation after %d ms",
                     (registration_end_time - registration_start_time) * portTICK_PERIOD_MS);
 
             // Stop and cleanup registration timer
@@ -1887,7 +1893,7 @@ static void app_task(void *params)
             }
 
             default:
-                PRINTF("Unknown state: %d\r\n", user_data.state);
+                MPP_LOG("Unknown state: %d", user_data.state);
                 goto err;
 
                 break;
@@ -1898,7 +1904,7 @@ static void app_task(void *params)
 
 err:
     for (;;) {
-        PRINTF("Error building application pipeline : ret %d\r\n", ret);
+        MPP_LOGE("Error building application pipeline : ret %d", ret);
         vTaskSuspend(NULL);
     }
 }

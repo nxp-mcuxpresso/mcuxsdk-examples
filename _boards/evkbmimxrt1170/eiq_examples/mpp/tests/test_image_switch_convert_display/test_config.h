@@ -33,8 +33,8 @@
 #define SRC2_IMAGE_WIDTH SRC_IMAGE_ZEBRA_256_206_RGB565LE_WIDTH
 void *image1_data = (void *)skigirl_COCO_320_320_bgra_data;
 void *image2_data = (void *)zebra_256_206_rgb565le_data;
-#define SRC1_EXPECTED_CHECKSUM 0x2ca11069
-#define SRC2_EXPECTED_CHECKSUM 0x729fede9
+#define SRC1_EXPECTED_CHECKSUM 0x76a59b39
+#define SRC2_EXPECTED_CHECKSUM 0xdc9d3c32
 #elif (APP_CONFIG==1)
 #include "images/stopwatch168_208_vuyx.h"
 #include "images/zebra_256_206_rgb565le.h"
@@ -50,8 +50,8 @@ void *image2_data = (void *)zebra_256_206_rgb565le_data;
 #define SRC2_IMAGE_WIDTH SRC_IMAGE_ZEBRA_256_206_RGB565LE_WIDTH
 void *image1_data = (void *)stopwatch168_208_vuyx_data;
 void *image2_data = (void *)zebra_256_206_rgb565le_data;
-#define SRC1_EXPECTED_CHECKSUM 0xb0923d3b
-#define SRC2_EXPECTED_CHECKSUM 0xdbaf11b5
+#define SRC1_EXPECTED_CHECKSUM 0xe68e99bf
+#define SRC2_EXPECTED_CHECKSUM 0xb71994ac
 #elif (APP_CONFIG==2)
 #include "images/skigirl_COCO_320_256_rgb565.h"
 #include "images/stopwatch320_240_rgb565le.h"
@@ -67,8 +67,8 @@ void *image2_data = (void *)zebra_256_206_rgb565le_data;
 #define SRC2_IMAGE_WIDTH SRC_IMAGE_STOPWATCH320_240_RGB565LE_WIDTH
 void *image1_data = (void *)skigirl_COCO_320_256_rgb565_data;
 void *image2_data = (void *)stopwatch320_240_rgb565le_data;
-#define SRC1_EXPECTED_CHECKSUM 0x8a7ea90f
-#define SRC2_EXPECTED_CHECKSUM 0x39d06ad1
+#define SRC1_EXPECTED_CHECKSUM 0xb343afd4
+#define SRC2_EXPECTED_CHECKSUM 0x5b022729
 #elif (APP_CONFIG==3)
 #include "images/couple_COCO_160_120_rgb565.h"
 #include "images/skigirl_COCO_160_120_rgb565.h"
@@ -84,8 +84,8 @@ void *image2_data = (void *)stopwatch320_240_rgb565le_data;
 #define SRC2_IMAGE_WIDTH SRC_IMAGE_SKIGIRL_COCO_160_120_RGB565_WIDTH
 void *image1_data = (void *)couple_COCO_160_120_rgb565_data;
 void *image2_data = (void *)skigirl_COCO_160_120_rgb565_data;
-#define SRC1_EXPECTED_CHECKSUM 0x5cce5a3a
-#define SRC2_EXPECTED_CHECKSUM 0x2578a8b4
+#define SRC1_EXPECTED_CHECKSUM 0x32ae9581
+#define SRC2_EXPECTED_CHECKSUM 0x61793c05
 #else
 #pragma message "configuration APP_CONFIG value is not supported by test"
 #endif

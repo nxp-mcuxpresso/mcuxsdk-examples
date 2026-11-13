@@ -56,7 +56,6 @@ mcux_add_source(
             models/antispoofing/*.h
             models/scrfd_kps_500m_full_integer_quant/scrfd_kps_output_postproc.c
             models/scrfd_kps_500m_full_integer_quant/*.h
-            images/NXP_Logo_RGB_Colour_320.h
 )
 
 # top level

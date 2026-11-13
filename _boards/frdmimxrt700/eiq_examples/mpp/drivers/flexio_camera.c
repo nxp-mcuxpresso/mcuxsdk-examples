@@ -63,6 +63,28 @@ volatile CameraDvpTransfer g_dvpTransfer = {
 
 volatile CameraBuffer_t *g_stCamBuf = NULL;
 
+/*
+ * Buffer ownership tracking (CPU side only, the EZH-V image is unchanged).
+ * - g_dvpTransfer.driverIdx: buffer the EZH-V is armed with, valid when g_ezhvArmed is true
+ * - s_readyIdx: latest completed frame not yet delivered to the pipeline (-1 if none)
+ * - s_heldIdx: buffer currently owned by the pipeline (-1 if none)
+ * The EZH-V is never armed with the held buffer. When no free buffer is available
+ * the EZH-V is parked (pBuf = NULL), so it drops frames instead of overwriting.
+ */
+static volatile int32_t s_readyIdx = -1;
+static volatile int32_t s_heldIdx  = -1;
+volatile bool g_ezhvArmed = false;
+/* Optional hook called from the EZH-V ISR when a frame is completed */
+static camera_dvp_frame_notify_t s_frameNotify = NULL;
+
+#if EZHV_CAM_DEBUG
+volatile uint32_t g_ezhvFrameCnt = 0;
+volatile uint32_t g_ezhvLastDoneIdx = 0;
+volatile uint32_t g_ezhvParkCnt = 0;
+volatile uint32_t g_ezhvReleaseCnt = 0;
+volatile uint32_t g_ezhvBusyCnt = 0;
+#endif
+
 static ov7670_resource_t ov7670Resource = {
     .i2cSendFunc    = BOARD_CAMERA_I2C_Send,
     .i2cReceiveFunc = BOARD_CAMERA_I2C_Receive,
@@ -214,12 +236,148 @@ static void CAMERA_XclkInit(uint32_t freq_Hz)
     FLEXIO_SetTimerConfig(FLEXIO, DEMO_FLEXIO_XCLK_TIMER, &timerConfig);
 }
 
+/* Arm the EZH-V with buffer idx. The EZH-V samples pBuf/len only at VSYNC while idle. */
+static void CAMERA_DvpArm(uint32_t idx)
+{
+    g_dvpTransfer.driverIdx = idx;
+    g_stCamBuf->len  = g_dvpTransfer.queue[idx].len;
+    g_stCamBuf->pBuf = g_dvpTransfer.queue[idx].pBuf;
+    g_ezhvArmed = true;
+}
+
+/* Find a buffer that is not held by the pipeline, not the undelivered ready frame
+ * and not equal to 'exclude'. Returns -1 if none. */
+static int32_t CAMERA_DvpFindFree(int32_t exclude)
+{
+    for (uint32_t k = 1; k <= QUEUE_SIZE; k++)
+    {
+        int32_t idx = (int32_t)((g_dvpTransfer.driverIdx + k) % QUEUE_SIZE);
+        if ((idx != s_heldIdx) && (idx != s_readyIdx) && (idx != exclude))
+        {
+            return idx;
+        }
+    }
+    return -1;
+}
+
+void CAMERA_DvpSetFrameNotify(camera_dvp_frame_notify_t notify)
+{
+    s_frameNotify = notify;
+}
+
+void CAMERA_DvpStartCapture(void)
+{
+    s_readyIdx = -1;
+    s_heldIdx  = -1;
+    g_newVideoFrame = 0;
+    CAMERA_DvpArm(g_dvpTransfer.driverIdx);
+}
+
+/* Re-arm a parked EZH-V if a free buffer is available. Call with EZHV_IRQn disabled. */
+static void CAMERA_DvpRearmIfParked(void)
+{
+    if (!g_ezhvArmed)
+    {
+        int32_t idx = CAMERA_DvpFindFree(-1);
+        if (idx >= 0)
+        {
+            CAMERA_DvpArm((uint32_t)idx);
+        }
+    }
+}
+
+void CAMERA_DvpReleaseFrame(void)
+{
+    DisableIRQ(EZHV_IRQn);
+    __DSB();
+    __ISB();
+
+    if (s_heldIdx >= 0)
+    {
+        s_heldIdx = -1;
+#if EZHV_CAM_DEBUG
+        g_ezhvReleaseCnt++;
+#endif
+    }
+    /* The released buffer can be written by the EZH-V right away */
+    CAMERA_DvpRearmIfParked();
+
+    EnableIRQ(EZHV_IRQn);
+}
+
+void *CAMERA_DvpGetFrame(bool release_prev)
+{
+    void *frame = NULL;
+
+    DisableIRQ(EZHV_IRQn);
+    __DSB();
+    __ISB();
+
+    if (release_prev)
+    {
+        /* No enqueue from the pipeline: assume the previous frame is consumed */
+        s_heldIdx = -1;
+    }
+
+    if ((s_heldIdx >= 0) && (s_readyIdx >= 0))
+    {
+        /* The pipeline has not released the previous frame yet (no enqueue received).
+         * Do not hand out another buffer, otherwise the held one would lose protection. */
+#if EZHV_CAM_DEBUG
+        g_ezhvBusyCnt++;
+#endif
+    }
+    else if (s_readyIdx >= 0)
+    {
+        s_heldIdx  = s_readyIdx;
+        s_readyIdx = -1;
+        g_newVideoFrame = 0;
+        g_dvpTransfer.userIdx = (uint32_t)s_heldIdx;
+        /* pBuf is declared volatile for the EZH-V side; the buffer itself is owned here */
+        frame = (void *)g_dvpTransfer.queue[s_heldIdx].pBuf;
+    }
+
+    /* Re-arm a parked EZH-V now that a buffer may have been released */
+    CAMERA_DvpRearmIfParked();
+
+    EnableIRQ(EZHV_IRQn);
+    return frame;
+}
+
 static void EZHV_Callback(void *userData)
 {
+    int32_t done = (int32_t)g_dvpTransfer.driverIdx;
+
+    /* The EZH-V cleared pBuf/len itself and is now waiting for the next VSYNC */
+    g_ezhvArmed = false;
     g_newVideoFrame = 1;
-    g_dvpTransfer.driverIdx = (g_dvpTransfer.driverIdx+1) % QUEUE_SIZE;
-    g_stCamBuf->len = g_dvpTransfer.queue[g_dvpTransfer.driverIdx].len;
-    g_stCamBuf->pBuf = g_dvpTransfer.queue[g_dvpTransfer.driverIdx].pBuf;
+    /* A newer frame replaces any undelivered one (that buffer becomes free again) */
+    s_readyIdx = done;
+#if EZHV_CAM_DEBUG
+    g_ezhvLastDoneIdx = (uint32_t)done;
+    g_ezhvFrameCnt++;
+#endif
+
+    int32_t next = CAMERA_DvpFindFree(done);
+    if (next >= 0)
+    {
+        CAMERA_DvpArm((uint32_t)next);
+    }
+    else
+    {
+        /* Every other buffer is held by the pipeline: park the EZH-V (it skips frames) */
+        g_stCamBuf->len  = 0;
+        g_stCamBuf->pBuf = NULL;
+#if EZHV_CAM_DEBUG
+        g_ezhvParkCnt++;
+#endif
+    }
+
+    /* Wake up a dequeue waiting for a new frame (runs in ISR context) */
+    if (s_frameNotify != NULL)
+    {
+        s_frameNotify();
+    }
 }
 
 static void CAMERA_InterruptsInit(void)

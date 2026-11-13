@@ -27,7 +27,7 @@
 
 /* NXP includes. */
 #include "fsl_device_registers.h"
-#include "fsl_debug_console.h"
+#include "hal_log.h"
 #include "pin_mux.h"
 #include "clock_config.h"
 #include "board.h"
@@ -202,7 +202,7 @@ int main()
 			&handle);
 
 	if (pdPASS != ret) {
-		PRINTF("Failed to create app_task task");
+		MPP_LOGE("Failed to create app_task task");
 		while (1);
 	}
 
@@ -274,8 +274,8 @@ static void app_task(void *params)
 	static user_data_t user_data = {0};
 	int ret;
 
-	PRINTF("[%s]\r\n", mpp_get_version());
-	PRINTF("Inference Engine: TensorFlow-Lite Micro \r\n");
+	MPP_LOG("[%s]", mpp_get_version());
+	MPP_LOG("Inference Engine: TensorFlow-Lite Micro");
 
 	ret = mpp_api_init(NULL);
 	if (ret)
@@ -299,10 +299,14 @@ static void app_task(void *params)
 	cam_params.height = APP_CAMERA_HEIGHT;
 	cam_params.width =  APP_CAMERA_WIDTH;
 	cam_params.format = APP_CAMERA_FORMAT;
+#ifdef APP_CAMERA_FPS
+    cam_params.fps    = APP_CAMERA_FPS;
+#else
 	cam_params.fps    = 30;
+#endif
 	ret = mpp_camera_add(mp, s_camera_name, &cam_params, NULL);
 	if (ret) {
-		PRINTF("Failed to add camera %s\n", s_camera_name);
+		MPP_LOGE("Failed to add camera %s", s_camera_name);
 		goto err;
 	}
 
@@ -315,7 +319,7 @@ static void app_task(void *params)
 
 	ret = mpp_split(mp, 1 , &mpp_params, &mp_split);
 	if (ret) {
-		PRINTF("Failed to split pipeline\n");
+		MPP_LOGE("Failed to split pipeline");
 		goto err;
 	}
 
@@ -345,7 +349,7 @@ static void app_task(void *params)
 	elem_params.convert.ops |=  MPP_CONVERT_ROTATE;
 	ret = mpp_element_add(mp_split, MPP_ELEMENT_CONVERT, &elem_params, NULL);
 	if (ret ) {
-		PRINTF("Failed to add element CONVERT\n");
+		MPP_LOGE("Failed to add element CONVERT");
 		goto err;
 	}
 
@@ -366,14 +370,14 @@ static void app_task(void *params)
 
 	ret = mpp_element_add(mp_split, MPP_ELEMENT_INFERENCE, &mobilefacenet_params, NULL);
 	if (ret) {
-		PRINTF("Failed to add element VALGO_TFLite");
+		MPP_LOGE("Failed to add element VALGO_TFLite");
 		goto err;
 	}
 
 	// close the pipeline with a null sink
 	ret = mpp_nullsink_add(mp_split);
 	if (ret) {
-		PRINTF("Failed to add NULL sink\n");
+		MPP_LOGE("Failed to add NULL sink");
 		goto err;
 	}
 
@@ -394,7 +398,7 @@ static void app_task(void *params)
 	ret = mpp_element_add(mp, MPP_ELEMENT_CONVERT, &elem_params, NULL);
 
 	if (ret) {
-		PRINTF("Failed to add element CONVERT\n");
+		MPP_LOGE("Failed to add element CONVERT");
 		goto err;
 	}
 
@@ -419,7 +423,7 @@ static void app_task(void *params)
 	/* retrieve the element handle while add api */
 	ret = mpp_element_add(mp, MPP_ELEMENT_LABELED_RECTANGLE, &elem_params, &user_data.elem);
 	if (ret) {
-		PRINTF("Failed to add element LABELED_RECTANGLE (0x%x)\r\n", ret);
+		MPP_LOGE("Failed to add element LABELED_RECTANGLE (0x%x)", ret);
 		goto err;
 	}
 
@@ -434,7 +438,7 @@ static void app_task(void *params)
 		ret = mpp_element_add(mp, MPP_ELEMENT_CONVERT, &elem_params, NULL);
 
 		if (ret) {
-			PRINTF("Failed to add element CONVERT\r\n");
+			MPP_LOGE("Failed to add element CONVERT");
 			goto err;
 		}
 	}
@@ -447,7 +451,7 @@ static void app_task(void *params)
 
 	ret = mpp_display_add(mp, s_display_name, &disp_params);
 	if (ret) {
-		PRINTF("Failed to add display %s\n", s_display_name);
+		MPP_LOGE("Failed to add display %s", s_display_name);
 		goto err;
 	}
 
@@ -456,14 +460,14 @@ static void app_task(void *params)
 	// start preempt-able pipeline branch
 	ret = mpp_start(mp_split, 0, false);
 	if (ret) {
-		PRINTF("Failed to start pipeline");
+		MPP_LOGE("Failed to start pipeline");
 		goto err;
 	}
 
 	// start main pipeline branch
 	ret = mpp_start(mp, 1, false);
 	if (ret) {
-		PRINTF("Failed to start pipeline");
+		MPP_LOGE("Failed to start pipeline");
 		goto err;
 	}
 
@@ -476,20 +480,20 @@ static void app_task(void *params)
 		if (last_inf_frame_num != user_data.inference_frame_num) 
 		{
 			mpp_stats_disable(MPP_STATS_GRP_ELEMENT);
-			PRINTF("Element stats --------------------------\r\n");
-			PRINTF("mobilefacenet : exec_time %u (ms)\r\n", mobilefacenet_stats.elem.elem_exec_time);
+			MPP_LOG("Element stats --------------------------");
+			MPP_LOG("mobilefacenet : exec_time %u (ms)", mobilefacenet_stats.elem.elem_exec_time);
 			mpp_stats_enable(MPP_STATS_GRP_ELEMENT);
 
 			if (Atomic_CompareAndSwap_u32(&user_data.accessing, 1, 0) == ATOMIC_COMPARE_AND_SWAP_SUCCESS)
 			{
-				PRINTF("inference time %u (ms) \r\n", user_data.inference_time_ms);
+				MPP_LOG("inference time %u (ms)", user_data.inference_time_ms);
 
 				if (user_data.result.recognized_name[0]=='\0')
 				{
-					PRINTF("Face not recognized. \r\n");
+					MPP_LOG("Face not recognized.");
 				}
 				else {
-					PRINTF("Recognized face: %s with similarity percentage: %d%%\r\n", user_data.result.recognized_name, user_data.result.similarity_percentage);
+					MPP_LOG("Recognized face: %s with similarity percentage: %d%%", user_data.result.recognized_name, user_data.result.similarity_percentage);
 				}
 				/* after reading, inference output should be cleared */
 				strcpy(user_data.result.recognized_name,"\0");
@@ -503,7 +507,7 @@ static void app_task(void *params)
 	err:
 	for (;;)
 	{
-		PRINTF("Error building application pipeline : ret %d\r\n", ret);
+		MPP_LOGE("Error building application pipeline : ret %d", ret);
 		vTaskSuspend(NULL);
 	}
 }

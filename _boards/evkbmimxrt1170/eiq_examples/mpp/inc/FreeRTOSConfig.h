@@ -80,11 +80,7 @@
 
 /* Memory allocation related definitions. */
 
-#ifndef OPENH264
-#define configSUPPORT_STATIC_ALLOCATION         0
-#else  /* OPENH264 */
 #define configSUPPORT_STATIC_ALLOCATION         1
-#endif /* OPENH264 */
 
 #define configSUPPORT_DYNAMIC_ALLOCATION        1
 #define configTOTAL_HEAP_SIZE                   ((size_t)(RTOS_HEAP_SIZE * 1024))

@@ -11,7 +11,7 @@
 #include "atomic.h"
 
 #include "fsl_common.h"
-#include "fsl_debug_console.h"
+#include "hal_log.h"
 
 #include "mpp_api.h"
 #include "mpp_config.h"
@@ -51,6 +51,7 @@ int mpp_event_listener(mpp_t mpp, mpp_evt_t evt, void *evt_data, void *user_data
     int model_width = 0;
     int model_height = 0;
     mpp_pixel_format_t model_format = MPP_PIXEL_RGB;
+    int bpp = 3; /* RGB88 */
 #endif
 
     /* user_data handle contains application private data */
@@ -66,18 +67,20 @@ int mpp_event_listener(mpp_t mpp, mpp_evt_t evt, void *evt_data, void *user_data
             model_height = MOBILEFACENET_HEIGHT;
             model_width = MOBILEFACENET_WIDTH;
             model_format = MPP_PIXEL_RGB;
+            bpp = 3;
         }
         else if (app_priv->cur_model == MODEL_ANTISPOOFING)
         {
             model_height = ANTISPOOFING_HEIGHT;
             model_width = ANTISPOOFING_WIDTH;
             model_format = MPP_PIXEL_GRAY;
+            bpp = 1;
         }
         else    /* SCRFD do not preview */
             break;
 
         /* store face image */
-        imgsize = model_width * model_height * 3;  /* RGB888 */
+        imgsize = model_width * model_height * bpp;  /* RGB888 */
         if (app_priv->inference_view)
         {
             memcpy(app_priv->inference_view, (uint8_t *)(inf_input->in_tensors[0]->data), imgsize);
@@ -114,12 +117,12 @@ int mpp_event_listener(mpp_t mpp, mpp_evt_t evt, void *evt_data, void *user_data
                 app_priv->last_model = MODEL_MOBILEFACENET;
 #ifdef DEBUG
                 if (g_reco_id != g_detect_id)
-                    PRINTF("Warning: Recognize frame id=%d, detected on frame id=%d\r\n", g_reco_id, g_detect_id);
+                    MPP_LOG("Warning: Recognize frame id=%d, detected on frame id=%d", g_reco_id, g_detect_id);
 #endif
                 /* manage recognition vs registration */
                 if (app_priv->result.similarity_percentage > 0 && app_priv->image_brightness_ok && app_priv->image_contrast_ok)
                 {
-                    PRINTF("*** Recognized %s ***\r\n", app_priv->result.recognized_name);
+                    MPP_LOG("*** Recognized %s ***", app_priv->result.recognized_name);
 
                     if (app_priv->state == STATE_RECOGNIZING)
                         app_priv->state = STATE_RECOGNIZED;
@@ -160,12 +163,12 @@ int mpp_event_listener(mpp_t mpp, mpp_evt_t evt, void *evt_data, void *user_data
 
 #ifdef DEBUG
                 if (g_reco_id == g_detect_id)
-                    PRINTF("Warning: Running detection on the same frame (%d) as last recognition\r\n", g_detect_id);
+                    MPP_LOG("Warning: Running detection on the same frame (%d) as last recognition", g_detect_id);
 #endif
 
                 if (ret != kStatus_Success)
                 {
-                    PRINTF("mpp_event_listener: SCRFD process output error!");
+                    MPP_LOGE("mpp_event_listener: SCRFD process output error!");
                 }
                 else
                 {
@@ -200,7 +203,7 @@ int mpp_event_listener(mpp_t mpp, mpp_evt_t evt, void *evt_data, void *user_data
                     if (app_priv->mp_split != mpp)
                         mpp_stop(app_priv->mp_split);
                     else
-                        PRINTF("mp_split and inference branches are the same.Skipe calling mpp_stop\r\n");
+                        MPP_LOG("mp_split and inference branches are the same.Skipe calling mpp_stop");
                 }
 
                 if ( (app_priv->labrect_elem != 0) && ( app_priv->mp != NULL ) )

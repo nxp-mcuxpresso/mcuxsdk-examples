@@ -40,7 +40,8 @@
 #define HAL_ENABLE_CAMERA_DEV_USB             0
 #endif
 #define HAL_ENABLE_DISPLAY
-#define HAL_ENABLE_DISPLAY_DEV_LcdifRpi7Inch 1
+#define HAL_ENABLE_DISPLAY_DEV_LcdifRpi7Inch  1
+#define HAL_ENABLE_DISPLAY_DEV_Fbdev          0
 #define HAL_ENABLE_2D_IMGPROC
 
 /**
@@ -107,6 +108,9 @@
  * ERR:   0
  * INFO:  1
  * DEBUG: 2
+ * FULL:  3 (all logs with func:line)
+ * Kconfig FORCE_HAL_LOG_LEVEL, when enabled, takes precedence over this
+ * value and over -DHAL_LOG_LEVEL (build_mpp.py -d).
  */
 #ifndef HAL_LOG_LEVEL
 #define HAL_LOG_LEVEL                         0
@@ -151,7 +155,11 @@
 #endif
 
 /* display parameters */
+#if HAL_ENABLE_DISPLAY_DEV_Fbdev
+#define APP_DISPLAY_NAME   "FBdev"
+#else
 #define APP_DISPLAY_NAME   "LcdifRpi7Inch"
+#endif
 #define APP_DISPLAY_WIDTH                     800
 #define APP_DISPLAY_HEIGHT                    480
 #define APP_DISPLAY_FORMAT MPP_PIXEL_RGB565
@@ -169,6 +177,18 @@
 #else
 #define APP_RC_CYCLE_MIN 33
 #endif
+
+/*
+ * Pipeline task priorities (FreeRTOS scale: higher number = higher priority).
+ * CTL task runs at APP_PIPELINE_TASK_MAX_PRIO (4), RC at 3, PR at 2.
+ *
+ * SHELL_TASK_PRIORITY = 2 (OSA scale) converts to FreeRTOS priority 5 via:
+ *   PRIORITY_OSA_TO_RTOS(2) = (configMAX_PRIORITIES-1) * (15-2) / 15 = 6*13/15 = 5
+ *
+ * Pipeline tasks at 4/3/2 are intentionally below the shell (5) and serial
+ * manager (5) so that RX ring-buffer draining is never starved by inference.
+ */
+#define APP_PIPELINE_TASK_MAX_PRIO    4
 
 /* other parameters */
 #ifdef USE_USB_CAMERA
@@ -188,7 +208,7 @@
 #define APP_SRC_DISPLAY_FLIP             FLIP_NONE
 #endif
 
-#define APP_FONT_HEADER "Poppins_20_rgb565.h"
+#define APP_FONT_HEADER "Poppins_10_rgb565.h"
 
 /* detection boxes params */
 /* maximum number of boxes stored in RAM by APP (1box ~= 16B) */
@@ -233,6 +253,38 @@
 #define GESTURE_EMBEDDER_MODEL_ID       3
 #define GESTURE_CLASSIFIER_MODEL_ID     4
 
+/*
+ * Static image source parameters.
+ * These map the generic APP_STATIC_IMAGE_* names used by the application to
+ * the image-specific macros and data symbol provided by the header selected
+ * through APP_STATIC_IMAGE_NAME above. They are token macros only, so no extra
+ * include is needed here: the actual expansion happens in the application .c
+ * file after the image header has been included.
+ */
+#if (APP_IMAGE_SOURCE == 0)
+#define APP_STATIC_IMAGE_NAME "internal/images/hands_640_480_jpg.h"
+#define APP_STATIC_IMAGE_WIDTH  SRC_IMAGE_HANDS_640_480_WIDTH
+#define APP_STATIC_IMAGE_HEIGHT SRC_IMAGE_HANDS_640_480_HEIGHT
+#define APP_STATIC_IMAGE_FORMAT SRC_IMAGE_HANDS_640_480_FORMAT
+#define APP_STATIC_IMAGE_DATA   hands_640_480_data
+#elif (APP_IMAGE_SOURCE == 1)
+#define APP_STATIC_IMAGE_NAME "internal/images/hand_rotated_60deg_640_480_jpg.h"
+#define APP_STATIC_IMAGE_WIDTH  SRC_IMAGE_HAND_ROTATED_60DEG_640_480_WIDTH
+#define APP_STATIC_IMAGE_HEIGHT SRC_IMAGE_HAND_ROTATED_60DEG_640_480_HEIGHT
+#define APP_STATIC_IMAGE_FORMAT SRC_IMAGE_HAND_ROTATED_60DEG_640_480_FORMAT
+#define APP_STATIC_IMAGE_DATA   hand_rotated_60deg_640_480_data
+#elif (APP_IMAGE_SOURCE == 2)
 #define APP_STATIC_IMAGE_NAME "internal/images/hand_640_480_jpg.h"
+#define APP_STATIC_IMAGE_WIDTH  SRC_IMAGE_HAND_640_480_WIDTH
+#define APP_STATIC_IMAGE_HEIGHT SRC_IMAGE_HAND_640_480_HEIGHT
+#define APP_STATIC_IMAGE_FORMAT SRC_IMAGE_HAND_640_480_FORMAT
+#define APP_STATIC_IMAGE_DATA   hand_640_480_data
+#else
+#define APP_STATIC_IMAGE_NAME "internal/images/hands_640_480_jpg.h"
+#define APP_STATIC_IMAGE_WIDTH  SRC_IMAGE_HANDS_640_480_WIDTH
+#define APP_STATIC_IMAGE_HEIGHT SRC_IMAGE_HANDS_640_480_HEIGHT
+#define APP_STATIC_IMAGE_FORMAT SRC_IMAGE_HANDS_640_480_FORMAT
+#define APP_STATIC_IMAGE_DATA   hands_640_480_data
+#endif /*APP_IMAGE_SOURCE */
 
 #endif /* _MPP_CONFIG_H */

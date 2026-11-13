@@ -1,5 +1,5 @@
 /*
- * Copyright 2024-2025 NXP
+ * Copyright 2024-2026 NXP
  * All rights reserved.
  *
  * SPDX-License-Identifier: BSD-3-Clause
@@ -25,7 +25,7 @@
 
 /* NXP includes. */
 #include "fsl_device_registers.h"
-#include "fsl_debug_console.h"
+#include "hal_log.h"
 #include "pin_mux.h"
 #include "clock_config.h"
 #include "board.h"
@@ -118,7 +118,7 @@ static void shell_database_init(void *params)
 
     if (kStatus_SHELL_Success != SHELL_Init(s_shellHandle, g_serialHandle, propmt_text))
     {
-        PRINTF("Shell initialization failed!\r\n");
+        MPP_LOGE("Shell initialization failed!");
         return;
     }
 
@@ -164,7 +164,7 @@ int main()
             &handle);
 
     if (pdPASS != ret) {
-        PRINTF("Failed to create app_task task");
+        MPP_LOGE("Failed to create app_task task");
         while (1);
     }
 
@@ -188,7 +188,7 @@ void print_conditional(user_data_t *user_data)
 		{
 			if (user_data->detected_count <= 0)
 			{
-				PRINTF("%s : no detection\r\n", ULTRAFACE_NAME);
+				MPP_LOG("%s : no detection", ULTRAFACE_NAME);
 			}
 			else
 			{
@@ -196,9 +196,9 @@ void print_conditional(user_data_t *user_data)
 				{
 					if (user_data->final_boxes[i].area > 0)
 					{
-						PRINTF("%s : box %d score %d(%%)\r\n", ULTRAFACE_NAME, i,
+						MPP_LOG("%s : box %d score %d(%%)", ULTRAFACE_NAME, i,
 								(int)(user_data->final_boxes[i].score * 100.0f));
-						PRINTF("Ultraface inference time %u ms \r\n", user_data->inference_time_ms);
+						MPP_LOG("Ultraface inference time %u ms", user_data->inference_time_ms);
 					}
 				}
 			}
@@ -207,9 +207,9 @@ void print_conditional(user_data_t *user_data)
 		{
 		    if (strcmp(user_data->result.recognized_name, "") != 0)
 		    {
-		        PRINTF("%s : name %s score %d(%%)\r\n", MOBILEFACENET_NAME,
+		        MPP_LOG("%s : name %s score %d(%%)", MOBILEFACENET_NAME,
 		                                            user_data->result.recognized_name, user_data->result.similarity_percentage);
-		        PRINTF("Mobilefacenet inference time %u ms \r\n", user_data->inference_time_ms);
+		        MPP_LOG("Mobilefacenet inference time %u ms", user_data->inference_time_ms);
 		    }
 		}
 
@@ -220,7 +220,7 @@ void print_conditional(user_data_t *user_data)
 		}
 
 		mpp_stats_disable(MPP_STATS_GRP_API);
-		PRINTF("CPU Load: %u(%%)\n\r", user_data->api_stats->api.cpu_load);
+		MPP_LOG("CPU Load: %u(%%)", user_data->api_stats->api.cpu_load);
 		mpp_stats_enable(MPP_STATS_GRP_API);
 	}
 
@@ -239,31 +239,31 @@ static void app_task(void *params)
     /* registration status. */
     static int registering = 0;
 
-    PRINTF("[%s]\r\n", mpp_get_version());
+    MPP_LOG("[%s]", mpp_get_version());
 
-    PRINTF("Inference Engine: TensorFlow-Lite Micro \r\n");
+    MPP_LOG("Inference Engine: TensorFlow-Lite Micro");
 
     /* show constants */
-    HAL_LOGI("SRC_WIDTH = %d\r\n", SRC_WIDTH);
-    HAL_LOGI("SRC_HEIGHT = %d\r\n", SRC_HEIGHT);
-    HAL_LOGI("CROP_LEFT = %d\r\n", CROP_LEFT);
-    HAL_LOGI("CROP_TOP = %d\r\n", CROP_TOP);
-    HAL_LOGI("CROP_SIZE_LEFT = %d\r\n", CROP_SIZE_LEFT);
-    HAL_LOGI("CROP_SIZE_TOP = %d\r\n", CROP_SIZE_TOP);
-    HAL_LOGI("RECO_CROP_SIZE_LEFT = %d\r\n", RECO_CROP_SIZE_LEFT);
-    HAL_LOGI("RECO_CROP_SIZE_TOP = %d\r\n", RECO_CROP_SIZE_TOP);
-    HAL_LOGI("\r\n");
-    HAL_LOGI("DISPLAY_LARGE_DIM = %d\r\n", DISPLAY_LARGE_DIM);
-    HAL_LOGI("DISPLAY_SMALL_DIM = %d\r\n", DISPLAY_SMALL_DIM);
-    HAL_LOGI("VIEW_WIDTH = %d\r\n", VIEW_WIDTH);
-    HAL_LOGI("VIEW_HEIGHT = %d\r\n", VIEW_HEIGHT);
-    HAL_LOGI("DETECTION_ZONE_RECT_TOP = %d\r\n", DETECTION_ZONE_RECT_TOP);
-    HAL_LOGI("DETECTION_ZONE_RECT_LEFT = %d\r\n", DETECTION_ZONE_RECT_LEFT);
-    HAL_LOGI("DETECTION_ZONE_RECT_WIDTH = %d\r\n", DETECTION_ZONE_RECT_WIDTH);
-    HAL_LOGI("DETECTION_ZONE_RECT_HEIGHT = %d\r\n", DETECTION_ZONE_RECT_HEIGHT);
+    MPP_LOG("SRC_WIDTH = %d", SRC_WIDTH);
+    MPP_LOG("SRC_HEIGHT = %d", SRC_HEIGHT);
+    MPP_LOG("CROP_LEFT = %d", CROP_LEFT);
+    MPP_LOG("CROP_TOP = %d", CROP_TOP);
+    MPP_LOG("CROP_SIZE_LEFT = %d", CROP_SIZE_LEFT);
+    MPP_LOG("CROP_SIZE_TOP = %d", CROP_SIZE_TOP);
+    MPP_LOG("RECO_CROP_SIZE_LEFT = %d", RECO_CROP_SIZE_LEFT);
+    MPP_LOG("RECO_CROP_SIZE_TOP = %d", RECO_CROP_SIZE_TOP);
+    MPP_LOG("");
+    MPP_LOG("DISPLAY_LARGE_DIM = %d", DISPLAY_LARGE_DIM);
+    MPP_LOG("DISPLAY_SMALL_DIM = %d", DISPLAY_SMALL_DIM);
+    MPP_LOG("VIEW_WIDTH = %d", VIEW_WIDTH);
+    MPP_LOG("VIEW_HEIGHT = %d", VIEW_HEIGHT);
+    MPP_LOG("DETECTION_ZONE_RECT_TOP = %d", DETECTION_ZONE_RECT_TOP);
+    MPP_LOG("DETECTION_ZONE_RECT_LEFT = %d", DETECTION_ZONE_RECT_LEFT);
+    MPP_LOG("DETECTION_ZONE_RECT_WIDTH = %d", DETECTION_ZONE_RECT_WIDTH);
+    MPP_LOG("DETECTION_ZONE_RECT_HEIGHT = %d", DETECTION_ZONE_RECT_HEIGHT);
 #ifndef APP_DYNAMIC_RECO_ZONE
-    HAL_LOGI("RECO_ZONE_RECT_WIDTH = %d\r\n", RECO_ZONE_RECT_WIDTH);
-    HAL_LOGI("RECO_ZONE_RECT_HEIGHT = %d\r\n", RECO_ZONE_RECT_HEIGHT);
+    MPP_LOG("RECO_ZONE_RECT_WIDTH = %d", RECO_ZONE_RECT_WIDTH);
+    MPP_LOG("RECO_ZONE_RECT_HEIGHT = %d", RECO_ZONE_RECT_HEIGHT);
 #endif
 
     /* init API */
@@ -302,10 +302,14 @@ static void app_task(void *params)
     cam_params.height = APP_CAMERA_HEIGHT;
     cam_params.width =  APP_CAMERA_WIDTH;
     cam_params.format = APP_CAMERA_FORMAT;
+#ifdef APP_CAMERA_FPS
+    cam_params.fps    = APP_CAMERA_FPS;
+#else
     cam_params.fps    = 30;
+#endif
     ret = mpp_camera_add(mp, s_camera_name, &cam_params, NULL);
     if (ret) {
-        PRINTF("Failed to add camera %s\n", s_camera_name);
+        MPP_LOGE("Failed to add camera %s", s_camera_name);
         goto err;
     }
 
@@ -318,7 +322,7 @@ static void app_task(void *params)
     mpp_params_t mpp_param_split[2] = {mpp_params, mpp_params};
     ret = mpp_split(mp, 2 , mpp_param_split, mp_split);
     if (ret) {
-        PRINTF("Failed to split pipeline\n");
+        MPP_LOGE("Failed to split pipeline");
         goto err;
     }
     /* 2 splits - 0: display, 1: inference */
@@ -328,7 +332,7 @@ static void app_task(void *params)
         /* close the pipeline with a null sink */
     ret = mpp_nullsink_add(mp);
     if (ret) {
-        PRINTF("Failed to add NULL sink\n");
+        MPP_LOGE("Failed to add NULL sink");
         goto err;
     }
 
@@ -361,18 +365,18 @@ static void app_task(void *params)
     infer_conv_params.convert.stripe_in = false;
     infer_conv_params.convert.stripe_out = false; /* model takes full frames */
 
-    HAL_LOGI("parameters of first image conversion for inference branch: \r\n");
-    HAL_LOGI("infer_conv_params.convert.crop.top = %d\r\n", infer_conv_params.convert.crop.top);
-    HAL_LOGI("infer_conv_params.convert.crop.bottom = %d\r\n", infer_conv_params.convert.crop.bottom);
-    HAL_LOGI("infer_conv_params.convert.crop.left = %d\r\n", infer_conv_params.convert.crop.left);
-    HAL_LOGI("infer_conv_params.convert.crop.right = %d\r\n", infer_conv_params.convert.crop.right);
-    HAL_LOGI("infer_conv_params.convert.scale.width = %d\r\n", infer_conv_params.convert.scale.width);
-    HAL_LOGI("infer_conv_params.convert.scale.height = %d\r\n", infer_conv_params.convert.scale.height);
+    MPP_LOG("parameters of first image conversion for inference branch:");
+    MPP_LOG("infer_conv_params.convert.crop.top = %d", infer_conv_params.convert.crop.top);
+    MPP_LOG("infer_conv_params.convert.crop.bottom = %d", infer_conv_params.convert.crop.bottom);
+    MPP_LOG("infer_conv_params.convert.crop.left = %d", infer_conv_params.convert.crop.left);
+    MPP_LOG("infer_conv_params.convert.crop.right = %d", infer_conv_params.convert.crop.right);
+    MPP_LOG("infer_conv_params.convert.scale.width = %d", infer_conv_params.convert.scale.width);
+    MPP_LOG("infer_conv_params.convert.scale.height = %d", infer_conv_params.convert.scale.height);
 
     static mpp_elem_handle_t infer_conv_h;
     ret = mpp_element_add(mp_conv_inf, MPP_ELEMENT_CONVERT, &infer_conv_params, &infer_conv_h);
     if (ret ) {
-        PRINTF("Failed to add element CONVERT\n");
+        MPP_LOGE("Failed to add element CONVERT");
         goto err;
     }
 
@@ -385,7 +389,7 @@ static void app_task(void *params)
 
     ret = mpp_background(mp_conv_inf, &mpp_params, &mp_infer);
     if (ret) {
-        PRINTF("Failed to split pipeline\n");
+        MPP_LOGE("Failed to split pipeline");
         goto err;
     }
 #else
@@ -420,13 +424,13 @@ static void app_task(void *params)
     ret = mpp_element_add(mp_infer, MPP_ELEMENT_INFERENCE, &ultraface_params, &user_data.infer_elem);
 
     if (ret) {
-        PRINTF("Failed to add element MPP_ELEMENT_INFERENCE");
+        MPP_LOGE("Failed to add element MPP_ELEMENT_INFERENCE");
         goto err;
     }
     /* close the pipeline with a null sink */
     ret = mpp_nullsink_add(mp_infer);
     if (ret) {
-        PRINTF("Failed to add NULL sink\n");
+        MPP_LOGE("Failed to add NULL sink");
         goto err;
     }
 
@@ -444,11 +448,11 @@ static void app_task(void *params)
     elem_params.convert.scale.width =  VIEW_WIDTH;
     elem_params.convert.scale.height = VIEW_HEIGHT;
 
-    HAL_LOGI("parameters of first image conversion for display branch: \r\n");
-    HAL_LOGI("elem_params.convert.scale.width = %d\r\n", elem_params.convert.scale.width);
-    HAL_LOGI("elem_params.convert.scale.height = %d\r\n", elem_params.convert.scale.height);
-    HAL_LOGI("elem_params.convert.out_buf.width = %d\r\n", elem_params.convert.out_buf.width);
-    HAL_LOGI("elem_params.convert.out_buf.height = %d\r\n", elem_params.convert.out_buf.height);
+    MPP_LOG("parameters of first image conversion for display branch:");
+    MPP_LOG("elem_params.convert.scale.width = %d", elem_params.convert.scale.width);
+    MPP_LOG("elem_params.convert.scale.height = %d", elem_params.convert.scale.height);
+    MPP_LOG("elem_params.convert.out_buf.width = %d", elem_params.convert.out_buf.width);
+    MPP_LOG("elem_params.convert.out_buf.height = %d", elem_params.convert.out_buf.height);
 
 #if (SRC_DISPLAY_FLIP != FLIP_NONE)
     elem_params.convert.flip = SRC_DISPLAY_FLIP;
@@ -458,7 +462,7 @@ static void app_task(void *params)
     ret = mpp_element_add(mp_conv_disp, MPP_ELEMENT_CONVERT, &elem_params, NULL);
 
     if (ret) {
-        PRINTF("Failed to add element CONVERT\n");
+        MPP_LOGE("Failed to add element CONVERT");
         goto err;
     }
 
@@ -483,7 +487,7 @@ static void app_task(void *params)
     /* add element and retrieve its handle in user data */
     ret = mpp_element_add(mp_conv_disp, MPP_ELEMENT_LABELED_RECTANGLE, &elem_params, &user_data.labrect_elem);
     if (ret) {
-        PRINTF("Failed to add element LABELED_RECTANGLE (0x%x)\r\n", ret);
+        MPP_LOGE("Failed to add element LABELED_RECTANGLE (0x%x)", ret);
         goto err;
     }
     /* pass the mpp of the element 'label rectangle' to callback */
@@ -501,17 +505,17 @@ static void app_task(void *params)
         elem_params.convert.scale.width =  SCALED_VIEW_WIDTH;
         elem_params.convert.scale.height = SCALED_VIEW_HEIGHT;
 
-        HAL_LOGI("parameters of second image conversion for display branch: \r\n");
-        HAL_LOGI("elem_params.convert.scale.width = %d\r\n", elem_params.convert.scale.width);
-        HAL_LOGI("elem_params.convert.scale.height = %d\r\n", elem_params.convert.scale.height);
-        HAL_LOGI("elem_params.convert.out_buf.width = %d\r\n", elem_params.convert.out_buf.width);
-        HAL_LOGI("elem_params.convert.out_buf.height = %d\r\n", elem_params.convert.out_buf.height);
+        MPP_LOG("parameters of second image conversion for display branch:");
+        MPP_LOG("elem_params.convert.scale.width = %d", elem_params.convert.scale.width);
+        MPP_LOG("elem_params.convert.scale.height = %d", elem_params.convert.scale.height);
+        MPP_LOG("elem_params.convert.out_buf.width = %d", elem_params.convert.out_buf.width);
+        MPP_LOG("elem_params.convert.out_buf.height = %d", elem_params.convert.out_buf.height);
 
         elem_params.convert.ops = MPP_CONVERT_ROTATE | MPP_CONVERT_SCALE;
         ret = mpp_element_add(mp_conv_disp, MPP_ELEMENT_CONVERT, &elem_params, NULL);
 
         if (ret) {
-            PRINTF("Failed to add element CONVERT\r\n");
+            MPP_LOGE("Failed to add element CONVERT");
             goto err;
         }
     }
@@ -525,7 +529,7 @@ static void app_task(void *params)
     disp_params.stripe = false;
     ret = mpp_display_add(mp_conv_disp, s_display_name, &disp_params);
     if (ret) {
-        PRINTF("Failed to add display %s\n", s_display_name);
+        MPP_LOGE("Failed to add display %s", s_display_name);
         goto err;
     }
 
@@ -535,26 +539,26 @@ static void app_task(void *params)
     /* start preempt-able pipeline branch */
     ret = mpp_start(mp_infer, 0, false);
     if (ret) {
-        PRINTF("Failed to start preempt-able pipeline branch");
+        MPP_LOGE("Failed to start preempt-able pipeline branch");
         goto err;
     }
 #endif
     /* start secondary pipeline branch */
     ret = mpp_start(mp_conv_inf, 0, false);
     if (ret) {
-        PRINTF("Failed to start secondary pipeline branch");
+        MPP_LOGE("Failed to start secondary pipeline branch");
         goto err;
     }
     /* start display pipeline branch */
     ret = mpp_start(mp_conv_disp, 0, false);
     if (ret) {
-        PRINTF("Failed to start display pipeline branch");
+        MPP_LOGE("Failed to start display pipeline branch");
         goto err;
     }
     /* start main pipeline branch */
     ret = mpp_start(mp, 1, false);
     if (ret) {
-        PRINTF("Failed to start main pipeline branch");
+        MPP_LOGE("Failed to start main pipeline branch");
         goto err;
     }
 
@@ -630,7 +634,7 @@ static void app_task(void *params)
                     /* cancel registration, if delay is expired */
                     if (last_time >= start_time + APP_REGISTRATION_DELAY_MS)
                     {
-                        PRINTF("*** Registration time expired! ***\r\n");
+                        MPP_LOG("*** Registration time expired! ***");
 
                         /* update zone label */
                         /* detected_count contains at least the detection zone box */
@@ -654,7 +658,7 @@ static void app_task(void *params)
 
                 if (face_registered == 1) /* registration done */
                 {
-                    PRINTF("*** Face registered! ***\r\n");
+                    MPP_LOG("*** Face registered! ***");
 
                     if (user_data.state == STATE_REGISTERING)
                         user_data.state = STATE_REGISTERED;
@@ -677,13 +681,13 @@ static void app_task(void *params)
             mpp_stop(mp_infer);
 #endif
             mpp_stop(mp_conv_inf);
-            PRINTF("Switching to MobileFaceNet \r\n");
+            MPP_LOG("Switching to MobileFaceNet");
             /* update convert params for mobilefacenet */
 #ifdef APP_DYNAMIC_RECO_ZONE
             /* adapt source crop area to detected box */
-            if (get_face_crop_area(&user_data.final_boxes[0], &infer_conv_params.convert.crop))
+            if (get_face_crop_area(&user_data.final_boxes[0], &infer_conv_params.convert.crop, true))
             {
-                PRINTF("Failed to get face crop area\r\n");
+                MPP_LOGE("Failed to get face crop area");
                 goto err;
             }
             infer_conv_params.convert.out_buf.width = MOBILEFACENET_WIDTH;
@@ -692,11 +696,11 @@ static void app_task(void *params)
             infer_conv_params.convert.scale.height = MOBILEFACENET_HEIGHT;
             infer_conv_params.convert.pixel_format = MOBILEFACENET_PIXEL_FORMAT;
 
-            HAL_LOGI("updated parameters of image conversion for inference branch: \r\n");
-            HAL_LOGI("infer_conv_params.convert.crop.top = %d\r\n", infer_conv_params.convert.crop.top);
-            HAL_LOGI("infer_conv_params.convert.crop.bottom = %d\r\n", infer_conv_params.convert.crop.bottom);
-            HAL_LOGI("infer_conv_params.convert.crop.left = %d\r\n", infer_conv_params.convert.crop.left);
-            HAL_LOGI("infer_conv_params.convert.crop.right = %d\r\n", infer_conv_params.convert.crop.right);
+            MPP_LOG("updated parameters of image conversion for inference branch:");
+            MPP_LOG("infer_conv_params.convert.crop.top = %d", infer_conv_params.convert.crop.top);
+            MPP_LOG("infer_conv_params.convert.crop.bottom = %d", infer_conv_params.convert.crop.bottom);
+            MPP_LOG("infer_conv_params.convert.crop.left = %d", infer_conv_params.convert.crop.left);
+            MPP_LOG("infer_conv_params.convert.crop.right = %d", infer_conv_params.convert.crop.right);
 #else
             infer_conv_params.convert.crop.top = RECO_CROP_TOP;
             infer_conv_params.convert.crop.bottom = RECO_CROP_TOP + RECO_CROP_SIZE_TOP - 1;
@@ -710,14 +714,14 @@ static void app_task(void *params)
 #endif
             ret = mpp_element_update(mp_conv_inf, infer_conv_h, &infer_conv_params, true);
             if (ret) {
-                PRINTF("Failed to update element convert for mobilefacenet\r\n");
+                MPP_LOGE("Failed to update element convert for mobilefacenet");
                 goto err;
             }
 
             /* switch to mobilefacenet model */
             ret = mpp_element_update(mp_infer, user_data.infer_elem, &mobilefacenet_params, true);
             if (ret) {
-                PRINTF("Failed to update element inference for mobilefacenet\r\n");
+                MPP_LOGE("Failed to update element inference for mobilefacenet");
                 goto err;
             }
 
@@ -740,7 +744,7 @@ static void app_task(void *params)
         }
         else if (user_data.state == STATE_USER_NOTIFIED)
         {
-            PRINTF("Switching to Ultraface \r\n");
+            MPP_LOG("Switching to Ultraface");
             /* update convert params for ultraface */
             infer_conv_params.convert.crop.top = CROP_TOP;
             infer_conv_params.convert.crop.bottom = CROP_TOP + CROP_SIZE_TOP - 1;
@@ -753,14 +757,14 @@ static void app_task(void *params)
             infer_conv_params.convert.pixel_format = ULTRAFACE_PIXEL_FORMAT;
             ret = mpp_element_update(mp_conv_inf, infer_conv_h, &infer_conv_params, true);
             if (ret) {
-                PRINTF("Failed to update element convert for ultraface\r\n");
+                MPP_LOGE("Failed to update element convert for ultraface");
                 goto err;
             }
 
             /* switch to ULTRAFACE */
             ret = mpp_element_update(mp_infer, user_data.infer_elem, &ultraface_params, true);
             if (ret) {
-                PRINTF("Failed to update element inference for ultraface\r\n");
+                MPP_LOGE("Failed to update element inference for ultraface");
                 goto err;
             }
 
@@ -779,7 +783,7 @@ static void app_task(void *params)
 
     err:
     for (;;) {
-        PRINTF("Error building application pipeline : ret %d\r\n", ret);
+        MPP_LOGE("Error building application pipeline : ret %d", ret);
         vTaskSuspend(NULL);
     }
 }

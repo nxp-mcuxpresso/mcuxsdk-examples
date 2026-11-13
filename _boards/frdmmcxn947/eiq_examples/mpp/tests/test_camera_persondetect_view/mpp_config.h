@@ -1,5 +1,5 @@
 /*
- * Copyright 2024 NXP
+ * Copyright 2024, 2026 NXP
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
@@ -47,6 +47,9 @@
  * ERR:   0
  * INFO:  1
  * DEBUG: 2
+ * FULL:  3 (all logs with func:line)
+ * Kconfig FORCE_HAL_LOG_LEVEL, when enabled, takes precedence over this
+ * value and over -DHAL_LOG_LEVEL (build_mpp.py -d).
  */
 #ifndef HAL_LOG_LEVEL
 #define HAL_LOG_LEVEL 0
@@ -82,6 +85,7 @@
 #define APP_CAMERA_HEIGHT 240
 #endif
 #define APP_CAMERA_FORMAT MPP_PIXEL_RGB565
+#define APP_CAMERA_FPS 15
 
 /* display params (default values) */
 #define APP_DISPLAY_NAME   "McuLcdST7796S"

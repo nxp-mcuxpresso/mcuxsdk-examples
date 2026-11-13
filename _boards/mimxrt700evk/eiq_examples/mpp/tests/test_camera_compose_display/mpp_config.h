@@ -19,7 +19,7 @@
  * Disabling HAL of unused/missing devices saves memory
  */
 
-#undef HAL_ENABLE_CAMERA
+#define HAL_ENABLE_CAMERA
 #define HAL_ENABLE_CAMERA_DEV_EzhV_Ov7670     1
 #define HAL_ENABLE_DISPLAY
 #define HAL_ENABLE_DISPLAY_DEV_Lcdifv2Rk055   0
@@ -65,6 +65,9 @@
  * ERR:   0
  * INFO:  1
  * DEBUG: 2
+ * FULL:  3 (all logs with func:line)
+ * Kconfig FORCE_HAL_LOG_LEVEL, when enabled, takes precedence over this
+ * value and over -DHAL_LOG_LEVEL (build_mpp.py -d).
  */
 #ifndef HAL_LOG_LEVEL
 #define HAL_LOG_LEVEL                         0

@@ -137,9 +137,9 @@ void BOARD_Init()
     BOARD_InitDebugConsole();
 #endif
     BOARD_InitMipiCameraPins();
-#ifdef OPENH264
+#ifdef SD_CARD_ENABLED
     BOARD_InitSDCARD();
-#endif /* OPENH264 */
+#endif /* SD_CARD_ENABLED */
 
 #ifdef ENABLE_ETHERNET_PHY
     BOARD_InitModuleClock();

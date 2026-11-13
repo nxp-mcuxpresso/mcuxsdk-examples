@@ -18,7 +18,7 @@
 
 /* NXP includes. */
 #include "fsl_device_registers.h"
-#include "fsl_debug_console.h"
+#include "hal_log.h"
 #include "pin_mux.h"
 #include "clock_config.h"
 #include "board.h"
@@ -105,7 +105,7 @@ void ctrl_task_notify(uint8_t cmd, msg_t* para)
 
     if (ctrl_queue_recv == NULL)
     {
-        PRINTF("Error: Control task queue not initialized\r\n");
+        MPP_LOGE("Error: Control task queue not initialized");
         vPortFree(para);
         return;
     }
@@ -136,7 +136,7 @@ shell_status_t start(shell_handle_t shellHandle, int32_t argc, char **argv)
             {
                 if ((crt_mpp_state == MPP_TASK_FR_ENABLE_LCD_ON) || (crt_mpp_state == MPP_TASK_FR_DISABLE_LCD_ON))
                 {
-                    PRINTF("Display is already running.\r\n");
+                    MPP_LOG("Display is already running.");
                     return kStatus_SHELL_Error;
                 }
                 crt_mpp_state = MPP_TASK_FR_DISABLE_LCD_ON;
@@ -146,7 +146,7 @@ shell_status_t start(shell_handle_t shellHandle, int32_t argc, char **argv)
             {
                 if (crt_mpp_state == MPP_TASK_FR_ENABLE_LCD_ON)
                 {
-                    PRINTF("Face recognition is already running.\r\n");
+                    MPP_LOG("Face recognition is already running.");
                     return kStatus_SHELL_Error;
                 }
                 crt_mpp_state = MPP_TASK_FR_ENABLE_LCD_ON;
@@ -154,20 +154,20 @@ shell_status_t start(shell_handle_t shellHandle, int32_t argc, char **argv)
             }
             else
             {
-                PRINTF("Invalid target. Choose from [display, fr]\r\n");
+                MPP_LOGE("Invalid target. Choose from [display, fr]");
                 return kStatus_SHELL_Error;
             }
         }
         else
         {
             // If no specific target, start both display and face recognition
-            PRINTF("Bad parameter combination for command start: argc=%d, argv[1]=NULL\r\n", argc);
+            MPP_LOG("Bad parameter combination for command start: argc=%d, argv[1]=NULL", argc);
             return kStatus_SHELL_Error;
         }
     }
     else
     {
-        PRINTF("Target parameter not provided. Run help to see the list of arguments\r\n", argc);
+        MPP_LOG("Target parameter not provided. Run help to see the list of arguments", argc);
         return kStatus_SHELL_Error;
     }
 
@@ -185,7 +185,7 @@ shell_status_t stop(shell_handle_t shellHandle, int32_t argc, char **argv)
             {
                 if ((crt_mpp_state == MPP_TASK_FR_DISABLE_LCD_ON) || (crt_mpp_state == MPP_TASK_FR_DISABLE_LCD_OFF))
                 {
-                    PRINTF("Face recognition is already stopped.\r\n");
+                    MPP_LOG("Face recognition is already stopped.");
                     return kStatus_SHELL_Error;
                 }
                 crt_mpp_state = MPP_TASK_FR_DISABLE_LCD_ON;
@@ -195,7 +195,7 @@ shell_status_t stop(shell_handle_t shellHandle, int32_t argc, char **argv)
             {
                 if (crt_mpp_state == MPP_TASK_FR_DISABLE_LCD_OFF)
                 {
-                    PRINTF("Both display and face recognition are already stopped.\r\n");
+                    MPP_LOG("Both display and face recognition are already stopped.");
                     return kStatus_SHELL_Error;
                 }
                 crt_mpp_state = MPP_TASK_FR_DISABLE_LCD_OFF;
@@ -203,20 +203,20 @@ shell_status_t stop(shell_handle_t shellHandle, int32_t argc, char **argv)
             }
             else
             {
-                PRINTF("Invalid target. Choose from [display, fr]\r\n");
+                MPP_LOGE("Invalid target. Choose from [display, fr]");
                 return kStatus_SHELL_Error;
             }
         }
         else
         {
             // If no specific target, start both display and face recognition
-            PRINTF("Bad parameter combination for command stop: argc=%d, argv[1]=NULL\r\n", argc);
+            MPP_LOG("Bad parameter combination for command stop: argc=%d, argv[1]=NULL", argc);
             return kStatus_SHELL_Error;
         }
     }
     else
     {
-        PRINTF("Target parameter not provided. Run help to see the list of arguments\r\n", argc);
+        MPP_LOG("Target parameter not provided. Run help to see the list of arguments", argc);
         return kStatus_SHELL_Error;
     }
 
@@ -229,26 +229,26 @@ shell_status_t register_person(shell_handle_t shellHandle, int32_t argc, char **
     {
         if (argv[1] != NULL)
         {
-            PRINTF("Person name: %s\r\n", argv[1]);
+            MPP_LOG("Person name: %s", argv[1]);
         }
         else
         {
-            PRINTF("argv[1] is null\r\n");
+            MPP_LOG("argv[1] is null");
             return kStatus_SHELL_Error;
         }
         if (argv[2] != NULL)
         {
-            PRINTF("Timeout: %s seconds\r\n", argv[2]);
+            MPP_LOGE("Timeout: %s seconds", argv[2]);
         }
         else
         {
-            PRINTF("argv[2] is null\r\n");
+            MPP_LOG("argv[2] is null");
             return kStatus_SHELL_Error;
         }
     }
     else
     {
-        PRINTF("Please provide a name and timeout for registration.\r\n");
+        MPP_LOGE("Please provide a name and timeout for registration.");
         return kStatus_SHELL_Error;
     }
 
@@ -259,7 +259,7 @@ shell_status_t register_person(shell_handle_t shellHandle, int32_t argc, char **
 
     if (*endptr != '\0')
     {
-        PRINTF("Provided timeout value is not a valid number\r\n");
+        MPP_LOGE("Provided timeout value is not a valid number");
         return kStatus_SHELL_Error;
     }
 
@@ -286,22 +286,22 @@ static void ctrl_task(void *params)
 
     /* Boot secondary core */
     volatile uint16_t *mcmgr_event_data_p = mpp_boot_secondary_core();
-    PRINTF("Secondary core is up\r\n");
+    MPP_LOG("Secondary core is up");
 
     /* Initialize RPMSG module */
     struct rpmsg_lite_instance *rpmsg_inst = (struct rpmsg_lite_instance *) mpp_init_rpmsg();
     if (rpmsg_inst == NULL) {
-        PRINTF("RPMSG init failed\r\n");
+        MPP_LOGE("RPMSG init failed");
         goto err;
     }
-    PRINTF("RPMsg intialized\r\n");
+    MPP_LOG("RPMsg intialized");
 
     ctrl_queue_recv = xQueueCreate(CONTROL_RECV_QUEUE_SIZE, sizeof(msg_t *));
     if (ctrl_queue_recv == NULL) {
-        PRINTF("Failed to create control queue\r\n");
+        MPP_LOGE("Failed to create control queue");
         goto err;
     }
-    PRINTF("Created control receive queue\r\n");
+    MPP_LOG("Created control receive queue");
 
         /* Init SHELL */
     s_shellHandle = (shell_handle_t)&s_shellHandleBuffer[0];
@@ -310,7 +310,7 @@ static void ctrl_task(void *params)
 
     if (kStatus_SHELL_Success != SHELL_Init(s_shellHandle, g_serialHandle, propmt_text))
     {
-        PRINTF("Shell initialization failed!\r\n");
+        MPP_LOGE("Shell initialization failed!");
         goto err;
     }
 
@@ -331,7 +331,7 @@ static void ctrl_task(void *params)
         ret = xQueueReceive(ctrl_queue_recv, &recv_cmd, portMAX_DELAY );
         if (ret != pdPASS )
         {
-            PRINTF("Got error %d while receiving message from queue\r\n", ret);
+            MPP_LOGE("Got error %d while receiving message from queue", ret);
             continue;
         }
 
@@ -342,7 +342,7 @@ static void ctrl_task(void *params)
                 break;
 
             case CTRL_TASK_FACE_RECOGNIZED:
-                PRINTF("[CTRL] Recognized %s, similarity %d\r\n", recv_cmd->fr_payload.name, recv_cmd->fr_payload.similarity);
+                MPP_LOG("[CTRL] Recognized %s, similarity %d", recv_cmd->fr_payload.name, recv_cmd->fr_payload.similarity);
                 break;
             
             case CTRL_TASK_FACE_NOT_RECOGNIZED:
@@ -351,16 +351,16 @@ static void ctrl_task(void *params)
 
             case CTRL_TASK_FACE_REG_COMPLETE:
                 crt_mpp_state = MPP_TASK_FR_DISABLE_LCD_ON;
-                PRINTF("[CTRL] Face registered \n\r");
+                MPP_LOG("[CTRL] Face registered");
                 break;
 
             case CTRL_TASK_FACE_REG_TIMEOUT:
                 crt_mpp_state = MPP_TASK_FR_DISABLE_LCD_ON;
-            	PRINTF("[CTRL] Face registration timeout \n\r");
+            	MPP_LOGE("[CTRL] Face registration timeout");
             	break;
 
             default:
-                PRINTF("[CTRL] Unknown command received (%d)\r\n", recv_cmd->msgID);
+                MPP_LOG("[CTRL] Unknown command received (%d)", recv_cmd->msgID);
                 break;
         }
 
@@ -372,7 +372,7 @@ static void ctrl_task(void *params)
 
 err:
     for (;;) {
-        PRINTF("Error running control task : ret %d\r\n", ret);
+        MPP_LOGE("Error running control task : ret %d", ret);
         vTaskSuspend(NULL);
     }
 }
@@ -398,7 +398,7 @@ int main(void)
 
     if (ret != pdPASS)
     {
-        PRINTF("Failed to create control task\r\n");
+        MPP_LOGE("Failed to create control task");
     }
 
     /* start scheduler */

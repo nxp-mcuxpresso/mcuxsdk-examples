@@ -30,7 +30,7 @@
 
 /* NXP includes. */
 #include "fsl_device_registers.h"
-#include "fsl_debug_console.h"
+#include "hal_log.h"
 #include "pin_mux.h"
 #include "clock_config.h"
 #include "board.h"
@@ -184,7 +184,7 @@ int main()
 
     if (pdPASS != ret)
     {
-        PRINTF("Failed to create app_task task");
+        MPP_LOGE("Failed to create app_task task");
         while (1);
     }
 
@@ -213,7 +213,7 @@ int mpp_event_listener(mpp_t mpp, mpp_evt_t evt, void *evt_data, void *user_data
                 app_priv->labels,
                 &out_data);
         if (ret != kStatus_Success)
-            PRINTF("mpp_event_listener: process output error!");
+            MPP_LOGE("mpp_event_listener: process output error!");
         /* check that we can modify the user data (not accessed by other task) */
         if (Atomic_CompareAndSwap_u32(&app_priv->accessing, 1, 0) == ATOMIC_COMPARE_AND_SWAP_SUCCESS)
         {
@@ -239,41 +239,41 @@ static void app_task(void *params)
     int ret;
     bool stripe_mode = (APP_STRIPE_MODE > 0)? true : false;
 
-    PRINTF("[%s]\r\n", mpp_get_version());
-    PRINTF("Inference Engine: TensorFlow-Lite Micro \r\n");
+    MPP_LOG("[%s]", mpp_get_version());
+    MPP_LOG("Inference Engine: TensorFlow-Lite Micro");
 
     /* Print camera parameters */
-    PRINTF("\r\n=== Camera Parameters ===\r\n");
-    PRINTF("APP_CAMERA_WIDTH: %d\r\n", APP_CAMERA_WIDTH);
-    PRINTF("APP_CAMERA_HEIGHT: %d\r\n", APP_CAMERA_HEIGHT);
+    MPP_LOG("=== Camera Parameters ===");
+    MPP_LOG("APP_CAMERA_WIDTH: %d", APP_CAMERA_WIDTH);
+    MPP_LOG("APP_CAMERA_HEIGHT: %d", APP_CAMERA_HEIGHT);
     
     /* Print model input dimensions */
-    PRINTF("\r\n=== Model Input Dimensions ===\r\n");
-    PRINTF("MOBILENET_WIDTH: %d\r\n", MOBILENET_WIDTH);
-    PRINTF("MOBILENET_HEIGHT: %d\r\n", MOBILENET_HEIGHT);
-    PRINTF("\r\n");
+    MPP_LOG("=== Model Input Dimensions ===");
+    MPP_LOG("MOBILENET_WIDTH: %d", MOBILENET_WIDTH);
+    MPP_LOG("MOBILENET_HEIGHT: %d", MOBILENET_HEIGHT);
+    MPP_LOG("");
     
     /* Print display dimensions */
-    PRINTF("\r\n=== Display Dimensions ===\r\n");
-    PRINTF("DISPLAY_SMALL_DIM: %d\r\n", (int)DISPLAY_SMALL_DIM);
-    PRINTF("DISPLAY_LARGE_DIM: %d\r\n", (int)DISPLAY_LARGE_DIM);
-    PRINTF("APP_DISPLAY_WIDTH: %d\r\n", (int)APP_DISPLAY_WIDTH);
-    PRINTF("APP_DISPLAY_HEIGHT: %d\r\n", (int)APP_DISPLAY_HEIGHT);
-    PRINTF("SWAP_DIMS: %d\r\n", SWAP_DIMS);
+    MPP_LOG("=== Display Dimensions ===");
+    MPP_LOG("DISPLAY_SMALL_DIM: %d", (int)DISPLAY_SMALL_DIM);
+    MPP_LOG("DISPLAY_LARGE_DIM: %d", (int)DISPLAY_LARGE_DIM);
+    MPP_LOG("APP_DISPLAY_WIDTH: %d", (int)APP_DISPLAY_WIDTH);
+    MPP_LOG("APP_DISPLAY_HEIGHT: %d", (int)APP_DISPLAY_HEIGHT);
+    MPP_LOG("SWAP_DIMS: %d", SWAP_DIMS);
     
     /* Print detection zone parameters */
-    PRINTF("\r\n=== Detection Zone Parameters ===\r\n");
-    PRINTF("DETECTION_ZONE_RECT_WIDTH: %d\r\n", (int)DETECTION_ZONE_RECT_WIDTH);
-    PRINTF("DETECTION_ZONE_RECT_HEIGHT: %d\r\n", (int)DETECTION_ZONE_RECT_HEIGHT);
-    PRINTF("DETECTION_ZONE_RECT_LEFT: %d\r\n", (int)DETECTION_ZONE_RECT_LEFT);
-    PRINTF("DETECTION_ZONE_RECT_TOP: %d\r\n", (int)DETECTION_ZONE_RECT_TOP);
+    MPP_LOG("=== Detection Zone Parameters ===");
+    MPP_LOG("DETECTION_ZONE_RECT_WIDTH: %d", (int)DETECTION_ZONE_RECT_WIDTH);
+    MPP_LOG("DETECTION_ZONE_RECT_HEIGHT: %d", (int)DETECTION_ZONE_RECT_HEIGHT);
+    MPP_LOG("DETECTION_ZONE_RECT_LEFT: %d", (int)DETECTION_ZONE_RECT_LEFT);
+    MPP_LOG("DETECTION_ZONE_RECT_TOP: %d", (int)DETECTION_ZONE_RECT_TOP);
     
     /* Print crop parameters */
-    PRINTF("\r\n=== Crop Parameters ===\r\n");
-    PRINTF("CROP_SIZE_LEFT: %d\r\n", (int)CROP_SIZE_LEFT);
-    PRINTF("CROP_SIZE_TOP: %d\r\n", (int)CROP_SIZE_TOP);
-    PRINTF("CROP_LEFT: %d\r\n", (int)CROP_LEFT);
-    PRINTF("CROP_TOP: %d\r\n", (int)CROP_TOP);
+    MPP_LOG("=== Crop Parameters ===");
+    MPP_LOG("CROP_SIZE_LEFT: %d", (int)CROP_SIZE_LEFT);
+    MPP_LOG("CROP_SIZE_TOP: %d", (int)CROP_SIZE_TOP);
+    MPP_LOG("CROP_LEFT: %d", (int)CROP_LEFT);
+    MPP_LOG("CROP_TOP: %d", (int)CROP_TOP);
 
     mpp_api_params_t api_params = {0};
 #if ((defined APP_RC_CYCLE_INC) && (defined APP_RC_CYCLE_MIN))
@@ -306,14 +306,18 @@ static void app_task(void *params)
     cam_params.height = APP_CAMERA_HEIGHT;
     cam_params.width =  APP_CAMERA_WIDTH;
     cam_params.format = APP_CAMERA_FORMAT;
+#ifdef APP_CAMERA_FPS
+    cam_params.fps    = APP_CAMERA_FPS;
+#else
     cam_params.fps    = 30;
+#endif
     cam_params.stripe = stripe_mode;
 #ifdef USE_USB_CAMERA
     cam_params.in_advance_enqueue = true;
 #endif
     ret = mpp_camera_add(mp, s_camera_name, &cam_params, NULL);
     if (ret) {
-        PRINTF("Failed to add camera %s\n", s_camera_name);
+        MPP_LOGE("Failed to add camera %s", s_camera_name);
         goto err;
     }
 
@@ -338,11 +342,11 @@ static void app_task(void *params)
         ret = mpp_element_add(mp, MPP_ELEMENT_IMG_DECODE, &elem_params_decoder, NULL);
         if (ret)
         {
-            PRINTF("Failed to add element DECODE\n");
+            MPP_LOGE("Failed to add element DECODE");
             goto err;
         }
         else{
-            PRINTF("Added HW jpeg decoder to the branch mp !\r\n");
+            MPP_LOG("Added HW jpeg decoder to the branch mp !");
         }
     }
 
@@ -356,7 +360,7 @@ static void app_task(void *params)
 	mpp_params.exec_flag = MPP_EXEC_RC;
     ret = mpp_split(mp, 1 , &mpp_params, &mp_split);
     if (ret) {
-        PRINTF("Failed to split pipeline\n");
+        MPP_LOGE("Failed to split pipeline");
         goto err;
     }
 
@@ -399,7 +403,7 @@ static void app_task(void *params)
 
     ret = mpp_element_add(mp, MPP_ELEMENT_CONVERT, &elem_params, NULL);
     if (ret ) {
-        PRINTF("Failed to add element CONVERT\n");
+        MPP_LOGE("Failed to add element CONVERT");
         goto err;
     }
 
@@ -413,7 +417,7 @@ static void app_task(void *params)
 
     ret = mpp_background(mp, &mpp_params, &mp_bg);
     if (ret) {
-        PRINTF("Failed to split pipeline\n");
+        MPP_LOGE("Failed to split pipeline");
         goto err;
     }
 
@@ -435,13 +439,13 @@ static void app_task(void *params)
 
     ret = mpp_element_add(mp_bg, MPP_ELEMENT_INFERENCE, &mobilenet_params, NULL);
     if (ret) {
-        PRINTF("Failed to add element VALGO_TFLite");
+        MPP_LOGE("Failed to add element VALGO_TFLite");
         goto err;
     }
     /* close the pipeline with a null sink */
     ret = mpp_nullsink_add(mp_bg);
     if (ret) {
-        PRINTF("Failed to add NULL sink\n");
+        MPP_LOGE("Failed to add NULL sink");
         goto err;
     }
 
@@ -473,7 +477,7 @@ static void app_task(void *params)
     ret = mpp_element_add(mp_split, MPP_ELEMENT_CONVERT, &elem_params, NULL);
 
     if (ret) {
-        PRINTF("Failed to add element CONVERT\n");
+        MPP_LOGE("Failed to add element CONVERT");
         goto err;
     }
 #endif
@@ -502,7 +506,7 @@ static void app_task(void *params)
     /* retrieve the element handle while add api */
     ret = mpp_element_add(mp_split, MPP_ELEMENT_LABELED_RECTANGLE, &elem_params, &user_data.elem);
     if (ret) {
-        PRINTF("Failed to add element LABELED_RECTANGLE (0x%x)\r\n", ret);
+        MPP_LOGE("Failed to add element LABELED_RECTANGLE (0x%x)", ret);
         goto err;
     }
 
@@ -534,7 +538,7 @@ static void app_task(void *params)
     	ret = mpp_element_add(mp_split, MPP_ELEMENT_CONVERT, &elem_params, NULL);
 
     	if (ret) {
-    		PRINTF("Failed to add element CONVERT\r\n");
+    		MPP_LOGE("Failed to add element CONVERT");
     		goto err;
     	}
     }
@@ -551,7 +555,7 @@ static void app_task(void *params)
 #endif
     ret = mpp_display_add(mp_split, s_display_name, &disp_params);
     if (ret) {
-        PRINTF("Failed to add display %s\n", s_display_name);
+        MPP_LOGE("Failed to add display %s", s_display_name);
         goto err;
     }
 
@@ -562,19 +566,19 @@ static void app_task(void *params)
     /* start preempt-able pipeline branch */
     ret = mpp_start(mp_bg, 0, false);
     if (ret) {
-        PRINTF("Failed to start preempt-able pipeline branch");
+        MPP_LOGE("Failed to start preempt-able pipeline branch");
         goto err;
     }
     /* start secondary pipeline branch */
     ret = mpp_start(mp_split, 0, false);
     if (ret) {
-        PRINTF("Failed to start secondary pipeline branch");
+        MPP_LOGE("Failed to start secondary pipeline branch");
         goto err;
     }
     /* start main pipeline branch */
     ret = mpp_start(mp, 1, false);
     if (ret) {
-        PRINTF("Failed to start main pipeline branch");
+        MPP_LOGE("Failed to start main pipeline branch");
         goto err;
     }
 
@@ -591,9 +595,9 @@ static void app_task(void *params)
         {
             if (last_inf_frame_num != user_data.inference_frame_num) 
             {
-                PRINTF("Inference results --------------------------\r\n");
-                PRINTF("mobilenet : %s (%d%%)\r\n", user_data.inf_out.label, user_data.inf_out.score);
-                PRINTF("inference time %u ms\r\n", user_data.inference_time_ms);
+                MPP_LOG("Inference results --------------------------");
+                MPP_LOG("mobilenet : %s (%d%%)", user_data.inf_out.label, user_data.inf_out.score);
+                MPP_LOG("inference time %u ms", user_data.inference_time_ms);
                 last_inf_frame_num = user_data.inference_frame_num;
             }
 
@@ -602,61 +606,61 @@ static void app_task(void *params)
 
 #if ((configGENERATE_RUN_TIME_STATS == 1) && PRINT_API_STATS)
         vTaskGetRunTimeStats(task_stats_buf);
-        PRINTF(task_stats_buf);
+        MPP_LOG("%s", task_stats_buf);
 #endif
 
 #if PRINT_API_STATS
         /* Print API stats */
         mpp_stats_disable(MPP_STATS_GRP_API);
-        PRINTF("\r\n=== API Stats ===\r\n");
-        PRINTF("RC cycle: %d ms\r\n", api_stats.api.rc_cycle);
-        PRINTF("RC cycle max: %d ms\r\n", api_stats.api.rc_cycle_max);
-        PRINTF("PR slot: %d ms\r\n", api_stats.api.pr_slot);
-        PRINTF("PR rounds: %d\r\n", api_stats.api.pr_rounds);
-        PRINTF("App slot: %d ms\r\n", api_stats.api.app_slot);
-        PRINTF("CPU load: %d %%\r\n", api_stats.api.cpu_load);
+        MPP_LOG("=== API Stats ===");
+        MPP_LOG("RC cycle: %d ms", api_stats.api.rc_cycle);
+        MPP_LOG("RC cycle max: %d ms", api_stats.api.rc_cycle_max);
+        MPP_LOG("PR slot: %d ms", api_stats.api.pr_slot);
+        MPP_LOG("PR rounds: %d", api_stats.api.pr_rounds);
+        MPP_LOG("App slot: %d ms", api_stats.api.app_slot);
+        MPP_LOG("CPU load: %d %%", api_stats.api.cpu_load);
         mpp_stats_enable(MPP_STATS_GRP_API);
 #endif
 
 #if PRINT_MPP_STATS
         /* Print MPP stats */
         mpp_stats_disable(MPP_STATS_GRP_MPP);
-        PRINTF("\r\n=== MPP Stats ===\r\n");
-        PRINTF("Main pipeline fps: %d\r\n", mpp_stats.mpp.fps);
-        PRINTF("Main pipeline exec_time: %d ms\r\n", mpp_stats.mpp.mpp_exec_time);
-        PRINTF("Split pipeline fps: %d\r\n", mpp_split_stats.mpp.fps);
-        PRINTF("Split pipeline exec_time: %d ms\r\n", mpp_split_stats.mpp.mpp_exec_time);
-        PRINTF("Background pipeline fps: %d\r\n", mpp_stats_bg.mpp.fps);
-        PRINTF("Background pipeline exec_time: %d ms\r\n", mpp_stats_bg.mpp.mpp_exec_time);
+        MPP_LOG("=== MPP Stats ===");
+        MPP_LOG("Main pipeline fps: %d", mpp_stats.mpp.fps);
+        MPP_LOG("Main pipeline exec_time: %d ms", mpp_stats.mpp.mpp_exec_time);
+        MPP_LOG("Split pipeline fps: %d", mpp_split_stats.mpp.fps);
+        MPP_LOG("Split pipeline exec_time: %d ms", mpp_split_stats.mpp.mpp_exec_time);
+        MPP_LOG("Background pipeline fps: %d", mpp_stats_bg.mpp.fps);
+        MPP_LOG("Background pipeline exec_time: %d ms", mpp_stats_bg.mpp.mpp_exec_time);
         mpp_stats_enable(MPP_STATS_GRP_MPP);
 #endif
 
 #if PRINT_ELEM_STATS
         /* Print Element stats */
         mpp_stats_disable(MPP_STATS_GRP_ELEMENT);
-        PRINTF("\r\n=== Element Stats ===\r\n");
-        PRINTF("Decoder exec_time: %d ms\r\n", decoder_stats.elem.elem_exec_time);
-        PRINTF("Convert exec_time: %d ms\r\n", convert_stats.elem.elem_exec_time);
-        PRINTF("Mobilenet exec_time: %d ms\r\n", mobilenet_stats.elem.elem_exec_time);
+        MPP_LOG("=== Element Stats ===");
+        MPP_LOG("Decoder exec_time: %d ms", decoder_stats.elem.elem_exec_time);
+        MPP_LOG("Convert exec_time: %d ms", convert_stats.elem.elem_exec_time);
+        MPP_LOG("Mobilenet exec_time: %d ms", mobilenet_stats.elem.elem_exec_time);
 #ifndef APP_SKIP_CONVERT_FOR_DISPLAY
-        PRINTF("Convert Display exec_time: %d ms\r\n", convert_display_stats.elem.elem_exec_time);
+        MPP_LOG("Convert Display exec_time: %d ms", convert_display_stats.elem.elem_exec_time);
 #endif
-        PRINTF("Labels exec_time: %d ms\r\n", labels_stats.elem.elem_exec_time);
+        MPP_LOG("Labels exec_time: %d ms", labels_stats.elem.elem_exec_time);
 #ifndef APP_SKIP_CONVERT_FOR_DISPLAY
-        PRINTF("Rotate exec_time: %d ms\r\n", rotate_stats.elem.elem_exec_time);
+        MPP_LOG("Rotate exec_time: %d ms", rotate_stats.elem.elem_exec_time);
 #endif
         mpp_stats_enable(MPP_STATS_GRP_ELEMENT);
 #endif
 
 #if (PRINT_API_STATS || PRINT_MPP_STATS || PRINT_ELEM_STATS)
-        PRINTF("\r\n");
+        MPP_LOG("");
 #endif
     }
 
 err:
     for (;;)
     {
-        PRINTF("Error building application pipeline : ret %d\r\n", ret);
+        MPP_LOGE("Error building application pipeline : ret %d", ret);
         vTaskSuspend(NULL);
     }
 }

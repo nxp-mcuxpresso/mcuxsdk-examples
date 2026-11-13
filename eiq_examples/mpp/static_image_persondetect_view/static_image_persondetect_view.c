@@ -1,5 +1,5 @@
 /*
- * Copyright 2024-2025 NXP
+ * Copyright 2024-2026 NXP
  * All rights reserved.
  *
  * SPDX-License-Identifier: BSD-3-Clause
@@ -24,7 +24,7 @@
 
 /* NXP includes. */
 #include "fsl_device_registers.h"
-#include "fsl_debug_console.h"
+#include "hal_log.h"
 #include "pin_mux.h"
 #include "clock_config.h"
 #include "board.h"
@@ -185,7 +185,7 @@ int main()
 			&handle);
 
 	if (pdPASS != ret) {
-		PRINTF("Failed to create app_task task");
+		MPP_LOGE("Failed to create app_task task");
 		while (1);
 	}
 
@@ -235,7 +235,7 @@ int mpp_event_listener(mpp_t mpp, mpp_evt_t evt, void *evt_data, void *user_data
 					app_priv->final_boxes,
 					NUM_BOXES_MAX);
 			if (ret != kStatus_Success)
-				PRINTF("mpp_event_listener: process output error!");
+				MPP_LOGE("mpp_event_listener: process output error!");
 
 			app_priv->detected_count = 0;
 			app_priv->inference_time_ms = inf_output->inference_time_ms;
@@ -279,9 +279,9 @@ static void app_task(void *params)
 	static user_data_t user_data = {0};
 	int ret;
 
-	PRINTF("[%s]\r\n", mpp_get_version());
+	MPP_LOG("[%s]", mpp_get_version());
 
-	PRINTF("Inference Engine: TensorFlow-Lite Micro \r\n");
+	MPP_LOG("Inference Engine: TensorFlow-Lite Micro");
 
 	/* init API */
 	mpp_api_params_t api_param = {0};
@@ -319,7 +319,7 @@ static void app_task(void *params)
 
 	ret = mpp_split(mp, 1 , &mpp_params, &mp_split);
 	if (ret) {
-		PRINTF("Failed to split pipeline\n");
+		MPP_LOGE("Failed to split pipeline");
 		goto err;
 	}
 
@@ -347,7 +347,7 @@ static void app_task(void *params)
 
 	ret = mpp_element_add(mp_split, MPP_ELEMENT_CONVERT, &elem_params, NULL);
 	if (ret ) {
-		PRINTF("Failed to add element CONVERT\n");
+		MPP_LOGE("Failed to add element CONVERT");
 		goto err;
 	}
 
@@ -366,13 +366,13 @@ static void app_task(void *params)
 
 	ret = mpp_element_add(mp_split, MPP_ELEMENT_INFERENCE, &persondetect_params, NULL);
 	if (ret) {
-		PRINTF("Failed to add element MPP_ELEMENT_INFERENCE");
+		MPP_LOGE("Failed to add element MPP_ELEMENT_INFERENCE");
 		goto err;
 	}
 	/* close the pipeline with a null sink */
 	ret = mpp_nullsink_add(mp_split);
 	if (ret) {
-		PRINTF("Failed to add NULL sink\n");
+		MPP_LOGE("Failed to add NULL sink");
 		goto err;
 	}
 
@@ -401,7 +401,7 @@ static void app_task(void *params)
     ret = mpp_element_add(mp, MPP_ELEMENT_CONVERT, &elem_params, NULL);
 
     if (ret) {
-        PRINTF("Failed to add element CONVERT\n");
+        MPP_LOGE("Failed to add element CONVERT");
         goto err;
     }
 
@@ -426,7 +426,7 @@ static void app_task(void *params)
     // retrieve the element handle while add api
     ret = mpp_element_add(mp, MPP_ELEMENT_LABELED_RECTANGLE, &elem_params, &user_data.elem);
     if (ret) {
-        PRINTF("Failed to add element LABELED_RECTANGLE (0x%x)\r\n", ret);
+        MPP_LOGE("Failed to add element LABELED_RECTANGLE (0x%x)", ret);
         goto err;
     }
 
@@ -441,7 +441,7 @@ static void app_task(void *params)
         ret = mpp_element_add(mp, MPP_ELEMENT_CONVERT, &elem_params, NULL);
 
         if (ret) {
-            PRINTF("Failed to add element CONVERT\r\n");
+            MPP_LOGE("Failed to add element CONVERT");
             goto err;
         }
     }
@@ -453,7 +453,7 @@ static void app_task(void *params)
     disp_params.height = APP_DISPLAY_HEIGHT;
     ret = mpp_display_add(mp, s_display_name, &disp_params);
     if (ret) {
-        PRINTF("Failed to add display %s\n", s_display_name);
+        MPP_LOGE("Failed to add display %s", s_display_name);
         goto err;
     }
 
@@ -462,13 +462,13 @@ static void app_task(void *params)
     // start preempt-able pipeline branch
     ret = mpp_start(mp_split, 0, false);
     if (ret) {
-        PRINTF("Failed to start pipeline");
+        MPP_LOGE("Failed to start pipeline");
         goto err;
     }
     // start main pipeline branch
     ret = mpp_start(mp, 1, false);
     if (ret) {
-        PRINTF("Failed to start pipeline");
+        MPP_LOGE("Failed to start pipeline");
         goto err;
     }
 
@@ -480,15 +480,15 @@ static void app_task(void *params)
 		xTaskDelayUntil( &xLastWakeTime, xFrequency );
 		if (Atomic_CompareAndSwap_u32(&user_data.accessing, 1, 0)) {
 			if (last_inf_frame_num != user_data.inference_frame_num) {
-				PRINTF("\ninference time %u ms \r\n", user_data.inference_time_ms);
+				MPP_LOG("inference time %u ms", user_data.inference_time_ms);
 				if (user_data.detected_count <= 0) {
-					PRINTF("persondetect : no person detected\r\n");
+					MPP_LOG("persondetect : no person detected");
 				} else {
 					for (int i = 0; i < NUM_BOXES_MAX; i++)
 					{
 						if (user_data.final_boxes[i].area > 0)
 						{
-							PRINTF("persondetect : box %d label %s score %d(%%)\r\n", i,
+							MPP_LOG("persondetect : box %d label %s score %d(%%)", i,
 									PERSONDETECT_DETECTION_LABEL, (int)(user_data.final_boxes[i].score * 100.0f));
 						}
 					}
@@ -501,7 +501,7 @@ static void app_task(void *params)
 
 	err:
 	for (;;) {
-		PRINTF("Error building application pipeline : ret %d\r\n", ret);
+		MPP_LOGE("Error building application pipeline : ret %d", ret);
 		vTaskSuspend(NULL);
 	}
 }

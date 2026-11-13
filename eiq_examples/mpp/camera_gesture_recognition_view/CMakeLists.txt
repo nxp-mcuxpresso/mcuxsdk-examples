@@ -7,6 +7,8 @@ project(camera_gesture_recognition_view LANGUAGES C CXX ASM PROJECT_BOARD_PORT_P
 mcux_add_source(
     BASE_PATH ${SdkRootDirPath}
     SOURCES examples/eiq_examples/mpp/camera_gesture_recognition_view/camera_gesture_recognition_view.c
+            examples/eiq_examples/mpp/camera_gesture_recognition_view/gesture_recognition_postproc.c
+            examples/eiq_examples/mpp/camera_gesture_recognition_view/main.c
             ${board_root}/${board}/eiq_examples/mpp/examples/camera_gesture_recognition_view/mpp_config.h
 )
 

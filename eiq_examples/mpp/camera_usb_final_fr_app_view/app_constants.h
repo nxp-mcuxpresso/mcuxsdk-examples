@@ -97,14 +97,28 @@
 #define LOGO_HEIGHT LOGO_NATIVE_H
 #define LOGO_BPP    (3)
 
-#define TEXT_WIDTH  PANEL_DIM
-#define TEXT_HEIGHT (DISPLAY_SMALL_DIM - LOGO_SCREEN_H)
+#define TEXT_WIDTH  (80)
+#define TEXT_HEIGHT (190)
 #define TEXT_BPP    (2)
 
 /* inference preview buffer size (model output dimensions) */
 #define INFPVW_WIDTH  MAX(MOBILEFACENET_WIDTH, ANTISPOOFING_WIDTH)
 #define INFPVW_HEIGHT MAX(MOBILEFACENET_HEIGHT, ANTISPOOFING_HEIGHT)
 #define INFPVW_BPP    3  /* RGB888 */
+
+/*
+ * Displayed preview size when DEBUG_PREVIEW_RECOGNITION is enabled.
+ * The preview is placed at the BOTTOM of the panel's text area and fills the
+ * full panel width (INFPVW_FIT_W = PANEL_DIM, the fixed dimension left over
+ * from the screen after the camera view is placed). It consumes just enough of
+ * the text area depth (INFPVW_FIT_H) to preserve the native preview aspect
+ * ratio INFPVW_WIDTH:INFPVW_HEIGHT. The compose element scales the
+ * INFPVW_WIDTHxINFPVW_HEIGHT buffer into the dest_area rectangle, so these fit
+ * dimensions define the on-screen preview size.
+ */
+#define INFPVW_FIT_W  PANEL_DIM
+#define INFPVW_FIT_H  (PANEL_DIM * INFPVW_HEIGHT / INFPVW_WIDTH)
+
 
 /*
  * Canvas coordinates for logo, text and camera in the compose element.
@@ -162,13 +176,15 @@
  * Logo/text on the RIGHT side of canvas (they appear on the right of the output).
  * Logo at top, text below. Camera on the left. */
 #ifdef DEBUG_PREVIEW_RECOGNITION
-/* Logo occupies right half of panel strip top; INFPVW the left half. */
-#define LOGO_LEFT_POS   (DISPLAY_LARGE_DIM - PANEL_DIM/2)
+/* Logo keeps full panel width; INFPVW sits at the BOTTOM of the text area,
+ * full panel width, consuming INFPVW_FIT_H of text depth (aspect preserved). */
+#define LOGO_LEFT_POS   (DISPLAY_LARGE_DIM - PANEL_DIM)
 #define LOGO_RIGHT_POS  (DISPLAY_LARGE_DIM - 1)
 #define INFPVW_LEFT_POS   (DISPLAY_LARGE_DIM - PANEL_DIM)
-#define INFPVW_TOP_POS    (0)
-#define INFPVW_RIGHT_POS  (DISPLAY_LARGE_DIM - PANEL_DIM/2 - 1)
-#define INFPVW_BOTTOM_POS (LOGO_SCREEN_H - 1)
+#define INFPVW_TOP_POS    (DISPLAY_SMALL_DIM - INFPVW_FIT_H)
+#define INFPVW_RIGHT_POS  (DISPLAY_LARGE_DIM - 1)
+#define INFPVW_BOTTOM_POS (DISPLAY_SMALL_DIM - 1)
+#define TEXT_BOTTOM_POS (DISPLAY_SMALL_DIM - INFPVW_FIT_H - 1)
 #else
 #define LOGO_LEFT_POS   (DISPLAY_LARGE_DIM - PANEL_DIM)
 #define LOGO_RIGHT_POS  (DISPLAY_LARGE_DIM - 1)
@@ -176,13 +192,14 @@
 #define INFPVW_TOP_POS    (0)
 #define INFPVW_RIGHT_POS  (INFPVW_WIDTH - 1)
 #define INFPVW_BOTTOM_POS (INFPVW_HEIGHT - 1)
+#define TEXT_BOTTOM_POS (DISPLAY_SMALL_DIM - 1)
 #endif
 #define LOGO_TOP_POS    (0)
 #define LOGO_BOTTOM_POS (LOGO_SCREEN_H - 1)
 #define TEXT_LEFT_POS   (DISPLAY_LARGE_DIM - PANEL_DIM)
 #define TEXT_TOP_POS    (LOGO_SCREEN_H)
 #define TEXT_RIGHT_POS  (DISPLAY_LARGE_DIM - 1)
-#define TEXT_BOTTOM_POS (DISPLAY_SMALL_DIM - 1)
+
 #define COMPOSE_INPUT_AREA_LEFT   (0)
 #define COMPOSE_INPUT_AREA_TOP    (0)
 #define COMPOSE_INPUT_AREA_RIGHT  (DISPLAY_LARGE_DIM - PANEL_DIM - 1)
@@ -197,16 +214,17 @@
  * INFPVW shares the logo x-band but occupies the inner (closer to center) half of the
  * panel y-strip; logo uses the outer (far) half. */
 #ifdef DEBUG_PREVIEW_RECOGNITION
-/* Logo: right half of panel strip in the y direction. */
+/* Logo keeps full panel width; INFPVW at bottom of text area (smallest canvas-x)
+ * spanning the full panel y-strip, consuming INFPVW_FIT_H of text depth. */
 #define LOGO_LEFT_POS   (DISPLAY_SMALL_DIM - LOGO_SCREEN_H)
-#define LOGO_TOP_POS    (DISPLAY_LARGE_DIM - PANEL_DIM/2)
+#define LOGO_TOP_POS    (DISPLAY_LARGE_DIM - PANEL_DIM)
 #define LOGO_RIGHT_POS  (DISPLAY_SMALL_DIM - 1)
 #define LOGO_BOTTOM_POS (DISPLAY_LARGE_DIM - 1)
-/* INFPVW: same x-band as logo, inner half of panel strip (y closer to camera). */
-#define INFPVW_LEFT_POS   (DISPLAY_SMALL_DIM - LOGO_SCREEN_H)
+#define INFPVW_LEFT_POS   (0)
 #define INFPVW_TOP_POS    (DISPLAY_LARGE_DIM - PANEL_DIM)
-#define INFPVW_RIGHT_POS  (DISPLAY_SMALL_DIM - 1)
-#define INFPVW_BOTTOM_POS (DISPLAY_LARGE_DIM - PANEL_DIM/2 - 1)
+#define INFPVW_RIGHT_POS  (INFPVW_FIT_H - 1)
+#define INFPVW_BOTTOM_POS (DISPLAY_LARGE_DIM - 1)
+#define TEXT_LEFT_POS   (INFPVW_FIT_H)
 #else
 #define LOGO_LEFT_POS   (DISPLAY_SMALL_DIM - LOGO_SCREEN_H)
 #define LOGO_TOP_POS    (DISPLAY_LARGE_DIM - PANEL_DIM)
@@ -216,11 +234,12 @@
 #define INFPVW_TOP_POS    (0)
 #define INFPVW_RIGHT_POS  (INFPVW_WIDTH - 1)
 #define INFPVW_BOTTOM_POS (INFPVW_HEIGHT - 1)
-#endif
 #define TEXT_LEFT_POS   (0)
+#endif
 #define TEXT_TOP_POS    (DISPLAY_LARGE_DIM - PANEL_DIM)
 #define TEXT_RIGHT_POS  (DISPLAY_SMALL_DIM - LOGO_SCREEN_H - 1)
 #define TEXT_BOTTOM_POS (DISPLAY_LARGE_DIM - 1)
+
 #define COMPOSE_INPUT_AREA_LEFT   (0)
 #define COMPOSE_INPUT_AREA_TOP    (0)
 #define COMPOSE_INPUT_AREA_RIGHT  (DISPLAY_SMALL_DIM - 1)
@@ -233,14 +252,15 @@
  * INFPVW shares logo y-band; logo occupies right half of panel x-strip (x=0..PANEL/2-1 maps
  * to output right half), INFPVW the left half. */
 #ifdef DEBUG_PREVIEW_RECOGNITION
-/* Logo: left quarter of canvas x (maps to right half of panel after 180-flip). */
+/* Logo keeps full panel width; INFPVW at output-bottom of text area (canvas y
+ * near 0 after 180-flip), full panel width, consuming INFPVW_FIT_H depth. */
 #define LOGO_LEFT_POS   (0)
-#define LOGO_RIGHT_POS  (PANEL_DIM/2 - 1)
-/* INFPVW: next quarter of canvas x (maps to left half of panel after flip). */
-#define INFPVW_LEFT_POS   (PANEL_DIM/2)
-#define INFPVW_TOP_POS    (DISPLAY_SMALL_DIM - LOGO_SCREEN_H)
+#define LOGO_RIGHT_POS  (PANEL_DIM - 1)
+#define INFPVW_LEFT_POS   (0)
+#define INFPVW_TOP_POS    (0)
 #define INFPVW_RIGHT_POS  (PANEL_DIM - 1)
-#define INFPVW_BOTTOM_POS (DISPLAY_SMALL_DIM - 1)
+#define INFPVW_BOTTOM_POS (INFPVW_FIT_H - 1)
+#define TEXT_TOP_POS    (INFPVW_FIT_H)
 #else
 #define LOGO_LEFT_POS   (0)
 #define LOGO_RIGHT_POS  (PANEL_DIM - 1)
@@ -248,13 +268,14 @@
 #define INFPVW_TOP_POS    (0)
 #define INFPVW_RIGHT_POS  (INFPVW_WIDTH - 1)
 #define INFPVW_BOTTOM_POS (INFPVW_HEIGHT - 1)
+#define TEXT_TOP_POS    (0)
 #endif
 #define LOGO_TOP_POS    (DISPLAY_SMALL_DIM - LOGO_SCREEN_H)
 #define LOGO_BOTTOM_POS (DISPLAY_SMALL_DIM - 1)
 #define TEXT_LEFT_POS   (0)
-#define TEXT_TOP_POS    (0)
 #define TEXT_RIGHT_POS  (PANEL_DIM - 1)
 #define TEXT_BOTTOM_POS (DISPLAY_SMALL_DIM - LOGO_SCREEN_H - 1)
+
 #define COMPOSE_INPUT_AREA_LEFT   (PANEL_DIM)
 #define COMPOSE_INPUT_AREA_TOP    (0)
 #define COMPOSE_INPUT_AREA_RIGHT  (DISPLAY_LARGE_DIM - 1)
@@ -267,16 +288,17 @@
  * INFPVW shares the logo x-band; logo uses the left half of panel y-strip (y=0..PANEL/2-1),
  * INFPVW uses the right half (y=PANEL/2..PANEL-1). */
 #ifdef DEBUG_PREVIEW_RECOGNITION
-/* Logo: left half of panel y-strip (maps to output top after ROTATE_270). */
+/* Logo keeps full panel width; INFPVW at bottom of text area (far end of the
+ * text canvas-x band) spanning the full panel y-strip, consuming INFPVW_FIT_H. */
 #define LOGO_LEFT_POS   (0)
 #define LOGO_TOP_POS    (0)
 #define LOGO_RIGHT_POS  (LOGO_SCREEN_H - 1)
-#define LOGO_BOTTOM_POS (PANEL_DIM/2 - 1)
-/* INFPVW: right half of panel y-strip (maps to output below logo). */
-#define INFPVW_LEFT_POS   (0)
-#define INFPVW_TOP_POS    (PANEL_DIM/2)
-#define INFPVW_RIGHT_POS  (LOGO_SCREEN_H - 1)
+#define LOGO_BOTTOM_POS (PANEL_DIM - 1)
+#define INFPVW_LEFT_POS   (DISPLAY_SMALL_DIM - INFPVW_FIT_H)
+#define INFPVW_TOP_POS    (0)
+#define INFPVW_RIGHT_POS  (DISPLAY_SMALL_DIM - 1)
 #define INFPVW_BOTTOM_POS (PANEL_DIM - 1)
+#define TEXT_RIGHT_POS  (DISPLAY_SMALL_DIM - INFPVW_FIT_H - 1)
 #else
 #define LOGO_LEFT_POS   (0)
 #define LOGO_TOP_POS    (0)
@@ -286,11 +308,12 @@
 #define INFPVW_TOP_POS    (0)
 #define INFPVW_RIGHT_POS  (INFPVW_WIDTH - 1)
 #define INFPVW_BOTTOM_POS (INFPVW_HEIGHT - 1)
+#define TEXT_RIGHT_POS  (DISPLAY_SMALL_DIM - 1)
 #endif
 #define TEXT_LEFT_POS   (LOGO_SCREEN_H)
 #define TEXT_TOP_POS    (0)
-#define TEXT_RIGHT_POS  (DISPLAY_SMALL_DIM - 1)
 #define TEXT_BOTTOM_POS (PANEL_DIM - 1)
+
 #define COMPOSE_INPUT_AREA_LEFT   (0)
 #define COMPOSE_INPUT_AREA_TOP    (PANEL_DIM)
 #define COMPOSE_INPUT_AREA_RIGHT  (DISPLAY_SMALL_DIM - 1)
@@ -484,7 +507,11 @@
 #define APP_DEFAULT_PRIO        1
 
 /* define this debug flag to enable recognition preview */
-#undef DEBUG_PREVIEW_RECOGNITION
+
+/* enable this define to display the NXP logo on the screen */
+#ifndef DISPLAY_NXP_LOGO
+#define DISPLAY_NXP_LOGO 0
+#endif
 
 /* defines used for configuration of virtual camera element */
 #define IN_ADVANCE_FRAME_ENQUEUE       true

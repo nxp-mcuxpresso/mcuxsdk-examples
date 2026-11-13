@@ -1,11 +1,5 @@
 # list core specific files for SDK
 
-# Exclude SDK's display_support.c — MPP provides its own for the RPi 7inch DSI panel
-set_source_files_properties(
-    ${SdkRootDirPath}/${board_root}/${board}/display_support.c
-    PROPERTIES HEADER_FILE_ONLY TRUE
-)
-
 mcux_add_source(
     BASE_PATH ${SdkRootDirPath}
     SOURCES ${board_root}/${board}/eiq_examples/mpp/drivers/ezhv_para.h
@@ -15,13 +9,10 @@ mcux_add_source(
             ${board_root}/${board}/eiq_examples/mpp/src/${core_id}/pin_mux.c
             ${board_root}/${board}/eiq_examples/mpp/src/${core_id}/utick_config.c
             ${board_root}/${board}/eiq_examples/mpp/src/${core_id}/ostimer_config.c
-            ${board_root}/${board}/eiq_examples/mpp/src/${core_id}/display_support.c
             ${board_root}/${board}/eiq_examples/mpp/inc/${core_id}/app.h
             ${board_root}/${board}/eiq_examples/mpp/inc/${core_id}/pin_mux.h
             ${board_root}/${board}/eiq_examples/mpp/inc/${core_id}/utick_config.h
             ${board_root}/${board}/eiq_examples/mpp/inc/${core_id}/ostimer_config.h
-            ${board_root}/${board}/eiq_examples/mpp/inc/display_support.h
-            middleware/eiq/mpp/hal/hal_display_lcdif_rpi7inch.c
 )
 
 mcux_add_macro(

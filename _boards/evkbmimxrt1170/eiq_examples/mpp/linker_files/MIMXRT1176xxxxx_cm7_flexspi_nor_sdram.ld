@@ -35,10 +35,17 @@ SHARED_USER_DATA_SIZE = DEFINED(__shmem_user_data_size__) ? __shmem_user_data_si
 VECTOR_RAM_SIZE = DEFINED(__ram_vector_table__) ? 0x00000400 : 0;
 TEXT_SIZE = DEFINED(__use_flash64MB__) ? 0x03FBDC00 : 0x00FBDC00;
 TOTAL_SDRAM_SIZE = 0x04000000;
-DATA_SIZE = DEFINED(__use_shmem__) ? 0x02000000 : 0x03000000;
 DEFAULT_CORE1_DATA_SIZE = DEFINED(__use_shmem__) ? 0x01000000 : 0x0;
 CORE1_DATA_SIZE = DEFINED(__core1_data_mem__) ? __core1_data_mem__ : DEFAULT_CORE1_DATA_SIZE;
-NCACHE_DATA_SIZE = TOTAL_SDRAM_SIZE - DATA_SIZE - CORE1_DATA_SIZE;
+/* NCACHE size is configurable through __ncache_size__ (e.g. from reconfig.cmake).
+ * The default keeps the previous fixed layout: with the previous formula
+ * NCACHE_DATA_SIZE was TOTAL_SDRAM_SIZE - DATA_SIZE - CORE1_DATA_SIZE, which
+ * evaluated to 0x01000000 both with and without __use_shmem__, so 0x01000000
+ * is used as the default here. DATA_SIZE is now derived from NCACHE size so
+ * that growing/shrinking NCACHE adjusts DATA accordingly. */
+NCACHE_DATA_SIZE = DEFINED(__ncache_size__) ? __ncache_size__ : 0x01000000;
+DATA_SIZE = TOTAL_SDRAM_SIZE - NCACHE_DATA_SIZE - CORE1_DATA_SIZE;
+
 NCACHE_HEAP_SIZE  = DEFINED(__heap_noncacheable__) ? HEAP_SIZE : 0x0000;
 M_DATA3_SIZE = 0x00080000 - RPMSG_SHMEM_SIZE - SHARED_USER_DATA_SIZE;
 

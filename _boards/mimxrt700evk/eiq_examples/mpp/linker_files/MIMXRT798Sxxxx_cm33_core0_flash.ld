@@ -276,6 +276,7 @@ SECTIONS
     KEEP(*(.npu_ncache_data))
     KEEP(*(.npu_ncache_data*))
   } > m_ncache
+  __npu_ncache_end__ = .;
   .ezhv_camera(NOLOAD):
   {
     . = ALIGN(4);
@@ -285,8 +286,11 @@ SECTIONS
     . = ALIGN(4);
     __ezhv_camera_end__ = .;
   } > m_ncache
-  /* Make sure camera buffers are not placed beyond P17. This is a hardware limitation of EZHV core */
-  ASSERT((__ezhv_camera_end__ - __ezhv_camera_start__) == 0 || . <= 0x20580000, "Error: .npu_ncache/ezhv_camera cannot go beyond SRAM P17. Increase the __ncache_size__ from reconfig.cmake")
+  /* Make sure NPU/camera buffers are not placed beyond P17. This is a hardware limitation of both
+   * EZHV core and NPU (which can only access SRAM P0-P17, i.e. up to 0x20580000).
+   * - When ezhv_camera section is non-empty: check that the ezhv_camera end (.) does not exceed P17.
+   * - When ezhv_camera section is empty: check that the npu_ncache_data end does not exceed P17. */
+  ASSERT((__ezhv_camera_end__ - __ezhv_camera_start__) != 0 ? . <= 0x20580000 : __npu_ncache_end__ <= 0x20580000, "Error: .npu_ncache/ezhv_camera cannot go beyond SRAM P17. Increase the __ncache_size__ from reconfig.cmake")
   .ncache(NOLOAD) :
   {
     KEEP(*(NonCacheable))

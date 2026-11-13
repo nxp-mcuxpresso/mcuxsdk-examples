@@ -91,6 +91,9 @@
  * ERR:   0
  * INFO:  1
  * DEBUG: 2
+ * FULL:  3 (all logs with func:line)
+ * Kconfig FORCE_HAL_LOG_LEVEL, when enabled, takes precedence over this
+ * value and over -DHAL_LOG_LEVEL (build_mpp.py -d).
  */
 #ifndef HAL_LOG_LEVEL
 #define HAL_LOG_LEVEL                         0
@@ -155,7 +158,7 @@
  * Font header used by draw_text.c.
  * Use the larger Poppins_40 font on mimxrt700evk (larger panel).
  */
-#define APP_FONT_HEADER "Poppins_40_rgb565.h"
+#define APP_FONT_HEADER "Poppins_10_rgb565.h"
 
 #define APP_PIPELINE_TASK_MAX_PRIO            5
 #define APP_RC_TASK_MAX_PRIO                  4

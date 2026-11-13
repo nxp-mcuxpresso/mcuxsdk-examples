@@ -1,5 +1,5 @@
 /*
- * Copyright 2024 NXP
+ * Copyright 2024, 2026 NXP
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
@@ -139,6 +139,14 @@ void BOARD_InitLcdDBIPanelPins(void); /* Function assigned for the Cortex-M33 (C
  *
  */
 void BOARD_InitPins(void); /* Function assigned for the Cortex-M33 (Core #0) */
+
+#define IOPCTL_PIO_DRIVE_33OHM 0x3000u    /*!<@brief Selects transmitter current drive 33ohm */
+
+/*!
+ * @brief Configures pin routing and optionally pin electrical features.
+ *
+ */
+void BOARD_InitSDCARD(void); /* Function assigned for the Cortex-M33 (Core #0) */
 
 #define IOPCTL_PIO_ANAMUX_DI 0x00u        /*!<@brief Analog mux is disabled */
 #define IOPCTL_PIO_DRIVE_100OHM 0x00u     /*!<@brief Selects transmitter current drive 100ohm */

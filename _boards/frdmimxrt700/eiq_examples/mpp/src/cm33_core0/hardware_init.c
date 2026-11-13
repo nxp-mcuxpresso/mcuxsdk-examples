@@ -140,41 +140,30 @@ void BOARD_MIPI_TE_GPIO_IRQ_Handler(void)
 void BOARD_Init(void)
 {
     BOARD_ConfigMPU();
-    BOARD_InitBootPins();
-    BOARD_InitFLEXIO_CAMERAPins();
-    BOARD_InitXSPI2Pins();
+#ifdef ENABLE_WIFI
+    /* Initialize WiFi SDIO and control pins (PDN, WL_RST, SDHC1). */
+    BOARD_InitWIFIPins();
+#endif /* ENABLE_WIFI */
     BOARD_InitI2CPins();
     BOARD_BootClockRUN();
-    BOARD_InitDebugConsole();
-
-    /* AHBSC setting */
     BOARD_InitAHBSC();
-
-    BOARD_Init16bitsPsRam(XSPI2);
-    // BOARD_InitPsRamPins_Xspi2();
+    BOARD_InitBootPins();
+    BOARD_InitXSPI2Pins();
 
     BOARD_InitPMICPins();
     BOARD_InitPmic();
     BOARD_SetPmicVdd2Voltage(1100000U); /* 1.1V for 325 MHz */
 
     BOARD_BootClockHSRUN();
+    BOARD_InitDebugConsole();
+    BOARD_Init16bitsPsRam(XSPI2);
+    BOARD_InitFLEXIO_CAMERAPins();
 
 #if (defined(HAL_ENABLE_INFERENCE_TFLITE) && (HAL_ENABLE_INFERENCE_TFLITE == 1) && defined(APP_USE_NEUTRON64_MODEL))
     POWER_DisablePD(kPDRUNCFG_APD_NPU);
     POWER_DisablePD(kPDRUNCFG_PPD_NPU);
     POWER_ApplyPD();
 #endif
-
-    // BOARD_InitMipiPanelPins();
-    // BOARD_InitCameraPins();
-
-    // CLOCK_EnableClock(kCLOCK_Gpio1);
-    // RESET_PeripheralReset(kGPIO1_RST_SHIFT_RSTn);
-
-    // CLOCK_EnableClock(kCLOCK_Gpio2);
-    // RESET_PeripheralReset(kGPIO2_RST_SHIFT_RSTn);
-    // CLOCK_EnableClock(kCLOCK_Gpio3);
-    // RESET_PeripheralReset(kGPIO3_RST_SHIFT_RSTn);
 
 #if (defined(HAL_ENABLE_JPEG_HW) && (HAL_ENABLE_JPEG_HW == 1))
     /* Disable JPEG decoder power down */

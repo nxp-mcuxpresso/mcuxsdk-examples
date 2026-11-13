@@ -49,7 +49,7 @@ void *image_data = (void *)image_90_160_rgb565le_data;
 #define SRC_IMAGE_WIDTH SRC_IMAGE_STOPWATCH168_208_VUYX_WIDTH
 void *image_data = (void *)stopwatch168_208_vuyx_data;
 #define IMAGE_NAME "stopwatch168_208_vuyx"
-#define EXPECTED_CHECKSUM 0x5320a504
+#define EXPECTED_CHECKSUM 0x509dda5b
 #elif (APP_CONFIG==2)
 #include "images/dogs_COCO_320_320_bgra.h"
 #define SRC_IMAGE_FORMAT SRC_IMAGE_DOGS_COCO_320_320_BGRA_FORMAT
@@ -58,7 +58,7 @@ void *image_data = (void *)stopwatch168_208_vuyx_data;
 #define SRC_IMAGE_WIDTH SRC_IMAGE_DOGS_COCO_320_320_BGRA_WIDTH
 void *image_data = (void *)dogs_COCO_320_320_bgra_data;
 #define IMAGE_NAME "dogs_COCO_320_320_bgra.h"
-#define EXPECTED_CHECKSUM 0x9ecd30ea
+#define EXPECTED_CHECKSUM 0x66bd11cc
 #elif (APP_CONFIG==3)
 #include "images/stopwatch128_128_rgb.h"
 #define SRC_IMAGE_FORMAT SRC_IMAGE_STOPWATCH128_128_RGB_FORMAT
@@ -76,7 +76,7 @@ void *image_data = (void *)stopwatch128_128_rgb_data;
 #define SRC_IMAGE_WIDTH SRC_IMAGE_STOPWATCH168_208_RGB565_WIDTH
 void *image_data = (void *)stopwatch168_208_rgb565_data;
 #define IMAGE_NAME "stopwatch168_208_rgb565"
-#define EXPECTED_CHECKSUM 0x66c61722
+#define EXPECTED_CHECKSUM 0x970df3d2
 #elif (APP_CONFIG==5)
 #include "images/stopwatch168_208_rgb565.h"
 #define SRC_IMAGE_FORMAT SRC_IMAGE_STOPWATCH168_208_RGB565_FORMAT
@@ -85,7 +85,7 @@ void *image_data = (void *)stopwatch168_208_rgb565_data;
 #define SRC_IMAGE_WIDTH SRC_IMAGE_STOPWATCH168_208_RGB565_WIDTH
 void *image_data = (void *)stopwatch168_208_rgb565_data;
 #define IMAGE_NAME "stopwatch168_208_rgb565"
-#define EXPECTED_CHECKSUM 0x3782fc9b
+#define EXPECTED_CHECKSUM 0x92ab2242
 #elif (APP_CONFIG==6)
 #include "images/stopwatch168_208_rgb565.h"
 #define SRC_IMAGE_FORMAT SRC_IMAGE_STOPWATCH168_208_RGB565_FORMAT
@@ -94,7 +94,7 @@ void *image_data = (void *)stopwatch168_208_rgb565_data;
 #define SRC_IMAGE_WIDTH SRC_IMAGE_STOPWATCH168_208_RGB565_WIDTH
 void *image_data = (void *)stopwatch168_208_rgb565_data;
 #define IMAGE_NAME "stopwatch168_208_rgb565"
-#define EXPECTED_CHECKSUM 0x2fda06d2
+#define EXPECTED_CHECKSUM 0x17676f32
 #elif (APP_CONFIG==7)
 #include "images/stopwatch168_208_vuyx.h"
 #define SRC_IMAGE_FORMAT SRC_IMAGE_STOPWATCH168_208_VUYX_FORMAT
@@ -130,7 +130,7 @@ void *image_data = (void *)stopwatch168_208_vyuy422_data;
 #define SRC_IMAGE_WIDTH SRC_IMAGE_STOPWATCH168_208_RGB565_WIDTH
 void *image_data = (void *)stopwatch168_208_rgb565_data;
 #define IMAGE_NAME "stopwatch168_208_rgb565"
-#define EXPECTED_CHECKSUM 0x1c57f68b
+#define EXPECTED_CHECKSUM 0x2df62457
 #elif (APP_CONFIG==11)
 #include "images/stopwatch168_208_vuyx.h"
 #define SRC_IMAGE_FORMAT SRC_IMAGE_STOPWATCH168_208_VUYX_FORMAT
@@ -148,7 +148,7 @@ void *image_data = (void *)stopwatch168_208_vuyx_data;
 #define SRC_IMAGE_WIDTH SRC_IMAGE_STOPWATCH168_208_RGB565_WIDTH
 void *image_data = (void *)stopwatch168_208_rgb565_data;
 #define IMAGE_NAME "stopwatch168_208_rgb565"
-#define EXPECTED_CHECKSUM 0x777fa657
+#define EXPECTED_CHECKSUM 0x5047698f
 #elif (APP_CONFIG==13)
 #include "images/90_160_rgb565le.h"
 #define SRC_IMAGE_FORMAT SRC_IMAGE_90_160_RGB565LE_FORMAT
@@ -157,7 +157,7 @@ void *image_data = (void *)stopwatch168_208_rgb565_data;
 #define SRC_IMAGE_WIDTH SRC_IMAGE_90_160_RGB565LE_WIDTH
 void *image_data = (void *)image_90_160_rgb565le_data;
 #define IMAGE_NAME "90_160_rgb565le"
-#define EXPECTED_CHECKSUM 0x03debd00
+#define EXPECTED_CHECKSUM 0x7f76f488
 #elif (APP_CONFIG==14)
 #include "images/stopwatch168_208_vuyx.h"
 #define SRC_IMAGE_FORMAT SRC_IMAGE_STOPWATCH168_208_VUYX_FORMAT
@@ -193,7 +193,7 @@ void *image_data = (void *)stopwatch128_128_rgb_data;
 #define SRC_IMAGE_WIDTH SRC_IMAGE_STOPWATCH168_208_RGB565_WIDTH
 void *image_data = (void *)stopwatch168_208_rgb565_data;
 #define IMAGE_NAME "stopwatch168_208_rgb565"
-#define EXPECTED_CHECKSUM 0x189777d3
+#define EXPECTED_CHECKSUM 0xf6c2d7c6
 #elif (APP_CONFIG==18)
 #include "images/stopwatch168_208_vuyx.h"
 #define SRC_IMAGE_FORMAT SRC_IMAGE_STOPWATCH168_208_VUYX_FORMAT
@@ -220,7 +220,7 @@ void *image_data = (void *)stopwatch168_208_vuyx_data;
 #define SRC_IMAGE_WIDTH SRC_IMAGE_STOPWATCH168_208_RGB565_WIDTH
 void *image_data = (void *)stopwatch168_208_rgb565_data;
 #define IMAGE_NAME "stopwatch168_208_rgb565"
-#define EXPECTED_CHECKSUM 0x0d68e866
+#define EXPECTED_CHECKSUM 0x571b67fe
 #elif (APP_CONFIG==21)
 #include "images/stopwatch168_208_vuyx.h"
 #define SRC_IMAGE_FORMAT SRC_IMAGE_STOPWATCH168_208_VUYX_FORMAT
@@ -265,7 +265,7 @@ void *image_data = (void *)stopwatch168_208_rgb565_data;
 #define SRC_IMAGE_WIDTH SRC_IMAGE_STOPWATCH168_208_RGB565_WIDTH
 void *image_data = (void *)stopwatch168_208_rgb565_data;
 #define IMAGE_NAME "stopwatch168_208_rgb565"
-#define EXPECTED_CHECKSUM 0xfdaf8d4c
+#define EXPECTED_CHECKSUM 0x970df3d2
 #elif (APP_CONFIG==26)/* UPSCALE + 90*/
 #include "images/stopwatch168_208_rgb565.h"
 #define SRC_IMAGE_FORMAT SRC_IMAGE_STOPWATCH168_208_RGB565_FORMAT
@@ -274,7 +274,7 @@ void *image_data = (void *)stopwatch168_208_rgb565_data;
 #define SRC_IMAGE_WIDTH SRC_IMAGE_STOPWATCH168_208_RGB565_WIDTH
 void *image_data = (void *)stopwatch168_208_rgb565_data;
 #define IMAGE_NAME "stopwatch168_208_rgb565"
-#define EXPECTED_CHECKSUM 0x7c1a5d49
+#define EXPECTED_CHECKSUM 0x50f51338
 #elif (APP_CONFIG==27)/* 180*/
 #include "images/stopwatch168_208_rgb565.h"
 #define SRC_IMAGE_FORMAT SRC_IMAGE_STOPWATCH168_208_RGB565_FORMAT
@@ -283,7 +283,7 @@ void *image_data = (void *)stopwatch168_208_rgb565_data;
 #define SRC_IMAGE_WIDTH SRC_IMAGE_STOPWATCH168_208_RGB565_WIDTH
 void *image_data = (void *)stopwatch168_208_rgb565_data;
 #define IMAGE_NAME "stopwatch168_208_rgb565"
-#define EXPECTED_CHECKSUM 0x136b5af7
+#define EXPECTED_CHECKSUM 0x92ab2242
 #elif (APP_CONFIG==28) /* UPSCALE + 180*/
 #include "images/stopwatch168_208_rgb565.h"
 #define SRC_IMAGE_FORMAT SRC_IMAGE_STOPWATCH168_208_RGB565_FORMAT
@@ -292,7 +292,7 @@ void *image_data = (void *)stopwatch168_208_rgb565_data;
 #define SRC_IMAGE_WIDTH SRC_IMAGE_STOPWATCH168_208_RGB565_WIDTH
 void *image_data = (void *)stopwatch168_208_rgb565_data;
 #define IMAGE_NAME "stopwatch168_208_rgb565"
-#define EXPECTED_CHECKSUM 0x71fa3ee4
+#define EXPECTED_CHECKSUM 0x165c01da
 #elif (APP_CONFIG==29)
 #include "images/stopwatch168_208_rgb565.h"
 #define SRC_IMAGE_FORMAT SRC_IMAGE_STOPWATCH168_208_RGB565_FORMAT
@@ -301,7 +301,7 @@ void *image_data = (void *)stopwatch168_208_rgb565_data;
 #define SRC_IMAGE_WIDTH SRC_IMAGE_STOPWATCH168_208_RGB565_WIDTH
 void *image_data = (void *)stopwatch168_208_rgb565_data;
 #define IMAGE_NAME "stopwatch168_208_rgb565"
-#define EXPECTED_CHECKSUM 0x57693bc3
+#define EXPECTED_CHECKSUM 0x17676f32
 #elif (APP_CONFIG==30)
 #include "images/stopwatch168_208_rgb565.h"
 #define SRC_IMAGE_FORMAT SRC_IMAGE_STOPWATCH168_208_RGB565_FORMAT
@@ -310,7 +310,7 @@ void *image_data = (void *)stopwatch168_208_rgb565_data;
 #define SRC_IMAGE_WIDTH SRC_IMAGE_STOPWATCH168_208_RGB565_WIDTH
 void *image_data = (void *)stopwatch168_208_rgb565_data;
 #define IMAGE_NAME "stopwatch168_208_rgb565"
-#define EXPECTED_CHECKSUM 0x6038625e
+#define EXPECTED_CHECKSUM 0x6f5060b4
 #elif (APP_CONFIG==31)
 #include "images/stopwatch168_208_rgb565.h"
 #define SRC_IMAGE_FORMAT SRC_IMAGE_STOPWATCH168_208_RGB565_FORMAT
@@ -319,7 +319,7 @@ void *image_data = (void *)stopwatch168_208_rgb565_data;
 #define SRC_IMAGE_WIDTH SRC_IMAGE_STOPWATCH168_208_RGB565_WIDTH
 void *image_data = (void *)stopwatch168_208_rgb565_data;
 #define IMAGE_NAME "stopwatch168_208_rgb565"
-#define EXPECTED_CHECKSUM 0x038bf987
+#define EXPECTED_CHECKSUM 0x1802aec2
 #elif (APP_CONFIG==32)
 #include "images/stopwatch168_208_rgb565.h"
 #define SRC_IMAGE_FORMAT SRC_IMAGE_STOPWATCH168_208_RGB565_FORMAT
@@ -328,7 +328,7 @@ void *image_data = (void *)stopwatch168_208_rgb565_data;
 #define SRC_IMAGE_WIDTH SRC_IMAGE_STOPWATCH168_208_RGB565_WIDTH
 void *image_data = (void *)stopwatch168_208_rgb565_data;
 #define IMAGE_NAME "stopwatch168_208_rgb565"
-#define EXPECTED_CHECKSUM 0xe168508e
+#define EXPECTED_CHECKSUM 0x563839cd
 #elif (APP_CONFIG==33)
 #include "images/stopwatch168_208_rgb565.h"
 #define SRC_IMAGE_FORMAT SRC_IMAGE_STOPWATCH168_208_RGB565_FORMAT
@@ -337,7 +337,7 @@ void *image_data = (void *)stopwatch168_208_rgb565_data;
 #define SRC_IMAGE_WIDTH SRC_IMAGE_STOPWATCH168_208_RGB565_WIDTH
 void *image_data = (void *)stopwatch168_208_rgb565_data;
 #define IMAGE_NAME "stopwatch168_208_rgb565"
-#define EXPECTED_CHECKSUM 0x6872f3af
+#define EXPECTED_CHECKSUM 0x92ab2242
 #elif (APP_CONFIG==34)
 #include "images/stopwatch168_208_rgb565.h"
 #define SRC_IMAGE_FORMAT SRC_IMAGE_STOPWATCH168_208_RGB565_FORMAT
@@ -346,7 +346,7 @@ void *image_data = (void *)stopwatch168_208_rgb565_data;
 #define SRC_IMAGE_WIDTH SRC_IMAGE_STOPWATCH168_208_RGB565_WIDTH
 void *image_data = (void *)stopwatch168_208_rgb565_data;
 #define IMAGE_NAME "stopwatch168_208_rgb565"
-#define EXPECTED_CHECKSUM 0x4fb57620
+#define EXPECTED_CHECKSUM 0x434c9d0f
 #elif (APP_CONFIG==35)
 #include "images/stopwatch168_208_rgb565.h"
 #define SRC_IMAGE_FORMAT SRC_IMAGE_STOPWATCH168_208_RGB565_FORMAT
@@ -355,7 +355,7 @@ void *image_data = (void *)stopwatch168_208_rgb565_data;
 #define SRC_IMAGE_WIDTH SRC_IMAGE_STOPWATCH168_208_RGB565_WIDTH
 void *image_data = (void *)stopwatch168_208_rgb565_data;
 #define IMAGE_NAME "stopwatch168_208_rgb565"
-#define EXPECTED_CHECKSUM 0xdbd6728b
+#define EXPECTED_CHECKSUM 0x954831b8
 #elif (APP_CONFIG==36)
 #include "images/couple_COCO_320_240_rgba.h"
 #define SRC_IMAGE_FORMAT SRC_IMAGE_COUPLE_COCO_320_240_RGBA_FORMAT
@@ -364,7 +364,7 @@ void *image_data = (void *)stopwatch168_208_rgb565_data;
 #define SRC_IMAGE_WIDTH SRC_IMAGE_COUPLE_COCO_320_240_RGBA_WIDTH
 void *image_data = (void *)couple_COCO_320_240_rgba_data;
 #define IMAGE_NAME "couple_COCO_320_240_rgba"
-#define EXPECTED_CHECKSUM 0x9c0ab75e
+#define EXPECTED_CHECKSUM 0x69df64f5
 #elif (APP_CONFIG==37)
 #include "images/dogs_COCO_320_320_bgra.h"
 #define SRC_IMAGE_FORMAT SRC_IMAGE_DOGS_COCO_320_320_BGRA_FORMAT
@@ -400,7 +400,7 @@ void *image_data = (void *)skigirl_COCO_320_256_rgb565_data;
 #define SRC_IMAGE_WIDTH SRC_IMAGE_STOPWATCH168_208_GRAY_WIDTH
 void *image_data = (void *)stopwatch168_208_gray_data;
 #define IMAGE_NAME "stopwatch168_208_gray.h"
-#define EXPECTED_CHECKSUM 0x0
+#define EXPECTED_CHECKSUM 0xde6ea201
 #elif (APP_CONFIG==41)
 #include "images/stopwatch168_208_gray.h"
 #define SRC_IMAGE_FORMAT SRC_IMAGE_STOPWATCH168_208_GRAY_FORMAT
@@ -446,6 +446,60 @@ void *image_data = (void *)stopwatch168_208_gray_data;
 void *image_data = (void *)stopwatch168_208_gray_data;
 #define IMAGE_NAME "stopwatch168_208_gray.h"
 #define EXPECTED_CHECKSUM 0x47a61e63
+#elif (APP_CONFIG==46)
+#include "images/stopwatch168_208_rgb565.h"
+#define SRC_IMAGE_FORMAT SRC_IMAGE_STOPWATCH168_208_RGB565_FORMAT
+#define SRC_IMAGE_CHANNELS_NUMBER SRC_IMAGE_STOPWATCH168_208_RGB565_CHANNELS_NUMBER
+#define SRC_IMAGE_HEIGHT SRC_IMAGE_STOPWATCH168_208_RGB565_HEIGHT
+#define SRC_IMAGE_WIDTH SRC_IMAGE_STOPWATCH168_208_RGB565_WIDTH
+void *image_data = (void *)stopwatch168_208_rgb565_data;
+#define IMAGE_NAME "stopwatch168_208_rgb565"
+#define EXPECTED_CHECKSUM 0x970df3d2
+#elif (APP_CONFIG==47)
+#include "images/stopwatch168_208_rgb565.h"
+#define SRC_IMAGE_FORMAT SRC_IMAGE_STOPWATCH168_208_RGB565_FORMAT
+#define SRC_IMAGE_CHANNELS_NUMBER SRC_IMAGE_STOPWATCH168_208_RGB565_CHANNELS_NUMBER
+#define SRC_IMAGE_HEIGHT SRC_IMAGE_STOPWATCH168_208_RGB565_HEIGHT
+#define SRC_IMAGE_WIDTH SRC_IMAGE_STOPWATCH168_208_RGB565_WIDTH
+void *image_data = (void *)stopwatch168_208_rgb565_data;
+#define IMAGE_NAME "stopwatch168_208_rgb565"
+#define EXPECTED_CHECKSUM 0x92ab2242
+#elif (APP_CONFIG==48)
+#include "images/stopwatch168_208_rgb565.h"
+#define SRC_IMAGE_FORMAT SRC_IMAGE_STOPWATCH168_208_RGB565_FORMAT
+#define SRC_IMAGE_CHANNELS_NUMBER SRC_IMAGE_STOPWATCH168_208_RGB565_CHANNELS_NUMBER
+#define SRC_IMAGE_HEIGHT SRC_IMAGE_STOPWATCH168_208_RGB565_HEIGHT
+#define SRC_IMAGE_WIDTH SRC_IMAGE_STOPWATCH168_208_RGB565_WIDTH
+void *image_data = (void *)stopwatch168_208_rgb565_data;
+#define IMAGE_NAME "stopwatch168_208_rgb565"
+#define EXPECTED_CHECKSUM 0x17676f32
+#elif (APP_CONFIG==49)
+#include "images/stopwatch168_208_rgb565.h"
+#define SRC_IMAGE_FORMAT SRC_IMAGE_STOPWATCH168_208_RGB565_FORMAT
+#define SRC_IMAGE_CHANNELS_NUMBER SRC_IMAGE_STOPWATCH168_208_RGB565_CHANNELS_NUMBER
+#define SRC_IMAGE_HEIGHT SRC_IMAGE_STOPWATCH168_208_RGB565_HEIGHT
+#define SRC_IMAGE_WIDTH SRC_IMAGE_STOPWATCH168_208_RGB565_WIDTH
+void *image_data = (void *)stopwatch168_208_rgb565_data;
+#define IMAGE_NAME "stopwatch168_208_rgb565"
+#define EXPECTED_CHECKSUM 0x5047698f
+#elif (APP_CONFIG==50)
+#include "images/stopwatch168_208_rgb565.h"
+#define SRC_IMAGE_FORMAT SRC_IMAGE_STOPWATCH168_208_RGB565_FORMAT
+#define SRC_IMAGE_CHANNELS_NUMBER SRC_IMAGE_STOPWATCH168_208_RGB565_CHANNELS_NUMBER
+#define SRC_IMAGE_HEIGHT SRC_IMAGE_STOPWATCH168_208_RGB565_HEIGHT
+#define SRC_IMAGE_WIDTH SRC_IMAGE_STOPWATCH168_208_RGB565_WIDTH
+void *image_data = (void *)stopwatch168_208_rgb565_data;
+#define IMAGE_NAME "stopwatch168_208_rgb565"
+#define EXPECTED_CHECKSUM 0x1802aec2
+#elif (APP_CONFIG==51)
+#include "images/stopwatch168_208_rgb565.h"
+#define SRC_IMAGE_FORMAT SRC_IMAGE_STOPWATCH168_208_RGB565_FORMAT
+#define SRC_IMAGE_CHANNELS_NUMBER SRC_IMAGE_STOPWATCH168_208_RGB565_CHANNELS_NUMBER
+#define SRC_IMAGE_HEIGHT SRC_IMAGE_STOPWATCH168_208_RGB565_HEIGHT
+#define SRC_IMAGE_WIDTH SRC_IMAGE_STOPWATCH168_208_RGB565_WIDTH
+void *image_data = (void *)stopwatch168_208_rgb565_data;
+#define IMAGE_NAME "stopwatch168_208_rgb565"
+#define EXPECTED_CHECKSUM 0x571b67fe
 #else
 #pragma message "configuration APP_CONFIG value is not supported by test"
 #endif

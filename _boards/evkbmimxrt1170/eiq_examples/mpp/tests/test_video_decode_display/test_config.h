@@ -16,8 +16,9 @@
  ******************************************************************************/
 
  /* File source configuration */
-#define H264_FILE_PATH "/000.264"
-#define H264_FILE_LOOP false
+#define FILE_PATH "/000.264"
+#define FILE_TYPE MPP_FILE_H264
+#define FILE_LOOP false
 
 /* Decoded H.264 video parameters */
 #define DECODED_VIDEO_FORMAT MPP_PIXEL_YUV420P
