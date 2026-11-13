@@ -3,7 +3,7 @@ soem_gpio_pulse_freertos:
   section-type: application
   contents:
     meta_path: examples/soem_examples/soem_gpio_pulse/freertos
-    project-root-path: boards/${board}/soem_examples/soem_gpio_pulse/
+    project-root-path: boards/${board}/soem_examples/soem_gpio_pulse/freertos/${multicore_foldername}
     document:
       name: soem_gpio_pulse_freertos${core_id_suffix_name}
       category: soem_examples
