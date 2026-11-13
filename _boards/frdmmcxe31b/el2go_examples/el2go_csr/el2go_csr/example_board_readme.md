@@ -10,6 +10,8 @@ Board settings
 
 No special settings are required.
 
+**Note:** MCXE31B requires hardware ISP entry or a connected debugger for ISP mode. Software-only ISP mode entry via debug mailbox is not supported on this device.
+
 Recommended Flash Addresses for CSR operations
 =============================================
 
