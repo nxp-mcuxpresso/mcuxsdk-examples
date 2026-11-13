@@ -8,6 +8,4 @@ soem_examples
 
 
    soem_gpio_pulse/index.rst
-   soem_gpio_pulse_netc/index.rst
    soem_servo_motor/index.rst
-   soem_servo_motor_rt1180/index.rst
