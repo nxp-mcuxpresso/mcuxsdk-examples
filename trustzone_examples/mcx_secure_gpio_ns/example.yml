@@ -25,3 +25,8 @@ mcx_secure_gpio_ns:
     - -iar@release
     - -mdk@debug
     - -mdk@release
+    mimxrt2660evk:
+    - -armgcc@xspi_nor_debug
+    - -armgcc@xspi_nor_release
+    - -iar@xspi_nor_debug
+    - -iar@xspi_nor_release

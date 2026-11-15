@@ -148,9 +148,6 @@ void BOARD_InitTEE(void)
     SAU->RBAR = SAU_REGION_4_BASE & SAU_RBAR_BADDR_Msk;
     SAU->RLAR = (SAU_REGION_4_END & SAU_RLAR_LADDR_Msk) | ((0U << SAU_RLAR_NSC_Pos) & SAU_RLAR_NSC_Msk) |
                 ((1U << SAU_RLAR_ENABLE_Pos) & SAU_RLAR_ENABLE_Msk);
-
-    __DSB();
-    __ISB();
     
     /* Set SAU Control register: Enable SAU and All Secure (applied only if disabled) */
     SAU->CTRL = ((0U << SAU_CTRL_ALLNS_Pos) & SAU_CTRL_ALLNS_Msk) | ((1U << SAU_CTRL_ENABLE_Pos) & SAU_CTRL_ENABLE_Msk);
@@ -221,7 +218,6 @@ void BOARD_InitTRDC(void)
         {1U, (uint8_t)kTRDC_CMPT_MrcSRAM0_1_2, 0U, TZM_POLICY_ALL, false, TZM_MRC_SRAM_GRANULE, 0x22000000U,
          0x2205FFFFU},
         /* CMPT CPU0 TCM: ITCM (regions 0, 1) and DTCM (regions 2, 3) */
-        /* ITCM: the NSC veneer table block (0x1F000) needs NSE too, the TRDC IDAU reports NSE regions as Non-secure */
         {1U, (uint8_t)kTRDC_CMPT_MrcCPU0_TCM, 1U, TZM_POLICY_ALL, true, TZM_MRC_TCM_GRANULE, 0x00020000U, 0x0003FFFFU},
         {1U, (uint8_t)kTRDC_CMPT_MrcCPU0_TCM, 3U, TZM_POLICY_ALL, true, TZM_MRC_TCM_GRANULE, 0x20020000U, 0x2003FFFFU},
         {1U, (uint8_t)kTRDC_CMPT_MrcCPU0_TCM, 2U, TZM_POLICY_ALL, false, TZM_MRC_TCM_GRANULE, 0x20000000U,

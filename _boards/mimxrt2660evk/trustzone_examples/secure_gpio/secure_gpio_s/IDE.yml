@@ -1,0 +1,17 @@
+iar:
+  shared-workspace: secure_gpio
+  sharing-workspace:
+  - ../../mcx_secure_gpio_ns/iar/mcx_secure_gpio_ns
+  config:
+    xspi_nor_debug:
+      download-extra-image:
+      - path: "../../mcx_secure_gpio_ns/iar/mcx_secure_gpio_ns.out"
+        item: 1
+        offset: 0
+        debug_info_only: false
+    xspi_nor_release:
+      download-extra-image:
+      - path: ../../mcx_secure_gpio_ns/iar/mcx_secure_gpio_ns.out
+        item: 1
+        offset: 0
+        debug_info_only: false

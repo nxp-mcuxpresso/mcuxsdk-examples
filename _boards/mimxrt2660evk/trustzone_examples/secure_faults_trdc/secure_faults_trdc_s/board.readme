@@ -7,27 +7,21 @@ Hardware requirements
 Board settings
 ============
 
-Note
-====
-Please run the application in Low Power boot mode (without Linux BSP).
-The IP module resource of the application is also used by Linux BSP.
-Or, run with Single Boot mode by changing Linux BSP to avoid resource
-conflict.
+Board settings
+==============
+No special board settings are required. The example runs from the XSPI NOR flash (xspi_nor_debug / xspi_nor_release targets).
 
 Prepare the Demo
-===============
-1.  Connect 12V~20V power supply and J-Link Debug Probe to the board, switch SW301 to power on the board.
-2.  Connect a USB Type-C cable between the host PC and the J1401 USB port on the target board.
-3.  Open a serial terminal with the following settings:
+================
+1.  Connect a Type-C USB cable between the PC host and the debug port on the board
+2.  Open a serial terminal with the following settings:
     - 115200 baud rate
     - 8 data bits
     - No parity
     - One stop bit
     - No flow control
-4.  Download the flash.bin to the target board.
-    Reference 'How to get flash.bin of TrustZone examples'
-    Reference 'Getting Started with MCUXpresso SDK for MCIMX93-EVK.pdf' to make and download flash.bin.
-5.  Press the reset button on your board.
+3.  Use secure project to download the program to target board. Please refer to "TrustZone application debugging" below for details.
+4.  Launch the debugger in your IDE to begin running the demo.
 
 How to get flash.bin of TrustZone examples:
 ===============
