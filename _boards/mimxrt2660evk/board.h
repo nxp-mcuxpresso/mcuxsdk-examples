@@ -361,48 +361,34 @@ extern "C" {
  * internal RAM during the hazardous window; section attributes alone do not
  * prove the linked image's closure.
  *
- * @return kStatus_Success The safe path and memory access have been established.
- * @return kStatus_InvalidArgument A live DDR controller has no enabled DLL slave.
- * @return kStatus_Fail DLL calibration reported a range or underflow error.
+ * Invalid DDR DLL policy and calibration errors are reported by assert.
+ * Calibration assertions are deferred until controllers and caches are restored.
  *
- * @note The hook does not manage caches or IRQ policy and does not roll back
- * clocks on failure. The caller must prevent interfering accesses throughout
+ * @note The hook saves, disables and restores L1/LLC enable policy around the
+ * switch. It does not manage IRQ policy or roll back clocks on failure.
+ * The caller must prevent interfering accesses throughout
  * the switch. Quiesce uses the reference's bounded idle wait; the tested FRO
  * DLL unlock/lock waits have no software deadline.
  * The DTCM stack is a caller precondition, not a runtime stack-pointer check.
  * Pre uses the programmed FRO192M / 2 path's nominal 96000000 Hz directly;
  * it does not call clock APIs while either memory controller is disabled.
  */
-AT_QUICKACCESS_SECTION_CODE(status_t BOARD_PreClockToolXSPIClockHook(void));
+AT_QUICKACCESS_SECTION_CODE(void BOARD_PreClockToolXSPIClockHook(void));
 
 /*!
- * @brief Apply two XSPI leaf targets after comparing their requested Hz values.
+ * @brief Apply fixed XSPI0 NOR and XSPI1 W958D6 PSRAM clock targets.
  *
- * After pointer/divider checks, copies both SDK root objects to local
- * RAM and saves the two by-value Hz arguments while external memory is readable.
- * All subsequent validation and switching use that snapshot, not the original
- * pointers. This ordering is required when either const object resides in Flash;
- * a later cache/controller change must not force another read of its fields.
+ * Clock Tool hooks take no arguments and return no value. The default keeps
+ * fixed root settings in local RAM: SYSPLLDIV4 / 2 / 2 for XSPI0 (125 MHz),
+ * and SYSPLLDIV4 / 1 / 2 for XSPI1 (250 MHz), with neither root shut down.
  *
  * For each instance, resolves the requested target mux's current upstream
  * source frequency and calculates (sourceHz / div) / sndDiv with integer
- * division. Both results must exactly match the supplied Hz values before either
+ * division. Both results must exactly match the fixed target Hz before either
  * leaf is written. This is not a comparison with the old parked leaf frequency,
  * a request to configure an upstream source, or a physical frequency measurement.
  *
- * @param xspi0RootConfig Non-NULL, fully readable native SDK leaf
- * configuration for XSPI0. DIV/SND_DIV are actual nonzero factors, not raw
- * factor-minus-one encodings. clockShutdown must be false. The pointed-to const
- * object may reside in Flash.
- * @param xspi0Hz Expected XSPI0 root output in Hz after the applicable DIV and
- * SND_DIV, not the mux input or intermediate 2x clock. For example,
- * 500 MHz / 2 / 2 means 125000000 Hz, not the intermediate 250 MHz.
- * @param xspi1RootConfig Same contract as xspi0RootConfig, for XSPI1 and from
- * the same Clock Tool plan. clockShutdown must also be false.
- * @param xspi1Hz Expected XSPI1 post-DIV/post-SND_DIV output, in Hz.
- *
- * @pre Clock Tool supplies valid SDK mux/divider settings, including nonzero
- * actual dividers and divider/memory-mode compatibility.
+ * @pre Clock Tool configures SYSPLLDIV4 to 500 MHz and uses compatible memories.
  * It configures, enables and stabilizes all selected ancestors, including
  * required PLL lock and a legal active safety path. This hook does not repeat
  * those configuration or upstream-readiness checks. The frequency calculation
@@ -415,7 +401,7 @@ AT_QUICKACCESS_SECTION_CODE(status_t BOARD_PreClockToolXSPIClockHook(void));
  * move away from it.
  * Participating controllers must be out of reset; reset status is not checked.
  *
- * @post On successful return, the supplied leaf settings have been applied.
+ * @post On successful return, the fixed leaf settings have been applied.
  * Both clock roots remain running; participating controllers recover access.
  * The reference's SysPLL sequence re-locks live XSPI1 PSRAM with
  * DLLCR[0] = 0xC260001C and SMPR = 0x04000000 before restoring prefetch,
@@ -425,31 +411,27 @@ AT_QUICKACCESS_SECTION_CODE(status_t BOARD_PreClockToolXSPIClockHook(void));
  * The function uses current hardware state and does not require a saved value
  * or invocation record from the pre hook.
  *
- * @note This weak default may be overridden independently with the same copy,
+ * @note This weak default may be overridden independently with the same
  * RAM-closure and validation guarantees. Compiler-generated copy
  * helpers, veneers and constants must be included in the final RAM-closure
  * check; a local C object or section attribute alone is not proof.
  *
- * @return kStatus_Success Both requested leaf settings have been applied.
- * @return kStatus_InvalidArgument A shutdown was requested, or an argument,
- * source selection or frequency comparison is invalid.
- * @return kStatus_Fail An upstream source frequency is unavailable.
- * @return kStatus_Timeout The reference's bounded PSRAM DLL lock wait expired.
+ * Source/frequency errors and PSRAM DLL lock timeouts are reported by assert.
+ * DLL timeout assertions are deferred until controllers and caches are restored.
  *
  * @note Errors detected before switching leave the clocks unchanged. The hook
- * does not manage caches or IRQ policy and has no rollback. It completes the
+ * saves, disables and restores L1/LLC enable policy, does not manage IRQ policy
+ * and has no rollback. It completes the
  * reference's controller-enable sequence even when the DLL wait expires;
- * an error return does not guarantee usable PSRAM. The caller must prevent
- * interfering accesses and handle errors without relying on failed memory.
+ * a timeout does not guarantee usable PSRAM. The caller must prevent
+ * interfering accesses. Assertions are disabled when NDEBUG is defined.
  * The DTCM stack remains a caller precondition.
  * Clock APIs are used only before disabling controllers. Final linked
  * RAM-closure verification must also cover the force-inlined helpers and their
  * literals. Shared helpers have no static data; snapshots, instance maps and
  * runtime-read constants are local to the hooks on the required DTCM stack.
  */
-AT_QUICKACCESS_SECTION_CODE(status_t BOARD_PostClockToolXSPIClockHook(
-    const clock_root_config_t *xspi0RootConfig, uint32_t xspi0Hz,
-    const clock_root_config_t *xspi1RootConfig, uint32_t xspi1Hz));
+AT_QUICKACCESS_SECTION_CODE(void BOARD_PostClockToolXSPIClockHook(void));
 
 uint32_t BOARD_DebugConsoleSrcFreq(void);
 

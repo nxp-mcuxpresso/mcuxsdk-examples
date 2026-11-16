@@ -251,24 +251,14 @@ static void ConfigCGUDig_AUDIO(void);
 static void ConfigCGUDig_COMM(void);
 static void ConfigCGUDig_WAKE(void);
 
-/* XSPI0 NOR at 125 MHz and XSPI1 W958D6 PSRAM at 250 MHz. */
-const clock_root_config_t g_boardXspiClockConfig[2] = {
-    {.clockShutdown = false, .mux = kCLOCK_XSPI0_ClockRoot_SYSPLLDIV4, .div = 2U, .sndDiv = 2U},
-    {.clockShutdown = false, .mux = kCLOCK_XSPI1_ClockRoot_SYSPLLDIV4, .div = 1U, .sndDiv = 2U},
-};
-
 /* Over Drive Run FBB (HpRun): CM85=1000 (via PLL_PFDX), NPU=792 (from COREPLL_OUT).
  * CorePLL @ 792 MHz, MainPLL DIVOUT1 @ 1000 MHz -- the default analog config. */
 void BOARD_BootClockHPRUN(void)
 {
-    status_t status;
     clock_root_config_t lpuart0RootConfig = {.mux = kCLOCK_LPUART0_ClockRoot_SXOSC, .div = 1U, .sndDiv = 1U};
 
     CLOCK_InitFro192M();
-    if (BOARD_PreClockToolXSPIClockHook() != kStatus_Success)
-    {
-        assert(false);
-    }
+    BOARD_PreClockToolXSPIClockHook();
     CLOCK_SetRootClock(kCLOCK_Root_MAIN_lpuart0_fclk, &lpuart0RootConfig);
     ConfigCGUAna();
     /* Per-mode tail -- config globals used directly. Both PLLs must be locked before
@@ -282,12 +272,7 @@ void BOARD_BootClockHPRUN(void)
     /* All upstream clocks for both target XSPI roots must be configured,
      * enabled and stable before this call. The body must keep the entire active
      * FRO192M XSPI path usable until this leaf switch. */
-    status = BOARD_PostClockToolXSPIClockHook(&g_boardXspiClockConfig[0], 125000000U,
-                                            &g_boardXspiClockConfig[1], 250000000U);
-    if (status != kStatus_Success)
-    {
-        assert(false);
-    }
+    BOARD_PostClockToolXSPIClockHook();
 }
 
 /* Normal Drive Run FBB (NpRun): CM85=792 (from COREPLL_OUT), NPU=666 (from MAINPLL_DIVOUT1).
@@ -295,14 +280,10 @@ void BOARD_BootClockHPRUN(void)
  * CGU slices 30/31/32 are re-programmed after the shared CGUDig defaults. */
 void BOARD_BootClockNPRUN(void)
 {
-    status_t status;
     clock_root_config_t lpuart0RootConfig = {.mux = kCLOCK_LPUART0_ClockRoot_SXOSC, .div = 1U, .sndDiv = 1U};
 
     CLOCK_InitFro192M();
-    if (BOARD_PreClockToolXSPIClockHook() != kStatus_Success)
-    {
-        assert(false);
-    }
+    BOARD_PreClockToolXSPIClockHook();
     CLOCK_SetRootClock(kCLOCK_Root_MAIN_lpuart0_fclk, &lpuart0RootConfig);
     ConfigCGUAna();
     CLOCK_InitCorePll(&s_corePllConfig);           /* 792 MHz (shared with HpRun) */
@@ -313,12 +294,7 @@ void BOARD_BootClockNPRUN(void)
     /* All upstream clocks for both target XSPI roots must be configured,
      * enabled and stable before this call. The body must keep the entire active
      * FRO192M XSPI path usable until this leaf switch. */
-    status = BOARD_PostClockToolXSPIClockHook(&g_boardXspiClockConfig[0], 125000000U,
-                                            &g_boardXspiClockConfig[1], 250000000U);
-    if (status != kStatus_Success)
-    {
-        assert(false);
-    }
+    BOARD_PostClockToolXSPIClockHook();
 }
 
 /* Normal Drive Run ZBB (LpRun): CM85=600 (from COREPLL_OUT), NPU=400 (from MAINPLL_DIVOUT1).
@@ -326,14 +302,10 @@ void BOARD_BootClockNPRUN(void)
  * Caller must have DCDC=0.8V and FBB disabled before invoking (not enforced here). */
 void BOARD_BootClockLPRUN(void)
 {
-    status_t status;
     clock_root_config_t lpuart0RootConfig = {.mux = kCLOCK_LPUART0_ClockRoot_SXOSC, .div = 1U, .sndDiv = 1U};
 
     CLOCK_InitFro192M();
-    if (BOARD_PreClockToolXSPIClockHook() != kStatus_Success)
-    {
-        assert(false);
-    }
+    BOARD_PreClockToolXSPIClockHook();
     CLOCK_SetRootClock(kCLOCK_Root_MAIN_lpuart0_fclk, &lpuart0RootConfig);
     ConfigCGUAna();
     CLOCK_InitCorePll(&s_corePllConfig_lp);        /* 600 MHz */
@@ -344,12 +316,7 @@ void BOARD_BootClockLPRUN(void)
     /* All upstream clocks for both target XSPI roots must be configured,
      * enabled and stable before this call. The body must keep the entire active
      * FRO192M XSPI path usable until this leaf switch. */
-    status = BOARD_PostClockToolXSPIClockHook(&g_boardXspiClockConfig[0], 125000000U,
-                                            &g_boardXspiClockConfig[1], 250000000U);
-    if (status != kStatus_Success)
-    {
-        assert(false);
-    }
+    BOARD_PostClockToolXSPIClockHook();
 }
 
 /* Deprecated alias for BOARD_BootClockHPRUN -- kept for source-compat with any

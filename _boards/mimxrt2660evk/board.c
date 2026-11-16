@@ -48,7 +48,7 @@ __STATIC_FORCEINLINE void BOARD_QuiesceXSPI(XSPI_Type *controller)
     __ISB();
 }
 
-AT_QUICKACCESS_SECTION_CODE(__WEAK status_t BOARD_PreClockToolXSPIClockHook(void))
+AT_QUICKACCESS_SECTION_CODE(__WEAK void BOARD_PreClockToolXSPIClockHook(void))
 {
     XSPI_Type *volatile xspiBase[2] = {MAIN__XSPI_0, MAIN__XSPI_1};
     volatile clock_ip_name_t xspiClockGate[2] = {kCLOCK_MAIN_xspi0, kCLOCK_MAIN_xspi1};
@@ -102,7 +102,8 @@ AT_QUICKACCESS_SECTION_CODE(__WEAK status_t BOARD_PreClockToolXSPIClockHook(void
         if (((controller->MCR & (XSPI_MCR_DDR_EN_MASK | XSPI_MCR_X16_EN_MASK)) != 0U) &&
             ((savedDllControl[instance] & XSPI_DLLCR_SLV_EN_MASK) == 0U))
         {
-            return kStatus_InvalidArgument;
+            assert(false);
+            return;
         }
     }
 
@@ -226,12 +227,13 @@ AT_QUICKACCESS_SECTION_CODE(__WEAK status_t BOARD_PreClockToolXSPIClockHook(void
     {
         SCB_EnableDCache();
     }
-    return switchStatus;
+    if (switchStatus != kStatus_Success)
+    {
+        assert(false);
+    }
 }
 
-AT_QUICKACCESS_SECTION_CODE(__WEAK status_t BOARD_PostClockToolXSPIClockHook(
-    const clock_root_config_t *xspi0RootConfig, uint32_t xspi0Hz,
-    const clock_root_config_t *xspi1RootConfig, uint32_t xspi1Hz))
+AT_QUICKACCESS_SECTION_CODE(__WEAK void BOARD_PostClockToolXSPIClockHook(void))
 {
     XSPI_Type *volatile xspiBase[2] = {MAIN__XSPI_0, MAIN__XSPI_1};
     volatile clock_ip_name_t xspiClockGate[2] = {kCLOCK_MAIN_xspi0, kCLOCK_MAIN_xspi1};
@@ -239,15 +241,17 @@ AT_QUICKACCESS_SECTION_CODE(__WEAK status_t BOARD_PostClockToolXSPIClockHook(
                                            kCLOCK_Root_MAIN_xspi1_fclk_divided};
     /* MAIN CCM clock-root indices: XSPI0 = 1, XSPI1 = 2. */
     volatile const uint32_t xspiClockRootIndex[2] = {1U, 2U};
-    const clock_root_config_t *volatile xspiRootConfig[2] = {xspi0RootConfig, xspi1RootConfig};
     XSPI_Type *controller;
-    const clock_root_config_t *rootConfig;
     clock_root_t xspiClockRoot;
     uint32_t clockGate;
     uint32_t xspiClockRootControl;
     bool livePsram;
-    volatile clock_root_config_t requestedRoots[2];
-    volatile uint32_t requestedRootHz[2];
+    /* SYSPLLDIV4 = 500 MHz: XSPI0 NOR = 125 MHz, XSPI1 W958D6 = 250 MHz. */
+    volatile clock_root_config_t requestedRoots[2] = {
+        {.clockShutdown = false, .mux = kCLOCK_XSPI0_ClockRoot_SYSPLLDIV4, .div = 2U, .sndDiv = 2U},
+        {.clockShutdown = false, .mux = kCLOCK_XSPI1_ClockRoot_SYSPLLDIV4, .div = 1U, .sndDiv = 2U},
+    };
+    volatile const uint32_t requestedRootHz[2] = {125000000U, 250000000U};
     volatile clock_name_t inputClockSource;
     volatile uint32_t inputClockHz;
     volatile uint32_t calculatedRootHz[2];
@@ -260,34 +264,10 @@ AT_QUICKACCESS_SECTION_CODE(__WEAK status_t BOARD_PostClockToolXSPIClockHook(
     uint32_t savedLlcControl;
     volatile const uint32_t rootControlFields = CCM_SLICE_CONTROL_MUX_MASK | CCM_SLICE_CONTROL_DIV_MASK |
                                                 CCM_SLICE_CONTROL_SND_DIV_MASK | CCM_SLICE_CONTROL_SHUTDOWN_MASK;
-    if ((xspi0RootConfig == NULL) || (xspi1RootConfig == NULL))
-    {
-        return kStatus_InvalidArgument;
-    }
-    /* Root objects may be in the Flash being switched. Finish all reads
-     * now and keep the by-value Hz arguments in local RAM as well. After this
-     * loop, never dereference either caller pointer again. The final linked
-     * copy instructions/callees/literals must also satisfy the RAM contract. */
-    requestedRootHz[0] = xspi0Hz;
-    requestedRootHz[1] = xspi1Hz;
-    for (instance = 0U; instance < 2U; instance++)
-    {
-        rootConfig = xspiRootConfig[instance];
-        requestedRoots[instance].clockShutdown = rootConfig->clockShutdown;
-        requestedRoots[instance].mux = rootConfig->mux;
-        requestedRoots[instance].div = rootConfig->div;
-        requestedRoots[instance].sndDiv = rootConfig->sndDiv;
-        if (requestedRoots[instance].clockShutdown || (requestedRoots[instance].div == 0U) ||
-            (requestedRoots[instance].sndDiv == 0U))
-        {
-            return kStatus_InvalidArgument;
-        }
-    }
     __COMPILER_BARRIER();
     __DSB();
     /* Compare both XSPI clock-root targets before changing either controller.
-     * Valid SDK mux/divider settings and ready upstream clocks are supplied by
-     * Clock Tool; this is not another upstream precondition-validation pass.
+     * Clock Tool must configure the upstream SYSPLLDIV4 source to 500 MHz.
      * Controller participation and saved policies are local to this invocation;
      * no clock-gated or disabled instance is initialized as a side effect. */
     for (instance = 0U; instance < 2U; instance++)
@@ -304,12 +284,14 @@ AT_QUICKACCESS_SECTION_CODE(__WEAK status_t BOARD_PostClockToolXSPIClockHook(
         inputClockSource = CLOCK_GetRootClockSource(xspiClockRoot, requestedRoots[instance].mux);
         if (inputClockSource == kCLOCK_SRC_Invalid)
         {
-            return kStatus_InvalidArgument;
+            assert(false);
+            return;
         }
         inputClockHz = CLOCK_GetClockSrcFreq(inputClockSource);
         if (inputClockHz == 0U)
         {
-            return kStatus_Fail;
+            assert(false);
+            return;
         }
         /* The SDK input already includes upstream dividers.
          * Apply only actual leaf factors, using sequential integer
@@ -318,7 +300,8 @@ AT_QUICKACCESS_SECTION_CODE(__WEAK status_t BOARD_PostClockToolXSPIClockHook(
             (inputClockHz / requestedRoots[instance].div) / requestedRoots[instance].sndDiv;
         if (calculatedRootHz[instance] != requestedRootHz[instance])
         {
-            return kStatus_InvalidArgument;
+            assert(false);
+            return;
         }
     }
     dCacheWasEnabled = (SCB->CCR & SCB_CCR_DC_Msk) != 0U;
@@ -400,7 +383,10 @@ AT_QUICKACCESS_SECTION_CODE(__WEAK status_t BOARD_PostClockToolXSPIClockHook(
     {
         SCB_EnableDCache();
     }
-    return switchStatus;
+    if (switchStatus != kStatus_Success)
+    {
+        assert(false);
+    }
 }
 
 
