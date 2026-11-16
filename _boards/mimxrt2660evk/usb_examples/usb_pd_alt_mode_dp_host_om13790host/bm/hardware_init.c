@@ -28,7 +28,7 @@ void HW_I2CReleaseBus(void);
 /* Get frequency of lpi2c clock */
 #define LPI2C_CLOCK_FREQUENCY CLOCK_GetRootClockFreq(kCLOCK_Root_MAIN_lpi2c1_fclk)
 /* Get source clock for LPTMR driver */
-#define USBPD_LPTMR_CLK_FREQ CLOCK_GetRootClockFreq(kCLOCK_Root_WAKE_lptmr0_fclk)
+#define USBPD_LPTMR_CLK_FREQ (32 * 1000U)
 
 void BOARD_InitHardware(void)
 {

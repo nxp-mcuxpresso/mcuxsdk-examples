@@ -90,7 +90,7 @@
 #define PD_PTN36502_SLAVE_ADDRESS  (0x12)
 #define PD_NX20P3483_SLAVE_ADDRESS (0x72)
 
-#define PD_TIMER_INSTANCE (1U)
+#define PD_TIMER_INSTANCE (0U)
 /*******************************************************************************
  * API
  ******************************************************************************/
