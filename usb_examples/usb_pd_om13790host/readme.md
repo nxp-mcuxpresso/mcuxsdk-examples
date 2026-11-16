@@ -104,4 +104,5 @@ This PD example is a simple demonstration based on the MCUXpresso SDK PD stack.
 - EVKB-IMXRT1050
 - EVK-MIMXRT1015
 - FRDM-MCXN236
+- [MIMXRT2660-EVK](../../_boards/mimxrt2660evk/usb_examples/usb_pd_om13790host/example_board_readme.md)
 - FRDM-IMXRT1152

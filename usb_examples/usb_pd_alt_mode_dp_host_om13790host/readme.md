@@ -80,4 +80,5 @@ It recognize attached video adapters (like "Type-C to DisplayPort" or "Type-C to
 - EVKB-IMXRT1050
 - EVK-MIMXRT1015
 - FRDM-MCXN236
+- [MIMXRT2660-EVK](../../_boards/mimxrt2660evk/usb_examples/usb_pd_alt_mode_dp_host_om13790host/example_board_readme.md)
 - [FRDM-IMXRT1152](../../_boards/frdmimxrt1152/usb_examples/usb_pd_alt_mode_dp_host_om13790host/example_board_readme.md)
