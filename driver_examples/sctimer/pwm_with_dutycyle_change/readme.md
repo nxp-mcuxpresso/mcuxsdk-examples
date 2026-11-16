@@ -30,3 +30,5 @@ and periodically updates the PWM signals dutycycle.
 - [RD-RW612-BGA](../../../_boards/rdrw612bga/driver_examples/sctimer/pwm_with_dutycyle_change/example_board_readme.md)
 - [MCXW23-EVK](../../../_boards/mcxw23evk/driver_examples/sctimer/pwm_with_dutycyle_change/example_board_readme.md)
 - [IMXRTL345MB](../../../_boards/imxrtl345mb/driver_examples/sctimer/pwm_with_dutycyle_change/example_board_readme.md)
+
+This code is provided by NXP for demonstration and illustrative purposes only, to support evaluation and development using NXP products. It is not a finished product and is not intended for production use, commercial deployment, or incorporation into end products without further validation and testing by the user.

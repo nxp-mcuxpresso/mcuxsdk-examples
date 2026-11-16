@@ -209,3 +209,5 @@ For example, data "12 34 56 78 90 ab cd ef" is sent to the device. The message "
 - FRDM-MCXA366
 - FRDM-MCXA287
 - FRDM-IMXRT1152
+
+This code is provided by NXP for demonstration and illustrative purposes only, to support evaluation and development using NXP products. It is not a finished product and is not intended for production use, commercial deployment, or incorporation into end products without further validation and testing by the user.

@@ -43,3 +43,5 @@ FreeRTOS Message Buffers at a fixed location that is then known for both cores.
 - [FRDM-IMXRT700](../../_boards/frdmimxrt700/multicore_examples/freertos_message_buffers/example_board_readme.md)
 - [MIMXRT700-EVK](../../_boards/mimxrt700evk/multicore_examples/freertos_message_buffers/example_board_readme.md)
 - [FRDM-MCXE32B](../../_boards/frdmmcxe32b/multicore_examples/freertos_message_buffers/example_board_readme.md)
+
+This code is provided by NXP for demonstration and illustrative purposes only, to support evaluation and development using NXP products. It is not a finished product and is not intended for production use, commercial deployment, or incorporation into end products without further validation and testing by the user.

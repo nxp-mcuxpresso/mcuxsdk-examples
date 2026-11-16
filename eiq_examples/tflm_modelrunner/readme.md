@@ -447,3 +447,5 @@ Response contains an `outputs` array with one entry per requested output:
 - Each `tensor_loadb input_idx_<N>` call independently marks tensor N as ready;
   uploading tensor 0 does not affect tensor 1.
 - Up to 16 input tensors and 16 output tensors are supported.
+
+This code is provided by NXP for demonstration and illustrative purposes only, to support evaluation and development using NXP products. It is not a finished product and is not intended for production use, commercial deployment, or incorporation into end products without further validation and testing by the user.

@@ -288,3 +288,5 @@ Update the model defines in the per-board `mpp_config.h` to reference the regene
 - [EVKB-MIMXRT1170](../../../_boards/evkbmimxrt1170/eiq_examples/mpp/board_readme.md)
 - [FRDM-MCXN947](../../../_boards/frdmmcxn947/eiq_examples/mpp/board_readme.md)
 - [MIMXRT2660-EVK](../../../_boards/mimxrt2660evk/eiq_examples/mpp/board_readme.md)
+
+This code is provided by NXP for demonstration and illustrative purposes only, to support evaluation and development using NXP products. It is not a finished product and is not intended for production use, commercial deployment, or incorporation into end products without further validation and testing by the user.

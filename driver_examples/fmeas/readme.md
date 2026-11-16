@@ -15,3 +15,5 @@ It shows how to measure a target frequency using a (faster) reference frequency.
 - [LPCXpresso54S018M](../../_boards/lpcxpresso54s018m/driver_examples/fmeas/example_board_readme.md)
 - [MIMXRT685-AUD-EVK](../../_boards/mimxrt685audevk/driver_examples/fmeas/example_board_readme.md)
 - [RD-RW612-BGA](../../_boards/rdrw612bga/driver_examples/fmeas/example_board_readme.md)
+
+This code is provided by NXP for demonstration and illustrative purposes only, to support evaluation and development using NXP products. It is not a finished product and is not intended for production use, commercial deployment, or incorporation into end products without further validation and testing by the user.

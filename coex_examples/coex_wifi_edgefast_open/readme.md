@@ -138,3 +138,5 @@ Type 'wifi help' for available Wi-Fi commands
 - The wifi command output may appear asynchronously (e.g., scan results print
   after the prompt returns).
 - IW416 support is available on evkbmimxrt1170 only.
+
+This code is provided by NXP for demonstration and illustrative purposes only, to support evaluation and development using NXP products. It is not a finished product and is not intended for production use, commercial deployment, or incorporation into end products without further validation and testing by the user.

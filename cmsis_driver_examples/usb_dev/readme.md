@@ -12,3 +12,5 @@ The example runs four basic validation tests against the USB Device driver:
 Test results are printed to the UART console at 115200 baud.
 ## Supported Boards
 - [FRDM-MCXA577](../../_boards/frdmmcxa577/cmsis_driver_examples/usb_dev/example_board_readme.md)
+
+This code is provided by NXP for demonstration and illustrative purposes only, to support evaluation and development using NXP products. It is not a finished product and is not intended for production use, commercial deployment, or incorporation into end products without further validation and testing by the user.

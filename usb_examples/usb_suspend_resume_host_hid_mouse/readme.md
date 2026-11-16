@@ -160,3 +160,5 @@ The host will wake up the device by delivering the resume signal if it is waked 
 - FRDM-MCXA366
 - FRDM-MCXA287
 - FRDM-IMXRT1152
+
+This code is provided by NXP for demonstration and illustrative purposes only, to support evaluation and development using NXP products. It is not a finished product and is not intended for production use, commercial deployment, or incorporation into end products without further validation and testing by the user.

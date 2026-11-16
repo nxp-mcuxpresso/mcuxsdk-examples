@@ -126,3 +126,5 @@ Or the device can remote wake-up the host by delivering the resume signal when t
 - FRDM-RW612
 - FRDM-MCXA287
 - FRDM-IMXRT1152
+
+This code is provided by NXP for demonstration and illustrative purposes only, to support evaluation and development using NXP products. It is not a finished product and is not intended for production use, commercial deployment, or incorporation into end products without further validation and testing by the user.

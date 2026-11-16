@@ -23,3 +23,5 @@ Hash table created successfully
 ## Supported Boards
 - [MIMXRT1180-EVK](../../../_boards/evkmimxrt1180/driver_examples/netc/prp_switch/example_board_readme.md)
 - IMX943-EVK
+
+This code is provided by NXP for demonstration and illustrative purposes only, to support evaluation and development using NXP products. It is not a finished product and is not intended for production use, commercial deployment, or incorporation into end products without further validation and testing by the user.

@@ -13,3 +13,5 @@ the DAC output with a oscilloscope to see the Half-sine signal.
 ## Supported Boards
 - [FRDM-K32L2B](../../../_boards/frdmk32l2b/driver_examples/dac/continuous_pit_dma/example_board_readme.md)
 - [FRDM-MCXC444](../../../_boards/frdmmcxc444/driver_examples/dac/continuous_pit_dma/example_board_readme.md)
+
+This code is provided by NXP for demonstration and illustrative purposes only, to support evaluation and development using NXP products. It is not a finished product and is not intended for production use, commercial deployment, or incorporation into end products without further validation and testing by the user.

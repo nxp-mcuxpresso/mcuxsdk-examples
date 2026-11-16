@@ -40,3 +40,5 @@ TEST 5: Invalid data access from normal world, example 2
 - [FRDM-IMXRT700](../../_boards/frdmimxrt700/trustzone_examples/secure_faults/secure_faults_s/example_board_readme.md)
 - MIMXRT700-EVK
 - FRDM-MCXL255
+
+This code is provided by NXP for demonstration and illustrative purposes only, to support evaluation and development using NXP products. It is not a finished product and is not intended for production use, commercial deployment, or incorporation into end products without further validation and testing by the user.

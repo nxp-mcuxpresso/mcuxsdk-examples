@@ -20,3 +20,5 @@ This example demonstrates the safety library usage.
 - [LPCXpresso55S36](../../_boards/lpcxpresso55s36/demo_apps/safety_iec60730b/readme.md)
 - [FRDMKE17Z512](../../_boards/frdmke17z512/demo_apps/safety_iec60730b/readme.md)
 - [FRDM-MCXA153](../../_boards/frdmmcxa153/demo_apps/safety_iec60730b/readme.md)
+
+This code is provided by NXP for demonstration and illustrative purposes only, to support evaluation and development using NXP products. It is not a finished product and is not intended for production use, commercial deployment, or incorporation into end products without further validation and testing by the user.

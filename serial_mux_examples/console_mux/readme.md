@@ -80,3 +80,5 @@ Here it creates the pairs COM1<->COM2 and COM3<->COM4, and the tool uses COM2
 and COM4 (the values passed to `--win-bridge-ports`) as its own bridge/backend
 ends. Your PC-side program therefore opens the other end of each pair: open
 COM1 to get channel 0 data, and COM3 to get channel 1 data.
+
+This code is provided by NXP for demonstration and illustrative purposes only, to support evaluation and development using NXP products. It is not a finished product and is not intended for production use, commercial deployment, or incorporation into end products without further validation and testing by the user.

@@ -25,3 +25,5 @@ The example also sets up one QTMR channel to output pwm. The user should probe a
 - [FRDM-MCXL255](../../../_boards/frdmmcxl255/driver_examples/qtmr/inputcapture_outputpwm/example_board_readme.md)
 - [MIMXRT2660-EVK](../../../_boards/mimxrt2660evk/driver_examples/qtmr/inputcapture_outputpwm/example_board_readme.md)
 - [FRDM-MCXC353](../../../_boards/frdmmcxc353/driver_examples/qtmr/inputcapture_outputpwm/example_board_readme.md)
+
+This code is provided by NXP for demonstration and illustrative purposes only, to support evaluation and development using NXP products. It is not a finished product and is not intended for production use, commercial deployment, or incorporation into end products without further validation and testing by the user.

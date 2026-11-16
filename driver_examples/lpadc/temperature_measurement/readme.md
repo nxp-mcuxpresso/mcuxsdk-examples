@@ -48,3 +48,5 @@ then the temperature can be calculated within the two results and a specific for
 - [FRDM-MCXA287](../../../_boards/frdmmcxa287/driver_examples/lpadc/temperature_measurement/example_board_readme.md)
 - [MIMXRT2660-EVK](../../../_boards/mimxrt2660evk/driver_examples/lpadc/temperature_measurement/example_board_readme.md)
 - [MCXW70-LOC](../../../_boards/mcxw70loc/driver_examples/lpadc/temperature_measurement/example_board_readme.md)
+
+This code is provided by NXP for demonstration and illustrative purposes only, to support evaluation and development using NXP products. It is not a finished product and is not intended for production use, commercial deployment, or incorporation into end products without further validation and testing by the user.

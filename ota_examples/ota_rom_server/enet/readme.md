@@ -63,3 +63,4 @@ To modify content available through the web server you must complete following s
   3. Make sure the `httpsrv_fs_data.c` file has been overwritten with the newly generated content.
   4. Re-compile the HTTP server application example and download it to your board. 
 
+This code is provided by NXP for demonstration and illustrative purposes only, to support evaluation and development using NXP products. It is not a finished product and is not intended for production use, commercial deployment, or incorporation into end products without further validation and testing by the user.

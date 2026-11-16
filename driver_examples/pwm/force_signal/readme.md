@@ -59,3 +59,5 @@ PWM_B0    [ 70% →  30% at T1]              [ 30% →  70% at T2]     [ 70%, no
 
 ## Supported Boards
 - [FRDM-MCXA153](../../../_boards/frdmmcxa153/driver_examples/pwm/force_signal/example_board_readme.md)
+
+This code is provided by NXP for demonstration and illustrative purposes only, to support evaluation and development using NXP products. It is not a finished product and is not intended for production use, commercial deployment, or incorporation into end products without further validation and testing by the user.

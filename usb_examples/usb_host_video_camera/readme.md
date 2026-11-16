@@ -108,3 +108,5 @@ as the following image.
 - [MIMXRT2660-EVK](../../_boards/mimxrt2660evk/usb_examples/usb_host_video_camera/example_board_readme.md)
 - EVKB-IMXRT1050
 - FRDM-IMXRT1152
+
+This code is provided by NXP for demonstration and illustrative purposes only, to support evaluation and development using NXP products. It is not a finished product and is not intended for production use, commercial deployment, or incorporation into end products without further validation and testing by the user.

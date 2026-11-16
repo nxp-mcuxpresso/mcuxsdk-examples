@@ -27,3 +27,5 @@ indicated memory. Then the major loop waits for the transfer to be done. The res
 - [FRDM-MCXA287](../../../_boards/frdmmcxa287/driver_examples/lpadc/edma/example_board_readme.md)
 - [FRDM-MCXN236](../../../_boards/frdmmcxn236/driver_examples/lpadc/edma/example_board_readme.md)
 - [FRDM-IMXRT1186](../../../_boards/frdmimxrt1186/driver_examples/lpadc/edma/example_board_readme.md)
+
+This code is provided by NXP for demonstration and illustrative purposes only, to support evaluation and development using NXP products. It is not a finished product and is not intended for production use, commercial deployment, or incorporation into end products without further validation and testing by the user.

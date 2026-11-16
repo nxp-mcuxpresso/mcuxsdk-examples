@@ -19,3 +19,5 @@ PIN18 is low and PIN15 is pulled high.
 ## Supported Boards
 - [EVK9-MIMX8ULP](../../_boards/evk9mimx8ulp/trustzone_examples/secure_rgpio/secure_rgpio_s/example_board_readme.md)
 - [EVK-MIMX8ULP](../../_boards/evkmimx8ulp/trustzone_examples/secure_rgpio/secure_rgpio_s/example_board_readme.md)
+
+This code is provided by NXP for demonstration and illustrative purposes only, to support evaluation and development using NXP products. It is not a finished product and is not intended for production use, commercial deployment, or incorporation into end products without further validation and testing by the user.

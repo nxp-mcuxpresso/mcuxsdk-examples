@@ -17,3 +17,5 @@ To remove touch glitch, a software filter is used in this example.
 ## Supported Boards
 - [LPC845BREAKOUT](../../../_boards/lpc845breakout/driver_examples/capt/capt_key/example_board_readme.md)
 - [LPCXpresso804](../../../_boards/lpcxpresso804/driver_examples/capt/capt_key/example_board_readme.md)
+
+This code is provided by NXP for demonstration and illustrative purposes only, to support evaluation and development using NXP products. It is not a finished product and is not intended for production use, commercial deployment, or incorporation into end products without further validation and testing by the user.

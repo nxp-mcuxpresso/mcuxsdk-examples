@@ -172,3 +172,4 @@ There are multiple options how to achieve that, however in principle the are two
     otherwise the booloader will revert back to previous image on the next reboot. The confirmation is done by `image accept`
     command after which the image state will be set as `None`.
 
+This code is provided by NXP for demonstration and illustrative purposes only, to support evaluation and development using NXP products. It is not a finished product and is not intended for production use, commercial deployment, or incorporation into end products without further validation and testing by the user.

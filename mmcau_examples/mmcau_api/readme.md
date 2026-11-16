@@ -126,3 +126,5 @@ Computed MD5 at speed 0.190410 MB/s:
 - [FRDM-K32L2A4S](../../_boards/frdmk32l2a4s/mmcau_examples/mmcau_api/example_board_readme.md)
 - [TWR-KM34Z75M](../../_boards/twrkm34z75m/mmcau_examples/mmcau_api/example_board_readme.md)
 - [TWR-KM35Z75M](../../_boards/twrkm35z75m/mmcau_examples/mmcau_api/example_board_readme.md)
+
+This code is provided by NXP for demonstration and illustrative purposes only, to support evaluation and development using NXP products. It is not a finished product and is not intended for production use, commercial deployment, or incorporation into end products without further validation and testing by the user.

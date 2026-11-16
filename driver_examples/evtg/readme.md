@@ -14,3 +14,5 @@ The purpose of this demonstration is to show how to use the EVTG driver in the S
 - [MCX-N5XX-EVK](../../_boards/mcxn5xxevk/driver_examples/evtg/example_board_readme.md)
 - [MCX-N9XX-EVK](../../_boards/mcxn9xxevk/driver_examples/evtg/example_board_readme.md)
 - [MIMXRT2660-EVK](../../_boards/mimxrt2660evk/driver_examples/evtg/example_board_readme.md)
+
+This code is provided by NXP for demonstration and illustrative purposes only, to support evaluation and development using NXP products. It is not a finished product and is not intended for production use, commercial deployment, or incorporation into end products without further validation and testing by the user.

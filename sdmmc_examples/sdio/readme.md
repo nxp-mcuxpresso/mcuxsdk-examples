@@ -14,3 +14,5 @@ to use SDio driver and this is a very simple example.
 - [LPCXpresso54S018M](../../_boards/lpcxpresso54s018m/sdmmc_examples/sdio/example_board_readme.md)
 - [MIMXRT685-AUD-EVK](../../_boards/mimxrt685audevk/sdmmc_examples/sdio/example_board_readme.md)
 - [MIMXRT700-EVK](../../_boards/mimxrt700evk/sdmmc_examples/sdio/example_board_readme.md)
+
+This code is provided by NXP for demonstration and illustrative purposes only, to support evaluation and development using NXP products. It is not a finished product and is not intended for production use, commercial deployment, or incorporation into end products without further validation and testing by the user.

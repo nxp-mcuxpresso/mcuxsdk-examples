@@ -219,3 +219,5 @@ Test suite GENERIC (EL2GO_BLOB_TEST_GENERIC_XXXX) - FAILED (926 ms)
 - FRDM-MCXN947
 - FRDM-MCXN947T
 - MCX-N9XX-EVK
+
+This code is provided by NXP for demonstration and illustrative purposes only, to support evaluation and development using NXP products. It is not a finished product and is not intended for production use, commercial deployment, or incorporation into end products without further validation and testing by the user.

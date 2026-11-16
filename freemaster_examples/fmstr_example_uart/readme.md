@@ -87,3 +87,5 @@ Example application demonstrates a plain serial transmission, typically connecti
 - [TWR-KM35Z75M](../../_boards/twrkm35z75m/freemaster_examples/fmstr_uart/example_board_readme.md)
 - [TWR-MC56F8200](../../_boards/twrmc56f8200/freemaster_examples/fmstr_uart/example_board_readme.md)
 - [TWR-MC56F8400](../../_boards/twrmc56f8400/freemaster_examples/fmstr_uart/example_board_readme.md)
+
+This code is provided by NXP for demonstration and illustrative purposes only, to support evaluation and development using NXP products. It is not a finished product and is not intended for production use, commercial deployment, or incorporation into end products without further validation and testing by the user.

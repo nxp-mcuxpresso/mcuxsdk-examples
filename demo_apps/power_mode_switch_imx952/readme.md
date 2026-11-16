@@ -18,3 +18,5 @@ source by following the debug console prompts. The purpose of this demo is to sh
 - [IMX952LPD5EVK-19](../../_boards/imx952evk/demo_apps/power_mode_switch/example_board_readme.md)
 - [FRDM-IMX937](../../_boards/frdmimx937/demo_apps/power_mode_switch/example_board_readme.md)
 - [frdmimx952](../../_boards/frdmimx952/demo_apps/power_mode_switch/example_board_readme.md)
+
+This code is provided by NXP for demonstration and illustrative purposes only, to support evaluation and development using NXP products. It is not a finished product and is not intended for production use, commercial deployment, or incorporation into end products without further validation and testing by the user.

@@ -22,3 +22,5 @@ UMR>> advertise         <- BT command (direct)
 UMR>> wifi wlan-version <- Wi-Fi command (with 'wifi' prefix)
 UMR>> wifi wlan-scan    <- Wi-Fi command (with 'wifi' prefix)
 ```
+
+This code is provided by NXP for demonstration and illustrative purposes only, to support evaluation and development using NXP products. It is not a finished product and is not intended for production use, commercial deployment, or incorporation into end products without further validation and testing by the user.

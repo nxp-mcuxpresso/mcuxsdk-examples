@@ -11,3 +11,5 @@ The file 'queued_spi_dma_b2b_transfer_slave.c' includes the DSPI slave code.
 ## Supported Boards
 - [TWR-MC56F8200](../../../../_boards/twrmc56f8200/driver_examples/queued_spi/dma_b2b_transfer/slave/example_board_readme.md)
 - [TWR-MC56F8400](../../../../_boards/twrmc56f8400/driver_examples/queued_spi/dma_b2b_transfer/slave/example_board_readme.md)
+
+This code is provided by NXP for demonstration and illustrative purposes only, to support evaluation and development using NXP products. It is not a finished product and is not intended for production use, commercial deployment, or incorporation into end products without further validation and testing by the user.

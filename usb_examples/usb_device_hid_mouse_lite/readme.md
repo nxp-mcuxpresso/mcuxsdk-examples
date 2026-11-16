@@ -97,3 +97,5 @@ It is enumerated as a mouse. Users can see the mouse arrow moving on the PC scre
 - FRDM-MCXA577
 - FRDM-MCXA366
 - FRDM-MCXA287
+
+This code is provided by NXP for demonstration and illustrative purposes only, to support evaluation and development using NXP products. It is not a finished product and is not intended for production use, commercial deployment, or incorporation into end products without further validation and testing by the user.

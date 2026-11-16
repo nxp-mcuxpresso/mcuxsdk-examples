@@ -161,3 +161,5 @@ The latter method is used in the following step-by-step description:
     otherwise the booloader will revert back to previous image on the next reboot. The confirmation is done by `accept`
     command after which the state will be set as `UPDATED`. Transition to `READY` state can be done by command `clean`
     otherwise the staging area is clean after a reboot.
+
+This code is provided by NXP for demonstration and illustrative purposes only, to support evaluation and development using NXP products. It is not a finished product and is not intended for production use, commercial deployment, or incorporation into end products without further validation and testing by the user.

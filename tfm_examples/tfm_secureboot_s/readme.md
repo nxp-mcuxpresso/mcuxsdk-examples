@@ -24,3 +24,5 @@ Workspace structure:
 - [FRDM-MCXW72](../../_boards/frdmmcxw72/tfm_examples/tfm_secureboot/tfm_secureboot_s/example_board_readme.md)
 - [FRDM-MCXW71](../../_boards/frdmmcxw71/tfm_examples/tfm_secureboot/tfm_secureboot_s/example_board_readme.md)
 - [KW45B41Z-EVK](../../_boards/kw45b41zevk/tfm_examples/tfm_secureboot/tfm_secureboot_s/example_board_readme.md)
+
+This code is provided by NXP for demonstration and illustrative purposes only, to support evaluation and development using NXP products. It is not a finished product and is not intended for production use, commercial deployment, or incorporation into end products without further validation and testing by the user.

@@ -10,3 +10,5 @@ the fault.
 - [MIMXRT1170-EVKB](../../_boards/evkbmimxrt1170/demo_apps/tee_fault/example_board_readme.md)
 - [MIMXRT1160-EVK](../../_boards/evkmimxrt1160/demo_apps/tee_fault/example_board_readme.md)
 - [MIMXRT1180-EVK](../../_boards/evkmimxrt1180/demo_apps/tee_fault/example_board_readme.md)
+
+This code is provided by NXP for demonstration and illustrative purposes only, to support evaluation and development using NXP products. It is not a finished product and is not intended for production use, commercial deployment, or incorporation into end products without further validation and testing by the user.

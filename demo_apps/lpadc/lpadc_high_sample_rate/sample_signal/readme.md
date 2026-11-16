@@ -12,3 +12,5 @@ Users can use some tools such as EXCEL to recover the input signal based on thos
 - [MIMXRT1180-EVK](../../../../_boards/evkmimxrt1180/demo_apps/lpadc_high_sample_rate/sample_signal/example_board_readme.md)
 - [FRDM-IMXRT1186](../../../../_boards/frdmimxrt1186/demo_apps/lpadc_high_sample_rate/sample_signal/example_board_readme.md)
 - [FRDM-IMXRT1152](../../../../_boards/frdmimxrt1152/demo_apps/lpadc_high_sample_rate/sample_signal/example_board_readme.md)
+
+This code is provided by NXP for demonstration and illustrative purposes only, to support evaluation and development using NXP products. It is not a finished product and is not intended for production use, commercial deployment, or incorporation into end products without further validation and testing by the user.

@@ -50,3 +50,5 @@ For more information about Wi-Fi module connection see:
 - [FRDM-MCXN947T](../../_boards/frdmmcxn947t/wifi_examples/common/wifi_examples_readme.md)
 - [MIMXRT685-AUD-EVK](../../_boards/mimxrt685audevk/wifi_examples/common/wifi_examples_readme.md)
 - [MIMXRT700-EVK](../../_boards/mimxrt700evk/wifi_examples/common/wifi_examples_readme.md)
+
+This code is provided by NXP for demonstration and illustrative purposes only, to support evaluation and development using NXP products. It is not a finished product and is not intended for production use, commercial deployment, or incorporation into end products without further validation and testing by the user.

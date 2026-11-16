@@ -13,3 +13,5 @@ space key in terminal. Endpoint B receives the message by Enhanced Rx FIFO, and 
 ## Supported Boards
 - [KW47-EVK](../../../_boards/kw47evk/driver_examples/flexcan/efifo_interrupt_transfer_low_level/example_board_readme.md)
 - [FRDM-MCXE31B](../../../_boards/frdmmcxe31b/driver_examples/flexcan/efifo_interrupt_transfer_low_level/example_board_readme.md)
+
+This code is provided by NXP for demonstration and illustrative purposes only, to support evaluation and development using NXP products. It is not a finished product and is not intended for production use, commercial deployment, or incorporation into end products without further validation and testing by the user.

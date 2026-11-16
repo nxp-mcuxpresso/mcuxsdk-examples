@@ -241,3 +241,5 @@ The configuration block integrity is verified using the algorithm specified in t
    - Increase heap size in the linker configuration or reduce certificate size
 
 For platform-specific troubleshooting, refer to the board-level readme files listed under [Supported Boards](#supported-boards).
+
+This code is provided by NXP for demonstration and illustrative purposes only, to support evaluation and development using NXP products. It is not a finished product and is not intended for production use, commercial deployment, or incorporation into end products without further validation and testing by the user.

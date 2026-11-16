@@ -15,3 +15,5 @@ RTS to CTS pin directly.
 - [RD-RW612-BGA](../../../../_boards/rdrw612bga/driver_examples/usart/hardware_flow_control/example_board_readme.md)
 - [MCXW23-EVK](../../../../_boards/mcxw23evk/driver_examples/usart/hardware_flow_control/example_board_readme.md)
 - [MIMXRT685-EVK ](../../../../_boards/evkmimxrt685/driver_examples/usart/hardware_flow_control/example_board_readme.md)
+
+This code is provided by NXP for demonstration and illustrative purposes only, to support evaluation and development using NXP products. It is not a finished product and is not intended for production use, commercial deployment, or incorporation into end products without further validation and testing by the user.

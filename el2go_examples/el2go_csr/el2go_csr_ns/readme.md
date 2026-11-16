@@ -208,3 +208,5 @@ The configuration block integrity is verified using the algorithm specified in t
    - Ensure that the CSR destination address and X.509 certificate source address are located in Non-Secure Callable (NSC) or Non-Secure (NS) memory regions
    - Reading from or writing to a Secure (S) memory region from the NS world will trigger a SecureFault
    - Verify the memory map of your platform and adjust the addresses in the configuration block accordingly
+
+This code is provided by NXP for demonstration and illustrative purposes only, to support evaluation and development using NXP products. It is not a finished product and is not intended for production use, commercial deployment, or incorporation into end products without further validation and testing by the user.

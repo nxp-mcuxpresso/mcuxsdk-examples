@@ -20,3 +20,5 @@ instructions for running the included sample application.
 
 ## Supported Boards
 - [MIMXRT1170-EVKB + IW612 / IW416](../../_boards/evkbmimxrt1170/coex_examples/coex_wifi_handsfree_ag/example_board_readme.md)
+
+This code is provided by NXP for demonstration and illustrative purposes only, to support evaluation and development using NXP products. It is not a finished product and is not intended for production use, commercial deployment, or incorporation into end products without further validation and testing by the user.

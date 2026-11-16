@@ -73,3 +73,5 @@ The following image shows how to attach a USB audio unified device.
 - EVK-MIMXRT1064
 - MIMXRT685-AUD-EVK
 - [LPCXpresso55S16](../../_boards/lpcxpresso55s16/usb_examples/usb_host_audio_unified/example_board_readme.md)
+
+This code is provided by NXP for demonstration and illustrative purposes only, to support evaluation and development using NXP products. It is not a finished product and is not intended for production use, commercial deployment, or incorporation into end products without further validation and testing by the user.

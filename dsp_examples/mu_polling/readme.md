@@ -19,3 +19,5 @@ This example cannot be imported into Config Tools because the xtensa toolchain i
 - [EVK9-MIMX8ULP](../../_boards/evk9mimx8ulp/dsp_examples/mu_polling/example_board_readme.md)
 - [EVK-MIMXRT595](../../_boards/evkmimxrt595/dsp_examples/mu_polling/example_board_readme.md)
 - [EVK-MIMX8ULP](../../_boards/evkmimx8ulp/dsp_examples/mu_polling/example_board_readme.md)
+
+This code is provided by NXP for demonstration and illustrative purposes only, to support evaluation and development using NXP products. It is not a finished product and is not intended for production use, commercial deployment, or incorporation into end products without further validation and testing by the user.

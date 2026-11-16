@@ -138,3 +138,5 @@ west build -p always -b mimxrt700evk examples/eiq_examples/executorch_modelrunne
 ```
 
 The resulting firmware is `build_dir/executorch_modelrunner_cm33_core0.elf`.
+
+This code is provided by NXP for demonstration and illustrative purposes only, to support evaluation and development using NXP products. It is not a finished product and is not intended for production use, commercial deployment, or incorporation into end products without further validation and testing by the user.

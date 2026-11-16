@@ -28,3 +28,5 @@ This demo demonstrates 2 wake-up sources:
 - [FRDM-MCXC162](../../../_boards/frdmmcxc162/demo_apps/power_mode_switch/low_level/example_board_readme.md)
 - [FRDM-MCXC353](../../../_boards/frdmmcxc353/demo_apps/power_mode_switch/low_level/example_board_readme.md)
 - frdmmcxc353
+
+This code is provided by NXP for demonstration and illustrative purposes only, to support evaluation and development using NXP products. It is not a finished product and is not intended for production use, commercial deployment, or incorporation into end products without further validation and testing by the user.

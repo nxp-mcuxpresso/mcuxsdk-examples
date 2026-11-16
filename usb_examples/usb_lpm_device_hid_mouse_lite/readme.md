@@ -84,3 +84,5 @@ Or the device can remote wake-up the host by delivering the resume signal when t
 - LPCXpresso54S018M
 - LPCXpresso54628
 - [FRDM-IMXRT700](../../_boards/frdmimxrt700/usb_examples/usb_lpm_device_hid_mouse_lite/example_board_readme.md)
+
+This code is provided by NXP for demonstration and illustrative purposes only, to support evaluation and development using NXP products. It is not a finished product and is not intended for production use, commercial deployment, or incorporation into end products without further validation and testing by the user.

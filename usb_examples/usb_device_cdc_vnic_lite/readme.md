@@ -145,3 +145,5 @@ Step 7. Now the RNDIS driver should be installed successfully.
 - MIMXRT1060-EVKB
 - [FRDM-MCXA577](../../_boards/frdmmcxa577/usb_examples/usb_device_cdc_vnic_lite/example_board_readme.md)
 - FRDM-IMXRT1152
+
+This code is provided by NXP for demonstration and illustrative purposes only, to support evaluation and development using NXP products. It is not a finished product and is not intended for production use, commercial deployment, or incorporation into end products without further validation and testing by the user.

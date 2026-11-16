@@ -16,3 +16,5 @@ the virtual serial port on board.
 - [KW47-EVK](../../../../_boards/kw47evk/driver_examples/flexio/i2c/read_fxls896x_accel_value_transfer/example_board_readme.md)
 - [MCX-W72-EVK](../../../../_boards/mcxw72evk/driver_examples/flexio/i2c/read_fxls896x_accel_value_transfer/example_board_readme.md)
 - [FRDM-MCXW72](../../../../_boards/frdmmcxw72/driver_examples/flexio/i2c/read_fxls896x_accel_value_transfer/example_board_readme.md)
+
+This code is provided by NXP for demonstration and illustrative purposes only, to support evaluation and development using NXP products. It is not a finished product and is not intended for production use, commercial deployment, or incorporation into end products without further validation and testing by the user.
