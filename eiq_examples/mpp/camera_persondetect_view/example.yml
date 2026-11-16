@@ -70,6 +70,8 @@ camera_persondetect_view:
     - -iar@xspi_nor_release
     - -mdk@debug
     - -mdk@release
+    - -mdk@xspi_nor_debug
+    - -mdk@xspi_nor_release
     - +armgcc@xspi_nor_psram_debug
     - +armgcc@xspi_nor_psram_release
     - -iar@xspi_nor_psram_debug
