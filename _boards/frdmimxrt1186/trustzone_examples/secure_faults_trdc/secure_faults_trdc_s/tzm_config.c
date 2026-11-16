@@ -2680,7 +2680,7 @@ void BOARD_InitTEE()
     /* Set SAU Control register: Enable SAU and All Secure (applied only if disabled) */
     SAU->CTRL = ((0U << SAU_CTRL_ALLNS_Pos) & SAU_CTRL_ALLNS_Msk)
         | ((1U << SAU_CTRL_ENABLE_Pos) & SAU_CTRL_ENABLE_Msk);
-    
+
     BOARD_InitTRDC();
 }
 
@@ -2691,7 +2691,6 @@ void BOARD_InitTRDC()
 {
     /* TRDC configuration */
 
-    
     /* Security level configuration of checker MBC_A0 */
     TRDC1->MBC_INDEX[0].MBC_DOM0_MEM0_BLK_CFG_W[10] = 0;
     TRDC1->MBC_INDEX[0].MBC_DOM1_MEM0_BLK_CFG_W[10] = 0;
@@ -2896,8 +2895,10 @@ void BOARD_InitTRDC()
     
 
     
-    /* Security level configuration of checker MBC_A1 */
-    TRDC1->MBC_INDEX[1].MBC_DOM0_MEM0_BLK_CFG_W[0] = 0x77777777U;
+    /* Security level configuration of checker MBC_A1
+     * Domain 0 descriptors (values from your generated file; all select slot 7). */
+    /* MBC_A1 TCM: 4 KB blocks, 4 bits each = {NSE, ACSEL[2:0]}: 0x7 = secure, 0xF = non-secure */
+    TRDC1->MBC_INDEX[1].MBC_DOM0_MEM0_BLK_CFG_W[0] = 0x77777777U;          /* ITCM 0-32K   S  */
     TRDC1->MBC_INDEX[1].MBC_DOM1_MEM0_BLK_CFG_W[0] = 0;
     TRDC1->MBC_INDEX[1].MBC_DOM2_MEM0_BLK_CFG_W[0] = 0;
     TRDC1->MBC_INDEX[1].MBC_DOM3_MEM0_BLK_CFG_W[0] = 0;
@@ -2913,7 +2914,7 @@ void BOARD_InitTRDC()
     TRDC1->MBC_INDEX[1].MBC_DOM13_MEM0_BLK_CFG_W[0] = 0;
     TRDC1->MBC_INDEX[1].MBC_DOM14_MEM0_BLK_CFG_W[0] = 0;
     TRDC1->MBC_INDEX[1].MBC_DOM15_MEM0_BLK_CFG_W[0] = 0;
-    TRDC1->MBC_INDEX[1].MBC_DOM0_MEM0_BLK_CFG_W[1] = 0x77777777U;
+    TRDC1->MBC_INDEX[1].MBC_DOM0_MEM0_BLK_CFG_W[1] = 0x77777777U;          /* ITCM 32-64K  S  */
     TRDC1->MBC_INDEX[1].MBC_DOM1_MEM0_BLK_CFG_W[1] = 0;
     TRDC1->MBC_INDEX[1].MBC_DOM2_MEM0_BLK_CFG_W[1] = 0;
     TRDC1->MBC_INDEX[1].MBC_DOM3_MEM0_BLK_CFG_W[1] = 0;
@@ -2929,7 +2930,7 @@ void BOARD_InitTRDC()
     TRDC1->MBC_INDEX[1].MBC_DOM13_MEM0_BLK_CFG_W[1] = 0;
     TRDC1->MBC_INDEX[1].MBC_DOM14_MEM0_BLK_CFG_W[1] = 0;
     TRDC1->MBC_INDEX[1].MBC_DOM15_MEM0_BLK_CFG_W[1] = 0;
-    TRDC1->MBC_INDEX[1].MBC_DOM0_MEM0_BLK_CFG_W[2] = 0xFFFFFFFFU;
+    TRDC1->MBC_INDEX[1].MBC_DOM0_MEM0_BLK_CFG_W[2] = 0xFFFFFFFFU;          /* ITCM 64-96K  NS */
     TRDC1->MBC_INDEX[1].MBC_DOM1_MEM0_BLK_CFG_W[2] = 0;
     TRDC1->MBC_INDEX[1].MBC_DOM2_MEM0_BLK_CFG_W[2] = 0;
     TRDC1->MBC_INDEX[1].MBC_DOM3_MEM0_BLK_CFG_W[2] = 0;
@@ -2945,7 +2946,7 @@ void BOARD_InitTRDC()
     TRDC1->MBC_INDEX[1].MBC_DOM13_MEM0_BLK_CFG_W[2] = 0;
     TRDC1->MBC_INDEX[1].MBC_DOM14_MEM0_BLK_CFG_W[2] = 0;
     TRDC1->MBC_INDEX[1].MBC_DOM15_MEM0_BLK_CFG_W[2] = 0;
-    TRDC1->MBC_INDEX[1].MBC_DOM0_MEM0_BLK_CFG_W[3] = 0xFFFFFFFFU;
+    TRDC1->MBC_INDEX[1].MBC_DOM0_MEM0_BLK_CFG_W[3] = 0xFFFFFFFFU;         /* ITCM 96-128K NS */
     TRDC1->MBC_INDEX[1].MBC_DOM1_MEM0_BLK_CFG_W[3] = 0;
     TRDC1->MBC_INDEX[1].MBC_DOM2_MEM0_BLK_CFG_W[3] = 0;
     TRDC1->MBC_INDEX[1].MBC_DOM3_MEM0_BLK_CFG_W[3] = 0;
@@ -2961,7 +2962,7 @@ void BOARD_InitTRDC()
     TRDC1->MBC_INDEX[1].MBC_DOM13_MEM0_BLK_CFG_W[3] = 0;
     TRDC1->MBC_INDEX[1].MBC_DOM14_MEM0_BLK_CFG_W[3] = 0;
     TRDC1->MBC_INDEX[1].MBC_DOM15_MEM0_BLK_CFG_W[3] = 0;
-    TRDC1->MBC_INDEX[1].MBC_DOM0_MEM1_BLK_CFG_W[0] = 0x77777777U;
+    TRDC1->MBC_INDEX[1].MBC_DOM0_MEM1_BLK_CFG_W[0] = 0x77777777U;          /* DTCM S  (secure stack/data) */
     TRDC1->MBC_INDEX[1].MBC_DOM1_MEM1_BLK_CFG_W[0] = 0;
     TRDC1->MBC_INDEX[1].MBC_DOM2_MEM1_BLK_CFG_W[0] = 0;
     TRDC1->MBC_INDEX[1].MBC_DOM3_MEM1_BLK_CFG_W[0] = 0;
@@ -3033,9 +3034,7 @@ void BOARD_InitTRDC()
     TRDC1->MBC_INDEX[1].MBC_MEMN_GLBAC[5] = 0x80006644U;
     TRDC1->MBC_INDEX[1].MBC_MEMN_GLBAC[6] = 0x80006660U;
     TRDC1->MBC_INDEX[1].MBC_MEMN_GLBAC[7] = 0x80007777U;
-    
 
-    
     /* Security level configuration of checker MRC_A0 to CM33 ROM */
     TRDC1->MRC_INDEX[0].MRC_GLBAC[0] = 0;
     TRDC1->MRC_INDEX[0].MRC_GLBAC[1] = 0x80004400U;
@@ -3045,32 +3044,26 @@ void BOARD_InitTRDC()
     TRDC1->MRC_INDEX[0].MRC_GLBAC[5] = 0x80006644U;
     TRDC1->MRC_INDEX[0].MRC_GLBAC[6] = 0x80006660U;
     TRDC1->MRC_INDEX[0].MRC_GLBAC[7] = 0x80007777U;
-    
 
     
-    /* Security level configuration of checker MRC_A1 to FlexSPI2 */
-    TRDC1->MRC_INDEX[1].MRC_GLBAC[0] = 0x00007777;
+    /* Security level configuration of checker MRC_A1 to FlexSPI2,
+     * NOTE: Do not not lock the configs  for MRC_A1*/
+    TRDC1->MRC_INDEX[1].MRC_GLBAC[0] = 0x00007777U;
     TRDC1->MRC_INDEX[1].MRC_GLBAC[1] = 0x00004400U;
-    TRDC1->MRC_INDEX[1].MRC_GLBAC[2] = 0x00006000U;
-    TRDC1->MRC_INDEX[1].MRC_GLBAC[3] = 0x00006600U;
-    TRDC1->MRC_INDEX[1].MRC_GLBAC[4] = 0x00006640U;
-    TRDC1->MRC_INDEX[1].MRC_GLBAC[5] = 0x00006644U;
-    TRDC1->MRC_INDEX[1].MRC_GLBAC[6] = 0x00006660U;
+    /* No need to modify ROM defined values from index 2-5*/
     TRDC1->MRC_INDEX[1].MRC_GLBAC[7] = 0x00007777U;
-    TRDC1->MRC_INDEX[1].MRC_DOM0_RGD_W[0][0] = 0x04000007U;
-    TRDC1->MRC_INDEX[1].MRC_DOM0_RGD_W[0][1] = 0x043FC001U;
-    TRDC1->MRC_INDEX[1].MRC_DOM0_RGD_W[1][0] = 0x04400007U;
-    TRDC1->MRC_INDEX[1].MRC_DOM0_RGD_W[1][1] = 0x047FC011U;
     
+    /* MRC_A1 FlexSPI2: W0 = start|ACSEL, W1 = end|NSE|VLD */
+    TRDC1->MRC_INDEX[1].MRC_DOM0_RGD_W[0][0] = 0x04000007U;        /* 0x04000000.. S image (0x14000000 alias) */
+    TRDC1->MRC_INDEX[1].MRC_DOM0_RGD_W[0][1] = 0x043FC001U;        /* ..0x043FFFFF, NSE=0, VLD */
+    TRDC1->MRC_INDEX[1].MRC_DOM0_RGD_W[1][0] = 0x04400007U;        /* 0x04400000.. NS image */
+    TRDC1->MRC_INDEX[1].MRC_DOM0_RGD_W[1][1] = 0x047FC011U;        /* ..0x047FFFFF, NSE=1, VLD */
 
-    
     /* Security level configuration of masters */
     TRDC1->MDA_DFMT0[1].MDA_W_DFMT0[0] = 0x80008000U;
     TRDC1->MDA_DFMT0[1].MDA_W_DFMT0[1] = 0x00004000U;
     TRDC1->MDA_DFMT0[1].MDA_W_DFMT0[2] = 0x00004000U;
     TRDC1->MDA_DFMT1[2].MDA_W_DFMT1[0] = 0x20000040U;
-    
-
     
     /* Security level configuration of checker MBC_W0 */
     TRDC2->MBC_INDEX[0].MBC_DOM0_MEM0_BLK_CFG_W[12] = 0;
@@ -3305,9 +3298,7 @@ void BOARD_InitTRDC()
     TRDC2->MBC_INDEX[0].MBC_MEMN_GLBAC[5] = 0x80006644U;
     TRDC2->MBC_INDEX[0].MBC_MEMN_GLBAC[6] = 0x80006660U;
     TRDC2->MBC_INDEX[0].MBC_MEMN_GLBAC[7] = 0x80007777U;
-    
 
-    
     /* Security level configuration of checker MBC_W1 */
     TRDC2->MBC_INDEX[1].MBC_DOM0_MEM0_BLK_CFG_W[15] = 0;
     TRDC2->MBC_INDEX[1].MBC_DOM1_MEM0_BLK_CFG_W[15] = 0;
@@ -3574,20 +3565,16 @@ void BOARD_InitTRDC()
     TRDC2->MBC_INDEX[1].MBC_MEMN_GLBAC[6] = 0x80006660U;
     TRDC2->MBC_INDEX[1].MBC_MEMN_GLBAC[7] = 0x80007777U;
 
-
-
     /* Security level configuration of checker MRC_A1 to FlexSPI1 */
-    TRDC2->MRC_INDEX[1].MRC_GLBAC[0] = 0;
-    TRDC2->MRC_INDEX[1].MRC_GLBAC[1] = 0x80004400U;
-    TRDC2->MRC_INDEX[1].MRC_GLBAC[2] = 0x80006000U;
-    TRDC2->MRC_INDEX[1].MRC_GLBAC[3] = 0x80006600U;
-    TRDC2->MRC_INDEX[1].MRC_GLBAC[4] = 0x80006640U;
-    TRDC2->MRC_INDEX[1].MRC_GLBAC[5] = 0x80006644U;
-    TRDC2->MRC_INDEX[1].MRC_GLBAC[6] = 0x80006660U;
-    TRDC2->MRC_INDEX[1].MRC_GLBAC[7] = 0x80007777U;
-    
+    // for index zero, keep the default value and no need to lock Flexspi1 values
+    TRDC2->MRC_INDEX[1].MRC_GLBAC[1] = 0x00004400U;
+    TRDC2->MRC_INDEX[1].MRC_GLBAC[2] = 0x00006000U;
+    TRDC2->MRC_INDEX[1].MRC_GLBAC[3] = 0x00006600U;
+    TRDC2->MRC_INDEX[1].MRC_GLBAC[4] = 0x00006640U;
+    TRDC2->MRC_INDEX[1].MRC_GLBAC[5] = 0x00006644U;
+    TRDC2->MRC_INDEX[1].MRC_GLBAC[6] = 0x00006660U;
+    TRDC2->MRC_INDEX[1].MRC_GLBAC[7] = 0x00007777U;
 
-    
     /* Security level configuration of checker MRC_W2 to CM7 I-TCM, D-TCM */
     TRDC2->MRC_INDEX[2].MRC_GLBAC[0] = 0;
     TRDC2->MRC_INDEX[2].MRC_GLBAC[1] = 0x80004400U;
@@ -3597,24 +3584,24 @@ void BOARD_InitTRDC()
     TRDC2->MRC_INDEX[2].MRC_GLBAC[5] = 0x80006644U;
     TRDC2->MRC_INDEX[2].MRC_GLBAC[6] = 0x80006660U;
     TRDC2->MRC_INDEX[2].MRC_GLBAC[7] = 0x80007777U;
-    
 
-    
     /* Security level configuration of checker MRC_W3 to OCRAM1 */
+    /* S half selects slot 3 (0x6666: R/W, no execute) as generated by the TEE tool for this example;
+     * hello_world uses slot 7. */
+    TRDC2->MRC_INDEX[3].MRC_DOM0_RGD_W[0][0] = 0x20480003U;          /* S half  */
     TRDC2->MRC_INDEX[3].MRC_DOM0_RGD_W[0][1] = 0x204BC001U;
-    TRDC2->MRC_INDEX[3].MRC_DOM0_RGD_W[0][0] = 0x20480003U;
+    TRDC2->MRC_INDEX[3].MRC_DOM0_RGD_W[1][0] = 0x204C0007U;          /* NS half */
     TRDC2->MRC_INDEX[3].MRC_DOM0_RGD_W[1][1] = 0x204FC011U;
-    TRDC2->MRC_INDEX[3].MRC_DOM0_RGD_W[1][0] = 0x204C0007U;
-    TRDC2->MRC_INDEX[3].MRC_GLBAC[0] = 0;
-    TRDC2->MRC_INDEX[3].MRC_GLBAC[1] = 0x80004400U;
-    TRDC2->MRC_INDEX[3].MRC_GLBAC[2] = 0x80006000U;
-    TRDC2->MRC_INDEX[3].MRC_GLBAC[3] = 0x80006600U;
-    TRDC2->MRC_INDEX[3].MRC_GLBAC[4] = 0x80006640U;
-    TRDC2->MRC_INDEX[3].MRC_GLBAC[5] = 0x80006644U;
-    TRDC2->MRC_INDEX[3].MRC_GLBAC[6] = 0x80006660U;
-    TRDC2->MRC_INDEX[3].MRC_GLBAC[7] = 0x80007777U;
-    
 
+    TRDC2->MRC_INDEX[3].MRC_GLBAC[0] = 0x80007777U;
+    TRDC2->MRC_INDEX[3].MRC_GLBAC[1] = 0x80006666U;
+    TRDC2->MRC_INDEX[3].MRC_GLBAC[2] = 0x80000000U;
+    TRDC2->MRC_INDEX[3].MRC_GLBAC[3] = 0x80006666U;
+    TRDC2->MRC_INDEX[3].MRC_GLBAC[4] = 0x80000000U;
+    TRDC2->MRC_INDEX[3].MRC_GLBAC[5] = 0x80000000U;
+    TRDC2->MRC_INDEX[3].MRC_GLBAC[6] = 0x80000000U;
+    TRDC2->MRC_INDEX[3].MRC_GLBAC[7] = 0x80007777U;
+    assert(TRDC2->MRC_INDEX[3].MRC_GLBAC[7] == 0x80007777U);
     
     /* Security level configuration of checker MRC_W4 to OCRAM2 */
     TRDC2->MRC_INDEX[4].MRC_DOM0_RGD_W[0][1] = 0x2051C001U;
@@ -3629,9 +3616,7 @@ void BOARD_InitTRDC()
     TRDC2->MRC_INDEX[4].MRC_GLBAC[5] = 0x80006644U;
     TRDC2->MRC_INDEX[4].MRC_GLBAC[6] = 0x80006660U;
     TRDC2->MRC_INDEX[4].MRC_GLBAC[7] = 0x80007777U;
-    
 
-    
     /* Security level configuration of checker MRC_W5 to SEMC */
     TRDC2->MRC_INDEX[5].MRC_GLBAC[0] = 0;
     TRDC2->MRC_INDEX[5].MRC_GLBAC[1] = 0x80004400U;
@@ -3642,8 +3627,6 @@ void BOARD_InitTRDC()
     TRDC2->MRC_INDEX[5].MRC_GLBAC[6] = 0x80006660U;
     TRDC2->MRC_INDEX[5].MRC_GLBAC[7] = 0x80007777U;
     
-
-    
     /* Security level configuration of checker MRC_W6 to NETC */
     TRDC2->MRC_INDEX[6].MRC_GLBAC[0] = 0;
     TRDC2->MRC_INDEX[6].MRC_GLBAC[1] = 0x80004400U;
@@ -3653,9 +3636,7 @@ void BOARD_InitTRDC()
     TRDC2->MRC_INDEX[6].MRC_GLBAC[5] = 0x80006644U;
     TRDC2->MRC_INDEX[6].MRC_GLBAC[6] = 0x80006660U;
     TRDC2->MRC_INDEX[6].MRC_GLBAC[7] = 0x80007777U;
-    
 
-    
     /* Security level configuration of masters */
     TRDC2->MDA_DFMT0[0].MDA_W_DFMT0[0] = 0x00004000U;
     TRDC2->MDA_DFMT0[0].MDA_W_DFMT0[1] = 0x00004000U;
@@ -3672,17 +3653,13 @@ void BOARD_InitTRDC()
     TRDC2->MDA_DFMT0[5].MDA_W_DFMT0[4] = 0x00004000U;
     TRDC2->MDA_DFMT0[5].MDA_W_DFMT0[5] = 0x00004000U;
     TRDC2->MDA_DFMT0[5].MDA_W_DFMT0[6] = 0x00004000U;
-    
 
-    
     /* Security level configuration of masters */
     TRDC3->MDA_DFMT1[0].MDA_W_DFMT1[0] = 0x20000040U;
     TRDC3->MDA_DFMT1[1].MDA_W_DFMT1[0] = 0x20000040U;
     TRDC3->MDA_DFMT1[3].MDA_W_DFMT1[0] = 0x20000040U;
     TRDC3->MDA_DFMT1[4].MDA_W_DFMT1[0] = 0x20000040U;
-    
 
-    
     /*--------------------------------------------------------------------
      - Pins: Access protection on IO pins and GPIO port IRQ/DMA requests
      -------------------------------------------------------------------*/
@@ -3723,9 +3700,7 @@ void BOARD_InitTRDC()
     RGPIO4->ICNP = 0;
     RGPIO5->ICNP = 0;
     RGPIO6->ICNP = 0;
-    
 
-    
     /* Global Options */
     SCB->AIRCR = (SCB->AIRCR & 0x00009FF7U) | 0x05FA0000U;
     SCB->SCR &= 0xFFFFFFF7U;
