@@ -55,7 +55,7 @@ Additional information about EdgeLock 2GO Provisioning for MCUs can be found in 
    - **[MCXN]** Memory mode:
 
      1. Create a device group in EdgeLock 2GO containing the desired blobs for your board
-     2. Provision the blobs to your board via the `el2go-host` app from SPSDK (set the `secure_objects_address` property of the config file to `0x001C0000` or '' for FRDM-MCXN236 use `0x000C4000`):
+     2. Provision the blobs to your board via the `el2go-host` app from SPSDK (set the `secure_objects_address` property of the config file to `0x001C0000`  for FRDM-MCXN947, to `0x000C0000`  for FRDM-MCXN947T or '' for FRDM-MCXN236 use `0x000C4000`):
 
         ```sh
         el2go-host provision-device -p [COM_PORT] --config [CONFIG_PATH] --workspace [WORKSPACE_PATH]
