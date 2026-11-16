@@ -246,13 +246,7 @@ void BOARD_InitI2CPins(void);                 /* Function assigned for the Corte
 @brief Configures pin routing and optionally pin electrical features.
  *
  */
-void BOARD_InitOM13790HOST_GPIOPins(void);    /* Function assigned for the Cortex-M85 */
-
-/*!
-@brief Configures pin routing and optionally pin electrical features.
- *
- */
-void BOARD_InitOM13790HOST_I2CPins(void);     /* Function assigned for the Cortex-M85 */
+void BOARD_InitOM13790HOSTPins(void);         /* Function assigned for the Cortex-M85 */
 
 /*!
 @brief Configures pin routing and optionally pin electrical features.

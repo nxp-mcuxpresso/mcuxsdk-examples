@@ -824,16 +824,16 @@ void BOARD_InitUSDHC0Pins(void) {
 BOARD_InitENETPins:
 - options: {callFromInitBoot: 'false', coreID: cm85, enableClock: 'false'}
 - pin_list:
-  - {pin_num: E16, peripheral: COMM__ENET, signal: ENET_TX_CLK, pin_signal: PIO4_0, ibena: Enables, slewrate: MidOrHighSpeedMode}
-  - {pin_num: G14, peripheral: COMM__ENET, signal: 'ENET_TX_DATA, 0', pin_signal: PIO4_1, ibena: Enables, slewrate: MidOrHighSpeedMode}
-  - {pin_num: F16, peripheral: COMM__ENET, signal: 'ENET_TX_DATA, 1', pin_signal: PIO4_2, ibena: Enables, slewrate: MidOrHighSpeedMode}
-  - {pin_num: E17, peripheral: COMM__ENET, signal: ENET_TX_EN, pin_signal: PIO4_3, ibena: Enables, slewrate: MidOrHighSpeedMode}
+  - {pin_num: E16, peripheral: COMM__ENET, signal: ENET_TX_CLK, pin_signal: PIO4_0, ibena: Enables, slewrate: MediumSpeedMode}
+  - {pin_num: G14, peripheral: COMM__ENET, signal: 'ENET_TX_DATA, 0', pin_signal: PIO4_1, ibena: Enables, slewrate: MediumSpeedMode}
+  - {pin_num: F16, peripheral: COMM__ENET, signal: 'ENET_TX_DATA, 1', pin_signal: PIO4_2, ibena: Enables, slewrate: MediumSpeedMode}
+  - {pin_num: E17, peripheral: COMM__ENET, signal: ENET_TX_EN, pin_signal: PIO4_3, ibena: Enables, slewrate: MediumSpeedMode}
   - {pin_num: G13, peripheral: COMM__ENET, signal: 'ENET_RX_DATA, 0', pin_signal: PIO4_4, ibena: Enables}
   - {pin_num: F15, peripheral: COMM__ENET, signal: 'ENET_RX_DATA, 1', pin_signal: PIO4_5, ibena: Enables}
   - {pin_num: F17, peripheral: COMM__ENET, signal: ENET_MDIO, pin_signal: PIO4_6, ibena: Enables, pullena: EnablesPullup}
   - {pin_num: C17, peripheral: COMM__ENET, signal: ENET_MDC, pin_signal: PIO4_7, ibena: Enables}
-  - {pin_num: E15, peripheral: COMM__ENET, signal: 'ENET_TX_DATA, 2', pin_signal: PIO4_8, ibena: Enables, slewrate: MidOrHighSpeedMode}
-  - {pin_num: D16, peripheral: COMM__ENET, signal: 'ENET_TX_DATA, 3', pin_signal: PIO4_9, ibena: Enables, slewrate: MidOrHighSpeedMode}
+  - {pin_num: E15, peripheral: COMM__ENET, signal: 'ENET_TX_DATA, 2', pin_signal: PIO4_8, ibena: Enables, slewrate: MediumSpeedMode}
+  - {pin_num: D16, peripheral: COMM__ENET, signal: 'ENET_TX_DATA, 3', pin_signal: PIO4_9, ibena: Enables, slewrate: MediumSpeedMode}
   - {pin_num: D17, peripheral: COMM__ENET, signal: ENET_RX_CLK, pin_signal: PIO4_10, ibena: Enables}
   - {pin_num: F13, peripheral: COMM__ENET, signal: 'ENET_RX_DATA, 2', pin_signal: PIO4_11, ibena: Enables}
   - {pin_num: D15, peripheral: COMM__ENET, signal: 'ENET_RX_DATA, 3', pin_signal: PIO4_12, ibena: Enables}
@@ -905,16 +905,16 @@ void BOARD_InitENETPins(void) {
 BOARD_InitENETQOSPins:
 - options: {callFromInitBoot: 'false', coreID: cm85, enableClock: 'false'}
 - pin_list:
-  - {pin_num: A16, peripheral: COMM__ENET_QOS, signal: enet_tx_clk, pin_signal: PIO4_14, ibena: Enables, slewrate: MidOrHighSpeedMode}
-  - {pin_num: B16, peripheral: COMM__ENET_QOS, signal: 'enet_tx_data, 0', pin_signal: PIO4_15, ibena: Enables, slewrate: MidOrHighSpeedMode}
-  - {pin_num: E14, peripheral: COMM__ENET_QOS, signal: 'enet_tx_data, 1', pin_signal: PIO4_16, ibena: Enables, slewrate: MidOrHighSpeedMode}
-  - {pin_num: C15, peripheral: COMM__ENET_QOS, signal: enet_tx_en, pin_signal: PIO4_17, ibena: Enables, slewrate: MidOrHighSpeedMode}
+  - {pin_num: A16, peripheral: COMM__ENET_QOS, signal: enet_tx_clk, pin_signal: PIO4_14, ibena: Enables, slewrate: MediumSpeedMode}
+  - {pin_num: B16, peripheral: COMM__ENET_QOS, signal: 'enet_tx_data, 0', pin_signal: PIO4_15, ibena: Enables, slewrate: MediumSpeedMode}
+  - {pin_num: E14, peripheral: COMM__ENET_QOS, signal: 'enet_tx_data, 1', pin_signal: PIO4_16, ibena: Enables, slewrate: MediumSpeedMode}
+  - {pin_num: C15, peripheral: COMM__ENET_QOS, signal: enet_tx_en, pin_signal: PIO4_17, ibena: Enables, slewrate: MediumSpeedMode}
   - {pin_num: E13, peripheral: COMM__ENET_QOS, signal: 'enet_rx_data, 0', pin_signal: PIO4_18, ibena: Enables}
   - {pin_num: B15, peripheral: COMM__ENET_QOS, signal: 'enet_rx_data, 1', pin_signal: PIO4_19, ibena: Enables}
   - {pin_num: C16, peripheral: COMM__ENET_QOS, signal: enet_mdio, pin_signal: PIO4_20, ibena: Enables, pullena: EnablesPullup}
   - {pin_num: B14, peripheral: COMM__ENET_QOS, signal: enet_mdc, pin_signal: PIO4_21, ibena: Enables}
-  - {pin_num: D13, peripheral: COMM__ENET_QOS, signal: 'enet_tx_data, 2', pin_signal: PIO4_22, ibena: Enables, slewrate: MidOrHighSpeedMode}
-  - {pin_num: D12, peripheral: COMM__ENET_QOS, signal: 'enet_tx_data, 3', pin_signal: PIO4_23, ibena: Enables, slewrate: MidOrHighSpeedMode}
+  - {pin_num: D13, peripheral: COMM__ENET_QOS, signal: 'enet_tx_data, 2', pin_signal: PIO4_22, ibena: Enables, slewrate: MediumSpeedMode}
+  - {pin_num: D12, peripheral: COMM__ENET_QOS, signal: 'enet_tx_data, 3', pin_signal: PIO4_23, ibena: Enables, slewrate: MediumSpeedMode}
   - {pin_num: A15, peripheral: COMM__ENET_QOS, signal: enet_rx_clk, pin_signal: PIO4_24, ibena: Enables}
   - {pin_num: A14, peripheral: COMM__ENET_QOS, signal: 'enet_rx_data, 2', pin_signal: PIO4_25, ibena: Enables}
   - {pin_num: C14, peripheral: COMM__ENET_QOS, signal: 'enet_rx_data, 3', pin_signal: PIO4_26, ibena: Enables}
@@ -1514,26 +1514,26 @@ void BOARD_InitI2CPins(void) {
 
 /*
  * TEXT BELOW IS USED AS SETTING FOR TOOLS *************************************
-BOARD_InitOM13790HOST_GPIOPins:
+BOARD_InitOM13790HOSTPins:
 - options: {callFromInitBoot: 'false', coreID: cm85, enableClock: 'true'}
 - pin_list:
-  - {pin_num: T2, peripheral: HSP__GPIO_1, signal: 'GPIO, 7', pin_signal: PIO3_7, direction: OUTPUT, pullena: DisablesPullupPulldown}
-  - {pin_num: R4, peripheral: HSP__GPIO_1, signal: 'GPIO, 3', pin_signal: PIO3_3, direction: OUTPUT, pullena: DisablesPullupPulldown}
-  - {pin_num: R2, peripheral: HSP__GPIO_1, signal: 'GPIO, 0', pin_signal: PIO3_0, direction: OUTPUT, pullena: DisablesPullupPulldown}
-  - {pin_num: R1, peripheral: HSP__GPIO_1, signal: 'GPIO, 1', pin_signal: PIO3_1, direction: OUTPUT, pullena: DisablesPullupPulldown}
-  - {pin_num: R5, peripheral: HSP__GPIO_1, signal: 'GPIO, 2', pin_signal: PIO3_2, direction: OUTPUT, pullena: DisablesPullupPulldown}
-  - {pin_num: L2, peripheral: HSP__GPIO_1, signal: 'GPIO, 4', pin_signal: PIO3_4, direction: INPUT, pullena: DisablesPullupPulldown}
-  - {pin_num: T1, peripheral: HSP__GPIO_1, signal: 'GPIO, 6', pin_signal: PIO3_6, direction: INPUT, pullena: DisablesPullupPulldown}
+  - {pin_num: T2, peripheral: HSP__GPIO_1, signal: 'GPIO, 7', pin_signal: PIO3_7, direction: OUTPUT, ibena: Disables, odena: Disables, pullena: DisablesPullupPulldown}
+  - {pin_num: R4, peripheral: HSP__GPIO_1, signal: 'GPIO, 3', pin_signal: PIO3_3, direction: OUTPUT, ibena: Disables, odena: Disables, pullena: DisablesPullupPulldown}
+  - {pin_num: R2, peripheral: HSP__GPIO_1, signal: 'GPIO, 0', pin_signal: PIO3_0, direction: OUTPUT, ibena: Disables, odena: Disables, pullena: DisablesPullupPulldown}
+  - {pin_num: R1, peripheral: HSP__GPIO_1, signal: 'GPIO, 1', pin_signal: PIO3_1, direction: OUTPUT, ibena: Disables, odena: Disables, pullena: DisablesPullupPulldown}
+  - {pin_num: R5, peripheral: HSP__GPIO_1, signal: 'GPIO, 2', pin_signal: PIO3_2, direction: OUTPUT, ibena: Disables, odena: Disables, pullena: DisablesPullupPulldown}
+  - {pin_num: L2, peripheral: HSP__GPIO_1, signal: 'GPIO, 4', pin_signal: PIO3_4, direction: INPUT, ibena: Enables, odena: Disables, pullena: DisablesPullupPulldown}
+  - {pin_num: T1, peripheral: HSP__GPIO_1, signal: 'GPIO, 6', pin_signal: PIO3_6, direction: INPUT, ibena: Enables, odena: Disables, pullena: DisablesPullupPulldown}
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
  */
 
 /* FUNCTION ************************************************************************************************************
  *
- * Function Name : BOARD_InitOM13790HOST_GPIOPins, assigned for the Cortex-M85 core.
+ * Function Name : BOARD_InitOM13790HOSTPins, assigned for the Cortex-M85 core.
 Description   : Configures pin routing and optionally pin electrical features.
  *
  * END ****************************************************************************************************************/
-void BOARD_InitOM13790HOST_GPIOPins(void) {
+void BOARD_InitOM13790HOSTPins(void) {
   CLOCK_EnableClock(kCLOCK_MAIN_hsp_rgpio1);  /* Enable HSP GPIO1 clock gate */
   CLOCK_EnableClock(kCLOCK_MAIN_iomuxc);      /* Enable MAIN IOMUXC clock gate */
 
@@ -1606,39 +1606,12 @@ void BOARD_InitOM13790HOST_GPIOPins(void) {
       0x00U);                                 /* pad configuration */
   IOMUXC_SetPin_Mux_Config(
       IOMUXC_PIO3_4_HSP__GPIO_1_GPIO4,        /* PIO3_4 is configured as HSP__GPIO_1_GPIO4 */
-      0x00U);                                 /* pad configuration */
+      0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
       IOMUXC_PIO3_6_HSP__GPIO_1_GPIO6,        /* PIO3_6 is configured as HSP__GPIO_1_GPIO6 */
-      0x00U);                                 /* pad configuration */
+      0x80U);                                 /* Input Buffer Enable: Enables */
   IOMUXC_SetPin_Mux_Config(
       IOMUXC_PIO3_7_HSP__GPIO_1_GPIO7,        /* PIO3_7 is configured as HSP__GPIO_1_GPIO7 */
-      0x00U);                                 /* pad configuration */
-}
-
-
-/*
- * TEXT BELOW IS USED AS SETTING FOR TOOLS *************************************
-BOARD_InitOM13790HOST_I2CPins:
-- options: {callFromInitBoot: 'false', coreID: cm85, enableClock: 'true'}
-- pin_list:
-  - {pin_num: G16, peripheral: HSP__LPI2C_1, signal: SCL, pin_signal: PIO2_25, pullena: DisablesPullupPulldown}
-  - {pin_num: G17, peripheral: HSP__LPI2C_1, signal: SDA, pin_signal: PIO2_24, pullena: DisablesPullupPulldown}
- * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
- */
-
-/* FUNCTION ************************************************************************************************************
- *
- * Function Name : BOARD_InitOM13790HOST_I2CPins, assigned for the Cortex-M85 core.
-Description   : Configures pin routing and optionally pin electrical features.
- *
- * END ****************************************************************************************************************/
-void BOARD_InitOM13790HOST_I2CPins(void) {
-  CLOCK_EnableClock(kCLOCK_MAIN_iomuxc);      /* Enable MAIN IOMUXC clock gate */
-  IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO2_24_HSP__LPI2C_1_SDA,        /* PIO2_24 is configured as HSP__LPI2C_1_SDA */
-      0x00U);                                 /* pad configuration */
-  IOMUXC_SetPin_Mux_Config(
-      IOMUXC_PIO2_25_HSP__LPI2C_1_SCL,        /* PIO2_25 is configured as HSP__LPI2C_1_SCL */
       0x00U);                                 /* pad configuration */
 }
 

@@ -34,7 +34,7 @@ void BOARD_InitHardware(void)
 {
     /* Board common setting: MPU, Power and Clock Tree, TRDC, and Debug Console init. */
     BOARD_CommonSetting();
-    BOARD_InitOM13790HOST_GPIOPins();
+    BOARD_InitOM13790HOSTPins();
     HW_I2CReleaseBus();
     NVIC_SetPriority(HSP__LPUART_0_IRQn, 5);
 }
@@ -129,7 +129,7 @@ void HW_I2CReleaseBus(void)
     HAL_GpioDeinit((hal_gpio_handle_t)pdI2cSdaGpio);
 
     /* re-configure pin mux as i2c */
-    BOARD_InitOM13790HOST_I2CPins();
+    BOARD_InitI2CPins();
 }
 
 /*${function:end}*/
