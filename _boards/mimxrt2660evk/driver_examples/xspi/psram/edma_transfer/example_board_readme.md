@@ -1,7 +1,7 @@
 Hardware requirements
 =====================
 - USB Type-C cable
-- MIMXRT2660-EVK board (on-board APS256XXN-OBx9 16-bit Xccela PSRAM on XSPI1)
+- MIMXRT2660-EVK RevB board (on-board W958D6 HyperBus PSRAM on XSPI1)
 - Personal Computer
 
 Board settings
@@ -25,14 +25,13 @@ Running the demo
 When the example runs successfully, the following message is displayed in the terminal:
 
 ~~~~~~~~~~~~~~~~~~~~~
-APS256XXN identity: MR1=0x8D, MR2=0xDF (OK) (expect 0x8D/0xDF)
 XSPI edma example started!
 EDMA Command Read/Write data successfully at all address range !
 ~~~~~~~~~~~~~~~~~~~~~
 
 Note
 ====
-- The PSRAM controller/device bring-up (CLK_CFG, auto-DLL, Xccela LUT,
-  X16 entry) is done by BOARD_Init16bitsPsRam() in board.c; DMA writes go
-  through MAIN__EDMA3 channel 0 (XSPI1 TX-buffer-fill request), reads and
-  the verify pass use the non-cacheable AHB window at 0x81800000.
+- DMA writes use a software-triggered memory-to-memory transfer to the XSPI
+  AHB LLC window on MAIN__EDMA5 channel 0. The AHB verification uses the
+  same window, with L1 and LLC maintenance around the DMA transfer.
+- The APS PSRAM example for RevA is available in examples_int.

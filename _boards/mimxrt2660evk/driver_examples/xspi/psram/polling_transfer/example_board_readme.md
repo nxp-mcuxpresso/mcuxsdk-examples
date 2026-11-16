@@ -1,7 +1,7 @@
 Hardware requirements
 =====================
 - USB Type-C cable
-- MIMXRT2660-EVK board (on-board APS512XXN-OBx9 16-bit Xccela PSRAM on XSPI1)
+- MIMXRT2660-EVK RevB board (on-board W958D6 HyperBus PSRAM on XSPI1)
 - Personal Computer
 
 Board settings
@@ -32,17 +32,10 @@ IP Command Read/Write data successfully at all address range !
 
 Note
 ====
-- The example fully re-configures the PSRAM through the XSPI driver at the
-  device maximum of 250 MHz: global reset, mode-register setup (variable
-  read latency LC=10, write latency WLC=9), X16 entry (MR8[6]) - all in the
-  board-specific xspi_psram_ops.c (the shared ops file implements HyperBus,
-  which this Xccela device does not use).
-- RBX is not available at 250 MHz, so bursts are kept inside the 2 KB device
-  row by the controller (1 KB AHB prefetch alignment, 256 B write page split,
-  1 KB-aligned IP accesses).
-- On the PSRAM-resident targets (psram/psram_txt/xspi_nor_psram) the example
-  tests a 32 KB window carved out of NCACHE by the example-private linker
-  scripts, skips Global Reset (memory content preserved), and runs the
-  re-configuration code from ITCM/DTCM.
-- The AHB accesses run through the XSPI1 direct (LLC-bypass) window at
-  0x80000000, covered with a non-cacheable MPU region by BOARD_InitHardware.
+- The board-specific ops configure the W958D6 for variable latency and program
+  the RT2660 XSPI access descriptors.
+- AHB accesses use the LLC window; IP commands use the direct window and
+  maintain L1 and LLC coherence.
+- PSRAM-resident targets use a 32 KB test window carved out by the
+  example-private linker scripts, with reconfiguration code in ITCM/DTCM.
+- The APS PSRAM example for RevA is available in examples_int.

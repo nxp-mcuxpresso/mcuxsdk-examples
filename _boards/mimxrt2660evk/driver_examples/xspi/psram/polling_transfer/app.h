@@ -31,11 +31,8 @@
  *    from device offset 0 of the LLC-cached window;
  *  - PSRAM-resident targets (psram/psram_txt/xspi_nor_psram): the private
  *    linker scripts carve the last 32 KB of the mapped PSRAM out of NCACHE
- *    (__PSRAM_TEST_START__, or the MDK NCACHE end marker) so the sweep
- *    cannot touch the linked image.
- * BOARD_InitHardware covers the active window with an inner-non-cacheable /
- * outer-write-back MPU region: the L1 cache stays out (keeps the AHB memcpy
- * path coherent with the IP-command path) while the LLC stays in. */
+ *    (__PSRAM_TEST_START__, a 0x8800_0000-based address) so the sweep cannot
+ *    touch the linked image. */
 #define EXAMPLE_XSPI_AMBA_BASE (BOARD_PsramTestWindowBase())
 
 /* The same window on the IP-command (SFAR) address map, used by the IP data
@@ -49,13 +46,11 @@
  * not support row-boundary-crossing reads. */
 #define DRAM_SIZE 0x8000U
 
-/* LUT sequence indices (APS512XXN Xccela command set, LUT defined in the
- * board xspi_psram_ops.c). */
+/* LUT sequence indices for the RevB W958D6 HyperBus PSRAM. */
 #define HYPERRAM_CMD_LUT_SEQ_IDX_BURST_READ  0
 #define HYPERRAM_CMD_LUT_SEQ_IDX_BURST_WRITE 1
 #define HYPERRAM_CMD_LUT_SEQ_IDX_REG_READ    2
 #define HYPERRAM_CMD_LUT_SEQ_IDX_REG_WRITE   3
-#define HYPERRAM_CMD_LUT_SEQ_IDX_RESET       4
 
 #define CUSTOM_LUT_LENGTH 80
 /*${macro:end}*/

@@ -40,7 +40,7 @@ xspi_edma_handle_t xspiHandle;
 
 int main(void)
 {
-    uint32_t i  = 0;
+    uint32_t i      = 0;
     status_t result = kStatus_Success;
     edma_config_t userConfig;
 
@@ -51,7 +51,6 @@ int main(void)
     xspi_hyper_ram_init(EXAMPLE_XSPI);
 
     PRINTF("XSPI edma example started!\r\n");
-
 
     /* EDMA init */
     /*
@@ -67,14 +66,18 @@ int main(void)
     /* To unlock TBDR, configure the master ID of EDMA to be the same as the cm33_core0 */
     EDMA_EnableChannelMasterIDReplication(EXAMPLE_XSPI_DMA, XSPI_TX_DMA_CHANNEL, true);
 
+#if defined(EXAMPLE_XSPI_USE_EDMA_CHANNEL_MUX) && EXAMPLE_XSPI_USE_EDMA_CHANNEL_MUX && \
+    defined(FSL_FEATURE_EDMA_HAS_CHANNEL_MUX) && FSL_FEATURE_EDMA_HAS_CHANNEL_MUX
+    EDMA_SetChannelMux(EXAMPLE_XSPI_DMA, XSPI_TX_DMA_CHANNEL, XSPI_TX_DMA_REQUEST_SOURCE);
+    EDMA_SetChannelMux(EXAMPLE_XSPI_DMA, XSPI_RX_DMA_CHANNEL, XSPI_RX_DMA_REQUEST_SOURCE);
+#endif
+
     /* Create the EDMA channel handles */
     EDMA_CreateHandle(&dmaTxHandle, EXAMPLE_XSPI_DMA, XSPI_TX_DMA_CHANNEL);
     EDMA_CreateHandle(&dmaRxHandle, EXAMPLE_XSPI_DMA, XSPI_RX_DMA_CHANNEL);
 
-
     /* Create handle for xspi. */
-    XSPI_TransferCreateHandleEDMA(EXAMPLE_XSPI, &xspiHandle, xspi_callback, NULL, &dmaTxHandle,
-                                    &dmaRxHandle);
+    XSPI_TransferCreateHandleEDMA(EXAMPLE_XSPI, &xspiHandle, xspi_callback, NULL, &dmaTxHandle, &dmaRxHandle);
 
     for (i = 0; i < sizeof(s_hyper_ram_write_buffer); i++)
     {
@@ -86,7 +89,7 @@ int main(void)
     for (i = 0; i < DRAM_SIZE; i += 1024)
     {
         result = xspi_hyper_ram_dmacommand_write_data(EXAMPLE_XSPI, i, (uint32_t *)s_hyper_ram_write_buffer,
-                                                         sizeof(s_hyper_ram_write_buffer));
+                                                      sizeof(s_hyper_ram_write_buffer));
         if (result != kStatus_Success)
         {
             PRINTF("EDMA Command Write Failure 0x%x - 0x%x, Failure code : 0x%x!\r\n", i, i + 1023, result);
@@ -94,7 +97,7 @@ int main(void)
         }
 
         xspi_hyper_ram_ahbcommand_read_data(EXAMPLE_XSPI, i, (uint32_t *)s_hyper_ram_read_buffer,
-                                                        sizeof(s_hyper_ram_read_buffer));
+                                            sizeof(s_hyper_ram_read_buffer));
 
         if (memcmp(s_hyper_ram_read_buffer, s_hyper_ram_write_buffer, sizeof(s_hyper_ram_write_buffer)) != 0)
         {
@@ -108,5 +111,4 @@ int main(void)
     while (1)
     {
     }
-
 }

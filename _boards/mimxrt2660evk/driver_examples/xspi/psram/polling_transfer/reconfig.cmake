@@ -2,8 +2,7 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
-# The on-board APS512XXN is an Xccela (OPI/HPI) PSRAM, not HyperBus: swap the
-# shared HyperBus ops implementation for the board-specific one.
+# Use the board-specific W958D6 ops for the RT2660 access descriptors and cache.
 
 mcux_project_remove_source(
     BASE_PATH ${SdkRootDirPath}

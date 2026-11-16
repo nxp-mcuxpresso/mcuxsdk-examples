@@ -9,5 +9,6 @@ mcux_project_remove_source(
 
 mcux_add_source(
     BASE_PATH ${SdkRootDirPath}
-    SOURCES ${board_root}/${board}/driver_examples/xspi/psram/edma_transfer/xspi_psram_edma_ops.c
+    SOURCES ${board_root}/${board}/driver_examples/xspi/psram/polling_transfer/xspi_psram_ops.c
+            ${board_root}/${board}/driver_examples/xspi/psram/edma_transfer/xspi_psram_edma_ops.c
 )
