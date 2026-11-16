@@ -29,7 +29,7 @@ Additional information about EdgeLock 2GO Provisioning for MCUs can be found in 
 	- **[MCX-N5XX-EVK]** `0x001C0000`
 	- **[MCX-N9XX-EVK]** `0x001C0000`
 	- **[FRDM-MCXN947]** `0x001C0000`
-    - **[FRDM-MCXN947T]** `0x000C0000`
+    - **[FRDM-MCXN947T]** `0x001C0000`
 	- **[FRDM-MCXN236]** `0x000C4000`
 
 ## Hardware requirements
