@@ -67,14 +67,13 @@
 #define TZM_CMPT_MBC0_SLAVES 3U /* CMPT MBC0 */
 #define TZM_WAKE_MBC0_SLAVES 2U /* WAKE MBC0 */
 
-/* MBC instance, slave memory and block of the GPIOs of the demo. Block = (address - subsystem base) / 64 KB. */
+/* MBC instance, slave memory and block of the NSE GPIO parts. */
 #define TZM_MAIN_MBC_HSP        1U  /* MAIN MBC1 */
 #define TZM_MAIN_HSP_GPIO_SLAVE 2U  /* MAIN MBC1 slave 2: HSP GPIO */
 #define TZM_HSP_GPIO_0_BLOCK    0U  /* HSP__GPIO_0 (0x43800000): USER_LED, handed to the normal world */
 #define TZM_WAKE_MBC_0          0U  /* WAKE MBC0 */
 #define TZM_WAKE_MBC0_SLAVE_0   0U  /* WAKE MBC0 slave 0: WAKE__GPIO, VBAT__GPIO, ... */
 #define TZM_WAKE_GPIO_BLOCK     33U /* WAKE__GPIO (0x46210000): SW2, handed to the normal world */
-#define TZM_VBAT_GPIO_BLOCK     53U /* VBAT__GPIO (0x46350000): SW1, stays secure (not in s_nseBlocks) */
 
 /* MRC / MBC access control policy slots (GLBAC). */
 #define TZM_POLICY_ALL 1U /* secure and non-secure R/W/X */

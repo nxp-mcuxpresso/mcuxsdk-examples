@@ -29,7 +29,8 @@ mcux_add_macro(
 )
 
 # GCC only: the SG stubs are in the ITCM (B.W reaches +-16 MB) while the code runs from Flash, so the
-# non-secure entry functions are placed in .nsc_entry_code (ITCM, copied from Flash by the startup code).
+# non-secure entry functions are placed in .nsc_entry_code (ITCM, copied from Flash by TZM_CopyVeneers() in
+# tzm_config.c, which BOARD_InitTrustZone() calls from SystemInitHook()).
 mcux_add_macro(
     TOOLCHAINS armgcc
     TARGETS xspi_nor_debug xspi_nor_release

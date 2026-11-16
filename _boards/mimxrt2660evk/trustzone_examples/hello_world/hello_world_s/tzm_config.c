@@ -50,7 +50,6 @@
 #define TZM_CMPT_MBC0_SLAVES 2U /* CMPT MBC0 slave memories 0..1 */
 
 /* MRC / MBC access control policy slots (GLBAC). */
-#define TZM_POLICY_NONE   0U /* no access */
 #define TZM_POLICY_ALL    1U /* secure and non-secure R/W/X */
 
 /*******************************************************************************
@@ -415,8 +414,35 @@ void BOARD_InitTRDC(void)
     ICB->CPPWR = 0U;
 }
 
+#if defined(BOARD_TZM_SG_IN_TCM) && defined(__GNUC__) && !defined(__ICCARM__)
+/*
+ * GCC only: copy the SG veneer table from its Flash load address to the ITCM before the normal world can call it.
+ * Symbols come from .ld. IAR copies the Veneer$$CMSE section in its own init.
+ * Runs from SystemInitHook().
+ */
+extern uint32_t __VENEER_ROM[];
+extern uint32_t _start_sg[];
+extern uint32_t _end_sg[];
+
+static void TZM_CopyVeneers(void)
+{
+    const uint32_t *src = __VENEER_ROM;
+    uint32_t *dst       = _start_sg;
+
+    while (dst < _end_sg)
+    {
+        *dst++ = *src++;
+    }
+    __DSB();
+    __ISB();
+}
+#endif
+
 void BOARD_InitTrustZone(void)
 {
+#if defined(BOARD_TZM_SG_IN_TCM) && defined(__GNUC__) && !defined(__ICCARM__)
+    TZM_CopyVeneers();
+#endif
     BOARD_RequestTRDC();
     BOARD_InitTEE();
 }
