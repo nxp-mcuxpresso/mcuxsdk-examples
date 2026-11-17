@@ -32,3 +32,5 @@ mcx_secure_gpio_s:
     - +armgcc@xspi_nor_release
     - +iar@xspi_nor_debug
     - +iar@xspi_nor_release
+    - -mdk@xspi_nor_debug
+    - -mdk@xspi_nor_release
