@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 NXP
+ * Copyright 2025-2026 NXP
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
@@ -11,7 +11,7 @@
         .global _binary_NeutronFirmware_elf_end
 
 _binary_NeutronFirmware_elf_start:
-#if (defined(CPU_MIMXRT2663AHP8A) || defined(CPU_MIMXRT2663CHPAA) || defined(CPU_MIMXRT2663CVVAA) || defined(CPU_MIMXRT2663DHPAA) || defined(CPU_MIMXRT2663DVVAA) || defined(CPU_MIMXRT2663XHP8A) || defined(CPU_MIMXRT2663XVV8A))
+#if defined(MIMXRT2663_SERIES)
         .incbin "../../../middleware/eiq/neutron/rt2660/NeutronFirmware.elf"
 #endif
 _binary_NeutronFirmware_elf_end:
