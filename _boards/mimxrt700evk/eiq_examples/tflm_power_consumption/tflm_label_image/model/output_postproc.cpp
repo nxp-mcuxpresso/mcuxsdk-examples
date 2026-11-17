@@ -46,7 +46,7 @@ status_t MODEL_ProcessOutput(const uint8_t* data, const tensor_dims_t* dims,
     int score = (int)(confidence * 100);
     DEMO_LOG("----------------------------------------\r\n");
 #if TIMING
-    DEMO_LOG("     Inference time: %d ms\r\n", inferenceTime / 1000);
+    DEMO_LOG("     Inference time: %d us\r\n", inferenceTime);
 #endif
     DEMO_LOG("     Detected: %s (%d%%)\r\n", label, score);
 

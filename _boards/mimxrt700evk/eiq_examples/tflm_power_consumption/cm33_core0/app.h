@@ -87,7 +87,7 @@ void BOARD_RequestDSR(const uint32_t exclude_from_pd[7]);
 void BOARD_RequestDPD(const uint32_t exclude_from_pd[7]);
 void BOARD_RequestFDPD(const uint32_t exclude_from_pd[7]);
 #define TIMING 0
-#define RUN_CPU 1
+#define RUN_CPU 0
 #define CLOCK_HS 0
 #define DELAY 1
 

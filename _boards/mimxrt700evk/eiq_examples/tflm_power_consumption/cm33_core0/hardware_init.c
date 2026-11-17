@@ -27,6 +27,21 @@
 
 /*${function:start}*/
 extern void tflm_label_image(void);
+extern uint32_t __modeldata_start__[];
+extern uint32_t __modeldata_init_end__[];
+extern uint32_t __MDATA_ROM[];
+
+void SystemInitHook(void)
+{
+    /* Copy initialized model data from Flash to RAM. */
+    uint32_t *pDataSrc, *pDataDest;
+    pDataSrc  = (uint32_t *)__MDATA_ROM;
+    pDataDest = (uint32_t *)__modeldata_start__;
+    while (pDataDest < __modeldata_init_end__)
+    {
+        *pDataDest++ = *pDataSrc++;
+    }
+}
 
 /* Before accessing shared resource, such as PMIC I2C, debug, PMC registers, the shared sense main clock should be enabled. */
 void BOARD_EnableSharedSenseMainClk(void)
@@ -569,7 +584,6 @@ void BOARD_RunActiveTest(void)
 {
     DEMO_LOG("\r\nThis test mode will keep CPU in run mode but close all other unused modules for a while.\n");
     DEMO_LOG("\r\nPlease don't input any charator until the mode finished.\n");
-
     /* Deinit unused modules. */
     BOARD_PMIC_I2C_Deinit();
     CLOCK_AttachClk(kNONE_to_LPI2C15);
@@ -598,18 +612,18 @@ void BOARD_RunActiveTest(void)
     BOARD_DisableClocks();
 
     /* Note, the debug will not work anymore when the sense shared mainclk is disabled. */
+
     POWER_EnablePD(kPDRUNCFG_PD_LPOSC);
     BOARD_DisableSharedSenseMainClk();
 
     CLOCK_DisableClock(kCLOCK_Sleepcon0);
 
-
     /* Run TFLM inference for power measurement. */
     uint32_t i;
-    for (i = 0U; i < 100000U; i++)
+    for (i = 0U; i < 100U; i++)
     {
         //SDK_DelayAtLeastUs(10000U, CLOCK_GetCoreSysClkFreq());
-	tflm_label_image();
+	    tflm_label_image();
     }
 
     /* Restore clock, power for used modules. */
@@ -635,6 +649,10 @@ void BOARD_RunActiveTest(void)
     DEMO_InitDebugConsole();
     CLOCK_AttachClk(kSENSE_BASE_to_LPI2C15);
     BOARD_PMIC_I2C_Init();
+    for (i = 0U; i < 5U; i++)
+    {
+	    tflm_label_image();
+    }
 }
 
 void BOARD_EnterSleep(void)

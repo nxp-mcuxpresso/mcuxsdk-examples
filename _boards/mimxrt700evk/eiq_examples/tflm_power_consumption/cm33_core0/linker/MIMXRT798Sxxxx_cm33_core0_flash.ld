@@ -209,14 +209,14 @@ SECTIONS
   {
     __modeldata_start__ = .;   /* create a global symbol at model data start */
     . = ALIGN(4);
+    *(.modeldata)
+    *(.modeldata*)
     __modeldata_init_end__ = .;   /* create a global symbol at initialized model data end */
   } > m_model
   . = __modeldata_init_end__;
   .model :
   {
     . = ALIGN(4);
-    *(.modeldata)
-    *(.modeldata*)
     __modeldata_end__ = .;
   } > m_model
 
