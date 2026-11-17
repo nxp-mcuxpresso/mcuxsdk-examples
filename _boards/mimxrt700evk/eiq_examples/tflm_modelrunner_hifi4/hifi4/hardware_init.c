@@ -43,6 +43,8 @@ int64_t os_clock_now(void) {
 
 void BOARD_InitHardware(void)
 {
+    /* Start XOS before enabling the timer and Neutron completion interrupt. */
+    xos_start_main("main", 7, 0);
 
     CLOCK_SetXtalFreq(BOARD_XTAL_SYS_CLK_HZ); /* Note: need tell clock driver the frequency of OSC. */
 
