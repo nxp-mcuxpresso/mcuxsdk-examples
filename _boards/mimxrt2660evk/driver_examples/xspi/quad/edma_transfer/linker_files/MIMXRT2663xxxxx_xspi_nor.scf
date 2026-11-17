@@ -133,6 +133,9 @@ LR_m_header   m_fcb_start   (m_container_start) + (m_container_size) - (m_fcb_st
     .ANY (.boot_hdr.container)
   }
 
+  ER_m_container_image_offset  (m_app_image_offset) - (m_container_offset)   EMPTY         0
+  {
+  }
 }
 #endif
 
