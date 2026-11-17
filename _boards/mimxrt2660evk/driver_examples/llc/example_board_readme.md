@@ -62,9 +62,11 @@ Note
   would work on both variants.
 - The example uses the LLC-cached window at 0x88000000 for all CPU accesses.
   BOARD_InitHardware covers this window with an inner-non-cacheable /
-  outer-write-back MPU region so the CM33 L1 D-cache stays out and every CPU
+  outer-write-back MPU region so the CM85 L1 D-cache stays out and every CPU
   burst reaches the LLC as an aligned line fill (unaligned bursts on the direct
   0x80000000 path corrupt at XSPI buffer-line boundaries on this silicon).
+  It updates the existing PSRAM MPU region 8 rather than adding an overlapping
+  region, and preserves the board's unpopulated-memory guard in region 10.
 - On RT2660 the LLC is brought online by boot code (board.c
   BOARD_EarlyConfigLLC), so the example does not re-initialize it; it only
   ensures it is enabled before use.

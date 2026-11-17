@@ -32,19 +32,21 @@ static const llc_example_platform_t s_llcPlatform = {
 
 /*${function:start}*/
 /* Cover the LLC-cached test window (0x8800_0000) with inner-non-cacheable /
- * outer-write-back attributes: inner NC keeps the CM33 L1 D-cache out of the
+ * outer-write-back attributes: inner NC keeps the CM85 L1 D-cache out of the
  * window (so the CPU bursts the example issues reach the LLC directly), while
  * outer WB keeps the LLC in - it turns every CPU burst into aligned line fills
  * (required; unaligned AHB bursts on the direct 0x8000_0000 path corrupt at
- * XSPI buffer-line boundaries). Region 10 / attribute index 3 are free after
- * BOARD_ConfigMPU, mirroring the psram polling_transfer example. */
+ * XSPI buffer-line boundaries). Update the existing PSRAM region 8 installed
+ * by BOARD_ConfigMPU; adding an overlapping region faults on Armv8-M. Keep
+ * region 10 for the board's unpopulated-memory guard. Attribute 3 is outer WB
+ * / inner NC. */
 static void BOARD_SetLlcTestWindowInnerNonCacheable(void)
 {
     uint32_t windowBase = BOARD_LLC_CACHED_BASE;
     uint32_t windowEnd  = BOARD_LLC_CACHED_BASE + BOARD_LLC_REGION_SIZE - 1U;
 
     __DMB();
-    ARM_MPU_SetRegion(10U, ARM_MPU_RBAR(windowBase, ARM_MPU_SH_NON, 0U, 1U, 1U), ARM_MPU_RLAR(windowEnd, 3U));
+    ARM_MPU_SetRegion(8U, ARM_MPU_RBAR(windowBase, ARM_MPU_SH_NON, 0U, 1U, 1U), ARM_MPU_RLAR(windowEnd, 3U));
     __DSB();
     __ISB();
 }
