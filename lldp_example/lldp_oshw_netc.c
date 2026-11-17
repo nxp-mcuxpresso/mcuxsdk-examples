@@ -48,20 +48,21 @@
 #include "fsl_netc_mdio.h"
 #include "fsl_netc_endpoint.h"
 #include "fsl_netc_switch.h"
+#include "fsl_silicon_id.h"
 
 #include <stdio.h>
 #include <string.h>
-
-/* Filtering ID used for the LLDP FDB entries (LLDP_OSHW_USE_FDB = 1). */
-#ifndef LLDP_OSHW_FDB_FID
-#define LLDP_OSHW_FDB_FID  (1U)
-#endif
 
 /* 1 = forward the LLDP group addresses to the management port with static FDB
  *     entries (default),
  * 0 = redirect EtherType 0x88CC with ingress port filter (IPF) rules. */
 #ifndef LLDP_OSHW_USE_FDB
 #define LLDP_OSHW_USE_FDB  1
+#endif
+
+#if LLDP_OSHW_USE_FDB
+/* Filtering ID of the LLDP FDB entries. */
+#define LLDP_OSHW_FDB_FID  (1U)
 #endif
 
 /* ---------------------------------------------------------------------------
@@ -136,6 +137,7 @@ static struct
     netc_mdio_handle_t    emdio;
     lldp_board_phy_res_t  phy_res[LLDP_BOARD_MAX_PORTS];
     phy_handle_t          phy[LLDP_BOARD_MAX_PORTS];
+    uint8_t               base_mac[LLDP_BOARD_ETH_ALEN];
     uint8_t               port_mac[LLDP_BOARD_MAX_PORTS][LLDP_BOARD_ETH_ALEN];
 
     uint8_t               tx_slot;
@@ -278,16 +280,59 @@ static status_t s_mdio_read(uint8_t phyAddr, uint8_t regAddr, uint16_t *pData)
  * ------------------------------------------------------------------------ */
 
 /* Port MACs: base MAC with the last byte increased by the port number. */
+/*
+ * Base MAC address of this board.  With LLDP_BOARD_MAC_FROM_CHIP_ID the 16-byte
+ * chip ID is folded (FNV-1a) into 5 bytes behind a locally administered, unicast
+ * first byte, so every chip gets its own address.  The silicon-ID helper that
+ * converts the ID to a MAC is not used: it keeps only 3 ID bytes, which are not
+ * guaranteed to differ between chips.  Falls back to the fixed address if the ID
+ * cannot be read.  The last byte has its low bits cleared so that adding the port
+ * number does not carry into the next byte.
+ */
+static void s_base_mac(uint8_t mac[LLDP_BOARD_ETH_ALEN])
+{
+    static const uint8_t k_fixed[LLDP_BOARD_ETH_ALEN] = LLDP_BOARD_EP_MAC_BASE;
+
+    (void)memcpy(mac, k_fixed, LLDP_BOARD_ETH_ALEN);
+#if LLDP_BOARD_MAC_FROM_CHIP_ID
+    {
+        uint8_t  id[SILICONID_MAX_LENGTH];
+        uint32_t id_len = (uint32_t)sizeof(id);
+        uint32_t h      = 2166136261U;
+        uint32_t h2     = 0x9E3779B9U;
+        uint32_t i;
+
+        if ((SILICONID_GetID(id, &id_len) == kStatus_Success) && (id_len >= 4U) &&
+            (id_len <= sizeof(id)))
+        {
+            for (i = 0U; i < id_len; i++)
+            {
+                h  = (h ^ id[i]) * 16777619U;
+                h2 = (h2 ^ id[id_len - 1U - i]) * 16777619U;
+            }
+            mac[0] = 0x02U; /* locally administered, unicast */
+            mac[1] = (uint8_t)(h >> 24);
+            mac[2] = (uint8_t)(h >> 16);
+            mac[3] = (uint8_t)(h >> 8);
+            mac[4] = (uint8_t)(h2 >> 8);
+            mac[5] = (uint8_t)(h2 & 0xF8U); /* room for the port number (0..7) */
+        }
+    }
+#endif
+}
+
 static void s_derive_port_macs(void)
 {
-    static const uint8_t k_base[LLDP_BOARD_ETH_ALEN] = LLDP_BOARD_EP_MAC_BASE;
+    uint8_t base[LLDP_BOARD_ETH_ALEN];
     uint8_t p;
 
+    s_base_mac(base);
+    (void)memcpy(s_oshw.base_mac, base, LLDP_BOARD_ETH_ALEN);
     for (p = 0U; p < LLDP_BOARD_MAX_PORTS; p++)
     {
-        (void)memcpy(s_oshw.port_mac[p], k_base, LLDP_BOARD_ETH_ALEN);
+        (void)memcpy(s_oshw.port_mac[p], base, LLDP_BOARD_ETH_ALEN);
         s_oshw.port_mac[p][LLDP_BOARD_ETH_ALEN - 1U] =
-            (uint8_t)(k_base[LLDP_BOARD_ETH_ALEN - 1U] + p);
+            (uint8_t)(base[LLDP_BOARD_ETH_ALEN - 1U] + p);
     }
 }
 
@@ -481,7 +526,6 @@ static inline int LLDP_SWT_Init(void)
  */
 static inline int LLDP_EP_Init(void)
 {
-    static const uint8_t k_mac[LLDP_BOARD_ETH_ALEN] = LLDP_BOARD_EP_MAC_BASE;
     status_t rc;
     uint32_t i;
 
@@ -512,7 +556,7 @@ static inline int LLDP_EP_Init(void)
     s_oshw.ep_bdr_cfg.txBdrConfig = &s_oshw.ep_tx_bdr_cfg;
     s_oshw.ep_bdr_cfg.rxBdrConfig = &s_oshw.ep_rx_bdr_cfg;
 
-    rc = EP_Init(&s_oshw.ep, (uint8_t *)(uintptr_t)k_mac, &s_oshw.ep_cfg,
+    rc = EP_Init(&s_oshw.ep, s_oshw.base_mac, &s_oshw.ep_cfg,
                  &s_oshw.ep_bdr_cfg);
     if (rc != kStatus_Success)
     {

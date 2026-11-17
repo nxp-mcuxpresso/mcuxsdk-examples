@@ -86,7 +86,7 @@ const char *lldp_oshw_strerror(int code);
 typedef struct
 {
     uint8_t port_idx;                         /*!< switch port (0-based)      */
-    char    if_name[LLDP_OSHW_IFNAME_LEN];    /*!< Port ID, e.g. "swp1"       */
+    char    if_name[LLDP_OSHW_IFNAME_LEN];    /*!< Port ID, e.g. "swp0"       */
     char    descr[LLDP_OSHW_DESCR_LEN];       /*!< Port Description           */
     uint8_t mac_addr[6];                      /*!< port MAC address           */
     bool    link_up;                          /*!< PHY link state             */

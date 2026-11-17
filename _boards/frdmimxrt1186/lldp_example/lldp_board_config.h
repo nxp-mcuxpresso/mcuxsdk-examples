@@ -31,7 +31,7 @@
  * ------------------------------------------------------------------------ */
 
 /* Bit n set: switch port n is used for LLDP. */
-#define LLDP_BOARD_PORT_BITMAP   (0x06U)
+#define LLDP_BOARD_PORT_BITMAP   (0x05U)
 
 /* Number of external switch ports handled by the driver. */
 #define LLDP_BOARD_MAX_PORTS     (4U)
@@ -46,10 +46,10 @@
 /* ---------------------------------------------------------------------------
  * PHY (YT8521) MDIO addresses, indexed by switch port
  * ------------------------------------------------------------------------ */
-#define LLDP_BOARD_PHY_ADDR_PORT0  (0x02U)
-#define LLDP_BOARD_PHY_ADDR_PORT1  (0x05U)
+#define LLDP_BOARD_PHY_ADDR_PORT0  (0x05U)
+#define LLDP_BOARD_PHY_ADDR_PORT1  (0x00U)  /* not wired on the board */
 #define LLDP_BOARD_PHY_ADDR_PORT2  (0x04U)
-#define LLDP_BOARD_PHY_ADDR_PORT3  (0x08U)
+#define LLDP_BOARD_PHY_ADDR_PORT3  (0x00U)  /* not wired on the board */
 
 #define LLDP_BOARD_PHY_ADDR_TABLE                                         \
     {                                                                     \
@@ -97,7 +97,15 @@
 /* ---------------------------------------------------------------------------
  * Management endpoint base MAC address.
  * Port N uses the base MAC with the last byte increased by N.
+ *
+ * LLDP_BOARD_EP_MAC_BASE is the fallback.  With LLDP_BOARD_MAC_FROM_CHIP_ID = 1
+ * (default) the base MAC is built from the unique chip ID instead, so that two
+ * boards running the same image get different MAC addresses and chassis IDs.
+ * Set it to 0 to use the fixed address.
  * ------------------------------------------------------------------------ */
+#ifndef LLDP_BOARD_MAC_FROM_CHIP_ID
+#define LLDP_BOARD_MAC_FROM_CHIP_ID  (1)
+#endif
 #define LLDP_BOARD_EP_MAC_BASE  { 0x00, 0x04, 0x9F, 0x04, 0x11, 0x86 }
 
 /* ---------------------------------------------------------------------------

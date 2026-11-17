@@ -93,7 +93,7 @@ static bool s_streq(const char *a, const char *b)
     return strcmp(a, b) == 0;
 }
 
-/* Port list "swp1,swp2" or "1,2"; an empty list selects every port. */
+/* Port list "swp0,swp2" or "0,2"; an empty list selects every port. */
 static bool s_port_selected(const char *list, const struct lldpd_hardware *hw)
 {
     char        tmp[64];

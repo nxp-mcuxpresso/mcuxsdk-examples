@@ -35,10 +35,14 @@ Reasons and details: `middleware/lldpd/freertos/README.md`, section 2.
 | Item | Detail |
 |------|--------|
 | Board | FRDM-IMXRT1186 (MIMXRT1189, CM33) |
-| Network | NETC embedded switch, external ports `swp1` and `swp2` (RGMII, 1 Gbit/s) |
-| PHY | Motorcomm YT8521 (one per port), auto-negotiation |
+| Network | NETC embedded switch, external ports `swp0` and `swp2` (RGMII, 1 Gbit/s); switch ports 1 and 3 are not routed on the board |
+| PHY | Motorcomm YT8521 (one per port), auto-negotiation; MDIO address 0x05 for `swp0`, 0x04 for `swp2` |
+| Connectors | `swp0`: ETH0 (J56A); `swp2`: ETH2 (J56B). The EtherCAT connectors (J57A, J57B) are not used. |
 | CPU connection | internal management port: the CPU sends and receives LLDP frames through the NETC management endpoint (ENETC1 PSI0) |
 | Console | LPUART debug console (115200 8N1) via the debug USB port |
+
+The table of switch ports, PHY addresses and connectors, with a wiring diagram, is in
+`_boards/frdmimxrt1186/lldp_example/example_board_readme.md`.
 
 The code is separated so that another board with the same NETC switch only needs its own board
 files (see [Porting to another board](#porting-to-another-board)).
@@ -50,7 +54,7 @@ files (see [Porting to another board](#porting-to-another-board)).
        |                                                                  |
   +----v-----+  RGMII  +-----------------+  mgmt port   +---------------+  |
   | YT8521   +---------> NETC switch     +-------------->  NETC endpoint|  |
-  | PHY x2   <---------+ (swp1, swp2)    <--------------+  (CPU side)   |  |
+  | PHY x2   <---------+ (swp0, swp2)    <--------------+  (CPU side)   |  |
   +----------+         +-----------------+              +-------+-------+  |
                                                                  |          |
               lldp_oshw_netc.c  (hardware layer, lldp_oshw.h API)|          |
@@ -96,7 +100,7 @@ files (see [Porting to another board](#porting-to-another-board)).
 | `lldp_oshw_netc.c` | Implementation of `lldp_oshw.h` for the NETC switch: MDIO, PHY init and link wait, switch and endpoint setup, management TX/RX rings, steering of LLDP frames to the CPU, TX copy and cache handling, RX copy-out, debug helpers. | you debug frames that are not sent/received |
 | `lldp_priv_stubs.c` | Empty or failing versions of OS functions that upstream lldpd still references (`priv_*`, `pipe`, `vfork`, control socket). Also `priv_gethostname()` (System Name) and `_gettimeofday()` (seconds since boot - lldpd needs it to age out neighbors). | the linker complains about a missing POSIX function |
 | `lldp_shell.c` / `lldp_shell.h` | The `lldpcli`-like command line (see below). Reads lldpd structures directly under the lock. | you add or change a command |
-| `CMakeLists.txt` | Build: lists the sources, include paths, compile definitions, builds `middleware/lldpd` as a library and links it. | you add a source file |
+| `CMakeLists.txt` | Build: lists the sources, include paths, compile definitions, builds `middleware/lldpd` as a library (`add_subdirectory`) and links it. | you add a source file |
 | `Kconfig` | Defines the example option `LLDP_SHELL_SUPPORT`. | you add an option |
 | `prj.conf` | Selects the SDK components and sets their parameters (see below). | you change features or sizes |
 | `example.yml` | Registers the example in the SDK: name, description, readme files, supported boards and toolchain configurations. | you add a board or toolchain |
@@ -105,7 +109,7 @@ files (see [Porting to another board](#porting-to-another-board)).
 
 | File | What it does |
 |------|--------------|
-| `lldp_board_config.h` | All board facts: active ports (`LLDP_BOARD_PORT_BITMAP`), PHY addresses, base MAC, ring and buffer sizes, timeouts, **texts advertised in the TLVs** (system name/description, port name and description formats), `uname()` strings, debug switch. |
+| `lldp_board_config.h` | All board facts: active ports (`LLDP_BOARD_PORT_BITMAP`), PHY addresses, MAC address source (unique chip ID, with a fixed fallback), ring and buffer sizes, timeouts, **texts advertised in the TLVs** (system name/description, port name and description formats), `uname()` strings, debug switch. |
 | `lldp_board_netc.h` | SDK-dependent NETC settings: MII mode/speed/duplex, PHY driver, EMDIO clock. |
 | `reconfig.cmake` | Linker symbols for the lldpd heap (`__heap_size__`, 32 KB) and main stack, NETC compile macros, `LLDP_DBG_SUPPORT_VAL`. |
 | `cm33/app.h`, `cm33/hardware_init.c` | `BOARD_InitHardware()`: MPU, pins (RGMII, MDIO), clocks, debug console, NETC IERB. |
@@ -126,7 +130,6 @@ parameter.
 
 | Symbol(s) | Meaning |
 |-----------|---------|
-| `CONFIG_MCUX_COMPONENT_middleware.lldpd=y` | build `liblldp_app.a` from `middleware/lldpd` |
 | `..._middleware.freertos-kernel=y`, `...cm33_non_trustzone=y`, `...heap_4=y` | FreeRTOS kernel for the CM33 non-secure core with `heap_4` |
 | `CONFIG_configTOTAL_HEAP_SIZE=65536` | FreeRTOS heap (task stacks and RTOS objects). lldpd does **not** use it; it uses the C heap (32 KB, `reconfig.cmake`) |
 | `CONFIG_MCUX_PRJSEG_middleware.freertos-kernel.generated_config=y`, `CONFIG_configUSE_RECURSIVE_MUTEXES=y`, `CONFIG_configMAX_PRIORITIES`, `CONFIG_configTICK_RATE_HZ`, ... | the FreeRTOS configuration comes from Kconfig and the board `FreeRTOSConfigBoard.h`; the example has no `FreeRTOSConfig.h`. The recursive mutex is used by `lldp_pal_lock()` |
@@ -134,6 +137,7 @@ parameter.
 | `CONFIG_configCHECK_FOR_STACK_OVERFLOW=y` | enables `vApplicationStackOverflowHook()` |
 | `..._component.osa=y`, `...osa_free_rtos=y` | OS abstraction layer used by the shell component |
 | `..._driver.netc=y`, `..._component.phyyt8521=y` | NETC switch / endpoint / MDIO driver and the PHY driver |
+| `..._component.silicon_id=y` | unique chip ID, used to derive the MAC address (`LLDP_BOARD_MAC_FROM_CHIP_ID`) |
 | `..._utility.debug_console=y` + `...transfer_non_blocking=y` | console on the LPUART, non-blocking so `PRINTF` never stalls the LLDP task |
 | `CONFIG_DEBUG_CONSOLE_RX_ENABLE=n` | the shell owns the serial input |
 | `CONFIG_DEBUG_CONSOLE_DISABLE_RTOS_SYNCHRONIZATION=y` | `PRINTF` must not block |
@@ -151,14 +155,15 @@ only (no console input).
 | Where | What |
 |-------|------|
 | `lldp_board_config.h` | `LLDP_BOARD_PORT_BITMAP` (which ports), `LLDP_BOARD_SYSTEM_NAME/DESC`, port name/description format, `LLDP_BOARD_LINK_WAIT_MS` (start-up wait for link, default 5 s) |
-| `lldp_oshw_netc.c` | `LLDP_OSHW_USE_FDB` (1 = FDB entries, 0 = ingress port filter) |
+| `lldp_board_config.h` | `LLDP_BOARD_MAC_FROM_CHIP_ID` (default 1): the base MAC address, and with it the Chassis ID, is derived from the unique chip ID, so boards running the same image get different addresses. The result is a locally administered address meant for evaluation. For a product, set it to 0 and use your own address in `LLDP_BOARD_EP_MAC_BASE`. |
+| `lldp_oshw_netc.c` | `LLDP_OSHW_USE_FDB`: 1 = static FDB entries (default, validated), 0 = ingress port filter (not validated: LLDP frames are also forwarded to the other port) |
 | `reconfig.cmake` | `LLDP_DBG_SUPPORT_VAL=1`: verbose NETC traces, PHY scan, MAC counters, lldpd debug messages |
 | shell | `configure lldp tx-interval`, `tx-hold`, `status` (run time) |
 
 ## Shell commands
 
 Open a terminal (115200 8N1). The prompt is `lldpcli> `. Syntax and output labels follow `lldpcli` of
-lldpd 1.0.19; `<list>` is a comma separated list of interface names or port numbers, for example `swp1,swp2`.
+lldpd 1.0.19; `<list>` is a comma separated list of interface names or port numbers, for example `swp0,swp2`.
 
 | Command | Description |
 |---------|-------------|
@@ -182,11 +187,11 @@ lldpcli> show interfaces
 -------------------------------------------------------------------------------
 LLDP interfaces:
 -------------------------------------------------------------------------------
-Interface:    swp1
+Interface:    swp0
   Link:         up
   Administrative status: rx-and-tx
   Chassis:
-  ChassisID:    mac: 00:04:9f:04:11:87
+  ChassisID:    mac: 02:85:0a:31:1b:08
   ...
 lldpcli> show neighbors
 lldpcli> show statistics summary
@@ -200,7 +205,7 @@ lldpcli> update
 
 A neighbor is learned when an LLDP frame from another device arrives on an active port.
 
-1. Connect `swp1` or `swp2` to a device that sends LLDP: a managed switch with LLDP enabled, a Linux PC
+1. Connect `swp0` or `swp2` to a device that sends LLDP: a managed switch with LLDP enabled, a Linux PC
    running `lldpd`, or a second board running this example.
 2. Reset the board. Wait for `lldpd FreeRTOS example` and the `lldpcli>` prompt. The link is polled; the
    board sends its first LLDPDU when the link is up.
@@ -218,13 +223,13 @@ Test with a Linux PC:
 $ sudo lldpcli show neighbors          # PC sees the board
 Interface:    eth0, via: LLDP
   Chassis:
-    ChassisID:    mac 00:04:9f:04:11:87
+    ChassisID:    mac 02:85:0a:31:1b:08
     SysName:      frdmimxrt1186
     SysDescr:     NXP FRDM-IMXRT1186 - lldpd 1.0.19 (FreeRTOS)
     Capability:   Bridge, on
   Port:
-    PortID:       ifname swp1
-    PortDescr:    FRDM-IMXRT1186 switch port 1
+    PortID:       ifname swp0
+    PortDescr:    FRDM-IMXRT1186 switch port 0
 ```
 
 ## Build and run
