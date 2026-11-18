@@ -1,5 +1,5 @@
 /*
- * Copyright 2024-2025 NXP
+ * Copyright 2024-2026 NXP
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
@@ -35,32 +35,32 @@
 #include "ethercatprint.h"
 /*${header:end}*/
 
-#define NETC_EP0_PORT  0x00U
-#define NETC_SWT_PORT0 0x01U
-#define NETC_SWT_PORT1 0x02U
-#define NETC_SWT_PORT2 0x03U
-#define NETC_SWT_PORT3 0x04U
-#define NETC_EP0_PORT_NAME  "ENET4"
-#define NETC_SWT_PORT0_NAME "ENET0"
-#define NETC_SWT_PORT1_NAME "ENET1"
-#define NETC_SWT_PORT2_NAME "ENET2"
-#define NETC_SWT_PORT3_NAME "ENET3"
-#define NETC_SWT_MAX_PORT_NUM  4U
-#define NETC_CLK_FREQ          CLOCK_GetRootClockFreq(kCLOCK_Root_Netc)
-#define NETC_SWT_PSEUDO_PORT 0x4U
+#define NETC_EP0_PORT         0x00U
+#define NETC_SWT_PORT0        0x01U
+#define NETC_SWT_PORT1        0x02U
+#define NETC_SWT_PORT2        0x03U
+#define NETC_SWT_PORT3        0x04U
+#define NETC_EP0_PORT_NAME    "ENET4"
+#define NETC_SWT_PORT0_NAME   "ENET0"
+#define NETC_SWT_PORT1_NAME   "ENET1"
+#define NETC_SWT_PORT2_NAME   "ENET2"
+#define NETC_SWT_PORT3_NAME   "ENET3"
+#define NETC_SWT_MAX_PORT_NUM 4U
+#define NETC_CLK_FREQ         CLOCK_GetRootClockFreq(kCLOCK_Root_Netc)
+#define NETC_SWT_PSEUDO_PORT  0x4U
 
 /* Macro definitions for SOEM Stack*/
-#define SOEM_PRIMARY_PORT              NETC_EP0_PORT
-#define SOEM_PRIMARY_PORT_NAME         NETC_EP0_PORT_NAME
+#define SOEM_PRIMARY_PORT      NETC_EP0_PORT
+#define SOEM_PRIMARY_PORT_NAME NETC_EP0_PORT_NAME
 
-#define SOEM_SECONDARY_PORT            NETC_SWT_PORT1
-#define SOEM_SECONDARY_PORT_NAME       NETC_SWT_PORT1_NAME
+#define SOEM_SECONDARY_PORT      NETC_SWT_PORT1
+#define SOEM_SECONDARY_PORT_NAME NETC_SWT_PORT1_NAME
 
 /* Buffer desciptor configuration. */
-#define NETC_RXBD_NUM          8U
-#define NETC_TXBD_NUM          8U
-#define NETC_SWT_CMD_BD_NUM    8U
-#define NETC_EP_BD_ALIGN          128U
+#define NETC_RXBD_NUM       8U
+#define NETC_TXBD_NUM       8U
+#define NETC_SWT_CMD_BD_NUM 8U
+#define NETC_EP_BD_ALIGN    128U
 
 #define NETC_EP_BUFF_SIZE_ALIGN   64U
 #define NETC_EP_RXBUFF_SIZE       1518U
@@ -76,12 +76,11 @@
 /*! @brief GPT timer will be used to calculate the system time and delay */
 #define SYSTEM_TIMER_IRQ_ID     GPT1_IRQn
 #define SYSTEM_TIMER            GPT1
-#define SYSTEM_TIMER_IRQHandler  GPT1_IRQHandler
+#define SYSTEM_TIMER_IRQHandler GPT1_IRQHandler
 #define SYSTEM_TIMER_CLK_FREQ   CLOCK_GetRootClockFreq(kCLOCK_Root_Gpt1)
 
-
 #if (defined(SOEM_PRIMARY_PORT) && (SOEM_PRIMARY_PORT == NETC_EP0_PORT)) || \
-     (defined(SOEM_SECONDARY_PORT) && (SOEM_SECONDARY_PORT == NETC_EP0_PORT))
+    (defined(SOEM_SECONDARY_PORT) && (SOEM_SECONDARY_PORT == NETC_EP0_PORT))
 #define NETC_EP0_ENABLED
 #endif
 
@@ -95,9 +94,9 @@
  ******************************************************************************/
 /*${prototype:start}*/
 uint64_t get_system_time(void);
-void system_time_wait_until_nsec (uint64_t nsec_target);
+void system_time_wait_until_nsec(uint64_t nsec_target);
 void osal_get_system_time(struct timeval *current_time);
-void system_time_init(uint32_t priority, uint32_t  cyclePeriod_nsec);
+void system_time_init(uint32_t priority, uint32_t cyclePeriod_nsec);
 status_t BOARD_InitHardware(void);
 status_t if_port_init(void);
 void SysTick_Init(void);

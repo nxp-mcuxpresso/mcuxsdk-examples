@@ -1,5 +1,5 @@
 /*
- * Copyright 2022-2023 NXP
+ * Copyright 2022-2026 NXP
  *
  *
  * SPDX-License-Identifier: BSD-3-Clause
@@ -27,7 +27,6 @@
 extern "C" {
 #endif
 
-
 /*!
  * @brief Calls initialization functions.
  *
@@ -38,7 +37,7 @@ void BOARD_InitBootPins(void);
  * @brief Configures pin routing and optionally pin electrical features.
  *
  */
-void BOARD_InitPins(void);                                 /*!< Function assigned for the core: undefined[cm4] */
+void BOARD_InitPins(void); /*!< Function assigned for the core: undefined[cm4] */
 
 #if defined(__cplusplus)
 }

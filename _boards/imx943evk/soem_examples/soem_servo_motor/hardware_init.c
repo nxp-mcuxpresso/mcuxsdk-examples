@@ -1,5 +1,5 @@
 /*
- * Copyright 2024 NXP
+ * Copyright 2024-2026 NXP
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
@@ -32,7 +32,8 @@ static phy_handle_t s_phy_handle[NETC_PORT_NUM];
 #ifdef NETC_EP0_ENABLED
 /* Buffer descriptor resource. */
 AT_NONCACHEABLE_SECTION_ALIGN(static netc_rx_bd_t ep0_rxBuffDescrip[NETC_RXBD_NUM], NETC_EP_BD_ALIGN);
-AT_NONCACHEABLE_SECTION_ALIGN(static uint8_t ep0_rxDataBuff[NETC_RXBD_NUM][NETC_EP_RXBUFF_SIZE_ALIGN],NETC_EP_BUFF_SIZE_ALIGN);
+AT_NONCACHEABLE_SECTION_ALIGN(static uint8_t ep0_rxDataBuff[NETC_RXBD_NUM][NETC_EP_RXBUFF_SIZE_ALIGN],
+                              NETC_EP_BUFF_SIZE_ALIGN);
 AT_NONCACHEABLE_SECTION_ALIGN(static uint8_t ep0_txFrame[NETC_EP_TXBUFF_SIZE], NETC_EP_BUFF_SIZE_ALIGN);
 static uint64_t ep0_rxBuffAddrArray[NETC_RXBD_NUM];
 
@@ -44,7 +45,8 @@ static netc_tx_frame_info_t ep0_txDirty[NETC_TXBD_NUM];
 #ifdef NETC_EP1_ENABLED
 /* Buffer descriptor resource. */
 AT_NONCACHEABLE_SECTION_ALIGN(static netc_rx_bd_t ep1_rxBuffDescrip[NETC_RXBD_NUM], NETC_EP_BD_ALIGN);
-AT_NONCACHEABLE_SECTION_ALIGN(static uint8_t ep1_rxDataBuff[NETC_RXBD_NUM][NETC_EP_RXBUFF_SIZE_ALIGN],NETC_EP_BUFF_SIZE_ALIGN);
+AT_NONCACHEABLE_SECTION_ALIGN(static uint8_t ep1_rxDataBuff[NETC_RXBD_NUM][NETC_EP_RXBUFF_SIZE_ALIGN],
+                              NETC_EP_BUFF_SIZE_ALIGN);
 AT_NONCACHEABLE_SECTION_ALIGN(static uint8_t ep1_txFrame[NETC_EP_TXBUFF_SIZE], NETC_EP_BUFF_SIZE_ALIGN);
 static uint64_t ep1_rxBuffAddrArray[NETC_RXBD_NUM];
 
@@ -56,8 +58,9 @@ static netc_tx_frame_info_t ep1_txDirty[NETC_TXBD_NUM];
 #ifdef NETC_SWT_ENABLED
 
 /* Buffer descriptor resource. */
-AT_NONCACHEABLE_SECTION_ALIGN(static netc_rx_bd_t swt_rxBuffDescrip[NETC_RXBD_NUM],NETC_EP_BD_ALIGN);
-AT_NONCACHEABLE_SECTION_ALIGN(static uint8_t swt_rxDataBuff[NETC_RXBD_NUM][NETC_EP_RXBUFF_SIZE_ALIGN], NETC_EP_BUFF_SIZE_ALIGN);
+AT_NONCACHEABLE_SECTION_ALIGN(static netc_rx_bd_t swt_rxBuffDescrip[NETC_RXBD_NUM], NETC_EP_BD_ALIGN);
+AT_NONCACHEABLE_SECTION_ALIGN(static uint8_t swt_rxDataBuff[NETC_RXBD_NUM][NETC_EP_RXBUFF_SIZE_ALIGN],
+                              NETC_EP_BUFF_SIZE_ALIGN);
 #if (defined(SOEM_PRIMARY_PORT) && (SOEM_PRIMARY_PORT > NETC_EP1_PORT))
 AT_NONCACHEABLE_SECTION_ALIGN(static uint8_t swt_txFrame_pri[NETC_EP_TXBUFF_SIZE], NETC_EP_BUFF_SIZE_ALIGN);
 #endif
@@ -71,53 +74,53 @@ AT_NONCACHEABLE_SECTION_ALIGN(static netc_tx_bd_t swt_mgmtTxBuffDescrip[NETC_TXB
 static netc_tx_frame_info_t swt_mgmtTxDirty[NETC_TXBD_NUM];
 AT_NONCACHEABLE_SECTION_ALIGN(static netc_cmd_bd_t swt_cmdBuffDescrip[NETC_SWT_CMD_BD_NUM], NETC_EP_BD_ALIGN);
 struct netc_swt_if_handle_t swt_if_handle = {
-    .si = NETC_SWT_SI,
-    .cmdBdNum = NETC_SWT_CMD_BD_NUM,
-    .cmdBuffDescrip = &swt_cmdBuffDescrip[0],
-    .mgmtTxBdNum = NETC_TXBD_NUM,
-    .mgmtTxDirty = &swt_mgmtTxDirty[0],
+    .si                = NETC_SWT_SI,
+    .cmdBdNum          = NETC_SWT_CMD_BD_NUM,
+    .cmdBuffDescrip    = &swt_cmdBuffDescrip[0],
+    .mgmtTxBdNum       = NETC_TXBD_NUM,
+    .mgmtTxDirty       = &swt_mgmtTxDirty[0],
     .mgmtTxBuffDescrip = &swt_mgmtTxBuffDescrip[0],
-    .rxBdNum = NETC_RXBD_NUM,
-    .rxBuffSize = NETC_EP_BD_ALIGN,
-    .rxBuffDescrip = &swt_rxBuffDescrip[0],
-    .rxFrame = &swt_rxDataBuff[0][0],
-    .rxBuffAddrArray = &swt_rxBuffAddrArray[0],
+    .rxBdNum           = NETC_RXBD_NUM,
+    .rxBuffSize        = NETC_EP_BD_ALIGN,
+    .rxBuffDescrip     = &swt_rxBuffDescrip[0],
+    .rxFrame           = &swt_rxDataBuff[0][0],
+    .rxBuffAddrArray   = &swt_rxBuffAddrArray[0],
 };
 #endif
 
 #ifdef SOEM_PRIMARY_PORT
 #if (SOEM_PRIMARY_PORT == NETC_EP0_PORT)
 struct netc_ep_if_port if_pri_port = {
-    .rxBdNum = NETC_RXBD_NUM,
+    .rxBdNum         = NETC_RXBD_NUM,
     .rxBuffAddrArray = &ep0_rxBuffAddrArray[0],
-    .rxBuffSize = NETC_EP_RXBUFF_SIZE_ALIGN,
-    .rxBuffDescrip = &ep0_rxBuffDescrip[0],
-    .rxFrame = &ep0_rxDataBuff[0][0],
-    .txBdNum = NETC_TXBD_NUM,
-    .txBuffDescrip = &ep0_txBuffDescrip[0],
-    .txFrame = &ep0_txFrame[0],
-    .txDirty = &ep0_txDirty[0],
-    .phy_handle = &s_phy_handle[SOEM_PRIMARY_PORT],
-    .si = NETC_EP0_SI,
+    .rxBuffSize      = NETC_EP_RXBUFF_SIZE_ALIGN,
+    .rxBuffDescrip   = &ep0_rxBuffDescrip[0],
+    .rxFrame         = &ep0_rxDataBuff[0][0],
+    .txBdNum         = NETC_TXBD_NUM,
+    .txBuffDescrip   = &ep0_txBuffDescrip[0],
+    .txFrame         = &ep0_txFrame[0],
+    .txDirty         = &ep0_txDirty[0],
+    .phy_handle      = &s_phy_handle[SOEM_PRIMARY_PORT],
+    .si              = NETC_EP0_SI,
 };
 #elif (SOEM_PRIMARY_PORT == NETC_EP1_PORT)
 struct netc_ep_if_port if_pri_port = {
-    .rxBdNum = NETC_RXBD_NUM,
+    .rxBdNum         = NETC_RXBD_NUM,
     .rxBuffAddrArray = &ep1_rxBuffAddrArray[0],
-    .rxBuffSize = NETC_EP_RXBUFF_SIZE_ALIGN,
-    .rxBuffDescrip = &ep1_rxBuffDescrip[0],
-    .rxFrame = &ep1_rxDataBuff[0][0],
-    .txBdNum = NETC_TXBD_NUM,
-    .txBuffDescrip = &ep1_txBuffDescrip[0],
-    .txFrame = &ep1_txFrame[0],
-    .txDirty = &ep1_txDirty[0],
-    .phy_handle = &s_phy_handle[SOEM_PRIMARY_PORT],
-    .si = NETC_EP1_SI,
+    .rxBuffSize      = NETC_EP_RXBUFF_SIZE_ALIGN,
+    .rxBuffDescrip   = &ep1_rxBuffDescrip[0],
+    .rxFrame         = &ep1_rxDataBuff[0][0],
+    .txBdNum         = NETC_TXBD_NUM,
+    .txBuffDescrip   = &ep1_txBuffDescrip[0],
+    .txFrame         = &ep1_txFrame[0],
+    .txDirty         = &ep1_txDirty[0],
+    .phy_handle      = &s_phy_handle[SOEM_PRIMARY_PORT],
+    .si              = NETC_EP1_SI,
 };
 #else
 struct netc_swt_if_port if_pri_port = {
-    .hw_port = (netc_hw_port_idx_t)(SOEM_PRIMARY_PORT - NETC_SWT_PORT0),
-    .txFrame = &swt_txFrame_pri[0],
+    .hw_port    = (netc_hw_port_idx_t)(SOEM_PRIMARY_PORT - NETC_SWT_PORT0),
+    .txFrame    = &swt_txFrame_pri[0],
     .phy_handle = &s_phy_handle[SOEM_PRIMARY_PORT],
 };
 #endif
@@ -126,43 +129,43 @@ struct netc_swt_if_port if_pri_port = {
 #ifdef SOEM_SECONDARY_PORT
 #if (SOEM_SECONDARY_PORT == NETC_EP0_PORT)
 struct netc_ep_if_port if_red_port = {
-    .rxBdNum = NETC_RXBD_NUM,
+    .rxBdNum         = NETC_RXBD_NUM,
     .rxBuffAddrArray = &ep0_rxBuffAddrArray[0],
-    .rxBuffSize = NETC_EP_RXBUFF_SIZE_ALIGN,
-    .rxBuffDescrip = &ep0_rxBuffDescrip[0],
-    .rxFrame = &ep0_rxDataBuff[0][0],
-    .txBdNum = NETC_TXBD_NUM,
-    .txBuffDescrip = &ep0_txBuffDescrip[0],
-    .txFrame = &ep0_txFrame[0],
-    .txDirty = &ep0_txDirty[0],
-    .phy_handle = &s_phy_handle[SOEM_SECONDARY_PORT],
-    .si = NETC_EP0_SI,
+    .rxBuffSize      = NETC_EP_RXBUFF_SIZE_ALIGN,
+    .rxBuffDescrip   = &ep0_rxBuffDescrip[0],
+    .rxFrame         = &ep0_rxDataBuff[0][0],
+    .txBdNum         = NETC_TXBD_NUM,
+    .txBuffDescrip   = &ep0_txBuffDescrip[0],
+    .txFrame         = &ep0_txFrame[0],
+    .txDirty         = &ep0_txDirty[0],
+    .phy_handle      = &s_phy_handle[SOEM_SECONDARY_PORT],
+    .si              = NETC_EP0_SI,
 };
 #elif (SOEM_SECONDARY_PORT == NETC_EP1_PORT)
 struct netc_ep_if_port if_red_port = {
-    .rxBdNum = NETC_RXBD_NUM,
+    .rxBdNum         = NETC_RXBD_NUM,
     .rxBuffAddrArray = &ep1_rxBuffAddrArray[0],
-    .rxBuffSize = NETC_EP_RXBUFF_SIZE_ALIGN,
-    .rxBuffDescrip = &ep1_rxBuffDescrip[0],
-    .rxFrame = &ep1_rxDataBuff[0][0],
-    .txBdNum = NETC_TXBD_NUM,
-    .txBuffDescrip = &ep1_txBuffDescrip[0],
-    .txFrame = &ep1_txFrame[0],
-    .txDirty = &ep1_txDirty[0],
-    .phy_handle = &s_phy_handle[SOEM_SECONDARY_PORT],
-    .si = NETC_EP1_SI,
+    .rxBuffSize      = NETC_EP_RXBUFF_SIZE_ALIGN,
+    .rxBuffDescrip   = &ep1_rxBuffDescrip[0],
+    .rxFrame         = &ep1_rxDataBuff[0][0],
+    .txBdNum         = NETC_TXBD_NUM,
+    .txBuffDescrip   = &ep1_txBuffDescrip[0],
+    .txFrame         = &ep1_txFrame[0],
+    .txDirty         = &ep1_txDirty[0],
+    .phy_handle      = &s_phy_handle[SOEM_SECONDARY_PORT],
+    .si              = NETC_EP1_SI,
 };
 #else
 struct netc_swt_if_port if_red_port = {
-    .hw_port = (netc_hw_port_idx_t)(SOEM_SECONDARY_PORT - NETC_SWT_PORT0),
-    .txFrame = &swt_txFrame_sec[0],
+    .hw_port    = (netc_hw_port_idx_t)(SOEM_SECONDARY_PORT - NETC_SWT_PORT0),
+    .txFrame    = &swt_txFrame_sec[0],
     .phy_handle = &s_phy_handle[SOEM_SECONDARY_PORT],
 };
 #endif
 #endif
-volatile uint64_t system_time_nsec = 0;
+volatile uint64_t system_time_nsec  = 0;
 double system_time_granularity_nsec = 0.0;
-uint32_t system_time_systick_last = 0;
+uint32_t system_time_systick_last   = 0;
 
 /*${variable:end}*/
 
@@ -196,20 +199,20 @@ status_t if_port_init(void)
 #ifdef SOEM_PRIMARY_PORT
 #if (SOEM_PRIMARY_PORT == NETC_EP0_PORT || SOEM_PRIMARY_PORT == NETC_EP1_PORT)
     strncpy(soem_port.dev_name, "netc_ep", SOEM_DEV_NAME_MAXLEN);
-	soem_port.port_init = netc_ep_init;
-	soem_port.port_send = netc_ep_send;
-	soem_port.port_recv = netc_ep_recv;
-	soem_port.port_close = netc_ep_close;
-	soem_port.port_link_status= netc_ep_link_status;
+    soem_port.port_init        = netc_ep_init;
+    soem_port.port_send        = netc_ep_send;
+    soem_port.port_recv        = netc_ep_recv;
+    soem_port.port_close       = netc_ep_close;
+    soem_port.port_link_status = netc_ep_link_status;
 #else
     strncpy(soem_port.dev_name, "netc_swt", SOEM_DEV_NAME_MAXLEN);
-    soem_port.port_init = netc_swt_port_init;
-	soem_port.port_send = netc_swt_port_send;
-	soem_port.port_recv = netc_swt_port_recv;
-	soem_port.port_close = netc_swt_port_close;
-	soem_port.port_link_status= netc_swt_port_link_status;
+    soem_port.port_init        = netc_swt_port_init;
+    soem_port.port_send        = netc_swt_port_send;
+    soem_port.port_recv        = netc_swt_port_recv;
+    soem_port.port_close       = netc_swt_port_close;
+    soem_port.port_link_status = netc_swt_port_link_status;
 #endif
-    soem_port.port_pri = &if_pri_port;
+    soem_port.port_pri   = &if_pri_port;
     if_pri_port.mii_mode = NETC_PHY_GetLinkMode(SOEM_PRIMARY_PORT);
     strncpy(soem_port.ifname, SOEM_PRIMARY_PORT_NAME, SOEM_IF_NAME_MAXLEN);
     register_soem_port(&soem_port);
@@ -218,21 +221,21 @@ status_t if_port_init(void)
 #ifdef SOEM_SECONDARY_PORT
 #if (SOEM_SECONDARY_PORT == NETC_EP0_PORT || SOEM_SECONDARY_PORT == NETC_EP1_PORT)
     strncpy(soem_port.dev_name, "netc_ep", SOEM_DEV_NAME_MAXLEN);
- 	soem_port.port_init = netc_ep_init;
-	soem_port.port_send = netc_ep_send;
-	soem_port.port_recv = netc_ep_recv;
-	soem_port.port_close = netc_ep_close;
-	soem_port.port_link_status= netc_ep_link_status;
+    soem_port.port_init        = netc_ep_init;
+    soem_port.port_send        = netc_ep_send;
+    soem_port.port_recv        = netc_ep_recv;
+    soem_port.port_close       = netc_ep_close;
+    soem_port.port_link_status = netc_ep_link_status;
 #else
     strncpy(soem_port.dev_name, "netc_swt", SOEM_DEV_NAME_MAXLEN);
-    soem_port.port_init = netc_swt_port_init;
-	soem_port.port_send = netc_swt_port_send;
-	soem_port.port_recv = netc_swt_port_recv;
-	soem_port.port_close = netc_swt_port_close;
-	soem_port.port_link_status= netc_swt_port_link_status;
+    soem_port.port_init        = netc_swt_port_init;
+    soem_port.port_send        = netc_swt_port_send;
+    soem_port.port_recv        = netc_swt_port_recv;
+    soem_port.port_close       = netc_swt_port_close;
+    soem_port.port_link_status = netc_swt_port_link_status;
 #endif
     if_red_port.mii_mode = NETC_PHY_GetLinkMode(SOEM_SECONDARY_PORT);
-    soem_port.port_pri = &if_red_port;
+    soem_port.port_pri   = &if_red_port;
     strncpy(soem_port.ifname, SOEM_SECONDARY_PORT_NAME, SOEM_IF_NAME_MAXLEN);
 
     register_soem_port(&soem_port);
@@ -290,7 +293,7 @@ static status_t NETC_EMDIORead(uint8_t phyAddr, uint8_t regAddr, uint16_t *pData
 
 status_t NETC_PHY_Init(void)
 {
-    status_t result            = kStatus_Success;
+    status_t result = kStatus_Success;
     phy_config_t *phyConfig;
 #if defined(NETC_EP0_ENABLED) || defined(NETC_EP1_ENABLED) || defined(NETC_SWT_PORT2_ENABLED)
     /* phyrtl8211f */
@@ -304,7 +307,7 @@ status_t NETC_PHY_Init(void)
 
     s_phy_rtl8211f_resource.write = NETC_EMDIOWrite;
     s_phy_rtl8211f_resource.read  = NETC_EMDIORead;
-    phy8211Config.resource = &s_phy_rtl8211f_resource;
+    phy8211Config.resource        = &s_phy_rtl8211f_resource;
 #endif
 
 #if defined(NETC_SWT_PORT0_ENABLED) || defined(NETC_SWT_PORT1_ENABLED)
@@ -319,10 +322,11 @@ status_t NETC_PHY_Init(void)
 
     s_phy_dp8384x_resource.write = NETC_EMDIOWrite;
     s_phy_dp8384x_resource.read  = NETC_EMDIORead;
-    phy8384xConfig.resource = &s_phy_dp8384x_resource.write;
+    phy8384xConfig.resource      = &s_phy_dp8384x_resource.write;
 #endif
 
-    switch (SOEM_PRIMARY_PORT) {
+    switch (SOEM_PRIMARY_PORT)
+    {
 #if defined(NETC_EP0_ENABLED) || defined(NETC_EP1_ENABLED) || defined(NETC_SWT_PORT2_ENABLED)
         case NETC_EP0_PORT:
         case NETC_EP1_PORT:
@@ -344,12 +348,14 @@ status_t NETC_PHY_Init(void)
     }
 
     phyConfig->phyAddr = s_phy_addr[SOEM_PRIMARY_PORT];
-    result = PHY_Init(&s_phy_handle[SOEM_PRIMARY_PORT], phyConfig);
-    if (result != kStatus_Success) {
-            return result;
+    result             = PHY_Init(&s_phy_handle[SOEM_PRIMARY_PORT], phyConfig);
+    if (result != kStatus_Success)
+    {
+        return result;
     }
 #ifdef SOEM_SECONDARY_PORT
-    switch (SOEM_SECONDARY_PORT) {
+    switch (SOEM_SECONDARY_PORT)
+    {
 #if defined(NETC_EP0_ENABLED) || defined(NETC_EP1_ENABLED) || defined(NETC_SWT_PORT2_ENABLED)
         case NETC_EP0_PORT:
         case NETC_EP1_PORT:
@@ -371,9 +377,10 @@ status_t NETC_PHY_Init(void)
     }
 
     phyConfig->phyAddr = s_phy_addr[SOEM_SECONDARY_PORT];
-    result = PHY_Init(&s_phy_handle[SOEM_SECONDARY_PORT], phyConfig);
-    if (result != kStatus_Success) {
-            return result;
+    result             = PHY_Init(&s_phy_handle[SOEM_SECONDARY_PORT], phyConfig);
+    if (result != kStatus_Success)
+    {
+        return result;
     }
 #endif
     return result;
@@ -386,12 +393,10 @@ status_t NETC_PHY_GetLinkStatus(uint32_t port, bool *link)
 
 void SysTick_Init(void)
 {
-    SysTick->LOAD = 0x00FFFFFF;
-    SysTick->VAL  = 0U;
-    system_time_systick_last = SysTick->LOAD;
-    SysTick->CTRL =
-        SysTick_CTRL_CLKSOURCE_Msk |
-        SysTick_CTRL_ENABLE_Msk;
+    SysTick->LOAD                = 0x00FFFFFF;
+    SysTick->VAL                 = 0U;
+    system_time_systick_last     = SysTick->LOAD;
+    SysTick->CTRL                = SysTick_CTRL_CLKSOURCE_Msk | SysTick_CTRL_ENABLE_Msk;
     system_time_granularity_nsec = 1000000000UL / (double)SystemCoreClock;
 }
 
@@ -403,21 +408,25 @@ uint64_t get_system_time(void)
     uint32_t value;
     uint32_t delta;
 
-    for (;;) {
+    for (;;)
+    {
         time_base = system_time_nsec;
         last_base = system_time_systick_last;
-        value = SysTick->VAL;
+        value     = SysTick->VAL;
 
-        if (last_base < value) {
+        if (last_base < value)
+        {
             delta = last_base + (SysTick->LOAD - value);
-        } else {
+        }
+        else
+        {
             delta = last_base - value;
         }
 
         delta_ns = (uint64_t)(delta * system_time_granularity_nsec);
         DisableIRQ(SYSTEM_TIMER_IRQ_ID);
-        if ((time_base == system_time_nsec) &&
-            (last_base == system_time_systick_last)) {
+        if ((time_base == system_time_nsec) && (last_base == system_time_systick_last))
+        {
             system_time_systick_last = value;
             system_time_nsec += delta_ns;
             delta_ns = system_time_nsec;
@@ -430,15 +439,16 @@ uint64_t get_system_time(void)
 
 void system_time_wait_until_nsec(uint64_t nsec_target)
 {
-	while (nsec_target > get_system_time());
+    while (nsec_target > get_system_time())
+        ;
 }
 
 void osal_get_system_time(struct timeval *current_time)
 {
-	uint64_t nsec = get_system_time();
-	current_time->tv_sec  = nsec / 1000000000UL;
-	current_time->tv_usec = (nsec % 1000000000UL) / 1000;
-	return;
+    uint64_t nsec         = get_system_time();
+    current_time->tv_sec  = nsec / 1000000000UL;
+    current_time->tv_usec = (nsec % 1000000000UL) / 1000;
+    return;
 }
 
 __WEAK void wakeup_rt_task(void)
@@ -448,43 +458,43 @@ __WEAK void wakeup_rt_task(void)
 
 void SYSTEM_TIMER_IRQHandler(void)
 {
-	/* Clear interrupt flag. */
-	GPT_ClearStatusFlags(SYSTEM_TIMER, kGPT_OutputCompare1Flag);
+    /* Clear interrupt flag. */
+    GPT_ClearStatusFlags(SYSTEM_TIMER, kGPT_OutputCompare1Flag);
 
     wakeup_rt_task();
-	/* Add for ARM errata 838869, affects Cortex-M4, Cortex-M4F, Cortex-M7, Cortex-M7F Store immediate overlapping
-	   exception return operation might vector to incorrect interrupt */
+    /* Add for ARM errata 838869, affects Cortex-M4, Cortex-M4F, Cortex-M7, Cortex-M7F Store immediate overlapping
+       exception return operation might vector to incorrect interrupt */
 #if defined __CORTEX_M && (__CORTEX_M == 4U || __CORTEX_M == 7U)
-	__DSB();
+    __DSB();
 #endif
 }
 
-void system_time_init(uint32_t priority, uint32_t  cyclePeriod_nsec)
+void system_time_init(uint32_t priority, uint32_t cyclePeriod_nsec)
 {
-	uint32_t gptFreq;
-	gpt_config_t gptConfig;
+    uint32_t gptFreq;
+    gpt_config_t gptConfig;
 
-	assert(priority < (1UL << __NVIC_PRIO_BITS));
+    assert(priority < (1UL << __NVIC_PRIO_BITS));
     gptFreq = SYSTEM_TIMER_CLK_FREQ;
-	GPT_GetDefaultConfig(&gptConfig);
-	GPT_Init(SYSTEM_TIMER, &gptConfig);
+    GPT_GetDefaultConfig(&gptConfig);
+    GPT_Init(SYSTEM_TIMER, &gptConfig);
 
-	/* Divide GPT clock source frequency to SYSTEM_TIMER_CLK_FREQ*/
-	GPT_SetClockDivider(SYSTEM_TIMER, 1UL);
-	GPT_SetOutputCompareValue(SYSTEM_TIMER, kGPT_OutputCompare_Channel1, \
+    /* Divide GPT clock source frequency to SYSTEM_TIMER_CLK_FREQ*/
+    GPT_SetClockDivider(SYSTEM_TIMER, 1UL);
+    GPT_SetOutputCompareValue(SYSTEM_TIMER, kGPT_OutputCompare_Channel1,
                               (uint32_t)(((uint64_t)cyclePeriod_nsec * gptFreq) / 1000000000ULL));
-	/* Enable GPT Output Compare1 interrupt */
-	GPT_EnableInterrupts(SYSTEM_TIMER, kGPT_OutputCompare1InterruptEnable);
-	/* Enable at the Interrupt */
-	NVIC_SetPriority(SYSTEM_TIMER_IRQ_ID, priority);
-	EnableIRQ(SYSTEM_TIMER_IRQ_ID);
-	GPT_StartTimer(SYSTEM_TIMER);
+    /* Enable GPT Output Compare1 interrupt */
+    GPT_EnableInterrupts(SYSTEM_TIMER, kGPT_OutputCompare1InterruptEnable);
+    /* Enable at the Interrupt */
+    NVIC_SetPriority(SYSTEM_TIMER_IRQ_ID, priority);
+    EnableIRQ(SYSTEM_TIMER_IRQ_ID);
+    GPT_StartTimer(SYSTEM_TIMER);
 }
 
 status_t BOARD_InitHardware(void)
 {
     status_t result = kStatus_Success;
-    
+
     /* clang-format off */
     /* busNetcMixClk 133MHz */
     clk_t busmixClk = {
@@ -570,33 +580,33 @@ status_t BOARD_InitHardware(void)
     /* clang-format on */
 
     SystemPlatformInit();
-	
-	BOARD_InitDebugConsolePins();	
+
+    BOARD_InitDebugConsolePins();
     BOARD_InitNETC_ETH0_Pins();
     BOARD_InitNETC_ETH1_Pins();
     BOARD_InitNETC_ETH2_Pins();
     BOARD_InitNETC_ETH3_Pins();
     BOARD_InitNETC_ETH4_Pins();
     BOARD_InitI2C6Pins();
-	
+
     BOARD_InitI2C3Pins();
-	
+
     BOARD_InitGPIOPins();
-	BOARD_BootClockRUN();
+    BOARD_BootClockRUN();
     BOARD_InitDebugConsole();
     BOARD_ConfigMPU();
 
     POWER_SetState(&pwrst);
-  
+
     assert(POWER_GetState(&pwrst) == SCMI_POWER_DOMAIN_STATE_ON);
 
     rgpio_pin_config_t led_config = {
         kRGPIO_DigitalOutput,
         0,
     };
-	RGPIO_PinInit(BOARD_LED_RGPIO, BOARD_LED_RGPIO_PIN, &led_config);
-    
-	CLOCK_SetParent(&busmixClk);
+    RGPIO_PinInit(BOARD_LED_RGPIO, BOARD_LED_RGPIO_PIN, &led_config);
+
+    CLOCK_SetParent(&busmixClk);
     CLOCK_SetRate(&busmixClk);
     CLOCK_EnableClock(busmixClk.clkId);
 
@@ -665,17 +675,23 @@ status_t BOARD_InitHardware(void)
     BOARD_EXPANDER_SetPinToHigh(BOARD_PCA6416_I2C3_S5_21_ID, ETH4_RST_B);
     SDK_DelayAtLeastUs(100000, SDK_DEVICE_MAXIMUM_CPU_CLOCK_FREQUENCY);
 
-	 /*
+    /*
      * PCS(Physical Coding Sublayer) protocols on link0-5,
      * xxxx xxxx xxxx xxx1: 1G SGMII
      * xxxx xxxx xxxx xx1x: OC-SGMII(i.e.: OverClock 2.5 G SGMII)
      */
-    BLK_CTRL_NETCMIX->CFG_LINK_PCS_PROT_0 |= BLK_CTRL_NETCMIX_CFG_LINK_PCS_PROT_0_CFG_LINK_PCS_PROT_0(2U); /* OverClock 2.5 G SGMII */
-    BLK_CTRL_NETCMIX->CFG_LINK_PCS_PROT_1 |= BLK_CTRL_NETCMIX_CFG_LINK_PCS_PROT_1_CFG_LINK_PCS_PROT_1(2U); /* OverClock 2.5 G SGMII */
-    BLK_CTRL_NETCMIX->CFG_LINK_PCS_PROT_2 |= BLK_CTRL_NETCMIX_CFG_LINK_PCS_PROT_2_CFG_LINK_PCS_PROT_2(1U); /* 1G SGMII */
-    BLK_CTRL_NETCMIX->CFG_LINK_PCS_PROT_3 |= BLK_CTRL_NETCMIX_CFG_LINK_PCS_PROT_3_CFG_LINK_PCS_PROT_3(1U); /* 1G SGMII */
-    BLK_CTRL_NETCMIX->CFG_LINK_PCS_PROT_4 |= BLK_CTRL_NETCMIX_CFG_LINK_PCS_PROT_4_CFG_LINK_PCS_PROT_4(1U); /* 1G SGMII */
-    BLK_CTRL_NETCMIX->CFG_LINK_PCS_PROT_5 |= BLK_CTRL_NETCMIX_CFG_LINK_PCS_PROT_5_CFG_LINK_PCS_PROT_5(1U); /* 1G SGMII */
+    BLK_CTRL_NETCMIX->CFG_LINK_PCS_PROT_0 |=
+        BLK_CTRL_NETCMIX_CFG_LINK_PCS_PROT_0_CFG_LINK_PCS_PROT_0(2U); /* OverClock 2.5 G SGMII */
+    BLK_CTRL_NETCMIX->CFG_LINK_PCS_PROT_1 |=
+        BLK_CTRL_NETCMIX_CFG_LINK_PCS_PROT_1_CFG_LINK_PCS_PROT_1(2U); /* OverClock 2.5 G SGMII */
+    BLK_CTRL_NETCMIX->CFG_LINK_PCS_PROT_2 |=
+        BLK_CTRL_NETCMIX_CFG_LINK_PCS_PROT_2_CFG_LINK_PCS_PROT_2(1U); /* 1G SGMII */
+    BLK_CTRL_NETCMIX->CFG_LINK_PCS_PROT_3 |=
+        BLK_CTRL_NETCMIX_CFG_LINK_PCS_PROT_3_CFG_LINK_PCS_PROT_3(1U); /* 1G SGMII */
+    BLK_CTRL_NETCMIX->CFG_LINK_PCS_PROT_4 |=
+        BLK_CTRL_NETCMIX_CFG_LINK_PCS_PROT_4_CFG_LINK_PCS_PROT_4(1U); /* 1G SGMII */
+    BLK_CTRL_NETCMIX->CFG_LINK_PCS_PROT_5 |=
+        BLK_CTRL_NETCMIX_CFG_LINK_PCS_PROT_5_CFG_LINK_PCS_PROT_5(1U); /* 1G SGMII */
 
     /*
      * MII protocol for port0~5
@@ -710,7 +726,7 @@ status_t BOARD_InitHardware(void)
     while ((NETC_PRIV->NETCSR & NETC_PRIV_NETCSR_STATE_MASK) != 0U)
     {
     }
-    
+
     result = NETC_MDIO_Init();
     if (result != kStatus_Success)
     {
