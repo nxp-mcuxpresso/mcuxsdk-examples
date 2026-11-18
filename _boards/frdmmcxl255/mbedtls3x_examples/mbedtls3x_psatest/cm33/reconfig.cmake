@@ -71,3 +71,18 @@ mcux_add_mdk_configuration(
     CC "-Oz"
     CX "-Oz"
 )
+
+# Same as IAR above: the device default MDK scatter file reserves 32 KB of flash
+# (0x5E000-0x65FFF) for a secondary (core1) image. Reclaim it for ER_m_text,
+# otherwise the MDK debug image overflows flash.
+mcux_remove_mdk_linker_script(
+    BASE_PATH ${SdkRootDirPath}
+    TARGETS debug release
+    LINKER ${device_root}/MCX/MCXL/MCXL255/arm/MCXL255_cm33_flash.scf
+)
+
+mcux_add_mdk_linker_script(
+    BASE_PATH ${SdkRootDirPath}
+    TARGETS debug release
+    LINKER ${board_root}/${board}/mbedtls3x_examples/mbedtls3x_psatest/cm33/linkers/MCXL255_cm33_flash.scf
+)
