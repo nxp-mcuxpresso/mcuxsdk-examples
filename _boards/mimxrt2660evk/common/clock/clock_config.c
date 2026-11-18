@@ -247,11 +247,8 @@ static void ConfigCGUDig_WAKE(void);
  * CorePLL @ 792 MHz, MainPLL DIVOUT1 @ 1000 MHz -- the default analog config. */
 void BOARD_BootClockHPRUN(void)
 {
-    clock_root_config_t lpuart0RootConfig = {.mux = kCLOCK_LPUART0_ClockRoot_SXOSC, .div = 1U, .sndDiv = 1U};
-
     CLOCK_InitFro192M();
     BOARD_PreClockToolXSPIClockHook();
-    CLOCK_SetRootClock(kCLOCK_Root_MAIN_lpuart0_fclk, &lpuart0RootConfig);
     ConfigCGUAna();
     /* Per-mode tail -- config globals used directly. Both PLLs must be locked before
      * ConfigCGUDig_SYSCON_common() (it sources PLL_PFDX <- MAINPLL_DIVOUT1 and
@@ -491,58 +488,6 @@ static void ConfigCGUDig_SYSCON_common(void)
     rootCfg.div = 1U;
     CLOCK_SetRootClock(kCLOCK_Root_CGU_SAIMCLK_ROOTCLK, &rootCfg);
 
-    rootCfg.mux = kCLOCK_SAIMCLK0_ClockRoot_SAI0_MCLK;
-    rootCfg.div = 1U;
-    CLOCK_SetRootClock(kCLOCK_Root_CGU_SAIMCLK0_ROOTCLK, &rootCfg);
-
-    rootCfg.mux = kCLOCK_SAIMCLK1_ClockRoot_SAI1_MCLK;
-    rootCfg.div = 1U;
-    CLOCK_SetRootClock(kCLOCK_Root_CGU_SAIMCLK1_ROOTCLK, &rootCfg);
-
-    rootCfg.mux = kCLOCK_SAIMCLK2_ClockRoot_SAI2_MCLK;
-    rootCfg.div = 1U;
-    CLOCK_SetRootClock(kCLOCK_Root_CGU_SAIMCLK2_ROOTCLK, &rootCfg);
-
-    rootCfg.mux = kCLOCK_SXOSC_ClockRoot_OSC_24M;
-    rootCfg.div = 1U;
-    CLOCK_SetRootClock(kCLOCK_Root_CGU_SXOSC_ROOTCLK, &rootCfg);
-
-    rootCfg.mux = kCLOCK_LP12M_CORE_ClockRoot_LPOSC_12M_CORE;
-    rootCfg.div = 1U;
-    CLOCK_SetRootClock(kCLOCK_Root_CGU_LP12M_CORE_ROOTCLK, &rootCfg);
-
-    rootCfg.mux = kCLOCK_LP1M_CORE_ClockRoot_LPOSC_1M_CORE;
-    rootCfg.div = 1U;
-    CLOCK_SetRootClock(kCLOCK_Root_CGU_LP1M_CORE_ROOTCLK, &rootCfg);
-
-    rootCfg.mux = kCLOCK_ULP32K_ClockRoot_LPOSC32K;
-    rootCfg.div = 1U;
-    CLOCK_SetRootClock(kCLOCK_Root_CGU_ULP32K_ROOTCLK, &rootCfg);
-
-    rootCfg.mux = kCLOCK_FRO192M_ClockRoot_FRO_192M;
-    rootCfg.div = 1U;
-    CLOCK_SetRootClock(kCLOCK_Root_CGU_FRO192M_ROOTCLK, &rootCfg);
-
-    rootCfg.mux = kCLOCK_FRO96M_ClockRoot_FRO_96M;
-    rootCfg.div = 1U;
-    CLOCK_SetRootClock(kCLOCK_Root_CGU_FRO96M_ROOTCLK, &rootCfg);
-
-    rootCfg.mux = kCLOCK_FRO48M_ClockRoot_FRO_48M;
-    rootCfg.div = 1U;
-    CLOCK_SetRootClock(kCLOCK_Root_CGU_FRO48M_ROOTCLK, &rootCfg);
-
-    rootCfg.mux = kCLOCK_FRO24M_ClockRoot_FRO_24M;
-    rootCfg.div = 1U;
-    CLOCK_SetRootClock(kCLOCK_Root_CGU_FRO24M_ROOTCLK, &rootCfg);
-
-    rootCfg.mux = kCLOCK_SYSPLLDIV4_ClockRoot_SYSPLL_DIV4;
-    rootCfg.div = 1U;
-    CLOCK_SetRootClock(kCLOCK_Root_CGU_SYSPLLDIV4_ROOTCLK, &rootCfg);
-
-    rootCfg.mux = kCLOCK_SYSPLLDIV5_ClockRoot_SYSPLL_DIV5;
-    rootCfg.div = 1U;
-    CLOCK_SetRootClock(kCLOCK_Root_CGU_SYSPLLDIV5_ROOTCLK, &rootCfg);
-
     rootCfg.mux = kCLOCK_SYSPLLDIVX_ClockRoot_SYSPLL_DIV5;
     rootCfg.div = 1U;
     CLOCK_SetRootClock(kCLOCK_Root_CGU_SYSPLLDIVX_ROOTCLK, &rootCfg);
@@ -550,26 +495,6 @@ static void ConfigCGUDig_SYSCON_common(void)
     rootCfg.mux = kCLOCK_MAINPLLDIVX_ClockRoot_MAINPLL_DIV5;
     rootCfg.div = 1U;
     CLOCK_SetRootClock(kCLOCK_Root_CGU_MAINPLLDIVX_ROOTCLK, &rootCfg);
-
-    rootCfg.mux = kCLOCK_MAINPLLDIV8_ClockRoot_MAINPLL_DIV8;
-    rootCfg.div = 1U;
-    CLOCK_SetRootClock(kCLOCK_Root_CGU_MAINPLLDIV8_ROOTCLK, &rootCfg);
-
-    rootCfg.mux = kCLOCK_MAINPLLDIV10_ClockRoot_MAINPLL_DIV10;
-    rootCfg.div = 1U;
-    CLOCK_SetRootClock(kCLOCK_Root_CGU_MAINPLLDIV10_ROOTCLK, &rootCfg);
-
-    rootCfg.mux = kCLOCK_MAINPLLDIV20_ClockRoot_MAINPLL_DIV20;
-    rootCfg.div = 1U;
-    CLOCK_SetRootClock(kCLOCK_Root_CGU_MAINPLLDIV20_ROOTCLK, &rootCfg);
-
-    rootCfg.mux = kCLOCK_AUDIOPLL_ClockRoot_AUDIOPLL_DIVOUT;
-    rootCfg.div = 1U;
-    CLOCK_SetRootClock(kCLOCK_Root_CGU_AUDIOPLL_ROOTCLK, &rootCfg);
-
-    rootCfg.mux = kCLOCK_VIDEOPLL_ClockRoot_VIDEOPLL_DIVOUT;
-    rootCfg.div = 1U;
-    CLOCK_SetRootClock(kCLOCK_Root_CGU_VIDEOPLL_ROOTCLK, &rootCfg);
 
     /* CGU slices 30 (MAIN_ROOTCLK / CM85), 31 (NPU_ROOTCLK), 32 (MEDIABUS_ROOTCLK)
      * are programmed by the per-mode helpers ConfigCGUDig_CGU_HP/NP/LPRUN below --
@@ -745,18 +670,6 @@ static void ConfigCGUDig_CMPT(void)
 {
     clock_root_config_t rootCfg = {0};
     rootCfg.sndDiv              = 1U;
-
-    rootCfg.mux = kCLOCK_CMPT_ClockRoot_MAIN;
-    rootCfg.div = 1U;
-    CLOCK_SetRootClock(kCLOCK_Root_CMPT_cmpt_clk, &rootCfg);
-
-    rootCfg.mux = kCLOCK_CPU_ClockRoot_CPU;
-    rootCfg.div = 1U;
-    CLOCK_SetRootClock(kCLOCK_Root_CMPT_cpu_clk, &rootCfg);
-
-    rootCfg.mux = kCLOCK_NPU_ClockRoot_NPU;
-    rootCfg.div = 1U;
-    CLOCK_SetRootClock(kCLOCK_Root_CMPT_npu_clk, &rootCfg);
 
     rootCfg.mux = kCLOCK_SYSTICK0_ClockRoot_SXOSC;
     rootCfg.div = 1U;
@@ -939,14 +852,6 @@ static void ConfigCGUDig_MAIN(void)
     rootCfg.mux = kCLOCK_MAIN_CLKOUT_ClockRoot_PERI3;
     rootCfg.div = 1U;
     CLOCK_SetRootClock(kCLOCK_Root_MAIN_clkout, &rootCfg);
-
-    rootCfg.mux = kCLOCK_MAIN_MAIN_FRO192M_ClockRoot_FRO192M;
-    rootCfg.div = 1U;
-    CLOCK_SetRootClock(kCLOCK_Root_MAIN_fro192m, &rootCfg);
-
-    rootCfg.mux = kCLOCK_MAIN_MAIN_ULP32K_ClockRoot_ULP32K;
-    rootCfg.div = 1U;
-    CLOCK_SetRootClock(kCLOCK_Root_MAIN_ulp32k, &rootCfg);
 }
 
 /*
@@ -971,10 +876,6 @@ static void ConfigCGUDig_MEDIA(void)
     clock_root_config_t rootCfg = {0};
     rootCfg.sndDiv              = 1U;
 
-    rootCfg.mux = kCLOCK_MEDIA_ClockRoot_MEDIABUS;
-    rootCfg.div = 1U;
-    CLOCK_SetRootClock(kCLOCK_Root_MEDIA_media_clk, &rootCfg);
-
     rootCfg.mux = kCLOCK_MEDIAPLL_ClockRoot_MAINPLLDIV10;
     rootCfg.div = 1U;
     CLOCK_SetRootClock(kCLOCK_Root_MEDIA_mediapll_clk, &rootCfg);
@@ -990,14 +891,6 @@ static void ConfigCGUDig_MEDIA(void)
     rootCfg.mux = kCLOCK_MIPIDSI_ESCCLK_ClockRoot_PERI5;
     rootCfg.div = 2U;
     CLOCK_SetRootClock(kCLOCK_Root_MEDIA_mipidsi_escclk_divided, &rootCfg);
-
-    rootCfg.mux = kCLOCK_MIPIDSI_REFCLK_ClockRoot_SXOSC;
-    rootCfg.div = 1U;
-    CLOCK_SetRootClock(kCLOCK_Root_MEDIA_mipidsi_refclk, &rootCfg);
-
-    rootCfg.mux = kCLOCK_MIPIDSI_ClockRoot_PERI5;
-    rootCfg.div = 2U;
-    CLOCK_SetRootClock(kCLOCK_Root_MEDIA_mipidsi_clk, &rootCfg);
 
     rootCfg.mux = kCLOCK_REFORMAT_ClockRoot_PERI5;
     rootCfg.div = 2U;
@@ -1033,10 +926,6 @@ static void ConfigCGUDig_AUDIO(void)
 {
     clock_root_config_t rootCfg = {0};
     rootCfg.sndDiv              = 1U;
-
-    rootCfg.mux = kCLOCK_AUDIO_CLK_ClockRoot_AUDIOBUS;
-    rootCfg.div = 1U;
-    CLOCK_SetRootClock(kCLOCK_Root_AUDIO_audio_clk, &rootCfg);
 
     rootCfg.mux = kCLOCK_DMIC0_APPCLK_ClockRoot_PERI6;
     rootCfg.div = 1U;
@@ -1107,14 +996,6 @@ static void ConfigCGUDig_COMM(void)
     clock_root_config_t rootCfg = {0};
     rootCfg.sndDiv              = 1U;
 
-    rootCfg.mux = kCLOCK_COMM_ClockRoot_COMMBUS;
-    rootCfg.div = 1U;
-    CLOCK_SetRootClock(kCLOCK_Root_COMM_comm_clk, &rootCfg);
-
-    rootCfg.mux = kCLOCK_COMM_ULP32K_ClockRoot_ULP32K;
-    rootCfg.div = 1U;
-    CLOCK_SetRootClock(kCLOCK_Root_COMM_comm_ulp32k, &rootCfg);
-
     rootCfg.mux = kCLOCK_USDHC0_ClockRoot_COMMPFDX_DIV2;
     rootCfg.div = 4U;
     CLOCK_SetRootClock(kCLOCK_Root_COMM_usdhc0_fclk, &rootCfg);
@@ -1126,14 +1007,6 @@ static void ConfigCGUDig_COMM(void)
     rootCfg.mux = kCLOCK_XSPIR_ClockRoot_SYSPLLDIV4;
     rootCfg.div = 2U;
     CLOCK_SetRootClock(kCLOCK_Root_COMM_xspir_rootclk, &rootCfg);
-
-    rootCfg.mux = kCLOCK_USB0_PHYCLK_ClockRoot_SXOSC;
-    rootCfg.div = 1U;
-    CLOCK_SetRootClock(kCLOCK_Root_COMM_usb0_phyclk, &rootCfg);
-
-    rootCfg.mux = kCLOCK_USB0_FRO48M_ClockRoot_FRO48M;
-    rootCfg.div = 1U;
-    CLOCK_SetRootClock(kCLOCK_Root_COMM_usb0_fro48m, &rootCfg);
 
     rootCfg.mux = kCLOCK_USB1_ClockRoot_USB1;
     rootCfg.div = 1U;
@@ -1175,10 +1048,6 @@ static void ConfigCGUDig_COMM(void)
     rootCfg.mux = kCLOCK_XENO1_LIWCLK_ClockRoot_COMMBUS;
     rootCfg.div = 2U;
     CLOCK_SetRootClock(kCLOCK_Root_COMM_xeno1_liwclk, &rootCfg);
-
-    rootCfg.mux = kCLOCK_DLL_REFCLK_ClockRoot_MAINPLLDIV10;
-    rootCfg.div = 1U;
-    CLOCK_SetRootClock(kCLOCK_Root_COMM_dll_refclk, &rootCfg);
 }
 
 /*
@@ -1245,22 +1114,6 @@ static void ConfigCGUDig_WAKE(void)
     rootCfg.mux = kCLOCK_WAKE_ClockRoot_WAKEBUS;
     rootCfg.div = 1U;
     CLOCK_SetRootClock(kCLOCK_Root_WAKE_wake_clk, &rootCfg);
-
-    rootCfg.mux = kCLOCK_WAKE_SXOSC_ClockRoot_SXOSC;
-    rootCfg.div = 1U;
-    CLOCK_SetRootClock(kCLOCK_Root_WAKE_wake_sxosc, &rootCfg);
-
-    rootCfg.mux = kCLOCK_WAKE_LP1M_ClockRoot_LP1M_WAKE;
-    rootCfg.div = 1U;
-    CLOCK_SetRootClock(kCLOCK_Root_WAKE_wake_lp1m, &rootCfg);
-
-    rootCfg.mux = kCLOCK_WAKE_LP12M_ClockRoot_LP12M_WAKE;
-    rootCfg.div = 1U;
-    CLOCK_SetRootClock(kCLOCK_Root_WAKE_wake_lp12m, &rootCfg);
-
-    rootCfg.mux = kCLOCK_WAKE_ULP32K_ClockRoot_ULP32K;
-    rootCfg.div = 1U;
-    CLOCK_SetRootClock(kCLOCK_Root_WAKE_wake_ulp32k, &rootCfg);
 
     rootCfg.mux = kCLOCK_WAKE_LPCLK_ClockRoot_LP1M_WAKE;
     rootCfg.div = 1U;
