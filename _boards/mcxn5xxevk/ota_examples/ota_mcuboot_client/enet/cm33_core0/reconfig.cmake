@@ -28,5 +28,10 @@ mcux_remove_armgcc_configuration(
     CX "-g"
 )
 
+mcux_add_armgcc_configuration(
+    TARGETS debug
+    CC "-Og"
+)
+
 # Linker file reconfiguration
 include(${SdkRootDirPath}/${board_root}/${board}/ota_examples/ota_linker/linker_reconfig.cmake OPTIONAL)

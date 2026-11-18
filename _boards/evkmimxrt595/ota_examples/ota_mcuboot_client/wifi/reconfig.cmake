@@ -18,6 +18,15 @@ mcux_add_macro(
        -DFSL_SDK_DISABLE_DRIVER_RESET_CONTROL=1"
 )
 
+mcux_remove_armgcc_configuration(
+    TARGETS flexspi_nor_debug flash_debug debug
+    CC "-O0"
+)
+mcux_add_armgcc_configuration(
+    TARGETS flexspi_nor_debug flash_debug debug
+    CC "-Og"
+)
+
 # Add or remove Linker File Configurations
 mcux_remove_iar_linker_script(
     BASE_PATH ${SdkRootDirPath}
