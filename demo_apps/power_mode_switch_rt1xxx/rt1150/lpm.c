@@ -446,7 +446,9 @@ void CCM_InitConfig()
     uint32_t index;
     const clock_root_setpoint_config_t *spTable;
     static const clock_root_setpoint_config_t m7SpCfg[16]          = CLK_ROOT_M7_SP_TABLE;
+#ifndef SINGLE_CORE_M7
     static const clock_root_setpoint_config_t m4SpCfg[16]          = CLK_ROOT_M4_SP_TABLE;
+#endif
     static const clock_root_setpoint_config_t busSpCfg[16]         = CLK_ROOT_BUS_SP_TABLE;
     static const clock_root_setpoint_config_t busLpsrSpCfg[16]     = CLK_ROOT_BUS_LPSR_SP_TABLE;
     static const uint8_t clkrootCfg[CLOCK_ROOT_NUM]                = CLK_ROOT_CONFIGURATION_TABLE;
@@ -455,6 +457,12 @@ void CCM_InitConfig()
 
     for (index = 0; index < CLOCK_ROOT_NUM; index++)
     {
+#ifdef SINGLE_CORE_M7
+        if ((index == kCLOCK_Root_M4) || (index == kCLOCK_Root_M4_Systick))
+        {
+            continue;
+        }
+#endif
         if (clkrootCfg[index] == SP_CTRL)
         {
             if (!CLOCK_ROOT_IsSetPointImplemented((clock_root_t)index))
@@ -466,9 +474,11 @@ void CCM_InitConfig()
                 case kCLOCK_Root_M7:
                     spTable = m7SpCfg;
                     break;
+#ifndef SINGLE_CORE_M7
                 case kCLOCK_Root_M4:
                     spTable = m4SpCfg;
                     break;
+#endif
                 case kCLOCK_Root_Bus:
                     spTable = busSpCfg;
                     break;
@@ -800,6 +810,12 @@ void ChipInitConfig(void)
 
     for (uint8_t i = 0; i < CLOCK_ROOT_NUM; i++)
     {
+#ifdef SINGLE_CORE_M7
+        if ((i == kCLOCK_Root_M4) || (i == kCLOCK_Root_M4_Systick))
+        {
+            continue;
+        }
+#endif
         /* Set clock root to unassigned mode so that software configuration can take effetcs. */
         CLOCK_ROOT_ControlByUnassignedMode((clock_root_t)i);
         /* For clock roots which mux to OscRc48MDiv2, mux to Rc16M so that application could turn off OscRc48MDiv2 to
@@ -816,7 +832,9 @@ void ChipInitConfig(void)
     rootCfg.div = 1;
     CLOCK_SetRootClock(kCLOCK_Root_M7, &rootCfg);
     CLOCK_SetRootClock(kCLOCK_Root_Bus, &rootCfg);
+#ifndef SINGLE_CORE_M7
     CLOCK_SetRootClock(kCLOCK_Root_M4, &rootCfg);
+#endif
     CLOCK_SetRootClock(kCLOCK_Root_Bus_Lpsr, &rootCfg);
 
     CLOCK_ControlMode(0);
@@ -844,9 +862,11 @@ void ChipInitConfig(void)
     rootCfg.mux = kCLOCK_BUS_ClockRoot_MuxSysPll2Pfd3;
     rootCfg.div = 2;
     CLOCK_SetRootClock(kCLOCK_Root_Bus, &rootCfg);
+#ifndef SINGLE_CORE_M7
     rootCfg.mux = kCLOCK_M4_ClockRoot_MuxSysPll3Out;
     rootCfg.div = 2;
     CLOCK_SetRootClock(kCLOCK_Root_M4, &rootCfg);
+#endif
     rootCfg.mux = kCLOCK_BUS_LPSR_ClockRoot_MuxSysPll3Out;
     rootCfg.div = 4;
     CLOCK_SetRootClock(kCLOCK_Root_Bus_Lpsr, &rootCfg);

@@ -252,6 +252,7 @@
 {   15,    false,    kCLOCK_M7_ClockRoot_MuxOscRc16M,         1 }, /* 16          15  */    \
 }
 
+#ifndef SINGLE_CORE_M7
 #define CLK_ROOT_M4_SP_TABLE                                                                \
 {/* grade, clockOff, mux,                                     div,   Freq(MHz), SetPoint */ \
 {   2,     false,    kCLOCK_M4_ClockRoot_MuxSysPll3Out,       2 }, /* 240         0   */    \
@@ -271,6 +272,8 @@
 {   14,    false,    kCLOCK_M4_ClockRoot_MuxOscRc16M,         1 }, /* 16          14  */    \
 {   15,    false,    kCLOCK_M4_ClockRoot_MuxOscRc16M,         1 }, /* 16          15  */    \
 }
+
+#endif
 
 #define CLK_ROOT_BUS_SP_TABLE                                                               \
 {/* grade, clockOff, mux,                                     div,   Freq(MHz), SetPoint */ \
