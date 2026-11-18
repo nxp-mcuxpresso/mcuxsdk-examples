@@ -1,5 +1,5 @@
 /*
- * Copyright 2021 NXP
+ * Copyright 2021, 2026 NXP
  * All rights reserved.
  *
  *
@@ -14,9 +14,6 @@
 /*${function:start}*/
 void BOARD_InitHardware(void)
 {
-    BOARD_ConfigMPU();
-    BOARD_ConfigTRDC();
-    BOARD_InitBootClocks();
-    BOARD_InitDEBUG_UARTPins();
+    BOARD_CommonSetting();
 }
 /*${function:end}*/

@@ -13,10 +13,7 @@
 /*${function:start}*/
 void BOARD_InitHardware(void)
 {
-    BOARD_ConfigMPU();
-    BOARD_ConfigTRDC();
-    BOARD_InitBootClocks();
+    BOARD_CommonSetting();
     BOARD_InitALT_UARTPins();
-    BOARD_InitDEBUG_UARTPins();
 }
 /*${function:end}*/
