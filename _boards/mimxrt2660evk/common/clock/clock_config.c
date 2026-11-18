@@ -427,7 +427,7 @@ static void ConfigCGUDig_SS(void)
  *    33   AUDIOBUS_ROOTCLK        2  MAINPLL_DIVX       2  200 MHz
  *    34   COMMBUS_ROOTCLK         2  MAINPLL_DIVX       2  200 MHz
  *    35   WAKEBUS_ROOTCLK         2  MAINPLL_DIVX      10  40 MHz
- *    36   SYSCON_PDMAIN_CLK       3  SYSPLL_DIV10       1  200 MHz
+ *    36   SYSCON_PDMAIN_CLK       3  SYSPLL_DIV10       4   50 MHz
  *    37   PERI_ROOTCLK0           1  MAINPLL_DIVOUT0    1  666.67 MHz
  *    38   PERI_ROOTCLK1           1  MAINPLL_DIVOUT1    1  1000 MHz
  *    39   PERI_ROOTCLK2           1  MAINPLL_DIVOUT2    2  400 MHz
@@ -513,7 +513,7 @@ static void ConfigCGUDig_SYSCON_common(void)
     CLOCK_SetRootClock(kCLOCK_Root_CGU_WAKEBUS_ROOTCLK, &rootCfg);
 
     rootCfg.mux = kCLOCK_SYSCON_PDMAIN_ClockRoot_SYSPLL_DIV10;
-    rootCfg.div = 1U;
+    rootCfg.div = 4U;
     CLOCK_SetRootClock(kCLOCK_Root_CGU_SYSCON_PDMAIN_CLK, &rootCfg);
 
     rootCfg.mux = kCLOCK_PERI2_ClockRoot_MAINPLL_DIVOUT2;
@@ -663,8 +663,8 @@ static void ConfigCGUDig_SYSCON_LPRUN(void)
  *     0   cmpt_clk         0  MAIN      1  1000 MHz
  *     1   cpu_clk          0  CPU       1  1000 MHz
  *     2   npu_clk          0  NPU       1  792 MHz
- *     3   systick_clk0     1  SXOSC     1  24 MHz
- *     4   systick_clk1     1  SXOSC     1  24 MHz
+ *     3   systick_clk0     1  SXOSC    24   1 MHz
+ *     4   systick_clk1     1  SXOSC    24   1 MHz
  */
 static void ConfigCGUDig_CMPT(void)
 {
@@ -672,11 +672,11 @@ static void ConfigCGUDig_CMPT(void)
     rootCfg.sndDiv              = 1U;
 
     rootCfg.mux = kCLOCK_SYSTICK0_ClockRoot_SXOSC;
-    rootCfg.div = 1U;
+    rootCfg.div = 24U;
     CLOCK_SetRootClock(kCLOCK_Root_CMPT_systick_clk0, &rootCfg);
 
     rootCfg.mux = kCLOCK_SYSTICK1_ClockRoot_SXOSC;
-    rootCfg.div = 1U;
+    rootCfg.div = 24U;
     CLOCK_SetRootClock(kCLOCK_Root_CMPT_systick_clk1, &rootCfg);
 }
 
