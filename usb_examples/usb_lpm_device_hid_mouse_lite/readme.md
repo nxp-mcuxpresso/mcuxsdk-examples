@@ -10,6 +10,8 @@ It is enumerated as a mouse. Users can see the mouse arrow moving on the PC scre
 When host send LPM token, the device will enter into low power mode. The device can be waked up when resume signal is detected on the bus.
 Or the device can remote wake-up the host by delivering the resume signal when the remote wake-up is enabled by the host.
 
+> This demonstration supports only High-Speed controllers.
+
 ## System Requirements
 
 ### Hardware requirements

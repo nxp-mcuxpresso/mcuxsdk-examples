@@ -11,6 +11,8 @@ The host will wake up the device by delivering the resume signal if it is waked 
 
 <br> The application supports the mouse device.
 
+> This demonstration supports only High-Speed controllers.
+
 ## System Requirement
 
 ### Hardware requirements
