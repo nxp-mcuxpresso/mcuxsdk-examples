@@ -72,5 +72,7 @@ sai:
     evkmimxrt1064: []
     evkmimxrt1160@cm4: []
     evkmimxrt1160@cm7: []
-    evkmimxrt1180@cm33: []
+    evkmimxrt1180@cm33:
+    - -iar@debug
+    - -iar@hyperram_debug
     evkmimxrt1180@cm7: []
