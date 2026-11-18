@@ -89,6 +89,26 @@
 #define NETC_SWT_ENABLED
 #endif
 
+#if (defined(SOEM_PRIMARY_PORT) && (SOEM_PRIMARY_PORT == NETC_SWT_PORT0)) || \
+    (defined(SOEM_SECONDARY_PORT) && (SOEM_SECONDARY_PORT == NETC_SWT_PORT0))
+#define NETC_SWT_PORT0_ENABLED
+#endif
+
+#if (defined(SOEM_PRIMARY_PORT) && (SOEM_PRIMARY_PORT == NETC_SWT_PORT1)) || \
+    (defined(SOEM_SECONDARY_PORT) && (SOEM_SECONDARY_PORT == NETC_SWT_PORT1))
+#define NETC_SWT_PORT1_ENABLED
+#endif
+
+#if (defined(SOEM_PRIMARY_PORT) && (SOEM_PRIMARY_PORT == NETC_SWT_PORT2)) || \
+    (defined(SOEM_SECONDARY_PORT) && (SOEM_SECONDARY_PORT == NETC_SWT_PORT2))
+#define NETC_SWT_PORT2_ENABLED
+#endif
+
+#if (defined(SOEM_PRIMARY_PORT) && (SOEM_PRIMARY_PORT == NETC_SWT_PORT3)) || \
+    (defined(SOEM_SECONDARY_PORT) && (SOEM_SECONDARY_PORT == NETC_SWT_PORT3))
+#define NETC_SWT_PORT3_ENABLED
+#endif
+
 /*******************************************************************************
  * Prototypes
  ******************************************************************************/

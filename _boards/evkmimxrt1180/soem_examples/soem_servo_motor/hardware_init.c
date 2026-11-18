@@ -169,6 +169,7 @@ static status_t NETC_EMDIORead(uint8_t phyAddr, uint8_t regAddr, uint16_t *pData
     return NETC_MDIORead(&s_emdio_handle, phyAddr, regAddr, pData);
 }
 
+#if (defined(NETC_SWT_PORT0_ENABLED) || defined(NETC_EP0_ENABLED))
 static status_t NETC_Phy8201SetUp(phy_handle_t *handle)
 {
     status_t result;
@@ -197,6 +198,7 @@ static status_t NETC_Phy8201SetUp(phy_handle_t *handle)
 
     return result;
 }
+#endif
 
 static status_t NETC_PHY_SetPort(uint32_t port, phy_config_t *phyConfig)
 {
@@ -251,7 +253,7 @@ status_t NETC_PHY_Init(void)
 
     NETC_PHY_Reset();
     (void)phy8211Config;
-
+    (void)phy8201Config;
 #if (defined(SOEM_PRIMARY_PORT) && (SOEM_PRIMARY_PORT == NETC_EP0_PORT)) || \
     (defined(SOEM_SECONDARY_PORT) && (SOEM_SECONDARY_PORT == NETC_EP0_PORT))
     /* Initialize PHY for EP. */
@@ -303,7 +305,7 @@ status_t NETC_PHY_Init(void)
     /* Initialize PHY for switch port2. */
     phy8211Config.resource = &s_phy_resource[NETC_SWT_PORT2];
     phy8211Config.phyAddr  = BOARD_SWT_PORT2_PHY_ADDR;
-    result                 = APP_PHY_SetPort(NETC_SWT_PORT2, &phy8211Config);
+    result                 = NETC_PHY_SetPort(NETC_SWT_PORT2, &phy8211Config);
     if (result != kStatus_Success)
     {
         return result;
@@ -315,7 +317,7 @@ status_t NETC_PHY_Init(void)
     /* Initialize PHY for switch port3. */
     phy8211Config.resource = &s_phy_resource[NETC_SWT_PORT3];
     phy8211Config.phyAddr  = BOARD_SWT_PORT3_PHY_ADDR;
-    result                 = APP_PHY_SetPort(NETC_SWT_PORT3, &phy8211Config);
+    result                 = NETC_PHY_SetPort(NETC_SWT_PORT3, &phy8211Config);
     if (result != kStatus_Success)
     {
         return result;
