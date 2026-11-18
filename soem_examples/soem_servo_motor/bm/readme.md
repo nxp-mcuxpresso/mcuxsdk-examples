@@ -2,43 +2,99 @@
 
 ## 1. Overview
 
-This example shows how to use the Simple Open EtherCAT MainDevice (SOEM) library to control
-commercial EtherCAT servo drives. It runs bare metal (no RTOS).
+This example demonstrates how to use the Simple Open EtherCAT MainDevice (SOEM) library to control
+EtherCAT servo drives. The application runs on bare metal without an RTOS.
 
-| Item | Value |
-|------|-------|
-| Role | EtherCAT MainDevice (SOEM) |
-| Environment | Bare metal |
-| Ethernet port | NETC (netc0) |
-| SubDevices on the segment | 2 servo drives |
+## 2. EtherCAT servo
 
-Use servo drives and motors matching the device identities, axis counts and
-connection order in the `servo[]` configuration in
-[soem_servo_motor.c](soem_servo_motor.c). Provide suitable drive power supplies
-and secure the motors before running the example.
+All EtherCAT servos supported currently are located on the servo_devices folder.
 
-## 2. Expected output
+To add an EtherCAT servo to the application, add a new entry to the servo[] configuration array in soem_servo_motor.c, as shown below.
 
 ```
-NETC EP frame loopback example start.
-Starting motion task
-ec_init on netc0 succeeded.
+struct servo_t servo[] = {
+	{
+		.slave_index = 0,
+		.VendorId = sv680_VendorId,
+		.period = CONTROL_LOOP_NS,
+		.ProductId = sv680_ProductId,
+		.PO2SOconfig = sv680_PO2SOconfig,
+		.axes_num = sv680_alex_num,
+		.resolutions = {sv680_resolution}
+	},
+	{
+		.slave_index = 1,
+		.VendorId = hcfa_x3e_VendorId,
+		.ProductId = hcfa_x3e_ProductId,
+		.period = CONTROL_LOOP_NS,
+		.PO2SOconfig = hcha_x3e_PO2SOconfig,
+		.axes_num = hcfa_x3e_alex_num,
+		.resolutions = {hcfa_x3e_resolution}
+	}
+};
+```
+## 3. Trajectory planner
+
+The axis_nc.c file provides a common set of API interfaces for motion planners. Each planner profile is required to provide a initialization function that initializes the planner instance and registers its callback functions with the axis_nc structure.
+
+At present, only the trapezoidal planner profile is provided.
+
+## 4. Expected output
+
+```
+Start the soem_servo_motor baremetal example...
+ec_init_redundent succeeded on primary port: ENET4 secondary port: ENET0 succeeded.
 ec_config_init 0
-...
 2 slaves found and configured.
-ec_config_map_group IOmap:20000664 group:0
->Slave 1, configadr 1001, state  2
-...
-SM programming
-SM2 Type:3
-StartAddr:1200 Flags:   10064
-...
-Slaves mapped, state to SAFE_OP.
+ec_config_map_group IOmap:20017B40 group:0
+ >Slave 1, configadr 1001, state  2
+  CoE Osize:88 Isize:88
+ >Slave 2, configadr 1002, state  2
+  CoE Osize:88 Isize:88
+     ISIZE:88 88 OSIZE:88
+  SM programming
+    SM2 Type:3 StartAddr:1800 Flags:   10064
+    SM3 Type:4 StartAddr:1c00 Flags:   10020
+     ISIZE:88 88 OSIZE:88
+  SM programming
+    SM2 Type:3 StartAddr:1800 Flags:   10064
+    SM3 Type:4 StartAddr:1c00 Flags:   10020
+  OUTPUT MAPPING
+    FMMU 0
+      SM2
+    slave 1 Outputs 20017B40 startbit 0
+  OUTPUT MAPPING
+    FMMU 0
+      SM2
+    slave 2 Ou
+ =Slave 1, INPUT MAPPING
+    FMMU 1
+      SM3
+    Inputs 20017B56 startbit 0
+ =Slave 2, INPUT MAPPING
+    FMMU 1
+      SM3
+    Inputs 20017B61 startbit 0
+IOmapSize 44
 Request operational state for all slaves
-Calculated workcounter 6
-Request operational state for all slaves
-Calculated workcounter 6
-Operational state reached for all slaves.
+Expected WKC 6
+All slaves in the OP state
+Index:  0: axis0: p=43     v=-46   axis1: p=-44    v=0
+Index:  0: axis0: p=37     v=-42   axis1: p=-39    v=144
+Index:  0: axis0: p=30     v=-44   axis1: p=-31    v=36
+Index:  0: axis0: p=24     v=-46   axis1: p=-25    v=36
+Index:  0: axis0: p=18     v=-44   axis1: p=-19    v=30
+Index:  0: axis0: p=12     v=-44   axis1: p=-13    v=36
+Index:  0: axis0: p=5      v=-43   axis1: p=-7     v=36
+Index:  0: axis0: p=0      v=18    axis1: p=-1     v=6
+Index:  1: axis0: p=34     v=270   axis1: p=28     v=264
+Index:  1: axis0: p=72     v=270   axis1: p=66     v=276
+Index:  1: axis0: p=110    v=270   axis1: p=104    v=252
+Index:  1: axis0: p=149    v=270   axis1: p=143    v=294
+Index:  1: axis0: p=187    v=272   axis1: p=181    v=294
+Index:  1: axis0: p=225    v=270   axis1: p=219    v=264
+Index:  1: axis0: p=263    v=270   axis1: p=258    v=282
+
 ```
 
 > **Note:** for detailed SOEM performance data, refer to the EtherCAT benchmark document.

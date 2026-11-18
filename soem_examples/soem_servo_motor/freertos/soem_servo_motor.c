@@ -1,6 +1,6 @@
 /*
  * Copyright (c) 2015, Freescale Semiconductor, Inc.
- * Copyright 2016-2025 NXP
+ * Copyright 2016-2026 NXP
  * All rights reserved.
  *
  * SPDX-License-Identifier: BSD-3-Clause
@@ -28,11 +28,10 @@
  * Definitions
  ******************************************************************************/
 #define CYCLE_PERIOD_NS 2000000 // 2ms
-#define PDO_TIMEOUT 2U // 2US
-
+#define PDO_TIMEOUT 0U // Non-block
+#define TRAPE_PLANNER_NUM 2  //At least two planners are required.
 #define MOVE_TIME_MS 1000   // 1 second
 #define AXES_NUM 2
-#define TRAPE_PLANNER_NUM 4
 #define RT_TASK_STACK_SIZE 1024
 /*******************************************************************************
  * Variables
@@ -71,7 +70,7 @@ struct servo_t servo[] = {
 
 static char IOmap[200];
 
-bool all_axis_enabled = true;
+bool all_axes_enabled = true;
 bool all_slave_OP = true;
 bool loop_start = false;
 int expectedWKC;
@@ -79,7 +78,7 @@ int expectedWKC;
 static StackType_t IdleTaskStack[configMINIMAL_STACK_SIZE];
 static StaticTask_t IdleTaskTCB;
 
-static StackType_t TimerTaskStacj[configMINIMAL_STACK_SIZE];
+static StackType_t TimerTaskStack[configMINIMAL_STACK_SIZE];
 static StaticTask_t TimerTaskTCB;
 
 static TaskHandle_t rt_task = NULL;
@@ -101,12 +100,9 @@ static StackType_t main_task_stack[RT_TASK_STACK_SIZE];
 {
 	int ret = 0;
 	for (int i = 0; i < axes_num; i++) {
-		if (isTrajPlannerFull(&axis_list[i].axis_nc)) {
-			return -ERR_TRAJ_FULL;
-		}
+	//	while(isTrajPlannerFull(&axis_list[i].axis_nc));
 		if ((ret = axis_nc_MoveToPositionInTime(&axis_list[i].axis_nc , target_pos[i], MOVE_TIME_MS)) < 0) {
 			if (ret == -ERR_TRAJ_FULL) {
-				PRINTF("Warr axis:%d Traj_planner is full\r\n", i);
 				return ret;
 			} else if (ret == -ERR_TRAJ_TARGET_UNREACHABLE) {
 				PRINTF("ERR: axis:%d Target position %d is unreachable in %dms\r\n", i, target_pos[i], MOVE_TIME_MS);
@@ -187,7 +183,6 @@ int network_port_link_detect(void)
 	return 0;
 }
 
-int32_t g_pos[2]; 
 void main_task(void *arg)
 {
 	TickType_t xLastWakeTime;
@@ -199,7 +194,7 @@ void main_task(void *arg)
 		PRINTF("EtherCAT network scanning failed.\r\n");
 		return;
 	}
-	
+
 	PRINTF("%d slaves found and configured.\r\n",ec_slavecount);
 	if (ec_slavecount < sizeof(servo)/sizeof(struct servo_t)) {
 		PRINTF("The number of scanned servo does not match the configed value.\r\n");
@@ -235,7 +230,7 @@ void main_task(void *arg)
 	 }
 
 	 /*  Called after PDO Mapping */
-	for (int i = 0; i < axes_num; i++) {
+	for (int i = 0; i < axesNumber(); i++) {
 		if (!cia402_axis_init(&axis_list[i])) {
 			PRINTF("The CiA402 axie %d initialization failed.\r\n", 1);
 			return;
@@ -246,11 +241,11 @@ void main_task(void *arg)
 	// accel = 360,     The increase of the velocity is 1 revolution per sencod.
 	// decel = 360,     The decrease of the velocity is 1 revolution per sencod.
 	// ratio = 360      Conversion ratio to one revolution to one degree.
-	for (int i = 0; i < axes_num; i++) {
+	for (int i = 0; i < axesNumber(); i++) {
 		axis_nc_init(&axis_list[i], 360 * 10 , 360*4, 360*4, 360);
 	}
 
-	for (int i = 0; i < axes_num; i++) {
+	for (int i = 0; i < axesNumber(); i++) {
 		if (trape_planner_init(&axis_list[i].axis_nc, TRAPE_PLANNER_NUM) < 0) {
 			PRINTF("trape_planner initialization failed.\r\n");
 			return;
@@ -266,12 +261,13 @@ void main_task(void *arg)
 	ec_slave[0].state = EC_STATE_OPERATIONAL;
 	/* send one valid process data to make outputs in slaves happy*/
 	ec_send_processdata();
-	ec_receive_processdata(PDO_TIMEOUT);
+	ec_receive_processdata(5000);
 	ec_writestate(0);
 
     for (int i = 0; i < 2000; i++) {
 	    ec_send_processdata();
-        ec_receive_processdata(PDO_TIMEOUT);
+        ec_receive_processdata(5000);
+		SDK_DelayAtLeastUs(1000, SDK_DEVICE_MAXIMUM_CPU_CLOCK_FREQUENCY);
         ec_statecheck(0, EC_STATE_OPERATIONAL, 5000);
 		if (ec_slave[0].state == EC_STATE_OPERATIONAL) {
 			break;
@@ -279,72 +275,83 @@ void main_task(void *arg)
 	}
 
     if (ec_slave[0].state != EC_STATE_OPERATIONAL) {
-        PRINTF("Cannot enter OP\n");
+        PRINTF("At least one slave is not in the OP state\n");
         return;
     }
 
-    PRINTF("All slaves in OP\r\n");
+    PRINTF("All slaves in the OP state\r\n");
 
 	all_slave_OP = true;
-	all_axis_enabled = false;
+	all_axes_enabled = false;
 	loop_start = true;
 
-	MoveAllAxisToZero(axes_num);
+	MoveAllAxisToZero(axesNumber());
 
-	int i = 0;
+	int point_index = 0;
+	int ret = 0;
 	while(1) {
-		PRINTF("pos= %d %d\r\n",axis_list[0].current_position / (int)axis_list[0].axis_nc.scale, axis_list[1].current_position / (int)axis_list[1].axis_nc.scale);
+		vTaskDelayUntil(&xLastWakeTime, pdMS_TO_TICKS(100));
+		PRINTF("Index: %2d: ", point_index);
+		for (int j = 0; j < axesNumber(); j++) {
+			struct axis_t *axis = &axis_list[j];
+			PRINTF("axis%d: p=%-6d v=%-6d", j, axis->current_position / axis->axis_nc.scale, axis->current_velocity / axis->axis_nc.scale);
+		}
+		PRINTF("\r\n");
 
-		if (MoveAllAxisToInTime(&position_points[i][0], axes_num) == 0) {
-			i++;
-			if (i >= sizeof(position_points) / axes_num / sizeof(int32_t)) {
-				i = 0;
+		if ((ret = MoveAllAxisToInTime(&position_points[point_index][0], axesNumber())) < 0) {
+			if (ret == -ERR_TRAJ_FULL) {
+				continue;
+			} else {
+				return;
 			}
 		}
-		vTaskDelayUntil(&xLastWakeTime, pdMS_TO_TICKS(100));
+
+		point_index++;
+		if ( point_index >= sizeof(position_points) / axesNumber() / sizeof(int32_t)) {
+			point_index = 0;
+		}
 	}
 }
-
 
 void PDO_exchage_task(void *arg)
 {
 	volatile int wkc;
 	int i;
 	const TickType_t xBlockTime = pdMS_TO_TICKS(100);
+	int axes_num;
 	while(1) {
-		if (loop_start) {
+		axes_num = axesNumber();
+		if (loop_start && axes_num > 0) {
 
 			wkc = ec_receive_processdata(PDO_TIMEOUT);
 
 			/* Wait for all axes enabled. */
-			if (all_axis_enabled == false) {
+			if (all_axes_enabled == false) {
 				for(i = 0; i < axes_num; i++) {
 					if (cia402_axis_enable(&axis_list[i]) == false) {
-						all_axis_enabled = false;
+						all_axes_enabled = false;
 						break;
 					}
 				}
 
 				if (i == axes_num) {
-					all_axis_enabled = true;
+					all_axes_enabled = true;
 				}
 			}
 
 			if(wkc >= expectedWKC) {
-				if (all_axis_enabled == true && all_slave_OP == true) {
+				if (all_axes_enabled == true) {
 					/* servo motor application processing code */
 					for(i = 0; i < axes_num; i++) {
 						axis_list[i].current_velocity = PDO_read_actual_velocity(&axis_list[i]);
 						axis_list[i].current_position = PDO_read_actual_position(&axis_list[i]);
 						
 						int32_t pos = axis_nc_set_point(&axis_list[i].axis_nc);
-						g_pos[i] = pos;
 						PDO_write_targe_position(&axis_list[i], pos);
 					}
 				}
 			} else {
-		//		all_axis_enabled = false;
-		//		all_slave_OP = false;
+				all_slave_OP = false;
 			}
 
 			/* SOEM transmit data */
@@ -368,7 +375,7 @@ void vApplicationGetTimerTaskMemory(StaticTask_t **ppxTimerTaskTCBBuffer,
                                     uint32_t *pulTimerTaskStackSize)
 {
     *ppxTimerTaskTCBBuffer   = &TimerTaskTCB;
-    *ppxTimerTaskStackBuffer = &TimerTaskStacj[0];
+    *ppxTimerTaskStackBuffer = &TimerTaskStack[0];
     *pulTimerTaskStackSize   = configMINIMAL_STACK_SIZE;
 }
 

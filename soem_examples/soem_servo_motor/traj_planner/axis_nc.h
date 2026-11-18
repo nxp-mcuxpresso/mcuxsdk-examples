@@ -16,7 +16,7 @@ struct axis_nc_t
     uint32_t vmax;             /* max velocity, Units per second */
     uint32_t accel;            /* acceleration, Units per second2 */
     uint32_t decel;            /* deceleration, Units per second2 */
-	uint32_t scale;           /* encoder counts per unit */
+	int32_t scale;           /* encoder counts per unit */
 	int32_t current_pos;
 	uint32_t op_time_ms;
  	uint32_t period_ns; 

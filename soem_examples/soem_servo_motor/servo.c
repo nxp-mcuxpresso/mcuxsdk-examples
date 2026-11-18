@@ -46,7 +46,15 @@ int servo_pdo_mapping(struct servo_t *servo, struct pdoMapping_t *pdoMaps, uint1
 	return wkc >= wkc_expected ? 0 : -1;
 }
 
+uint32_t axesNumber()
+{
+	return axes_num;
+}
 
+uint32_t servoNumber()
+{
+	return servo_num;
+}
 
 int servo_disable_SM_assignment(struct servo_t *servo, uint16_t pdoAssign)
 {

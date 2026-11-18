@@ -53,8 +53,8 @@
 #define SOEM_PRIMARY_PORT              NETC_EP0_PORT
 #define SOEM_PRIMARY_PORT_NAME         NETC_EP0_PORT_NAME
 
-//#define SOEM_SECONDARY_PORT            NETC_SWT_PORT1
-//#define SOEM_SECONDARY_PORT_NAME       NETC_SWT_PORT1_NAME
+#define SOEM_SECONDARY_PORT            NETC_SWT_PORT0
+#define SOEM_SECONDARY_PORT_NAME       NETC_SWT_PORT0_NAME
 
 /* Buffer desciptor configuration. */
 #define NETC_RXBD_NUM          8U

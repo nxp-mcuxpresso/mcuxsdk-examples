@@ -28,10 +28,14 @@
  * Definitions
  ******************************************************************************/
 #define CONTROL_LOOP_NS 2000000 // 2ms
-#define PDO_TIMEOUT 2U // 2US
-
+#define PDO_TIMEOUT 0U // Non-block
+#define TRAPE_PLANNER_NUM 2  //At least two planners are required.
 #define MOVE_TIME_MS 1000   // 1 second
 #define AXES_NUM 2
+
+/*******************************************************************************
+ * Variables
+ ******************************************************************************/
 int32_t position_points[][AXES_NUM] = { // Unit is degree
 	{270,  270},
 	{180,  180},
@@ -42,9 +46,6 @@ int32_t position_points[][AXES_NUM] = { // Unit is degree
 	{270, 180}
 };
 
-/*******************************************************************************
- * Variables
- ******************************************************************************/
 struct servo_t servo[] = {
 	{
 		.slave_index = 0,
@@ -68,7 +69,7 @@ struct servo_t servo[] = {
 
 static char IOmap[200];
 
-bool all_axis_enabled = true;
+bool all_axes_enabled = true;
 bool all_slave_OP = true;
 bool loop_start = false;
 int expectedWKC;
@@ -85,10 +86,9 @@ int expectedWKC;
 {
 	int ret = 0;
 	for (int i = 0; i < axes_num; i++) {
-		while(isTrajPlannerFull(&axis_list[i].axis_nc));
+	//	while(isTrajPlannerFull(&axis_list[i].axis_nc));
 		if ((ret = axis_nc_MoveToPositionInTime(&axis_list[i].axis_nc , target_pos[i], MOVE_TIME_MS)) < 0) {
 			if (ret == -ERR_TRAJ_FULL) {
-				PRINTF("Warr axis:%d Traj_planner is full\r\n", i);
 				return ret;
 			} else if (ret == -ERR_TRAJ_TARGET_UNREACHABLE) {
 				PRINTF("ERR: axis:%d Target position %d is unreachable in %dms\r\n", i, target_pos[i], MOVE_TIME_MS);
@@ -113,6 +113,7 @@ void MoveAllAxisToZero(int axes_num)
 				PRINTF("Warr axis:%d Traj_planner is full\r\n", i);
 			}else if (ret == -ERR_TRAJ_TARGET_UNREACHABLE || ret == -ERR_TRAJ_EXCEED_MAX_VELOCITY) {
 				move_time += MOVE_TIME_MS;  // Add movement time.
+				PRINTF("Warr axis:%d Traj_planner time %d\r\n", i, move_time);
 			}
 		} else {
 			i++;
@@ -173,28 +174,28 @@ void wakeup_rt_task(void)
 {
 	volatile int wkc;
 	int i;
-
+	int axes_num = axesNumber();
 	get_system_time(); // Call periodically in case the SysTick counter overflows.  
 	if (loop_start) {
 
 		wkc = ec_receive_processdata(PDO_TIMEOUT);
 
 		/* Wait for all axes enabled. */
-		if (all_axis_enabled == false) {
+		if (all_axes_enabled == false) {
 			for(i = 0; i < axes_num; i++) {
 				if (cia402_axis_enable(&axis_list[i]) == false) {
-					all_axis_enabled = false;
+					all_axes_enabled = false;
 					break;
 				}
 			}
 
 			if (i == axes_num) {
-				all_axis_enabled = true;
+				all_axes_enabled = true;
 			}
 		}
 
 		if(wkc >= expectedWKC) {
-			if (all_axis_enabled == true && all_slave_OP == true) {
+			if (all_axes_enabled == true) {
 				/* servo motor application processing code */
 				for(i = 0; i < axes_num; i++) {
 					axis_list[i].current_velocity = PDO_read_actual_velocity(&axis_list[i]);
@@ -205,8 +206,7 @@ void wakeup_rt_task(void)
 				}
 			}
 		} else {
-	//		all_axis_enabled = false;
-	//		all_slave_OP = false;
+			all_slave_OP = false;
 		}
 
 		/* SOEM transmit data */
@@ -275,30 +275,31 @@ int main(void)
 	 }
 
 	 /*  Called after PDO Mapping */
-	for (int i = 0; i < axes_num; i++) {
+	for (int i = 0; i < axesNumber(); i++) {
 		if (!cia402_axis_init(&axis_list[i])) {
 			PRINTF("The CiA402 axie %d initialization failed.\r\n", 1);
 			return -1;
 		}
 	}
 
-	// vmax = 360 * 4,  4 revolutions per sencod.
-	// accel = 360,     The increase of the velocity is 1 revolution per sencod.
-	// decel = 360,     The decrease of the velocity is 1 revolution per sencod.
-	// ratio = 360      Conversion ratio to one revolution to one degree.
-	for (int i = 0; i < axes_num; i++) {
+	/* vmax = 360 * 4,  4 revolutions per sencod.
+	 * accel = 360,     The increase of the velocity is 1 revolution per sencod.
+	 * decel = 360,     The decrease of the velocity is 1 revolution per sencod.
+	 * ratio = 360      Conversion ratio to one revolution to one degree.
+	*/
+	for (int i = 0; i < axesNumber(); i++) {
 		axis_nc_init(&axis_list[i], 360 * 10 , 360*4, 360*4, 360);
 	}
 
-	for (int i = 0; i < axes_num; i++) {
-		if (trape_planner_init(&axis_list[i].axis_nc, 2) < 0) {
+	for (int i = 0; i < axesNumber(); i++) {
+		if (trape_planner_init(&axis_list[i].axis_nc, TRAPE_PLANNER_NUM) < 0) {
 			PRINTF("trape_planner initialization failed.\r\n");
 			return -1;
 		}
 	}
 
 	PRINTF("Request operational state for all slaves\r\n");
-	
+
 	expectedWKC = (ec_group[0].outputsWKC * 2) + ec_group[0].inputsWKC;
 	PRINTF("Expected WKC %d\r\n", expectedWKC);
 
@@ -306,36 +307,54 @@ int main(void)
 	ec_slave[0].state = EC_STATE_OPERATIONAL;
 	/* send one valid process data to make outputs in slaves happy*/
 	ec_send_processdata();
-	ec_receive_processdata(PDO_TIMEOUT);
+	ec_receive_processdata(5000);
 	ec_writestate(0);
 
     for (int i = 0; i < 2000; i++) {
 	    ec_send_processdata();
-        ec_receive_processdata(PDO_TIMEOUT);
+        ec_receive_processdata(5000);
         ec_statecheck(0, EC_STATE_OPERATIONAL, 5000);
+		SDK_DelayAtLeastUs(1000, SDK_DEVICE_MAXIMUM_CPU_CLOCK_FREQUENCY);
 		if (ec_slave[0].state == EC_STATE_OPERATIONAL) {
 			break;
 		}
 	}
 
     if (ec_slave[0].state != EC_STATE_OPERATIONAL) {
-        PRINTF("Cannot enter OP\n");
+        PRINTF("At least one slave is not in the OP state\n");
         return false;
     }
 
-    PRINTF("All slaves in OP\r\n");
+    PRINTF("All slaves in the OP state\r\n");
 
 	all_slave_OP = true;
-	all_axis_enabled = false;
+	all_axes_enabled = false;
 	loop_start = true;
 
-	MoveAllAxisToZero(axes_num);
+	MoveAllAxisToZero(axesNumber());
+
+	int point_index = 0;
+	int ret = 0;
+
 	while(1) {
-		for (int i = 0; i < sizeof(position_points) / axes_num / sizeof(int32_t); i++) {
-			PRINTF("%d %d %d\r\n", i, axis_list[0].current_position / (int)axis_list[0].axis_nc.scale, axis_list[1].current_position / (int)axis_list[1].axis_nc.scale);
-			if (MoveAllAxisToInTime(&position_points[i][0], axes_num) < 0) {
+		SDK_DelayAtLeastUs(100000, SDK_DEVICE_MAXIMUM_CPU_CLOCK_FREQUENCY);
+		PRINTF("Index: %2d: ", point_index);
+		for (int j = 0; j < axesNumber(); j++) {
+			struct axis_t *axis = &axis_list[j];
+			PRINTF("axis%d: p=%-6d v=%-6d", j, axis->current_position / axis->axis_nc.scale, axis->current_velocity / axis->axis_nc.scale);
+		}
+		PRINTF("\r\n");
+
+		if ((ret = MoveAllAxisToInTime(&position_points[point_index][0], axesNumber())) < 0) {
+			if (ret == -ERR_TRAJ_FULL) {
+				continue;
+			} else {
 				return -1;
 			}
+		}
+		point_index++;
+		if ( point_index >= sizeof(position_points) / axesNumber() / sizeof(int32_t)) {
+			point_index = 0;
 		}
 	}
 }
