@@ -87,7 +87,6 @@ static const clock_cguana_sxosc_config_t s_sxoscConfig = {
  * 800 MHz per RT2660_Power_Mode_Spec_V0.9; ~1% low, engineer-approved tolerance).
  * NPRUN CM85 = COREPLL_OUT = 792 MHz (spec-nominal 800 MHz, same tolerance). */
 static const clock_cguana_core_pll_config_t s_corePllConfig = {
-    .startMode   = kCLOCK_CguanaPllStartFull,
     .vcoSelHf    = false,
     .refFreq     = kCLOCK_CguanaRefFreq24M,
     .loopDivNint = 33U,
@@ -98,7 +97,6 @@ static const clock_cguana_core_pll_config_t s_corePllConfig = {
  * (600 MHz is at the bottom of the 600-858 MHz LF band). Used only by LPRUN.
  * LPRUN CM85 = COREPLL_OUT = 600 MHz per RT2660_Power_Mode_Spec_V0.9 ND-ZBB column. */
 static const clock_cguana_core_pll_config_t s_corePllConfig_lp = {
-    .startMode   = kCLOCK_CguanaPllStartFull,
     .vcoSelHf    = false,
     .refFreq     = kCLOCK_CguanaRefFreq24M,
     .loopDivNint = 25U,
@@ -108,7 +106,6 @@ static const clock_cguana_core_pll_config_t s_corePllConfig_lp = {
 /* Main PLL (HPRUN variant): 2 GHz VCO, integer and fractional outputs enabled.
  * DIVOUT1 = 1000 MHz -- required by HPRUN to feed PLL_PFDX -> MAIN_ROOTCLK = 1000 (CM85). */
 static const clock_cguana_frac_pll_config_t s_mainPllConfig = {
-    .startMode = kCLOCK_CguanaPllStartFull,
     .refFreq   = kCLOCK_CguanaRefFreq24M,
     .lowFreq   = kCLOCK_CguanaFracPllVco2000M,
     .div5En    = true, /* 400 MHz -- feeds MAINPLL_DIV5 -> MAINDIVX/MAINPLLDIVX route */
@@ -129,7 +126,6 @@ static const clock_cguana_frac_pll_config_t s_mainPllConfig = {
  * DIVOUT0 and DIVOUT2 kept identical to HPRUN. In NPRUN CM85 sources from
  * COREPLL_OUT directly, so DIVOUT1 does not need to stay at 1000 MHz. */
 static const clock_cguana_frac_pll_config_t s_mainPllConfig_np = {
-    .startMode = kCLOCK_CguanaPllStartFull,
     .refFreq   = kCLOCK_CguanaRefFreq24M,
     .lowFreq   = kCLOCK_CguanaFracPllVco2000M,
     .div5En    = true,
@@ -149,7 +145,6 @@ static const clock_cguana_frac_pll_config_t s_mainPllConfig_np = {
  * (fracDiv[1].sel = 20 -> 2000/5.0) to feed NPU_ROOTCLK = 400 MHz in LPRUN.
  * DIVOUT0 and DIVOUT2 kept identical to HPRUN. */
 static const clock_cguana_frac_pll_config_t s_mainPllConfig_lp = {
-    .startMode = kCLOCK_CguanaPllStartFull,
     .refFreq   = kCLOCK_CguanaRefFreq24M,
     .lowFreq   = kCLOCK_CguanaFracPllVco2000M,
     .div5En    = true,
@@ -167,7 +162,6 @@ static const clock_cguana_frac_pll_config_t s_mainPllConfig_lp = {
 
 /* Sys PLL: 2 GHz VCO, integer and fractional outputs enabled. */
 static const clock_cguana_frac_pll_config_t s_sysPllConfig = {
-    .startMode = kCLOCK_CguanaPllStartFull,
     .refFreq   = kCLOCK_CguanaRefFreq24M,
     .lowFreq   = kCLOCK_CguanaFracPllVco2000M,
     .div5En    = true, /* 400 MHz -- feeds SYSPLL_DIV5 -> SYSPLLDIVX/SYSPLLDIV5 route */
@@ -190,7 +184,6 @@ static const clock_cguana_frac_pll_config_t s_sysPllConfig = {
  *   CCO band   = ROUND((786.432 - 722.5344) / dBAND) = 6  (Table 802 row 110b: 786.432 MHz)
  *   DNUM       = 0  (audio mode: no fractional offset; LOOPDIV auto-computed via lookup) */
 static const clock_cguana_avpll_config_t s_audioPllConfig = {
-    .startMode    = kCLOCK_CguanaPllStartFull,
     .refFreq      = kCLOCK_CguanaRefFreq24M,
     .ccoBandSel   = 6U,
     .postDivRatio = 16U,
@@ -209,7 +202,6 @@ static const clock_cguana_avpll_config_t s_audioPllConfig = {
  *   DNUM[29:0] = ROUND(D_NUM x 2^30)            = 404,442,754 = 0x181B4E82
  * Sanity-check: 24 x (32 + 0x181B4E82 / 2^30) / 11 = 70.640000 MHz OK */
 static const clock_cguana_avpll_config_t s_videoPllConfig = {
-    .startMode    = kCLOCK_CguanaPllStartFull,
     .refFreq      = kCLOCK_CguanaRefFreq24M,
     .ccoBandSel   = 5U,
     .postDivRatio = 11U,
@@ -1009,7 +1001,7 @@ static void ConfigCGUDig_SS(void)
  *    33   AUDIOBUS_ROOTCLK        2  MAINPLL_DIVX       2  200 MHz
  *    34   COMMBUS_ROOTCLK         2  MAINPLL_DIVX       2  200 MHz
  *    35   WAKEBUS_ROOTCLK         2  MAINPLL_DIVX      10  40 MHz
- *    36   SYSCON_PDMAIN_CLK       3  SYSPLL_DIV10       1  200 MHz
+ *    36   SYSCON_PDMAIN_CLK       3  SYSPLL_DIV10       4   50 MHz
  *    37   PERI_ROOTCLK0           1  MAINPLL_DIVOUT0    1  666.67 MHz
  *    38   PERI_ROOTCLK1           1  MAINPLL_DIVOUT1    1  1000 MHz
  *    39   PERI_ROOTCLK2           1  MAINPLL_DIVOUT2    2  400 MHz
@@ -1185,7 +1177,7 @@ static void ConfigCGUDig_SYSCON_common(void)
     CLOCK_SetRootClock(kCLOCK_Root_CGU_WAKEBUS_ROOTCLK, &rootCfg);
 
     rootCfg.mux = kCLOCK_SYSCON_PDMAIN_ClockRoot_SYSPLL_DIV10;
-    rootCfg.div = 1U;
+    rootCfg.div = 4U;
     CLOCK_SetRootClock(kCLOCK_Root_CGU_SYSCON_PDMAIN_CLK, &rootCfg);
 
     rootCfg.mux = kCLOCK_PERI0_ClockRoot_MAINPLL_DIVOUT0;
@@ -1343,8 +1335,8 @@ static void ConfigCGUDig_SYSCON_LPRUN(void)
  *     0   cmpt_clk         0  MAIN      1  1000 MHz
  *     1   cpu_clk          0  CPU       1  1000 MHz
  *     2   npu_clk          0  NPU       1  792 MHz
- *     3   systick_clk0     1  SXOSC     1  24 MHz
- *     4   systick_clk1     1  SXOSC     1  24 MHz
+ *     3   systick_clk0     1  SXOSC    24   1 MHz
+ *     4   systick_clk1     1  SXOSC    24   1 MHz
  */
 static void ConfigCGUDig_CMPT(void)
 {
@@ -1364,11 +1356,11 @@ static void ConfigCGUDig_CMPT(void)
     CLOCK_SetRootClock(kCLOCK_Root_CMPT_npu_clk, &rootCfg);
 
     rootCfg.mux = kCLOCK_SYSTICK0_ClockRoot_SXOSC;
-    rootCfg.div = 1U;
+    rootCfg.div = 24U;
     CLOCK_SetRootClock(kCLOCK_Root_CMPT_systick_clk0, &rootCfg);
 
     rootCfg.mux = kCLOCK_SYSTICK1_ClockRoot_SXOSC;
-    rootCfg.div = 1U;
+    rootCfg.div = 24U;
     CLOCK_SetRootClock(kCLOCK_Root_CMPT_systick_clk1, &rootCfg);
 }
 
@@ -1599,10 +1591,6 @@ static void ConfigCGUDig_MEDIA(void)
     rootCfg.mux = kCLOCK_MIPIDSI_REFCLK_ClockRoot_SXOSC;
     rootCfg.div = 1U;
     CLOCK_SetRootClock(kCLOCK_Root_MEDIA_mipidsi_refclk, &rootCfg);
-
-    rootCfg.mux = kCLOCK_MIPIDSI_ClockRoot_PERI5;
-    rootCfg.div = 2U;
-    CLOCK_SetRootClock(kCLOCK_Root_MEDIA_mipidsi_clk, &rootCfg);
 
     rootCfg.mux = kCLOCK_REFORMAT_ClockRoot_PERI5;
     rootCfg.div = 2U;
