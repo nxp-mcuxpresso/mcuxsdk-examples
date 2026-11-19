@@ -35,5 +35,6 @@ mcux_add_armgcc_configuration(
 )
 
 include(${SdkRootDirPath}/${board_root}/${board}/littlefs_examples/littlefs_shell_onchip_flash/${core_id}/reconfig.cmake OPTIONAL)
+include(${SdkRootDirPath}/${board_root}/${board}/littlefs_examples/littlefs_shell_onchip_flash/reconfig.cmake OPTIONAL)
 
 mcux_convert_binary(BINARY ${APPLICATION_BINARY_DIR}/${MCUX_SDK_PROJECT_NAME}.bin)
