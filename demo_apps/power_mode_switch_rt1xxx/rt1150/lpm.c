@@ -465,6 +465,8 @@ void CCM_InitConfig()
 #endif
         if (clkrootCfg[index] == SP_CTRL)
         {
+            spTable = NULL;
+
             if (!CLOCK_ROOT_IsSetPointImplemented((clock_root_t)index))
             {
                 assert(0);
@@ -489,6 +491,10 @@ void CCM_InitConfig()
                     /* please prepare setpoint table for other clock roots. */
                     assert(0);
                     break;
+            }
+            if (spTable == NULL)
+            {
+                continue;
             }
             CLOCK_ROOT_ControlBySetPointMode((clock_root_t)index, spTable);
         }
