@@ -9,6 +9,12 @@ Hardware requirements
 - FRDM-IMXRT1152 board
 - Personal Computer
 
+Board revision note (Gigabit Ethernet / ENET_1G)
+------------------------------------------------
+The SDK defaults to the Rev.B board, where the 1G PHY (YT8531, PHY1) is at MDIO address 0x05.
+On Rev.A boards the PHY1 address is 0x01. If the example prints "Cannot initialize PHY" on a
+Rev.A board, change `BOARD_ENET1_PHY_ADDRESS` in `board.h` from `(0x05U)` to `(0x01U)` and rebuild.
+
 Prepare the Demo
 ---------------
 1.  Connect a USB cable between the host PC and the OpenSDA USB port on the target board.
