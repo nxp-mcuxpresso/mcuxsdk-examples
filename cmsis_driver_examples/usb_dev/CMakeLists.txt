@@ -35,6 +35,10 @@ mcux_add_source(
     "examples/cmsis_driver_examples/usb_dev/cmsis_dv_source/DV_Framework.c"
     "examples/cmsis_driver_examples/usb_dev/cmsis_dv_source/DV_Report.c"
     "examples/cmsis_driver_examples/usb_dev/cmsis_dv_source/DV_USBD.c"
+    "examples/cmsis_driver_examples/usb_dev/cmsis_dv_source/include/cmsis_dv.h"
+    "examples/cmsis_driver_examples/usb_dev/cmsis_dv_source/include/DV_Framework.h"
+    "examples/cmsis_driver_examples/usb_dev/cmsis_dv_source/include/DV_Report.h"
+    "examples/cmsis_driver_examples/usb_dev/cmsis_dv_source/include/DV_Typedefs.h"
 )
 
 mcux_add_include(
