@@ -33,3 +33,15 @@ mcux_add_armgcc_configuration(
     CC "-O1"
     CX "-O1"
 )
+
+# IAR debug target optimization bumped to size-optimized high, so it fits into memory
+mcux_remove_iar_configuration(
+    TARGETS debug
+    CC "-On"
+    CX "-On"
+)
+mcux_add_iar_configuration(
+    TARGETS debug
+    CC "-Ohz"
+    CX "-Ohz"
+)
