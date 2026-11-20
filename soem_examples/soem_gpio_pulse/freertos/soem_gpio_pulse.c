@@ -17,20 +17,13 @@
 /*******************************************************************************
  * Definitions
  ******************************************************************************/
-/*${macro:start}*/
-#define NUM_1M              (1000000UL)
-#define TIMER_NOTIFY_PERIOD NUM_1M
-#define SOEM_PERIOD         125 /* 125us */
 #define RT_TASK_STACK_SIZE  4096
-/*${macro:end}*/
+#define CYCLE_PERIOD_NS    1000000                     // 1ms
+#define LED_DISPLAY_PERIOD 500000000 / CYCLE_PERIOD_NS // 1Hz frequency
 
 /*******************************************************************************
  * Variables
  ******************************************************************************/
-
-/*${variable:start}*/
-#define CYCLE_PERIOD_NS    1000000                     // 2ms
-#define LED_DISPLAY_PERIOD 500000000 / CYCLE_PERIOD_NS // 1Hz frequency
 static char IOmap[100];
 
 static bool Running = 0;
@@ -81,21 +74,15 @@ void wakeup_rt_task(void)
     }
 }
 
-void control_task(void *arg)
+int network_port_init(void)
 {
-    int expectedWKC;
-    volatile int wkc;
-    uint8_t toggle              = 0x55;
-    uint32_t count              = 0;
-    const TickType_t xBlockTime = pdMS_TO_TICKS(100);
-
 /* initialise SOEM, and if_port */
 #ifdef SOEM_SECONDARY_PORT
     if (!ec_init_redundant(SOEM_PRIMARY_PORT_NAME, SOEM_SECONDARY_PORT_NAME))
     {
         PRINTF("ec_init_redundent failed on primary port: %s secondary port: %s succeeded.\r\n", SOEM_PRIMARY_PORT_NAME,
                SOEM_SECONDARY_PORT_NAME);
-        return;
+        return -1;
     }
     else
     {
@@ -106,13 +93,48 @@ void control_task(void *arg)
     if (!ec_init(SOEM_PRIMARY_PORT_NAME))
     {
         PRINTF("ec_init failed on %s .\r\n", SOEM_PRIMARY_PORT_NAME);
-        return;
+        return -1;
     }
     else
     {
         PRINTF("ec_init succeeded on %s .\r\n", SOEM_PRIMARY_PORT_NAME);
     }
 #endif
+    return 0;
+}
+
+int network_port_link_detect(void)
+{
+    ec_opt *port_opt;
+#ifdef SOEM_SECONDARY_PORT
+    port_opt = &ecx_context.port->port_opt[0];
+    if (port_opt->port_link_status(port_opt->port_pri))
+    {
+        return 1;
+    }
+
+    port_opt = &ecx_context.port->port_opt[1];
+    if (port_opt->port_link_status(port_opt->port_pri))
+    {
+        return 1;
+    }
+#else
+    port_opt = &ecx_context.port->port_opt[0];
+    if (port_opt->port_link_status(port_opt->port_pri))
+    {
+        return 1;
+    }
+#endif
+    return 0;
+}
+
+void control_task(void *arg)
+{
+    int expectedWKC;
+    volatile int wkc;
+    uint8_t toggle              = 0x55;
+    uint32_t count              = 0;
+    const TickType_t xBlockTime = pdMS_TO_TICKS(100);
 
     if (ec_config_init(FALSE) > 0)
     {
@@ -180,6 +202,16 @@ int main(void)
     PRINTF("Start the soem_gpio_pulse FreeRTOS example...\r\n");
     system_time_init(configLIBRARY_MAX_SYSCALL_INTERRUPT_PRIORITY, CYCLE_PERIOD_NS);
     if_port_init();
+
+    if (network_port_init() < 0)
+    {
+        PRINTF("Network ports initialization failed.\r\n");
+        return -1;
+    }
+
+    while (!network_port_link_detect()); // Waiting until the link is up on at least one network port
+    SDK_DelayAtLeastUs(2000000, SDK_DEVICE_MAXIMUM_CPU_CLOCK_FREQUENCY);
+
     rt_task = xTaskCreateStatic(/* The function that implements the task. */
                                 control_task, "RT_task", RT_TASK_STACK_SIZE, NULL, configMAX_PRIORITIES - 1,
                                 rt_task_stack, &xTaskBuffer);

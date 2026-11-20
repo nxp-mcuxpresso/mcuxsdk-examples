@@ -192,8 +192,9 @@ netc_hw_mii_mode_t NETC_PHY_GetLinkMode(uint32_t port)
 /* OSHW: register enet port to SOEM stack */
 status_t if_port_init(void)
 {
+#ifdef NETC_SWT_ENABLED
     status_t status;
-
+#endif
     struct soem_if_port soem_port = {0};
 
 #ifdef SOEM_PRIMARY_PORT
@@ -322,7 +323,7 @@ status_t NETC_PHY_Init(void)
 
     s_phy_dp8384x_resource.write = NETC_EMDIOWrite;
     s_phy_dp8384x_resource.read  = NETC_EMDIORead;
-    phy8384xConfig.resource      = &s_phy_dp8384x_resource.write;
+    phy8384xConfig.resource      = &s_phy_dp8384x_resource;
 #endif
 
     switch (SOEM_PRIMARY_PORT)
@@ -591,7 +592,6 @@ status_t BOARD_InitHardware(void)
 
     BOARD_InitI2C3Pins();
 
-    BOARD_InitGPIOPins();
     BOARD_BootClockRUN();
     BOARD_InitDebugConsole();
     BOARD_ConfigMPU();
@@ -599,12 +599,6 @@ status_t BOARD_InitHardware(void)
     POWER_SetState(&pwrst);
 
     assert(POWER_GetState(&pwrst) == SCMI_POWER_DOMAIN_STATE_ON);
-
-    rgpio_pin_config_t led_config = {
-        kRGPIO_DigitalOutput,
-        0,
-    };
-    RGPIO_PinInit(BOARD_LED_RGPIO, BOARD_LED_RGPIO_PIN, &led_config);
 
     CLOCK_SetParent(&busmixClk);
     CLOCK_SetRate(&busmixClk);
@@ -701,8 +695,8 @@ status_t BOARD_InitHardware(void)
      * 0b0011..SGMII
      * 0b0100~0b1111..Reserved
      */
-    BLK_CTRL_NETCMIX->NETC_LINK_CFG0 |= BLK_CTRL_NETCMIX_NETC_LINK_CFG0_MII_PROT(0x3U); /* SGMII */
-    BLK_CTRL_NETCMIX->NETC_LINK_CFG1 |= BLK_CTRL_NETCMIX_NETC_LINK_CFG1_MII_PROT(0x3U); /* SGMII */
+    BLK_CTRL_NETCMIX->NETC_LINK_CFG0 |= BLK_CTRL_NETCMIX_NETC_LINK_CFG0_MII_PROT(0x0U); /* MII */
+    BLK_CTRL_NETCMIX->NETC_LINK_CFG1 |= BLK_CTRL_NETCMIX_NETC_LINK_CFG1_MII_PROT(0x0U); /* MII */
     BLK_CTRL_NETCMIX->NETC_LINK_CFG2 |= BLK_CTRL_NETCMIX_NETC_LINK_CFG2_MII_PROT(0x2U); /* RGMII */
     BLK_CTRL_NETCMIX->NETC_LINK_CFG3 |= BLK_CTRL_NETCMIX_NETC_LINK_CFG3_MII_PROT(0x2U); /* RGMII */
     BLK_CTRL_NETCMIX->NETC_LINK_CFG4 |= BLK_CTRL_NETCMIX_NETC_LINK_CFG4_MII_PROT(0x2U); /* RGMII */
