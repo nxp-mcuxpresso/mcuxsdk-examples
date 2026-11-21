@@ -17,3 +17,5 @@ usb_device_cmsis_validation:
     frdmmcxa577:
     - -mdk@debug
     - -mdk@release
+    - -mcux@debug
+    - -mcux@release
