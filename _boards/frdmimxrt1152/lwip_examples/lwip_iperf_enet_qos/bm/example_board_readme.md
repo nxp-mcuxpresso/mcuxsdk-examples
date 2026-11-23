@@ -10,3 +10,5 @@ Board settings
 - Connect the USB Type-C cable to the FRDM-IMXRT1152 USB debug connector.
 - Use the 10/100 Ethernet RJ45 port (J55).
 - Set JP2 to position 1-2.
+- Set J25 to position 1-2 (default is 2-3).
+- Set J42 to position 1-2 (default is 2-3).

@@ -9,6 +9,8 @@ Board settings
 ============
 - Use the Gigabit Ethernet RJ45 port (J54).
 - Set JP2 to position 1-2.
+- Set J25 to position 1-2 (default is 2-3).
+- Set J42 to position 1-2 (default is 2-3).
 
 Prepare the Demo
 ===============
