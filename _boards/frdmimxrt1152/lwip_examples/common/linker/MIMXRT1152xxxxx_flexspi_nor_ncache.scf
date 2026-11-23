@@ -51,11 +51,17 @@
 #define m_qacode_start                 0x00000000
 #define m_qacode_size                  0x00040000
 
-#define m_interrupts_ram_start         0x20000000
+#if (defined(__use_shmem__))
+#define m_interrupts_ram_start         0x202C2000
+#define m_data_total_size              0x0003E000
+#else
+#define m_interrupts_ram_start         0x202C0000
+#define m_data_total_size              0x00040000
+#endif
 #define m_interrupts_ram_size          __ram_vector_table_size__
 
 #define m_data_start                   (m_interrupts_ram_start + m_interrupts_ram_size)
-#define m_data_size                    (0x00040000 - m_interrupts_ram_size)
+#define m_data_size                    (m_data_total_size - m_interrupts_ram_size)
 
 #if (defined(__use_shmem__))
   /* lwIP ENET_QOS non-cacheable region for the MAC DMA descriptors and

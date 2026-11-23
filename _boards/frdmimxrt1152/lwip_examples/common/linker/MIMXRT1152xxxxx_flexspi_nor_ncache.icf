@@ -38,11 +38,15 @@ if (isdefinedsymbol(__use_flash64MB__)) {
   define symbol m_text_end               = 0x30FBFFFF;
 }
 
-define symbol m_interrupts_ram_start   = 0x20000000;
-define symbol m_interrupts_ram_end     = 0x20000000 + __ram_vector_table_offset__;
+if (isdefinedsymbol(__use_shmem__)) {
+  define symbol m_interrupts_ram_start   = 0x202C2000;
+} else {
+  define symbol m_interrupts_ram_start   = 0x202C0000;
+}
+define symbol m_interrupts_ram_end     = m_interrupts_ram_start + __ram_vector_table_offset__;
 
 define symbol m_data_start             = m_interrupts_ram_start + __ram_vector_table_size__;
-define symbol m_data_end               = 0x2003FFFF;
+define symbol m_data_end               = 0x202FFFFF;
 
 if (isdefinedsymbol(__use_shmem__)) {
   define exported symbol rpmsg_sh_mem_start      = 0x202C0000;
