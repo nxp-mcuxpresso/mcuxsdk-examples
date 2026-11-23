@@ -84,6 +84,18 @@ set(LLDP_APP_INCLUDE_DIRS
 )
 
 add_subdirectory(${LLDPD_ROOT} ${CMAKE_BINARY_DIR}/lldpd)
+
+# liblldp_app.a is a plain CMake library, so by default it does not get the CPU/FPU
+# options of the SDK project target and the link fails ("uses VFP register
+# arguments, ... does not").  Register it with the SDK target-scoped flag engine so
+# it is built with the same options as the application.  If the engine (or the
+# function) is not available, set the CPU/FPU options directly (CM33, armgcc).
+if(COMMAND _mcux_register_compile_target AND MCUX_USE_TARGET_SCOPED_FLAGS)
+    _mcux_register_compile_target(lldp_app)
+elseif(CMAKE_C_COMPILER_ID STREQUAL "GNU")
+    target_compile_options(lldp_app PRIVATE
+        -mcpu=cortex-m33 -mthumb -mfloat-abi=hard -mfpu=fpv5-sp-d16)
+endif()
 target_link_libraries(${MCUX_SDK_PROJECT_NAME} PRIVATE lldp_app)
 
 # Board settings: heap / stack sizes, NETC macros, LLDP_DBG_SUPPORT.
