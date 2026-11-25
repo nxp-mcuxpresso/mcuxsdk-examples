@@ -42,6 +42,30 @@ struct servo_t servo[] = {
 };
 ```
 
+When changing `servo[]`, also update `AXES_NUM` and `position_points` in soem_servo_motor.c:
+
+- Set `AXES_NUM` to the sum of `.axes_num` across all entries in `servo[]`, not the number of slaves.
+- Provide `AXES_NUM` target angles in each row of `position_points`, in degrees. Columns follow the order of entries in `servo[]`, then the axis order within each servo. Each row represents one trajectory point.
+
+For example, for one NXP slave with one axis, use a single NXP entry in `servo[]` and configure:
+
+```c
+#define AXES_NUM 1
+
+int32_t position_points[][AXES_NUM] = {
+  {270}, {180}, {-180}, {0}, {45}, {45}, {270}};
+
+struct servo_t servo[] = {{
+    .slave_index = 0,
+    .VendorId    = nxp_servo_VendorId,
+    .period      = CONTROL_LOOP_NS,
+    .ProductId   = nxp_servo_ProductId,
+    .PO2SOconfig = nxp_servo_PO2SOconfig,
+    .axes_num    = nxp_servo_alex_num,
+    .resolutions = {nxp_servo_resolution},
+}};
+```
+
 According to `servo.c`, the EtherCAT servo layer handles runtime registration and validation for all configured servos:
 
 - **Servo and axis registration (`servo_init`)**  
