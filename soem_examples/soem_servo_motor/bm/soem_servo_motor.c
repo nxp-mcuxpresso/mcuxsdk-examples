@@ -349,9 +349,8 @@ int main(void)
     for (int i = 0; i < 2000; i++)
     {
         ec_send_processdata();
-        ec_receive_processdata(5000);
-        ec_statecheck(0, EC_STATE_OPERATIONAL, 5000);
-        SDK_DelayAtLeastUs(1000, SDK_DEVICE_MAXIMUM_CPU_CLOCK_FREQUENCY);
+        ec_receive_processdata(500);
+        ec_statecheck(0, EC_STATE_OPERATIONAL, CONTROL_LOOP_NS / 1000);
         if (ec_slave[0].state == EC_STATE_OPERATIONAL)
         {
             break;
