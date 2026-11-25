@@ -68,7 +68,7 @@
 
 /* HSR redundancy ports */
 #define EXAMPLE_HSR_PORT_A 0U
-#define EXAMPLE_HSR_PORT_B 2U
+#define EXAMPLE_HSR_PORT_B 1U
 
 /* PHY: EP0, EP1, SWT_PORT0, SWT_PORT1, SWT_PORT2 */
 #define EXAMPLE_PHY_ADDR \

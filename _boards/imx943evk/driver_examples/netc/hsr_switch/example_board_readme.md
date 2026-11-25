@@ -7,9 +7,9 @@ Hardware requirements
 Board settings
 ==============
 Prepare two imx943evk boards
-Connect swp0-swp0, swp2-swp2.
-Connect swp1 of imx943evk board A to device A
-Connect swp1 of imx943evk board B to device B
+Connect swp0-swp0, swp1-swp1.
+Connect swp2 of imx943evk board A to device A
+Connect swp2 of imx943evk board B to device B
 
 Prepare the Demo
 ===============
@@ -33,6 +33,6 @@ ifconfig eth0 192.168.100.2 up
 ping 192.168.100.1
 Can ping successfully.
 
-Disconnect one link swp0-swp0 or swp2-swp2.
+Disconnect one link swp0-swp0 or swp1-swp1.
 ping 192.168.100.1 on device B, can ping successfully.
 
