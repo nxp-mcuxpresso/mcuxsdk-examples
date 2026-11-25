@@ -24,7 +24,7 @@
  ******************************************************************************/
 encoder_a_format_t encoder;
 status_t status;
-static bool cmdFlag = false;
+static volatile bool cmdFlag = false;
 flexio_a_format_handle_t g_aformatHandle;
 uint8_t cmd_g = 0;
 
