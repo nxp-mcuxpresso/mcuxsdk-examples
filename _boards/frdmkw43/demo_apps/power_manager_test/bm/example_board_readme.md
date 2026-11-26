@@ -9,7 +9,7 @@
 ## Board settings
 
 - No special jumper change is required for the default LPTMR wakeup flow.
-- On current KW43 ROM, Power Down and Deep Power Down wake through normal boot instead of fast boot resume.
+- Power Down and Deep Power Down wake through normal boot; this example does not use fast boot or quick boot.
 
 ## Prepare the Demo
 
@@ -27,7 +27,18 @@
 
 The demo uses LPTMR0 as the wakeup source for all framework power states.
 
+The menu retains four modes. Without stronger resource constraints, the default domain settings are:
+
+| Menu mode | MAIN | RF | WAKE |
+| --- | --- | --- | --- |
+| Sleep | Sleep | Sleep | Active |
+| Deep Sleep (DeepSleep0) | DeepSleep | DeepSleep | DeepSleep |
+| Power Down (PowerDown0) | PowerDown | PowerDown | DeepSleep |
+| Deep Power Down | DeepPowerDown | DeepPowerDown | DeepPowerDown |
+
+Resource constraints are still honored and may keep resources or domains in a shallower state.
+
 For Sleep and Deep Sleep, the application resumes execution after wakeup.
 
-For Power Down and Deep Power Down, the current KW43 A0 ROM returns through the normal boot path, so the banner is printed again after wakeup.
+For Power Down and Deep Power Down, ROM restarts the application through normal boot, so the banner is printed again after wakeup.
 

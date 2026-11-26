@@ -134,7 +134,7 @@ status_t APP_UartControlCallback(pm_event_type_t eventType, uint8_t powerState, 
 
         if (powerState >= PM_LP_STATE_POWER_DOWN)
         {
-            PRINTF("KW43 A0 ROM resumes Power Down and Deep Power Down through normal boot.\r\n");
+            PRINTF("Power Down and Deep Power Down wake through normal boot.\r\n");
             PRINTF("Note: Wakeup cause a reset!\r\n");
         }
         /* De-init uart */

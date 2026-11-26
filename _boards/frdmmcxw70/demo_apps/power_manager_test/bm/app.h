@@ -21,7 +21,7 @@
 #define APP_DEEP_SLEEP_CONSTRAINTS                                                                                 \
     8U, PM_RESC_CTCM0_DEEPSLEEP, PM_RESC_CTCM1_DEEPSLEEP, PM_RESC_STCM0_DEEPSLEEP, PM_RESC_STCM1_DEEPSLEEP,        \
         PM_RESC_STCM2_DEEPSLEEP, PM_RESC_STCM3_DEEPSLEEP, PM_RESC_MAIN_PD_PERI_STATE_RETENTION,                    \
-        PM_RESC_WAKE_PD_PERI_OPERATIONAL
+        PM_RESC_WAKE_PD_PERI_STATE_RETENTION
 
 #define APP_POWER_DOWN_CONSTRAINTS                                                                                 \
     7U, PM_RESC_CTCM0_DEEPSLEEP, PM_RESC_CTCM1_POWEROFF, PM_RESC_STCM0_POWEROFF, PM_RESC_STCM1_POWEROFF,           \

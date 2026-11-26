@@ -88,6 +88,12 @@ static void APP_ApplyRadioLowPowerMode(uint8_t powerState)
     RFMC->RF2P4GHZ_CTRL |= RFMC_RF2P4GHZ_CTRL_LP_ENTER_MASK;
 }
 
+static void APP_ReleaseRadioLowPowerMode(void)
+{
+    RFMC->RF2P4GHZ_CTRL &= ~RFMC_RF2P4GHZ_CTRL_LP_ENTER_MASK;
+    RFMC->RF2P4GHZ_CTRL &= ~RFMC_RF2P4GHZ_CTRL_LP_MODE_MASK;
+}
+
 void BOARD_InitHardware(void)
 {
     BOARD_HoldCore1InReset();
@@ -115,7 +121,7 @@ status_t APP_UartControlCallback(pm_event_type_t eventType, uint8_t powerState, 
 
         if (powerState >= PM_LP_STATE_POWER_DOWN)
         {
-            PRINTF("KW43 A0 ROM resumes Power Down and Deep Power Down through normal boot.\r\n");
+            PRINTF("Power Down and Deep Power Down wake through normal boot.\r\n");
             PRINTF("Note: Wakeup cause a reset!\r\n");
         }
         /* De-init uart */
@@ -134,6 +140,9 @@ status_t APP_UartControlCallback(pm_event_type_t eventType, uint8_t powerState, 
     }
     else
     {
+        /* Release the request owned by this single-core example before the next entry. */
+        APP_ReleaseRadioLowPowerMode();
+
         /* Re-init uart. */
         BOARD_InitBootPins();
         BOARD_BootClockRUN();
@@ -299,17 +308,11 @@ static void APP_WaitForSPCReady(void)
 }
 
 /*!
- * @brief In active mode, all HVDs/LVDs are disabled, DCDC regulated to 1.5V, Core LDO regulated to 1.1V;
- * In low power modes, all HVDs/LVDs are disabled, bandgap is disabled, DCDC regulated to 1.25V, Core LDO regulated to
- * 1.0V.
+ * @brief Configure Active Normal-drive/Normal-voltage and LP Low-drive/Mid-voltage Core LDO settings.
  *
- * @note KW43 boots with LP_CFG Core LDO voltage set to a level different from
- * kSPC_CoreLDO_MidDriveVoltage, so a single SPC_SetLowPowerModeRegulatorsConfig
- * call that also drops Drive Strength to Low is rejected by the SPC driver
- * interlock (LP Core LDO voltage can only change while Drive Strength is
- * Normal -- see fsl_spc.c:1051). The LP Core LDO transition is therefore
- * staged in two steps: first set the target voltage with Normal drive
- * strength, then the full LP regulator config takes the Low-drive path.
+ * @note Active Normal drive permits programming the LP voltage directly with LP Low drive.
+ * Staging LP Normal drive at Mid voltage would violate the matching-voltage requirement
+ * when both Active and LP select Normal drive.
  *
  * The DCDC and LP regulator writes also use a short retry loop so a transient
  * kStatus_SPC_Busy does not fail the configuration.
@@ -376,34 +379,6 @@ static void APP_SetSPCConfiguration(void)
     lowPowerRegulatorOption.DCDCOption.DCDCDriveStrength       = kSPC_DCDC_LowDriveStrength;
     lowPowerRegulatorOption.CoreLDOOption.CoreLDOVoltage       = kSPC_CoreLDO_MidDriveVoltage;
     lowPowerRegulatorOption.CoreLDOOption.CoreLDODriveStrength = kSPC_CoreLDO_LowDriveStrength;
-
-    /*
-     * Stage the LP Core LDO transition in two steps so the SPC driver's
-     * "voltage can only change while Drive Strength is Normal" interlock
-     * does not reject it. First set the target voltage with Normal drive
-     * strength (allowed path); the full LP regulator config below then
-     * takes the Low-drive path because preVoltage already matches. The
-     * staged call's bandgap setting is overwritten by the final LP
-     * regulator config, so this does not change the final LP bandgap state.
-     */
-    spc_lowpower_mode_core_ldo_option_t stagedLowPowerCoreLDOOption = lowPowerRegulatorOption.CoreLDOOption;
-    stagedLowPowerCoreLDOOption.CoreLDODriveStrength                = kSPC_CoreLDO_NormalDriveStrength;
-
-    APP_WaitForSPCReady();
-    status = SPC_SetLowPowerModeBandgapmodeConfig(APP_SPC, kSPC_BandgapEnabledBufferDisabled);
-    if (status != kStatus_Success)
-    {
-        PRINTF("Fail to stage bandgap for Low Power Mode, status = 0x%x.\r\n", status);
-        return;
-    }
-
-    APP_WaitForSPCReady();
-    status = SPC_SetLowPowerModeCoreLDORegulatorConfig(APP_SPC, &stagedLowPowerCoreLDOOption);
-    if (status != kStatus_Success)
-    {
-        PRINTF("Fail to stage Core LDO for Low Power Mode, status = 0x%x.\r\n", status);
-        return;
-    }
 
     status = kStatus_SPC_Busy;
     for (retry = 0U; (retry < 8U) && (status == kStatus_SPC_Busy); retry++)
