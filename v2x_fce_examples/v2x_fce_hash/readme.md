@@ -7,6 +7,10 @@ message, and checks it against the NIST FIPS 180-4 "abc" known-answer vector.
 ## Supported Boards
 - imx943evk
 
+## Buffer alignment
+The FCE DMA input message and output digest buffers must be 8-byte aligned.
+Keep the `SDK_ALIGN(..., 8u)` declarations when changing the test buffers.
+
 ## Running the demo
 When the example runs successfully, the following is printed to the terminal:
 

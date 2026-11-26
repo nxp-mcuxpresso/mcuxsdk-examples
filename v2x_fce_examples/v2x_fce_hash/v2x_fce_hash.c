@@ -38,7 +38,7 @@
 /*
  * NIST FIPS 180-4 SHA-256 one-block known-answer test: message "abc".
  */
-static const uint8_t s_msg[3] = {
+SDK_ALIGN(static const uint8_t s_msg[3], 8u) = {
     0x61, 0x62, 0x63, /* "abc" */
 };
 

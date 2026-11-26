@@ -9,6 +9,11 @@ and confirms it matches the original plaintext.
 ## Supported Boards
 - imx943evk
 
+## Buffer alignment
+The FCE DMA plaintext, ciphertext, and decrypted output buffers must be
+8-byte aligned. Keep the `SDK_ALIGN(..., 8u)` declarations when changing
+the test buffers.
+
 ## Running the demo
 When the example runs successfully, the following is printed to the terminal:
 
