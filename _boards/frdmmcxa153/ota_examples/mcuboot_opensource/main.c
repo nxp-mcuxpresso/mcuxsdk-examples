@@ -20,7 +20,7 @@
  ******************************************************************************/
 #define BOARD_SERIAL_RECOVERY_GPIO_PORT  BOARD_SW2_GPIO
 #define BOARD_SERIAL_RECOVERY_GPIO_PIN   BOARD_SW2_GPIO_PIN
-   
+
 #define MBC_BLOCK_SIZE  (8 * 1024)
 #define MBC_BLOCK_CNT   16
 #define MBC_GLBAC_RW    0
@@ -72,11 +72,11 @@ int main(void)
     /* For debugging MBC when needed */
     for (int i=0; i < 8; i++)
     {
-        PRINTF("MBC0_MEMN_GLBAC%u %x\n", i, MBC0->MBC0_MEMN_GLBAC[i]);
+        PRINTF("MBC0_MEMN_GLBAC%u %x\r\n", i, MBC0->MBC_INDEX[0].MBC_MEMN_GLBAC[i]);
     }
 
-    PRINTF("MBC0_DOM_MEM0_BLK_CFG_W0 %x\n", MBC0->MBC_DOM0[0].MBC0_DOM_MEM0_BLK_CFG_W0);
-    PRINTF("MBC0_DOM_MEM0_BLK_CFG_W1 %x\n", MBC0->MBC_DOM0[0].MBC0_DOM_MEM0_BLK_CFG_W1);
+    PRINTF("MBC0_DOM_MEM0_BLK_CFG_W0 %x\r\n", MBC0->MBC_INDEX[0].MBC_DOM0_MEM0_BLK_CFG_W[0]);
+    PRINTF("MBC0_DOM_MEM0_BLK_CFG_W1 %x\r\n", MBC0->MBC_INDEX[0].MBC_DOM0_MEM0_BLK_CFG_W[1]);
 #endif
 
     glikey_write_enable(MBC_GLIKEY_IDX);
@@ -108,7 +108,7 @@ void configure_flash_access(const uint8_t *glbac)
             val = (*cfg_w >> (block*4)) & 0x7;
             if (val != *glbac)
             {
-                PRINTF("\n! Failed to set MBACSEL%u for block %u !\n", block, i*8 + block);
+                PRINTF("\r\n! Failed to set MBACSEL%u for block %u !\r\n", block, i*8 + block);
             }
             glbac++;
         }
@@ -127,15 +127,20 @@ void glikey_write_enable(uint32_t index)
         return;
     }
 
+    /* MCXA153 GLIKEY uses the 4-step enable path
+     * (FSL_FEATURE_GLIKEY_HAS_EIGHT_STEPS is not defined for this device):
+     *   StartEnable            : INIT  -> STEP1
+     *   ContinueEnable(STEP1)  : STEP1 -> STEP2
+     *   ContinueEnable(STEP2)  : STEP2 -> STEP3
+     *   ContinueEnable(STEP3)  : STEP3 -> STEP4
+     *   ContinueEnable(STEP_EN): STEP4 -> WR_EN
+     * Applying STEP4..STEP7 on a 4-step device drives the FSM to WR_DIS.
+     */
     GLIKEY_SyncReset(GLIKEY0);
     GLIKEY_StartEnable(GLIKEY0, index);
     GLIKEY_ContinueEnable(GLIKEY0, GLIKEY_CODEWORD_STEP1);
     GLIKEY_ContinueEnable(GLIKEY0, GLIKEY_CODEWORD_STEP2);
     GLIKEY_ContinueEnable(GLIKEY0, GLIKEY_CODEWORD_STEP3);
-    GLIKEY_ContinueEnable(GLIKEY0, GLIKEY_CODEWORD_STEP4);
-    GLIKEY_ContinueEnable(GLIKEY0, GLIKEY_CODEWORD_STEP5);
-    GLIKEY_ContinueEnable(GLIKEY0, GLIKEY_CODEWORD_STEP6);
-    GLIKEY_ContinueEnable(GLIKEY0, GLIKEY_CODEWORD_STEP7);
     GLIKEY_ContinueEnable(GLIKEY0, GLIKEY_CODEWORD_STEP_EN);
 }
 
