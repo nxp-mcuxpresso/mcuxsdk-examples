@@ -1,25 +1,17 @@
 # soem_gpio_pulse_freertos
 
 ## Overview
-This example demonstrates how to use the Simple Open EtherCAT MainDevice (SOEM) Library to communicate with EhterCAT devices.
+This example demonstrates how to control an EtherCAT Digital IO subdevice based on Simple Open EtherCAT MainDevice (SOEM).
 
-In this example there are three EhterCAT devices, one EtherCAT Coupler EK1100, one EtherCAT Terminal EL2008 (SubDevice0),
-and one EtherCAT Terminal EL1018 (SubDevice1).
+In this example, the EtherCAT devices below are required. 
+- EK1100: EtherCAT Coupler 
+- EL2008: EtherCAT 8-channel digital output terminal (Digital IO subdevice)
 
-This example controls a stepper motor system using two outputs and one input remote IO:
+This example controls the EL2008 to output 8-channel blinking signals at the `LED_DISPLAY_PERIOD` frequency. These signals can be observed on the EL2008 LED indicators.
 
-    Outputs:
-      - Pluse: The pulse signal with the period of 200us and the duty cycle of 50%.
-      - Dir:  The direction signal.
-    Inputs:
-      - Limit signal: This signal comes from the Limit Switchs on the stepper motor system.
-      - The Dir signal changes once when one of the Limit Switchs has been touched.
+There are 8 LED indicators corresponding to the 8 channels. The 8 LED indicators blink when the example is running.
 
 ## Running the demo
-If the test passes, the led2 of SubDevice0 lights up at 50% brightness.
-
-If the stepper motor system is not setup properly, you can get information from
-the console log and the led4 status of SubDevice0.
 
 When the demo is running, the serial port will output:
 
@@ -51,7 +43,6 @@ Slaves mapped, state to SAFE_OP.
 segments : 1 : 1 0 0 0
 Request operational state for all slaves
 Calculated workcounter 2
-
 
 ## Supported Boards
 - [EVKB-IMXRT1050](../../../_boards/evkbimxrt1050/soem_examples/soem_gpio_pulse/example_board_readme.md)

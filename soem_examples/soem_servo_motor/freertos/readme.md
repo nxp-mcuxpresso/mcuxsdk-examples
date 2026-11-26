@@ -1,15 +1,23 @@
-# soem_servo_motor_bm
+# soem_servo_motor_freertos
 
 ## 1. Overview
 
-This example demonstrates how to use the Simple Open EtherCAT MainDevice (SOEM) library to control
-EtherCAT servo drives. The application runs on bare metal without an RTOS.
+This example provides an EtherCAT servo control framework based on the Simple Open EtherCAT MainDevice (SOEM) library.
 
-## 2. EtherCAT servo
+This framework consists of the abstraction layers below:
+- EtherCAT servo
+- CiA402 axis
+- Trajectory planner
 
-All EtherCAT servos supported currently are located on the servo_devices folder.
+At runtime, the application initializes SOEM, discovers and maps configured EtherCAT slaves, transitions the network to OP state, and then runs a periodic control loop. In each loop cycle, the trajectory planner generates target positions, the CiA402 axis layer manages state transitions and control words, and the EtherCAT servo layer exchanges process data with each configured servo.
 
-To add an EtherCAT servo to the application, add a new entry to the servo[] configuration array in soem_servo_motor.c, as shown below.
+The default `servo[]` configuration in `soem_servo_motor.c` demonstrates multi-servo usage with mixed device definitions. You can adapt this configuration for your hardware by updating the Vendor ID, Product ID, PDO setup callback, axis count, and encoder resolution entries for each slave.
+
+## EtherCAT servo
+
+The EtherCAT servo layer provides a `struct servo_t` structure and basic functions to describe and initialize an EtherCAT servo device. All currently supported EtherCAT servos are located in the `servo_devices` folder.
+
+To enable an EtherCAT servo in the application, add a new entry to the `servo[]` configuration array in `soem_servo_motor.c`, as shown below.
 
 ```
 struct servo_t servo[] = {
@@ -27,17 +35,68 @@ struct servo_t servo[] = {
 		.VendorId = hcfa_x3e_VendorId,
 		.ProductId = hcfa_x3e_ProductId,
 		.period = CONTROL_LOOP_NS,
-		.PO2SOconfig = hcha_x3e_PO2SOconfig,
+		.PO2SOconfig = hcfa_x3e_PO2SOconfig,
 		.axes_num = hcfa_x3e_alex_num,
 		.resolutions = {hcfa_x3e_resolution}
 	}
 };
 ```
-## 3. Trajectory planner
 
-The axis_nc.c file provides a common set of API interfaces for motion planners. Each planner profile is required to provide a initialization function that initializes the planner instance and registers its callback functions with the axis_nc structure.
+According to `servo.c`, the EtherCAT servo layer handles runtime registration and validation for all configured servos:
+
+- **Servo and axis registration (`servo_init`)**  
+  It validates each configured `slave_index`, checks Vendor ID/Product ID against detected EtherCAT slaves, attaches `PO2SOconfig`, and builds a global `axis_list` from each servo's `axes_num`.
+
+- **PDO object mapping (`servo_pdo_mapping`)**  
+  It programs PDO mapping objects by disabling each mapping entry (`subindex 0`), writing mapped objects one by one, and then re-enabling with the mapped entry count.
+
+- **SyncManager assignment helpers**  
+  `servo_disable_SM_assignment()` clears an assignment object, and `servo_active_SM_assignment()` writes assignment entries and activates them by updating `subindex 0`.
+
+- **Global lookup/access helpers**  
+  `slave2servo()` maps an EtherCAT slave to its configured servo instance, and `servoNumber()` / `axesNumber()` report the current configured servo and axis counts.
+
+## CiA402 axis
+
+This layer is used to describe and initialize an axis compliant with the CiA402 profile. In addition, this layer is also responsible for controlling the CiA402 state machine.
+
+According to `cia402.c`, this layer provides three key functions:
+
+- **State-machine driven enable sequence (`cia402_axis_enable`)**  
+  The application reads `statusword` (`0x6041`) and steps through the CiA402 transitions by writing `controlword` (`0x6040`) commands (`shutdown` → `switch on` → `enable operation`).  
+  If a fault state is detected, it sends a fault reset command before re-enabling.
+
+- **Generic PDO mapping helper (`general_pdo_mapping`)**  
+  The default mapping configures:
+  - RxPDO: `0x6040` (controlword), `0x607A` (target position), `0x60FF` (target velocity), `0x6060` (operation mode)
+  - TxPDO: `0x6041` (statusword), `0x6064` (actual position), `0x606C` (actual velocity), `0x6061` (operation mode display)
+
+- **Axis runtime binding (`cia402_axis_init`)**  
+  Initialization reads current position by SDO, parses active PDO assignments (`0x1C12`/`0x1C13`), and binds process-data pointers for each mapped object.  
+  It then initializes target position to current position and sets operation mode to CSP (`op_mode = 8`) when the mode field is available.
+
+## Trajectory planner
+
+This layer is responsible for generating target position sequences for the corresponding axis.
+
+The `traj_planner/axis_nc.c` file provides a common interface for motion planners. The `axis_nc_t` context stores motion constraints (`vmax`, `accel`, `decel`), scaling, cycle period, and a queue of trajectory tasks.
+
+The planner queue uses a ring buffer (`tp_producer`/`tp_consumer`):
+- `axis_nc_MoveToPositionInTime()` enqueues a move request (target position and requested time).
+- `axis_nc_set_point()` computes the setpoint each cycle and pops the task when it is finished.
+
+Each planner profile is required to provide an initialization function and register callbacks in `axis_nc_t`:
+- `tp_update()` to convert a move request into planner parameters
+- `tp_set_point()` to generate the per-cycle setpoint
+- `tp_isDone()` to report completion
 
 At present, only the trapezoidal planner profile is provided.
+
+According to `traj_planner/trapezoidal_profile.c`, the trapezoidal planner:
+- Computes acceleration, constant-speed, and deceleration phases from `target_pos`, `requestTime_ms`, and the configured constraints.
+- Converts physical limits to per-cycle increments using `period_ns`.
+- Returns an error if the requested move is not feasible (for example, unreachable target in the requested time or peak velocity exceeding `vmax`).
+- Uses the axis resolution scaling so generated points are converted back to encoder counts before being sent to the drive.
 
 ## 4. Expected output
 

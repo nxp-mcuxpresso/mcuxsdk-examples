@@ -9,23 +9,33 @@ SPDX-License-Identifier: BSD-3-Clause
 
 - MIMXRT1160-EVK board and host PC
 - USB cable for the debug console
-- Ethernet cables
-- EtherCAT servo drives and motors matching the selected application's `servo[]` configuration
-- Suitable power supplies for the servo drives
+- EtherCAT Servo subdevices
 
 ## Board settings
+No special settings are required.
 
-The Cortex-M7 board port is shared by the bare-metal and FreeRTOS examples.
-The primary interface is `ENET`; the redundant interface is `ENET_1G`, as
-selected by `SOEM_PRIMARY_PORT` and `SOEM_SECONDARY_PORT` in `app.h`.
+## Prepare the Demo
 
-## Prepare the demo
+There are two Ethernet ports that can be operated as EtherCAT ports. The macros in `app.h` can be used to specify the EtherCAT ports:
 
-1. Verify the drive identities and connection order against the application's
-   `servo[]` configuration. Secure the motors before enabling motion.
-2. Connect the primary interface to the first drive's EtherCAT input and connect
-   the drives in sequence. For redundancy, connect the final drive's EtherCAT
-   output to `ENET_1G`.
-3. Follow the [shared board instructions](../../examples_shared_readme.md)
-   to connect the console and load the selected Cortex-M7 application.
-4. Power the drives and run the application with the motor area clear.
+```
+#define SOEM_PRIMARY_PORT        ENET_PORT
+#define SOEM_PRIMARY_PORT_NAME   ENET_NAME
+
+#define SOEM_SECONDARY_PORT      ENET_1G_PORT
+#define SOEM_SECONDARY_PORT_NAME ENET_1G_NAME
+```
+
+The macros `SOEM_PRIMARY_PORT` and `SOEM_PRIMARY_PORT_NAME` are used to specify EtherCAT port 0. The macros `SOEM_SECONDARY_PORT` and `SOEM_SECONDARY_PORT_NAME` are used to specify EtherCAT port 1 and enable EtherCAT cable redundancy when both macros are defined.
+If EtherCAT cable redundancy is not required, use `#undef SOEM_SECONDARY_PORT` and `#undef SOEM_SECONDARY_PORT_NAME`.
+
+1.  Connect a USB cable between the host PC and the OpenSDA USB port on the target board.
+2.  Power up the EtherCAT subdevices and connect them to the target board via Ethernet cables.
+3.  Open a serial terminal with the following settings:
+    - 115200 baud rate
+    - 8 data bits
+    - No parity
+    - One stop bit
+    - No flow control
+4.  Download the program to the target board.
+5.  Start the program.

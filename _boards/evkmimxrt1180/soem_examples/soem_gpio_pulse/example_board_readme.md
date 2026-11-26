@@ -1,34 +1,41 @@
-# soem_gpio_pulse_bm on MIMXRT1180-EVK
+<!--
+Copyright 2026 NXP
+SPDX-License-Identifier: BSD-3-Clause
+-->
 
-## 1. Hardware requirements
+# soem_gpio_pulse on MIMXRT1180-EVK
 
-| Item | Note |
-|------|------|
-| MIMXRT1180-EVK board | Target board |
-| Mini/micro USB cable | Debug console and flashing |
-| RJ45 network cable (standard) | EtherCAT connection |
-| BECKHOFF EK1100 EtherCAT coupler x1 | EtherCAT SubDevice |
-| BECKHOFF EL2008 digital output terminal x1 | EtherCAT SubDevice |
-| BECKHOFF EL1018 digital input terminal x1 | EtherCAT SubDevice |
-| Personal computer | Host PC |
+## Hardware requirements
 
-## 2. Board settings
+- MIMXRT1180-EVK board and host PC
+- USB cable for the debug console
+- EtherCAT Digital IO subdevices
 
+## Board settings
 No special settings are required.
 
-## 3. Prepare the demo
+## Prepare the Demo
 
-1. Connect a USB cable between the host PC and the OpenSDA USB port on the target board.
-2. Power up the EtherCAT coupler and connect it to the target board (ENET4) with the Ethernet cable.
-3. Open a serial terminal with the following settings:
+There are five Ethernet ports that can be operated as EtherCAT ports. The macros in `app.h` can be used to specify the EtherCAT ports:
 
-| Parameter | Value |
-|-----------|-------|
-| Baud rate | 115200 |
-| Data bits | 8 |
-| Parity | None |
-| Stop bits | 1 |
-| Flow control | None |
+```
+#define SOEM_PRIMARY_PORT        NETC_EP0_PORT
+#define SOEM_PRIMARY_PORT_NAME   NETC_EP0_PORT_NAME
 
-4. Write the program into the flash of the target board.
-5. Press the reset button on the board to start the demo.
+#define SOEM_SECONDARY_PORT      NETC_SWT_PORT0
+#define SOEM_SECONDARY_PORT_NAME NETC_SWT_PORT0_NAME
+```
+
+The macros `SOEM_PRIMARY_PORT` and `SOEM_PRIMARY_PORT_NAME` are used to specify EtherCAT port 0. The macros `SOEM_SECONDARY_PORT` and `SOEM_SECONDARY_PORT_NAME` are used to specify EtherCAT port 1 and enable EtherCAT cable redundancy when both macros are defined.
+If EtherCAT cable redundancy is not required, use `#undef SOEM_SECONDARY_PORT` and `#undef SOEM_SECONDARY_PORT_NAME`.
+
+1.  Connect a USB cable between the host PC and the OpenSDA USB port on the target board.
+2.  Power up the EtherCAT subdevices and connect them to the target board via Ethernet cables.
+3.  Open a serial terminal with the following settings:
+    - 115200 baud rate
+    - 8 data bits
+    - No parity
+    - One stop bit
+    - No flow control
+4.  Download the program to the target board.
+5.  Start the program.
