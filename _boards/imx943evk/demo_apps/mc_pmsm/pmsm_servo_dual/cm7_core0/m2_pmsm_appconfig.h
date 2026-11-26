@@ -5,14 +5,14 @@
 */
 
 /*
-    * FILE NAME: ../../../examples/_boards/imx943evk/demo_apps/mc_pmsm/pmsm_servo_dual/cm7_core0/m2_pmsm_appconfig.h
-    * DATE: Fri Nov 21 2025, 10:22:07
+    * FILE NAME: ../../../boards/imx943evk/demo_apps/mc_pmsm/pmsm_servo_dual/cm7_core0/m2_pmsm_appconfig.h
+    * DATE: Wed Nov 25 2026, 10:03:17
 */
 
 /*
 {
     "mid": {
-        "midInParamIMeas": 2,
+        "midInParamIMeas": 4,
         "midInParamNNom": 3000,
         "midPolePairIAPp": 3,
         "midElParamMeasRs": 0,
@@ -47,7 +47,7 @@
         "parametersNmax": 4400,
         "parametersUdcbIIRf0": 100,
         "parametersCalibDuration": 0.2,
-        "parametersFaultDuration": 6,
+        "parametersFaultDuration": 2,
         "parametersFreewheelDuration": 1.5,
         "parametersScalarUqMin": 1,
         "parametersAlignVoltage": 1.2,
@@ -69,13 +69,13 @@
         "speedLoopCutOffFreq": 100,
         "speedLoopUpperLimit": 4,
         "speedLoopLowerLimit": -4,
-        "speedLoopSLKp": 0.009202212,
+        "speedLoopSLKp": 0.00920221,
         "speedLoopSLKi": 0.00008095,
         "speedLoopManualConstantTunning": false
     },
     "positionLoop": {
         "positionLoopSampleTime": 0.00025,
-        "positionLoopF0": 30,
+        "positionLoopF0": 15,
         "positionLoopKsi": 1,
         "servo_positionLoopUpperLimit": 4000,
         "servo_positionLoopLowerLimit": -4000,
@@ -122,7 +122,7 @@
 #define M2_E_BLOCK_PER (2000)
 #define M2_N_MAX (1382.30F)
 #define M2_CALIB_DURATION (800)
-#define M2_FAULT_DURATION (24000)
+#define M2_FAULT_DURATION (8000)
 #define M2_FREEWHEEL_DURATION (6000)
 #define M2_SCALAR_UQ_MIN (1.0F)
 #define M2_ALIGN_VOLTAGE (1.2F)
@@ -139,12 +139,12 @@
 #define M2_SCALAR_RAMP_DOWN (0.00390625F)
 /* CURRENTLOOP*/
 #define M2_D_KP_GAIN (0.474927F)
-#define M2_D_KI_GAIN (0.00574742F)
+#define M2_D_KI_GAIN (0.0114948F)
 #define M2_Q_KP_GAIN (0.565531F)
-#define M2_Q_KI_GAIN (0.00663691F)
-#define M2_Q_IIR_ZC_B0 (0.0115996F)
-#define M2_Q_IIR_ZC_B1 (0.0115996F)
-#define M2_Q_IIR_ZC_A1 (0.976801F)
+#define M2_Q_KI_GAIN (0.0132738F)
+#define M2_Q_IIR_ZC_B0 (0.0229332F)
+#define M2_Q_IIR_ZC_B1 (0.0229332F)
+#define M2_Q_IIR_ZC_A1 (0.954134F)
 #define M2_CLOOP_LIMIT (0.519615F)
 /* SPEEDLOOP*/
 #define M2_SPEED_RAMP_UP (0.314159F)
@@ -152,24 +152,24 @@
 #define M2_SPEED_LOOP_HIGH_LIMIT (4.0F)
 #define M2_SPEED_LOOP_LOW_LIMIT (-4.0F)
 #define M2_SPEED_PI_PROP_GAIN (0.0361103F)
-#define M2_SPEED_PI_INTEG_GAIN (0.000141805F)
+#define M2_SPEED_PI_INTEG_GAIN (0.000283609F)
 #define M2_SPEED_IIR_B0 (0.0728205F)
 #define M2_SPEED_IIR_B1 (0.0728205F)
 #define M2_SPEED_IIR_A1 (0.854359F)
-#define M2_SPEED_IIR_ZC_B0 (0.00391163F)
-#define M2_SPEED_IIR_ZC_B1 (0.00391163F)
-#define M2_SPEED_IIR_ZC_A1 (0.992177F)
+#define M2_SPEED_IIR_ZC_B0 (0.00779278F)
+#define M2_SPEED_IIR_ZC_B1 (0.00779278F)
+#define M2_SPEED_IIR_ZC_A1 (0.984414F)
 /* POSITIONLOOP*/
 #define M2_SERVO_POSITION_P_HIGH_LIMIT (1256.64F)
 #define M2_SERVO_POSITION_P_LOW_LIMIT (-1256.64F)
-#define M2_SERVO_POSITION_P_PROP_GAIN (1184.35F)
+#define M2_SERVO_POSITION_P_PROP_GAIN (592.176F)
 #define M2_SERVO_FEED_FRWD_K1 (12.5664F)
-#define M2_SERVO_FEED_FRWD_K2 (0.0333333F)
-#define M2_SERVO_IIR_ZC_B0 (0.0230196F)
-#define M2_SERVO_IIR_ZC_B1 (0.0230196F)
-#define M2_SERVO_IIR_ZC_A1 (0.953961F)
-#define M2_SERVO_SPEED_PI_PROP_GAIN (0.162496F)
-#define M2_SERVO_SPEED_PI_INTEG_GAIN (0.00382873F)
+#define M2_SERVO_FEED_FRWD_K2 (0.0666667F)
+#define M2_SERVO_IIR_ZC_B0 (0.0116438F)
+#define M2_SERVO_IIR_ZC_B1 (0.0116438F)
+#define M2_SERVO_IIR_ZC_A1 (0.976712F)
+#define M2_SERVO_SPEED_PI_PROP_GAIN (0.0812481F)
+#define M2_SERVO_SPEED_PI_INTEG_GAIN (0.00191436F)
 #define M2_SERVO_SPEED_PI_HIGH_LIMIT (8.0F)
 #define M2_SERVO_SPEED_PI_LOW_LIMIT (-8.0F)
 /* SENSORLESS*/
