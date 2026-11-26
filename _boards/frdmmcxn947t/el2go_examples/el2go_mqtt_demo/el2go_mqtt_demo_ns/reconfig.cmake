@@ -1,3 +1,12 @@
+# Abort the build if the target is a phantom device.
+# These devices do not have enough flash to fit the el2go_mqtt_demo_ns image.
+if(device MATCHES "^(MCXN246T|MCXN247T|MCXN526T|MCXN527T|MCXN536T|MCXN537T|MCXN546T|MCXN547T|MCXN556S|MCXN556T|MCXN557S|MCXN557T|MCXN946T)$")
+    message(FATAL_ERROR
+        "Device '${device}' is a phantom device with limited memory. "
+        "The el2go_mqtt_demo_ns example requires more RAM then available. "
+        "Use MCXN947T or another full-size variant instead.")
+endif()
+
 mcux_add_macro(
     CC "LPC_ENET\
         EXAMPLE_USE_100M_ENET_PORT\

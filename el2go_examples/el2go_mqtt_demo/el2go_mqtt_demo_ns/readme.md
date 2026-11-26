@@ -27,6 +27,12 @@ Additional information about EdgeLock 2GO Provisioning for MCUs can be found in 
 
 ## Hardware requirements
 
+> **Note:** This example requires a device with at least **416 KB of RAM**. The following phantom devices
+> are **not supported** and the build will fail with an error if targeted:
+> `MCXN246T`, `MCXN247T`, `MCXN526T`, `MCXN527T`, `MCXN536T`, `MCXN537T`, `MCXN546T`, `MCXN547T`,
+> `MCXN556S`, `MCXN556T`, `MCXN557S`, `MCXN557T`, `MCXN946T`.
+> Use a full-size variant such as `MCXN947T` instead.
+
 - FRDM-RW612, RD-RW612-BGA, MCX-N5XX-EVK, MCX-N9XX-EVK, FRDM-MCXN947T or FRDM-MCXN947 board
 - USB-C (FRDM-RW612, FRDM-MCXN947 or FRDM-MCXN947T) or Micro-USB (RD-RW612-BGA, MCX-N5XX-EVK or MCX-N9XX-EVK) cable
 - Ethernet cable (FRDM-MCXN947, FRDM-MCXN947T, MCX-N5XX-EVK or MCX-N9XX-EVK)
