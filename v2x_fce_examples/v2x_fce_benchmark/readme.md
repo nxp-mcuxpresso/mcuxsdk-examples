@@ -11,6 +11,11 @@ primitives:
 - HMAC-SHA-256 generate
 - HASH  SHA-256 generate
 
+This benchmark requires firmware API 2.0 and starts the V2X RNG and waits for readiness before loading keys.
+The driver maps logical AES/HMAC slots to firmware-allocated slots and tokens,
+and unloads owned keys when resetting or closing a session. Legacy API 1.0 key
+management is not supported; no API-major-based protocol selection is performed.
+
 For each primitive the benchmark sweeps a set of payload sizes and reports, per
 payload point:
 

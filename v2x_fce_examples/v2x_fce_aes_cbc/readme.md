@@ -6,6 +6,11 @@ loads a plain AES-128 key, encrypts a plaintext block in CBC mode, checks the
 ciphertext against the NIST SP 800-38A F.2.1 known answer, then decrypts it back
 and confirms it matches the original plaintext.
 
+This example requires firmware API 2.0 and starts the V2X RNG and waits for readiness before loading keys.
+The caller-selected slot is logical: the driver tracks the firmware-allocated
+slot and token, includes them in CBC requests, and unloads the key on close.
+Legacy API 1.0 key management is not supported; no API-major-based protocol selection is performed.
+
 ## Supported Boards
 - imx943evk
 

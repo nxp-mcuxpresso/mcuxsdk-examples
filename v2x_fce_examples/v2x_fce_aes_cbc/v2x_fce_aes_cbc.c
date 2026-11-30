@@ -203,6 +203,21 @@ int main(void)
                                                          ((uint32_t)s_info[6] << 16) | ((uint32_t)s_info[7] << 24)));
     PRINTF("\r\n");
 
+    for (uint32_t poll = 0u; poll < V2X_FW_STATE_RETRIES; poll++)
+    {
+        status = V2X_Base_StartRng(V2X_MU);
+        if (status != kStatus_Busy)
+        {
+            break;
+        }
+        SDK_DelayAtLeastUs(1000u, SystemCoreClock);
+    }
+    if (status != kStatus_Success)
+    {
+        PRINTF("Start V2X RNG for API 2.0 key management failed (status=%d).\r\n", (int)status);
+        goto close;
+    }
+
     /****************** Load the plain AES key *********************/
     PRINTF("****************** Load AES plain key ********************\r\n");
     status = V2X_FCE_LoadAesPlainKey(&handle, V2X_FCE_AES_KEY_SLOT, s_key, sizeof(s_key));

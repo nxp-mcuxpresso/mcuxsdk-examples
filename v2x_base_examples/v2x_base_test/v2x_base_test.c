@@ -160,6 +160,7 @@ int main(void)
         {
             break;
         }
+        SDK_DelayAtLeastUs(1000u, SystemCoreClock);
     }
     if (status != kStatus_Success)
     {

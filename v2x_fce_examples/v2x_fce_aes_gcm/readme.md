@@ -8,6 +8,11 @@ a V2X/FCE service, loads AES-256 keys into the FCE key slots, and verifies the
 computed ciphertext, authentication tag and decrypted plaintext against a NIST
 Known-Answer-Test (KAT) vector.
 
+This example requires firmware API 2.0 and starts the V2X RNG and waits for readiness before loading keys.
+The eight caller-selected slots are logical: the driver tracks each allocated
+slot and token, includes them in GCM requests, and unloads owned keys on close.
+Legacy API 1.0 key management is not supported; no API-major-based protocol selection is performed.
+
 ## Running the demo
 Example output on terminal:
 

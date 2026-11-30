@@ -7,7 +7,8 @@ message unit. It brings up the V2X firmware and then runs the base service
 operations in sequence:
 
 - get_fw_version - query the V2X firmware version and commit id.
-- start_rng - start the V2X TRNG (retried while initialization is in progress).
+- start_rng - start the V2X TRNG and check its readiness flags, retrying up to
+  1000 times with 1 ms between busy responses.
 - pwr_state - request a V2X power state change (power on).
 - debug_dump - retrieve the V2X debug dump buffer.
 

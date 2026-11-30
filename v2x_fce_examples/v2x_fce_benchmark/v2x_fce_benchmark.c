@@ -1076,6 +1076,21 @@ int main(void)
     }
     PRINTF("V2X/FCE service open.\r\n");
 
+    for (uint32_t poll = 0u; poll < V2X_FW_STATE_RETRIES; poll++)
+    {
+        status = V2X_Base_StartRng(V2X_MU);
+        if (status != kStatus_Busy)
+        {
+            break;
+        }
+        SDK_DelayAtLeastUs(1000u, SystemCoreClock);
+    }
+    if (status != kStatus_Success)
+    {
+        PRINTF("Start V2X RNG for API 2.0 key management failed (status=%d).\r\n", (int)status);
+        goto close;
+    }
+
     /****************** Load AES-256 / HMAC-SHA-256 keys ***********/
     status = V2X_FCE_LoadAesPlainKey(&handle, BENCH_AES_KEY_SLOT, s_key, sizeof(s_key));
     if (status != kStatus_Success)

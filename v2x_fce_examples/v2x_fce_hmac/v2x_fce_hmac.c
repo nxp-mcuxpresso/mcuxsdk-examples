@@ -44,7 +44,7 @@ static const uint8_t s_key[4] = {
     0x4a, 0x65, 0x66, 0x65, /* "Jefe" */
 };
 
-static const uint8_t s_msg[28] = {
+SDK_ALIGN(static const uint8_t s_msg[28], 8u) = {
     0x77, 0x68, 0x61, 0x74, 0x20, 0x64, 0x6f, 0x20, 0x79, 0x61, 0x20, 0x77, 0x61, 0x6e,
     0x74, 0x20, 0x66, 0x6f, 0x72, 0x20, 0x6e, 0x6f, 0x74, 0x68, 0x69, 0x6e, 0x67, 0x3f,
 };
@@ -204,6 +204,21 @@ int main(void)
     PRINTF("Number of FIFO entries : %u\r\n", (unsigned)((uint32_t)s_info[4] | ((uint32_t)s_info[5] << 8) |
                                                          ((uint32_t)s_info[6] << 16) | ((uint32_t)s_info[7] << 24)));
     PRINTF("\r\n");
+
+    for (uint32_t poll = 0u; poll < V2X_FW_STATE_RETRIES; poll++)
+    {
+        status = V2X_Base_StartRng(V2X_MU);
+        if (status != kStatus_Busy)
+        {
+            break;
+        }
+        SDK_DelayAtLeastUs(1000u, SystemCoreClock);
+    }
+    if (status != kStatus_Success)
+    {
+        PRINTF("Start V2X RNG for API 2.0 key management failed (status=%d).\r\n", (int)status);
+        goto close;
+    }
 
     /****************** Load the plain HMAC key *********************/
     PRINTF("****************** Load HMAC plain key *******************\r\n");

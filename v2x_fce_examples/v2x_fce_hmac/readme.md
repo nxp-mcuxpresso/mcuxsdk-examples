@@ -5,6 +5,14 @@ HMAC service. It opens the FCE service, loads a plain HMAC key, computes an
 HMAC-SHA-256 over a message, checks it against the RFC 4231 Test Case 2 known
 answer, then verifies the same MAC through the FCE HMAC-verify request.
 
+The message and digest buffers are explicitly 8-byte aligned for FCE DMA.
+This example requires firmware API 2.0; legacy API 1.0 key management is not
+supported and no API-major-based protocol selection is performed.
+Slot 0 is a logical slot: the driver tracks the firmware-allocated
+slot and token, includes them in HMAC requests, and unloads the key on close.
+The example starts the V2X RNG and waits for readiness before loading API 2.0 keys; firmware
+authentication alone is not sufficient for token-based key management.
+
 ## Supported Boards
 - imx943evk
 
