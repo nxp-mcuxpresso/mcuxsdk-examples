@@ -254,8 +254,7 @@ status_t NETC_PHY_Init(void)
     NETC_PHY_Reset();
     (void)phy8211Config;
     (void)phy8201Config;
-#if (defined(SOEM_PRIMARY_PORT) && (SOEM_PRIMARY_PORT == NETC_EP0_PORT)) || \
-    (defined(SOEM_SECONDARY_PORT) && (SOEM_SECONDARY_PORT == NETC_EP0_PORT))
+#ifdef NETC_EP0_ENABLED
     /* Initialize PHY for EP. */
     phy8201Config.resource = &s_phy_resource[NETC_EP0_PORT];
     phy8201Config.phyAddr  = BOARD_EP0_PHY_ADDR;
@@ -271,8 +270,7 @@ status_t NETC_PHY_Init(void)
     }
 #endif
 
-#if (defined(SOEM_PRIMARY_PORT) && (SOEM_PRIMARY_PORT == NETC_SWT_PORT0)) || \
-    (defined(SOEM_SECONDARY_PORT) && (SOEM_SECONDARY_PORT == NETC_SWT_PORT0))
+#ifdef NETC_SWT_PORT0_ENABLED
     /* Initialize PHY for switch port0. */
     phy8201Config.resource = &s_phy_resource[NETC_SWT_PORT0];
     phy8201Config.phyAddr  = BOARD_SWT_PORT0_PHY_ADDR;
@@ -288,8 +286,7 @@ status_t NETC_PHY_Init(void)
     }
 #endif
 
-#if (defined(SOEM_PRIMARY_PORT) && (SOEM_PRIMARY_PORT == NETC_SWT_PORT1)) || \
-    (defined(SOEM_SECONDARY_PORT) && (SOEM_SECONDARY_PORT == NETC_SWT_PORT1))
+#ifdef NETC_SWT_PORT1_ENABLED
     /* Initialize PHY for switch port1. */
     phy8211Config.resource = &s_phy_resource[NETC_SWT_PORT1];
     phy8211Config.phyAddr  = BOARD_SWT_PORT1_PHY_ADDR;
@@ -300,8 +297,7 @@ status_t NETC_PHY_Init(void)
     }
 #endif
 
-#if (defined(SOEM_PRIMARY_PORT) && (SOEM_PRIMARY_PORT == NETC_SWT_PORT2)) || \
-    (defined(SOEM_SECONDARY_PORT) && (SOEM_SECONDARY_PORT == NETC_SWT_PORT2))
+#ifdef NETC_SWT_PORT2_ENABLED
     /* Initialize PHY for switch port2. */
     phy8211Config.resource = &s_phy_resource[NETC_SWT_PORT2];
     phy8211Config.phyAddr  = BOARD_SWT_PORT2_PHY_ADDR;
@@ -312,8 +308,7 @@ status_t NETC_PHY_Init(void)
     }
 #endif
 
-#if (defined(SOEM_PRIMARY_PORT) && (SOEM_PRIMARY_PORT == NETC_SWT_PORT3)) || \
-    (defined(SOEM_SECONDARY_PORT) && (SOEM_SECONDARY_PORT == NETC_SWT_PORT3))
+#ifdef NETC_SWT_PORT3_ENABLED
     /* Initialize PHY for switch port3. */
     phy8211Config.resource = &s_phy_resource[NETC_SWT_PORT3];
     phy8211Config.phyAddr  = BOARD_SWT_PORT3_PHY_ADDR;

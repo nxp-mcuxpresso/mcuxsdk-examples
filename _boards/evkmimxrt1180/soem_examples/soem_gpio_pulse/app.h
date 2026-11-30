@@ -53,8 +53,8 @@
 #define SOEM_PRIMARY_PORT      NETC_EP0_PORT
 #define SOEM_PRIMARY_PORT_NAME NETC_EP0_PORT_NAME
 
-#define SOEM_SECONDARY_PORT      NETC_SWT_PORT1
-#define SOEM_SECONDARY_PORT_NAME NETC_SWT_PORT1_NAME
+#define SOEM_SECONDARY_PORT      NETC_SWT_PORT0
+#define SOEM_SECONDARY_PORT_NAME NETC_SWT_PORT0_NAME
 
 /* Buffer desciptor configuration. */
 #define NETC_RXBD_NUM       8U
@@ -89,6 +89,25 @@
 #define NETC_SWT_ENABLED
 #endif
 
+#if (defined(SOEM_PRIMARY_PORT) && (SOEM_PRIMARY_PORT == NETC_SWT_PORT0)) || \
+    (defined(SOEM_SECONDARY_PORT) && (SOEM_SECONDARY_PORT == NETC_SWT_PORT0))
+#define NETC_SWT_PORT0_ENABLED
+#endif
+
+#if (defined(SOEM_PRIMARY_PORT) && (SOEM_PRIMARY_PORT == NETC_SWT_PORT1)) || \
+    (defined(SOEM_SECONDARY_PORT) && (SOEM_SECONDARY_PORT == NETC_SWT_PORT1))
+#define NETC_SWT_PORT1_ENABLED
+#endif
+
+#if (defined(SOEM_PRIMARY_PORT) && (SOEM_PRIMARY_PORT == NETC_SWT_PORT2)) || \
+    (defined(SOEM_SECONDARY_PORT) && (SOEM_SECONDARY_PORT == NETC_SWT_PORT2))
+#define NETC_SWT_PORT2_ENABLED
+#endif
+
+#if (defined(SOEM_PRIMARY_PORT) && (SOEM_PRIMARY_PORT == NETC_SWT_PORT3)) || \
+    (defined(SOEM_SECONDARY_PORT) && (SOEM_SECONDARY_PORT == NETC_SWT_PORT3))
+#define NETC_SWT_PORT3_ENABLED
+#endif
 /*******************************************************************************
  * Prototypes
  ******************************************************************************/

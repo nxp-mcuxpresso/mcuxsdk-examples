@@ -365,7 +365,7 @@ status_t if_port_init(void)
     soem_port.port_recv        = enet_recv;
     soem_port.port_link_status = enet_link_status;
     soem_port.port_close       = enet_close;
-    strncpy(soem_port.ifname, SOEM_PRIMARY_PORT_NAME, SOEM_IF_NAME_MAXLEN);
+    strncpy(soem_port.ifname, SOEM_SECONDARY_PORT_NAME, SOEM_IF_NAME_MAXLEN);
     strncpy(soem_port.dev_name, "enet", SOEM_DEV_NAME_MAXLEN);
     register_soem_port(&soem_port);
 #endif
