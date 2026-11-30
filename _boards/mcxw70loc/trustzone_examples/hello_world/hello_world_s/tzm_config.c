@@ -330,11 +330,11 @@ void BOARD_InitTrustZone()
     /*=====  FLASH =====*/
     /* Security level configuration of MBC 3, responsible for Flash configs
        size of flash is 32KB x 48 blocks = 1.5MB,
-       353 KB for NBU firmware, thats 11 blocks
-       64 KB for TZ secure app, thats 2 blocks
-       rest around 960 KB for non-secure app, 30 blocks */
+       288 KB for NBU firmware, thats 9 blocks (blocks 0-8)
+       64 KB for TZ secure app, thats 2 blocks (blocks 9-10)
+       rest 1184 KB for non-secure app, 37 blocks (blocks 11-47) */
     TRDC->MBC_INDEX[3].MBC_DOM0_MEM0_BLK_CFG_W[0] = 0x44444444U;         //P0-FLASH (32K , 48 blocks) 8
-    TRDC->MBC_INDEX[3].MBC_DOM0_MEM0_BLK_CFG_W[1] = 0x88844444U;         //P0-FLASH (32K , 48 blocks) 16
+    TRDC->MBC_INDEX[3].MBC_DOM0_MEM0_BLK_CFG_W[1] = 0x88888444U;         //P0-FLASH (32K , 48 blocks) 16
     TRDC->MBC_INDEX[3].MBC_DOM0_MEM0_BLK_CFG_W[2] = 0x88888888U;         //P0-FLASH (32K , 48 blocks) 24
     TRDC->MBC_INDEX[3].MBC_DOM0_MEM0_BLK_CFG_W[3] = 0x88888888U;         //P0-FLASH (32K , 48 blocks) 32
     TRDC->MBC_INDEX[3].MBC_DOM0_MEM0_BLK_CFG_W[4] = 0x88888888U;         //P0-FLASH (32K , 48 blocks) 40
