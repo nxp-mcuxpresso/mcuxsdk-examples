@@ -200,7 +200,7 @@ status_t if_port_init(void)
 
 #ifdef SOEM_PRIMARY_PORT
     if_pri_port.base           = enet_ports[SOEM_PRIMARY_PORT];
-    if_pri_port.mii_mode       = kENET_RmiiMode;
+    if_pri_port.mii_mode       = kENET_RgmiiMode;
     if_pri_port.srcClock_Hz    = ENET_CLOCK_FREQ;
     soem_port.port_pri         = &if_pri_port;
     soem_port.port_init        = enet_init;
