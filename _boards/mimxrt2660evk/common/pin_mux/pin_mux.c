@@ -779,7 +779,7 @@ BOARD_InitUSDHC0Pins:
   - {pin_num: C9, peripheral: COMM__USDHC_0, signal: 'DATA, 1', pin_signal: PIO7_9, ibena: Enables, pullena: EnablesPullup}
   - {pin_num: B9, peripheral: COMM__USDHC_0, signal: 'DATA, 2', pin_signal: PIO7_10, ibena: Enables, pullena: EnablesPullup}
   - {pin_num: D8, peripheral: COMM__USDHC_0, signal: 'DATA, 3', pin_signal: PIO7_11, ibena: Enables, pullena: EnablesPullup}
-  - {pin_num: C1, peripheral: HSP__GPIO_4, signal: 'GPIO, 11', pin_signal: PIO6_11, drive: Ohm100, lock: DoesNotLock, pullena: DisablesPullupPulldown}
+  - {pin_num: E1, peripheral: HSP__GPIO_4, signal: 'GPIO, 11', pin_signal: PIO6_11, drive: Ohm100, lock: DoesNotLock, pullena: DisablesPullupPulldown}
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
  */
 
@@ -824,16 +824,16 @@ void BOARD_InitUSDHC0Pins(void) {
 BOARD_InitENETPins:
 - options: {callFromInitBoot: 'false', coreID: cm85, enableClock: 'false'}
 - pin_list:
-  - {pin_num: E16, peripheral: COMM__ENET, signal: ENET_TX_CLK, pin_signal: PIO4_0, ibena: Enables, slewrate: MediumSpeedMode}
-  - {pin_num: G14, peripheral: COMM__ENET, signal: 'ENET_TX_DATA, 0', pin_signal: PIO4_1, ibena: Enables, slewrate: MediumSpeedMode}
-  - {pin_num: F16, peripheral: COMM__ENET, signal: 'ENET_TX_DATA, 1', pin_signal: PIO4_2, ibena: Enables, slewrate: MediumSpeedMode}
-  - {pin_num: E17, peripheral: COMM__ENET, signal: ENET_TX_EN, pin_signal: PIO4_3, ibena: Enables, slewrate: MediumSpeedMode}
+  - {pin_num: E16, peripheral: COMM__ENET, signal: ENET_TX_CLK, pin_signal: PIO4_0, ibena: Enables, slewrate: MidOrHighSpeedMode}
+  - {pin_num: G14, peripheral: COMM__ENET, signal: 'ENET_TX_DATA, 0', pin_signal: PIO4_1, ibena: Enables, slewrate: MidOrHighSpeedMode}
+  - {pin_num: F16, peripheral: COMM__ENET, signal: 'ENET_TX_DATA, 1', pin_signal: PIO4_2, ibena: Enables, slewrate: MidOrHighSpeedMode}
+  - {pin_num: E17, peripheral: COMM__ENET, signal: ENET_TX_EN, pin_signal: PIO4_3, ibena: Enables, slewrate: MidOrHighSpeedMode}
   - {pin_num: G13, peripheral: COMM__ENET, signal: 'ENET_RX_DATA, 0', pin_signal: PIO4_4, ibena: Enables}
   - {pin_num: F15, peripheral: COMM__ENET, signal: 'ENET_RX_DATA, 1', pin_signal: PIO4_5, ibena: Enables}
   - {pin_num: F17, peripheral: COMM__ENET, signal: ENET_MDIO, pin_signal: PIO4_6, ibena: Enables, pullena: EnablesPullup}
   - {pin_num: C17, peripheral: COMM__ENET, signal: ENET_MDC, pin_signal: PIO4_7, ibena: Enables}
-  - {pin_num: E15, peripheral: COMM__ENET, signal: 'ENET_TX_DATA, 2', pin_signal: PIO4_8, ibena: Enables, slewrate: MediumSpeedMode}
-  - {pin_num: D16, peripheral: COMM__ENET, signal: 'ENET_TX_DATA, 3', pin_signal: PIO4_9, ibena: Enables, slewrate: MediumSpeedMode}
+  - {pin_num: E15, peripheral: COMM__ENET, signal: 'ENET_TX_DATA, 2', pin_signal: PIO4_8, ibena: Enables, slewrate: MidOrHighSpeedMode}
+  - {pin_num: D16, peripheral: COMM__ENET, signal: 'ENET_TX_DATA, 3', pin_signal: PIO4_9, ibena: Enables, slewrate: MidOrHighSpeedMode}
   - {pin_num: D17, peripheral: COMM__ENET, signal: ENET_RX_CLK, pin_signal: PIO4_10, ibena: Enables}
   - {pin_num: F13, peripheral: COMM__ENET, signal: 'ENET_RX_DATA, 2', pin_signal: PIO4_11, ibena: Enables}
   - {pin_num: D15, peripheral: COMM__ENET, signal: 'ENET_RX_DATA, 3', pin_signal: PIO4_12, ibena: Enables}
@@ -905,16 +905,16 @@ void BOARD_InitENETPins(void) {
 BOARD_InitENETQOSPins:
 - options: {callFromInitBoot: 'false', coreID: cm85, enableClock: 'false'}
 - pin_list:
-  - {pin_num: A16, peripheral: COMM__ENET_QOS, signal: enet_tx_clk, pin_signal: PIO4_14, ibena: Enables, slewrate: MediumSpeedMode}
-  - {pin_num: B16, peripheral: COMM__ENET_QOS, signal: 'enet_tx_data, 0', pin_signal: PIO4_15, ibena: Enables, slewrate: MediumSpeedMode}
-  - {pin_num: E14, peripheral: COMM__ENET_QOS, signal: 'enet_tx_data, 1', pin_signal: PIO4_16, ibena: Enables, slewrate: MediumSpeedMode}
-  - {pin_num: C15, peripheral: COMM__ENET_QOS, signal: enet_tx_en, pin_signal: PIO4_17, ibena: Enables, slewrate: MediumSpeedMode}
+  - {pin_num: A16, peripheral: COMM__ENET_QOS, signal: enet_tx_clk, pin_signal: PIO4_14, ibena: Enables, slewrate: MidOrHighSpeedMode}
+  - {pin_num: B16, peripheral: COMM__ENET_QOS, signal: 'enet_tx_data, 0', pin_signal: PIO4_15, ibena: Enables, slewrate: MidOrHighSpeedMode}
+  - {pin_num: E14, peripheral: COMM__ENET_QOS, signal: 'enet_tx_data, 1', pin_signal: PIO4_16, ibena: Enables, slewrate: MidOrHighSpeedMode}
+  - {pin_num: C15, peripheral: COMM__ENET_QOS, signal: enet_tx_en, pin_signal: PIO4_17, ibena: Enables, slewrate: MidOrHighSpeedMode}
   - {pin_num: E13, peripheral: COMM__ENET_QOS, signal: 'enet_rx_data, 0', pin_signal: PIO4_18, ibena: Enables}
   - {pin_num: B15, peripheral: COMM__ENET_QOS, signal: 'enet_rx_data, 1', pin_signal: PIO4_19, ibena: Enables}
   - {pin_num: C16, peripheral: COMM__ENET_QOS, signal: enet_mdio, pin_signal: PIO4_20, ibena: Enables, pullena: EnablesPullup}
   - {pin_num: B14, peripheral: COMM__ENET_QOS, signal: enet_mdc, pin_signal: PIO4_21, ibena: Enables}
-  - {pin_num: D13, peripheral: COMM__ENET_QOS, signal: 'enet_tx_data, 2', pin_signal: PIO4_22, ibena: Enables, slewrate: MediumSpeedMode}
-  - {pin_num: D12, peripheral: COMM__ENET_QOS, signal: 'enet_tx_data, 3', pin_signal: PIO4_23, ibena: Enables, slewrate: MediumSpeedMode}
+  - {pin_num: D13, peripheral: COMM__ENET_QOS, signal: 'enet_tx_data, 2', pin_signal: PIO4_22, ibena: Enables, slewrate: MidOrHighSpeedMode}
+  - {pin_num: D12, peripheral: COMM__ENET_QOS, signal: 'enet_tx_data, 3', pin_signal: PIO4_23, ibena: Enables, slewrate: MidOrHighSpeedMode}
   - {pin_num: A15, peripheral: COMM__ENET_QOS, signal: enet_rx_clk, pin_signal: PIO4_24, ibena: Enables}
   - {pin_num: A14, peripheral: COMM__ENET_QOS, signal: 'enet_rx_data, 2', pin_signal: PIO4_25, ibena: Enables}
   - {pin_num: C14, peripheral: COMM__ENET_QOS, signal: 'enet_rx_data, 3', pin_signal: PIO4_26, ibena: Enables}
@@ -986,7 +986,7 @@ void BOARD_InitENETQOSPins(void) {
 BOARD_InitXSPIPins:
 - options: {callFromInitBoot: 'false', coreID: cm85, enableClock: 'false'}
 - pin_list:
-  - {pin_num: E2, peripheral: MAIN__XSPI_0, signal: SCLK0, pin_signal: PIO6_0, drive: Ohm33}
+  - {pin_num: C2, peripheral: MAIN__XSPI_0, signal: SCLK0, pin_signal: PIO6_0, drive: Ohm33}
   - {pin_num: A2, peripheral: MAIN__XSPI_0, signal: SS0_N, pin_signal: PIO6_1, drive: Ohm33, pullena: DisablesPullupPulldown}
   - {pin_num: B2, peripheral: MAIN__XSPI_0, signal: 'DATA, 0', pin_signal: PIO6_2, drive: Ohm33, ibena: Enables}
   - {pin_num: D4, peripheral: MAIN__XSPI_0, signal: 'DATA, 1', pin_signal: PIO6_3, drive: Ohm33, ibena: Enables}
@@ -1033,23 +1033,23 @@ BOARD_InitXSPI1PsRamPins:
 - options: {callFromInitBoot: 'false', coreID: cm85, enableClock: 'false'}
 - pin_list:
   - {pin_num: K5, peripheral: MAIN__XSPI_1, signal: SS0_N, pin_signal: PIO5_0, drive: Ohm50, ibena: Enables, pullena: DisablesPullupPulldown, slewrate: HighSpeedMode}
-  - {pin_num: H1, peripheral: MAIN__XSPI_1, signal: SCLK0, pin_signal: PIO5_5, drive: Ohm50, ibena: Enables, slewrate: HighSpeedMode}
+  - {pin_num: G1, peripheral: MAIN__XSPI_1, signal: SCLK0, pin_signal: PIO5_5, drive: Ohm50, ibena: Enables, slewrate: HighSpeedMode}
   - {pin_num: J3, peripheral: MAIN__XSPI_1, signal: DQS0, pin_signal: PIO5_10, drive: Ohm50, ibena: Enables, pullena: EnablesPulldown, slewrate: HighSpeedMode}
   - {pin_num: G3, peripheral: MAIN__XSPI_1, signal: DQS1, pin_signal: PIO5_16, drive: Ohm50, ibena: Enables, pullena: EnablesPulldown, slewrate: HighSpeedMode}
   - {pin_num: K3, peripheral: MAIN__XSPI_1, signal: 'DATA, 0', pin_signal: PIO5_1, drive: Ohm50, ibena: Enables, slewrate: HighSpeedMode}
   - {pin_num: K4, peripheral: MAIN__XSPI_1, signal: 'DATA, 1', pin_signal: PIO5_2, drive: Ohm50, ibena: Enables, slewrate: HighSpeedMode}
   - {pin_num: J1, peripheral: MAIN__XSPI_1, signal: 'DATA, 2', pin_signal: PIO5_3, drive: Ohm50, ibena: Enables, slewrate: HighSpeedMode}
   - {pin_num: J2, peripheral: MAIN__XSPI_1, signal: 'DATA, 3', pin_signal: PIO5_4, drive: Ohm50, ibena: Enables, slewrate: HighSpeedMode}
-  - {pin_num: G1, peripheral: MAIN__XSPI_1, signal: 'DATA, 4', pin_signal: PIO5_6, drive: Ohm50, ibena: Enables, slewrate: HighSpeedMode}
-  - {pin_num: G2, peripheral: MAIN__XSPI_1, signal: 'DATA, 5', pin_signal: PIO5_7, drive: Ohm50, ibena: Enables, slewrate: HighSpeedMode}
+  - {pin_num: H1, peripheral: MAIN__XSPI_1, signal: 'DATA, 4', pin_signal: PIO5_6, drive: Ohm50, ibena: Enables, slewrate: HighSpeedMode}
+  - {pin_num: H2, peripheral: MAIN__XSPI_1, signal: 'DATA, 5', pin_signal: PIO5_7, drive: Ohm50, ibena: Enables, slewrate: HighSpeedMode}
   - {pin_num: J5, peripheral: MAIN__XSPI_1, signal: 'DATA, 6', pin_signal: PIO5_8, drive: Ohm50, ibena: Enables, slewrate: HighSpeedMode}
   - {pin_num: H3, peripheral: MAIN__XSPI_1, signal: 'DATA, 7', pin_signal: PIO5_9, drive: Ohm50, ibena: Enables, slewrate: HighSpeedMode}
   - {pin_num: H5, peripheral: MAIN__XSPI_1, signal: 'DATA, 8', pin_signal: PIO5_12, drive: Ohm50, ibena: Enables, slewrate: HighSpeedMode}
   - {pin_num: H4, peripheral: MAIN__XSPI_1, signal: 'DATA, 9', pin_signal: PIO5_13, drive: Ohm50, ibena: Enables, slewrate: HighSpeedMode}
   - {pin_num: F1, peripheral: MAIN__XSPI_1, signal: 'DATA, 10', pin_signal: PIO5_14, drive: Ohm50, ibena: Enables, slewrate: HighSpeedMode}
-  - {pin_num: F2, peripheral: MAIN__XSPI_1, signal: 'DATA, 11', pin_signal: PIO5_15, drive: Ohm50, ibena: Enables, slewrate: HighSpeedMode}
+  - {pin_num: F5, peripheral: MAIN__XSPI_1, signal: 'DATA, 11', pin_signal: PIO5_15, drive: Ohm50, ibena: Enables, slewrate: HighSpeedMode}
   - {pin_num: F3, peripheral: MAIN__XSPI_1, signal: 'DATA, 12', pin_signal: PIO5_17, drive: Ohm50, ibena: Enables, slewrate: HighSpeedMode}
-  - {pin_num: F5, peripheral: MAIN__XSPI_1, signal: 'DATA, 13', pin_signal: PIO5_18, drive: Ohm50, ibena: Enables, slewrate: HighSpeedMode}
+  - {pin_num: F2, peripheral: MAIN__XSPI_1, signal: 'DATA, 13', pin_signal: PIO5_18, drive: Ohm50, ibena: Enables, slewrate: HighSpeedMode}
   - {pin_num: G5, peripheral: MAIN__XSPI_1, signal: 'DATA, 14', pin_signal: PIO5_19, drive: Ohm50, ibena: Enables, slewrate: HighSpeedMode}
   - {pin_num: G4, peripheral: MAIN__XSPI_1, signal: 'DATA, 15', pin_signal: PIO5_20, drive: Ohm50, ibena: Enables, slewrate: HighSpeedMode}
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
@@ -1939,7 +1939,7 @@ void BOARD_InitUSDHC1Pins(void) {
 BOARD_InitXSPIFLRPins:
 - options: {callFromInitBoot: 'false', coreID: cm85, enableClock: 'true', fullInit: 'true'}
 - pin_list:
-  - {pin_num: H2, peripheral: COMM__XSPI_FLR, signal: CLK, pin_signal: PIO5_11, direction: INPUT, drive: Ohm100, gpio_mon_ena: Disables, ibena: Enables, lock: DoesNotLock,
+  - {pin_num: G2, peripheral: COMM__XSPI_FLR, signal: CLK, pin_signal: PIO5_11, direction: INPUT, drive: Ohm100, gpio_mon_ena: Disables, ibena: Enables, lock: DoesNotLock,
     pullena: DisablesPullupPulldown, slewrate: LowSpeedMode}
   - {pin_num: H5, peripheral: COMM__XSPI_FLR, signal: 'DATA, 0', pin_signal: PIO5_12, direction: INPUT, drive: Ohm100, gpio_mon_ena: Disables, ibena: Enables, lock: DoesNotLock,
     pullena: DisablesPullupPulldown, slewrate: LowSpeedMode}
@@ -1947,13 +1947,13 @@ BOARD_InitXSPIFLRPins:
     pullena: DisablesPullupPulldown, slewrate: LowSpeedMode}
   - {pin_num: F1, peripheral: COMM__XSPI_FLR, signal: 'DATA, 2', pin_signal: PIO5_14, direction: INPUT, drive: Ohm100, gpio_mon_ena: Disables, ibena: Enables, lock: DoesNotLock,
     pullena: DisablesPullupPulldown, slewrate: LowSpeedMode}
-  - {pin_num: F2, peripheral: COMM__XSPI_FLR, signal: 'DATA, 3', pin_signal: PIO5_15, direction: INPUT, drive: Ohm100, gpio_mon_ena: Disables, ibena: Enables, lock: DoesNotLock,
+  - {pin_num: F5, peripheral: COMM__XSPI_FLR, signal: 'DATA, 3', pin_signal: PIO5_15, direction: INPUT, drive: Ohm100, gpio_mon_ena: Disables, ibena: Enables, lock: DoesNotLock,
     pullena: DisablesPullupPulldown, slewrate: LowSpeedMode}
   - {pin_num: G3, peripheral: COMM__XSPI_FLR, signal: DQS, pin_signal: PIO5_16, direction: INPUT, drive: Ohm100, gpio_mon_ena: Disables, ibena: Enables, lock: DoesNotLock,
     pullena: DisablesPullupPulldown, slewrate: LowSpeedMode}
   - {pin_num: F3, peripheral: COMM__XSPI_FLR, signal: 'DATA, 4', pin_signal: PIO5_17, direction: INPUT, drive: Ohm100, gpio_mon_ena: Disables, ibena: Enables, lock: DoesNotLock,
     pullena: DisablesPullupPulldown, slewrate: LowSpeedMode}
-  - {pin_num: F5, peripheral: COMM__XSPI_FLR, signal: 'DATA, 5', pin_signal: PIO5_18, direction: INPUT, drive: Ohm100, gpio_mon_ena: Disables, ibena: Enables, lock: DoesNotLock,
+  - {pin_num: F2, peripheral: COMM__XSPI_FLR, signal: 'DATA, 5', pin_signal: PIO5_18, direction: INPUT, drive: Ohm100, gpio_mon_ena: Disables, ibena: Enables, lock: DoesNotLock,
     pullena: DisablesPullupPulldown, slewrate: LowSpeedMode}
   - {pin_num: G5, peripheral: COMM__XSPI_FLR, signal: 'DATA, 6', pin_signal: PIO5_19, direction: INPUT, drive: Ohm100, gpio_mon_ena: Disables, ibena: Enables, lock: DoesNotLock,
     pullena: DisablesPullupPulldown, slewrate: LowSpeedMode}
@@ -2016,7 +2016,7 @@ BOARD_InitXSPILeaderPins:
 - pin_list:
   - {pin_num: K5, peripheral: MAIN__XSPI_1, signal: SS0_N, pin_signal: PIO5_0, drive: Ohm33, gpio_mon_ena: Disables, ibena: Enables, lock: DoesNotLock, pullena: EnablesPullup,
     slewrate: HighSpeedMode}
-  - {pin_num: H1, peripheral: MAIN__XSPI_1, signal: SCLK0, pin_signal: PIO5_5, drive: Ohm33, gpio_mon_ena: Disables, ibena: Enables, lock: DoesNotLock, pullena: DisablesPullupPulldown,
+  - {pin_num: G1, peripheral: MAIN__XSPI_1, signal: SCLK0, pin_signal: PIO5_5, drive: Ohm33, gpio_mon_ena: Disables, ibena: Enables, lock: DoesNotLock, pullena: DisablesPullupPulldown,
     slewrate: HighSpeedMode}
   - {pin_num: K3, peripheral: MAIN__XSPI_1, signal: 'DATA, 0', pin_signal: PIO5_1, direction: INPUT, drive: Ohm33, gpio_mon_ena: Disables, ibena: Enables, lock: DoesNotLock,
     pullena: DisablesPullupPulldown, slewrate: HighSpeedMode}
@@ -2026,9 +2026,9 @@ BOARD_InitXSPILeaderPins:
     pullena: DisablesPullupPulldown, slewrate: HighSpeedMode}
   - {pin_num: J2, peripheral: MAIN__XSPI_1, signal: 'DATA, 3', pin_signal: PIO5_4, direction: INPUT, drive: Ohm33, gpio_mon_ena: Disables, ibena: Enables, lock: DoesNotLock,
     pullena: DisablesPullupPulldown, slewrate: HighSpeedMode}
-  - {pin_num: G1, peripheral: MAIN__XSPI_1, signal: 'DATA, 4', pin_signal: PIO5_6, direction: INPUT, drive: Ohm33, gpio_mon_ena: Disables, ibena: Enables, lock: DoesNotLock,
+  - {pin_num: H1, peripheral: MAIN__XSPI_1, signal: 'DATA, 4', pin_signal: PIO5_6, direction: INPUT, drive: Ohm33, gpio_mon_ena: Disables, ibena: Enables, lock: DoesNotLock,
     pullena: DisablesPullupPulldown, slewrate: HighSpeedMode}
-  - {pin_num: G2, peripheral: MAIN__XSPI_1, signal: 'DATA, 5', pin_signal: PIO5_7, direction: INPUT, drive: Ohm33, gpio_mon_ena: Disables, ibena: Enables, lock: DoesNotLock,
+  - {pin_num: H2, peripheral: MAIN__XSPI_1, signal: 'DATA, 5', pin_signal: PIO5_7, direction: INPUT, drive: Ohm33, gpio_mon_ena: Disables, ibena: Enables, lock: DoesNotLock,
     pullena: DisablesPullupPulldown, slewrate: HighSpeedMode}
   - {pin_num: J5, peripheral: MAIN__XSPI_1, signal: 'DATA, 6', pin_signal: PIO5_8, direction: INPUT, drive: Ohm33, gpio_mon_ena: Disables, ibena: Enables, lock: DoesNotLock,
     pullena: DisablesPullupPulldown, slewrate: HighSpeedMode}
