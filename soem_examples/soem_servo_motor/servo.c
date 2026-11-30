@@ -89,7 +89,7 @@ int servo_active_SM_assignment(struct servo_t *servo, uint16_t pdoAssign, uint16
 struct servo_t *slave2servo(uint16 slave)
 {
     int i;
-    for (i = 0; i < 2; i++)
+    for (i = 0; i < servo_num; i++)
     {
         if (servo_list[i].slave_index + 1 == slave)
         {

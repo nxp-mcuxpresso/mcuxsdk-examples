@@ -57,6 +57,18 @@ int network_port_link_detect(void)
     return 0;
 }
 
+void pdo_process_lock(bool lock) {
+    if (lock)
+    {
+        EnableIRQ(SYSTEM_TIMER_IRQ_ID);
+    }
+    else
+    {
+        DisableIRQ(SYSTEM_TIMER_IRQ_ID);
+    }
+
+}
+
 void control_task(void)
 {
     int expectedWKC;

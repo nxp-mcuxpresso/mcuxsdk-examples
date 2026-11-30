@@ -32,13 +32,13 @@
 #define TRAPE_PLANNER_NUM  2       // At least two planners are required.
 #define MOVE_TIME_MS       1000    // 1 second
 #define AXES_NUM           2
-#define RT_TASK_STACK_SIZE 1024
+#define RT_TASK_STACK_SIZE 2048
 /*******************************************************************************
  * Variables
  ******************************************************************************/
 
 int32_t position_points[][AXES_NUM] = { // Unit is degree
-    {270, 270}, {180, 180}, {-180, 0}, {0, 180}, {45, -45}, {45, -45}, {270, 180}};
+    {270, 270}, {180, 180}, {-180, -180}, {180, 180}, {-45, -45}, {-45, -45}, {180, 180}};
 
 struct servo_t servo[] = {{.slave_index = 0,
                            .VendorId    = sv680_VendorId,
@@ -47,20 +47,21 @@ struct servo_t servo[] = {{.slave_index = 0,
                            .PO2SOconfig = sv680_PO2SOconfig,
                            .axes_num    = sv680_alex_num,
                            .resolutions = {sv680_resolution}},
-                          {.slave_index = 1,
-                           .VendorId    = hcfa_x3e_VendorId,
-                           .ProductId   = hcfa_x3e_ProductId,
-                           .period      = CYCLE_PERIOD_NS,
-                           .PO2SOconfig = hcha_x3e_PO2SOconfig,
-                           .axes_num    = hcfa_x3e_alex_num,
-                           .resolutions = {hcfa_x3e_resolution}}};
 
+                          {.slave_index = 1,
+                           .VendorId    = sv680_VendorId,
+                           .period      = CYCLE_PERIOD_NS,
+                           .ProductId   = sv680_ProductId,
+                           .PO2SOconfig = sv680_PO2SOconfig,
+                           .axes_num    = sv680_alex_num,
+                           .resolutions = {sv680_resolution}}};
 static char IOmap[200];
 
 bool all_axes_enabled = true;
 bool all_slave_OP     = true;
 bool loop_start       = false;
 int expectedWKC;
+volatile int wkc;
 
 static StackType_t IdleTaskStack[configMINIMAL_STACK_SIZE];
 static StaticTask_t IdleTaskTCB;
@@ -306,19 +307,62 @@ void main_task(void *arg)
         return;
     }
 
-    PRINTF("All slaves in the OP state\r\n");
-
     all_slave_OP     = true;
     all_axes_enabled = false;
     loop_start       = true;
 
+    PRINTF("All slaves in the OP state\r\n");
     MoveAllAxisToZero(axesNumber());
 
     int point_index = 0;
     int ret         = 0;
     while (1)
     {
-        vTaskDelayUntil(&xLastWakeTime, pdMS_TO_TICKS(100));
+        vTaskDelayUntil(&xLastWakeTime, pdMS_TO_TICKS(10));
+
+        if (all_slave_OP == false) {
+            ec_group[0].docheckstate = FALSE;
+            ec_readstate();
+            for (int slave = 1; slave <= ec_slavecount; slave++) {
+                PRINTF("Checking slave %d: state=%d\r\n", slave, ec_slave[slave].state);
+                if ((ec_slave[slave].group == 0) && (ec_slave[slave].state != EC_STATE_OPERATIONAL)) {
+                    ec_group[0].docheckstate = TRUE;
+                    switch (ec_slave[slave].state) {
+                        case EC_STATE_SAFE_OP + EC_STATE_ERROR:
+                            PRINTF("ERROR : slave %d is in SAFE_OP + ERROR, attempting ack.\r\n", slave);
+                            ec_slave[slave].state = (EC_STATE_SAFE_OP + EC_STATE_ACK);
+                            ec_writestate(slave);
+                            break;
+                        case EC_STATE_SAFE_OP:
+                            PRINTF("WARNING : slave %d is in SAFE_OP, change to OPERATIONAL.\r\n", slave);
+                            ec_slave[slave].state = EC_STATE_OPERATIONAL;
+                            ec_writestate(slave);
+                            break;
+                        default:
+                            if (ec_slave[slave].state > EC_STATE_NONE) {
+                                if (ec_reconfig_slave(slave, 10000)) {
+                                    ec_slave[slave].islost = FALSE;
+                                    PRINTF("MESSAGE : slave %d reconfigured\r\n",slave);
+                                }
+                            } else if (!ec_slave[slave].islost) {
+                                /* re-check state */
+                                ec_statecheck(slave, EC_STATE_OPERATIONAL, 10000);
+                                if (ec_slave[slave].state == EC_STATE_NONE) {
+                                    ec_slave[slave].islost = TRUE;
+                                    PRINTF("ERROR : slave %d lost\r\n",slave);
+                                }
+                            }
+                            break;
+                    }
+                }
+            }
+            ec_statecheck(0, EC_STATE_OPERATIONAL, CYCLE_PERIOD_NS / 1000);
+            if (ec_slave[0].state == EC_STATE_OPERATIONAL) {
+                PRINTF("All slaves are in OPERATIONAL state.\r\n");
+                all_slave_OP = true;
+            }
+        }
+
         PRINTF("Index: %2d: ", point_index);
         for (int j = 0; j < axesNumber(); j++)
         {
@@ -350,7 +394,6 @@ void main_task(void *arg)
 
 void PDO_exchage_task(void *arg)
 {
-    volatile int wkc;
     int i;
     const TickType_t xBlockTime = pdMS_TO_TICKS(100);
     int axes_num;
@@ -393,13 +436,11 @@ void PDO_exchage_task(void *arg)
                         PDO_write_targe_position(&axis_list[i], pos);
                     }
                 }
-            }
-            else
-            {
+            } else {
                 all_slave_OP = false;
+                all_axes_enabled = false;
+                /* SOEM transmit data */
             }
-
-            /* SOEM transmit data */
             ec_send_processdata();
         }
         ulTaskNotifyTake(pdFALSE, xBlockTime);

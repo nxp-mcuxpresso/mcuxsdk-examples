@@ -18,8 +18,6 @@
 #include "err_def.h"
 #include "axis_nc.h"
 #include "trapezoidal_profile.h"
-#include "asda_b3.h"
-#include "hcfa_x3e.h"
 #include "Inovance_sv680.h"
 #include "nxp_servo.h"
 #include "app.h"
@@ -37,7 +35,7 @@
  * Variables
  ******************************************************************************/
 int32_t position_points[][AXES_NUM] = { // Unit is degree
-    {270, 270}, {180, 180}, {-180, 0}, {0, 180}, {45, -45}, {45, -45}, {270, 180}};
+    {270, 270}, {180, 180}, {-180, -180}, {180, 180}, {-45, -45}, {-45, -45}, {180, 180}};
 
 struct servo_t servo[] = {{.slave_index = 0,
                            .VendorId    = sv680_VendorId,
@@ -46,14 +44,14 @@ struct servo_t servo[] = {{.slave_index = 0,
                            .PO2SOconfig = sv680_PO2SOconfig,
                            .axes_num    = sv680_alex_num,
                            .resolutions = {sv680_resolution}},
-                          {.slave_index = 1,
-                           .VendorId    = hcfa_x3e_VendorId,
-                           .ProductId   = hcfa_x3e_ProductId,
-                           .period      = CONTROL_LOOP_NS,
-                           .PO2SOconfig = hcha_x3e_PO2SOconfig,
-                           .axes_num    = hcfa_x3e_alex_num,
-                           .resolutions = {hcfa_x3e_resolution}}};
 
+                          {.slave_index = 1,
+                           .VendorId    = sv680_VendorId,
+                           .period      = CONTROL_LOOP_NS,
+                           .ProductId   = sv680_ProductId,
+                           .PO2SOconfig = sv680_PO2SOconfig,
+                           .axes_num    = sv680_alex_num,
+                           .resolutions = {sv680_resolution}}};
 static char IOmap[200];
 
 bool all_axes_enabled = true;
@@ -182,6 +180,17 @@ int network_port_link_detect(void)
     return 0;
 }
 
+void pdo_process_lock(bool lock) {
+    if (lock)
+    {
+        DisableIRQ(SYSTEM_TIMER_IRQ_ID);
+    }
+    else
+    {
+        EnableIRQ(SYSTEM_TIMER_IRQ_ID);
+    }
+}
+
 void wakeup_rt_task(void)
 {
     volatile int wkc;
@@ -228,6 +237,7 @@ void wakeup_rt_task(void)
         else
         {
             all_slave_OP = false;
+            all_axes_enabled = false;
         }
 
         /* SOEM transmit data */
@@ -363,12 +373,11 @@ int main(void)
         return false;
     }
 
-    PRINTF("All slaves in the OP state\r\n");
-
     all_slave_OP     = true;
     all_axes_enabled = false;
     loop_start       = true;
 
+    PRINTF("All slaves in the OP state\r\n");
     MoveAllAxisToZero(axesNumber());
 
     int point_index = 0;
@@ -376,7 +385,7 @@ int main(void)
 
     while (1)
     {
-        SDK_DelayAtLeastUs(100000, SDK_DEVICE_MAXIMUM_CPU_CLOCK_FREQUENCY);
+        SDK_DelayAtLeastUs(1000, SDK_DEVICE_MAXIMUM_CPU_CLOCK_FREQUENCY);
         PRINTF("Index: %2d: ", point_index);
         for (int j = 0; j < axesNumber(); j++)
         {
@@ -385,6 +394,49 @@ int main(void)
                    axis->current_velocity / axis->axis_nc.scale);
         }
         PRINTF("\r\n");
+
+        if (all_slave_OP == false) {
+            ec_group[0].docheckstate = FALSE;
+            ec_readstate();
+            for (int slave = 1; slave <= ec_slavecount; slave++) {
+                PRINTF("Checking slave %d: state=%d\r\n", slave, ec_slave[slave].state);
+                if ((ec_slave[slave].group == 0) && (ec_slave[slave].state != EC_STATE_OPERATIONAL)) {
+                    ec_group[0].docheckstate = TRUE;
+                    switch (ec_slave[slave].state) {
+                        case EC_STATE_SAFE_OP + EC_STATE_ERROR:
+                            PRINTF("ERROR : slave %d is in SAFE_OP + ERROR, attempting ack.\r\n", slave);
+                            ec_slave[slave].state = (EC_STATE_SAFE_OP + EC_STATE_ACK);
+                            ec_writestate(slave);
+                            break;
+                        case EC_STATE_SAFE_OP:
+                            PRINTF("WARNING : slave %d is in SAFE_OP, change to OPERATIONAL.\r\n", slave);
+                            ec_slave[slave].state = EC_STATE_OPERATIONAL;
+                            ec_writestate(slave);
+                            break;
+                        default:
+                            if (ec_slave[slave].state > EC_STATE_NONE) {
+                                if (ec_reconfig_slave(slave, 10000)) {
+                                    ec_slave[slave].islost = FALSE;
+                                    PRINTF("MESSAGE : slave %d reconfigured\r\n",slave);
+                                }
+                            } else if (!ec_slave[slave].islost) {
+                                /* re-check state */
+                                ec_statecheck(slave, EC_STATE_OPERATIONAL, 10000);
+                                if (ec_slave[slave].state == EC_STATE_NONE) {
+                                    ec_slave[slave].islost = TRUE;
+                                    PRINTF("ERROR : slave %d lost\r\n",slave);
+                                }
+                            }
+                            break;
+                    }
+                }
+            }
+            ec_statecheck(0, EC_STATE_OPERATIONAL, 1000);
+            if (ec_slave[0].state == EC_STATE_OPERATIONAL) {
+                PRINTF("All slaves are in OPERATIONAL state.\r\n");
+                all_slave_OP = true;
+            }
+        }
 
         if ((ret = MoveAllAxisToInTime(&position_points[point_index][0], axesNumber())) < 0)
         {
