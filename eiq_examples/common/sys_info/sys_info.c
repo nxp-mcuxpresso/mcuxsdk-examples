@@ -11,17 +11,7 @@
  * system (cmake/extension/mcux_version_header.cmake) and force-included into
  * every compilation unit, so no explicit #include is needed here. */
 
-/* Compile the Neutron version print only when the Neutron driver middleware
- * component is part of the build, which is reflected by its public header
- * being on the include path. Toolchains without __has_include support simply
- * skip the check (same pattern as flatbuffers/base.h). */
-#if defined(__has_include)
-#if __has_include("NeutronDriver.h")
-#define SYS_INFO_HAS_NEUTRON 1
-#endif
-#endif
-
-#if defined(SYS_INFO_HAS_NEUTRON)
+#if defined(EIQ_NEUTRON_ENABLED) && (EIQ_NEUTRON_ENABLED != 0)
 #include "NeutronDriver.h"
 #endif
 
@@ -36,7 +26,7 @@ void SYS_INFO_PrintSdkVersion(void)
 
 void SYS_INFO_PrintNeutronVersion(void)
 {
-#if defined(SYS_INFO_HAS_NEUTRON)
+#if defined(EIQ_NEUTRON_ENABLED) && (EIQ_NEUTRON_ENABLED != 0)
     NeutronSdkVersion sdkVersion = neutronGetSdkVersion();
 
     PRINTF("Neutron Software version: %u.%u.%u-%s\r\n", (unsigned int)sdkVersion.major,
