@@ -41,7 +41,6 @@ static app_wakeup_source_t s_wakeupSource; /* Wakeup source. */
  ******************************************************************************/
 static uint32_t APP_GetUserSelection(void);
 static void APP_InitWakeupPin(void);
-static void APP_InitWakeupTimer(void);
 /*******************************************************************************
  * Code
  ******************************************************************************/
@@ -65,7 +64,6 @@ void APP_RTC_IRQ_HANDLER(void)
         IRTC_ClearStatusFlags(APP_RTC, flags);
     }
 
-    IRTC_Deinit(APP_RTC);
     DisableDeepSleepIRQ(APP_RTC_IRQN);
 }
 
@@ -152,7 +150,6 @@ static app_wakeup_source_t APP_GetWakeupSource(uint32_t mode)
 
             if (ch == 'T')
             {
-                APP_InitWakeupTimer();
                 return kAPP_WakeupSourceRtc;
             }
             else if ((ch == 'S') && (mode != kPower_DeepSleepRetention))
@@ -296,6 +293,8 @@ int main(void)
         DEMO_LOG("Board wake up from deep or full deep power down mode.\r\n");
         POWER_ClearEventFlags(PMC_FLAGS_DEEPPDF_MASK);
     }
+
+    APP_InitWakeupTimer();
 
     while (1)
     {
