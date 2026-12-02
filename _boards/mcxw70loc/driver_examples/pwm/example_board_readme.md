@@ -3,10 +3,21 @@ Hardware requirements
 - Type-C USB cable
 - MCXW70-LOC Board
 - Personal Computer
+- Oscilloscope
 
 Board settings
 ==============
-No special settings are required.
+* Probe the pwm signal using an oscilloscope
+ - PWM0_A0 output signal J10-3 (PTA16).
+ - PWM0_A1 output signal J10-1 (PTA18).
+ - PWM0_A2 output signal J13-2 (PTA20).
+ - PWM0_B0 output signal J10-4 (PIA17).
+* Connect the following pins to GND for normal PWM operation:
+ - TRGMUX_IN1 input signal J9-1  (PTA0).
+ - TRGMUX_IN2 input signal J14-1 (PTD3).
+* Connet J9-7(V_BRD) to following pins to set PWM output in fault state
+ - TRGMUX_IN1 input signal J9-1  (PTA0).
+ - TRGMUX_IN2 input signal J14-1 (PTD3).
 
 Prepare the Demo
 ================
@@ -25,13 +36,6 @@ Running the demo
 ================
 The following lines are printed to the serial terminal when the demo program is executed.
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CRC Peripheral Driver Example
-
-Test string: 123456789
-CRC-16 CCIT FALSE: 0x29b1
-CRC-16 MAXIM: 0x44c2
-CRC-16 KERMIT: 0x2189
-CRC-32: 0xcbf43926
-CRC-32 POSIX: 0x765e7680
+FlexPWM driver example
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

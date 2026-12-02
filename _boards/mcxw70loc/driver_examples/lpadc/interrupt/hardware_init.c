@@ -17,6 +17,7 @@
 void BOARD_InitHardware(void)
 {
     BOARD_InitBootPins();
+    BOARD_InitLIGHT_SENSORPins();
     BOARD_BootClockRUN();
     BOARD_InitDebugConsole();
 

@@ -18,7 +18,7 @@ product: Pins v17.0
 processor: MCXW70ACxxxA
 package_id: MCXW70ACMFTA
 mcu_data: ksdk2_0
-processor_version: 0.0.0
+processor_version: 26.06.10
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
  */
 /* clang-format on */
@@ -44,26 +44,22 @@ void BOARD_InitBootPins(void)
 BOARD_InitPins:
 - options: {callFromInitBoot: 'true', coreID: cm33, enableClock: 'true'}
 - pin_list:
-  - {pin_num: '37', peripheral: FlexPWM_0, signal: 'A, 0', pin_signal: PTC0/LPSPI1_PCS2/CAN0_TX/TPM4_CLKIN/LPI2C1_SCL/LPSPI2_PCS3, pull_select: down, pull_enable: disable,
-    slew_rate: fast, passive_filter: disable, open_drain: disable, drive_strength: low, invert_input: disable}
+  - {pin_num: '5', peripheral: TRGMUX_0, signal: 'TRGMUX_IN, 1', pin_signal: ADC0_A0/PTA0/TPM1_CLKIN/TRGMUX0_IN1/LPSPI2_SCK, pull_select: down, pull_enable: disable,
+    slew_rate: fast, open_drain: disable, drive_strength: low, invert_input: disable}
+  - {pin_num: '11', peripheral: FlexPWM_0, signal: 'A, 0', pin_signal: ADC0_A4/PTA16/LPSPI0_PCS0/EWM0_OUT_b/LPI2C0_SCLS/LPUART0_RX/RF_GPO_8/PWM0_A0, pull_select: down,
+    pull_enable: disable, slew_rate: fast, open_drain: disable, drive_strength: low, invert_input: disable}
+  - {pin_num: '12', peripheral: FlexPWM_0, signal: 'B, 0', pin_signal: ADC0_A5/PTA17/LPSPI0_SIN/EWM0_IN/LPI2C0_SDAS/LPUART0_TX/RF_GPO_7/RF_GPO_8/PWM0_B0, pull_select: down,
+    pull_enable: disable, slew_rate: fast, open_drain: disable, drive_strength: low, invert_input: disable}
   - {pin_num: '13', peripheral: FlexPWM_0, signal: 'A, 1', pin_signal: PTA18/LPSPI0_SOUT/LPUART0_CTS_b/LPI2C0_SDA/RF_GPO_0/PWM0_A1/LPUART0_RX, pull_select: down,
     pull_enable: disable, slew_rate: fast, passive_filter: disable, open_drain: disable, drive_strength: low, invert_input: disable}
-  - {pin_num: '42', peripheral: FlexPWM_0, signal: 'A, 2', pin_signal: PTC4/LPSPI1_SIN/CAN0_TX/LPI2C1_SCL/TPM0_CH0, pull_select: down, pull_enable: disable, slew_rate: fast,
-    passive_filter: disable, open_drain: disable, drive_strength: low, invert_input: disable}
-  - {pin_num: '38', peripheral: FlexPWM_0, signal: 'B, 0', pin_signal: PTC1/LPSPI1_PCS3/CAN0_RX/TPM4_CH0/LPI2C1_SDA, pull_select: down, pull_enable: disable, slew_rate: fast,
-    passive_filter: disable, open_drain: disable, drive_strength: low, invert_input: disable}
+  - {pin_num: '17', peripheral: FlexPWM_0, signal: 'A, 2', pin_signal: ADC0_A6/CMP0_IN3/PTA20/LPSPI0_PCS2/LPUART0_TX/EWM0_IN/RF_GPO_2/PWM0_A2, pull_select: down,
+    pull_enable: disable, slew_rate: fast, open_drain: disable, drive_strength: low, invert_input: disable}
+  - {pin_num: '26', peripheral: TRGMUX_0, signal: 'TRGMUX_IN, 2', pin_signal: ADC0_A15/PTD3/LPTMR1_ALT3/TAMPER1/RF_GPO_6/TPM2_CH1/TRGMUX0_IN2/LPTMR0_TRIG_OUT_b, pull_select: down,
+    pull_enable: disable, pull_value: low, passive_filter: disable, open_drain: disable}
   - {pin_num: '39', peripheral: LPUART_1, signal: RX, pin_signal: PTC2/LPSPI1_SOUT/LPUART1_RX/LPI2C1_SCLS/TPM4_CH1, pull_select: down, pull_enable: disable, slew_rate: fast,
     open_drain: disable, drive_strength: low, invert_input: disable}
   - {pin_num: '40', peripheral: LPUART_1, signal: TX, pin_signal: PTC3/LPSPI1_SCK/LPUART1_TX/LPI2C1_SDAS/TPM0_CLKIN, pull_select: down, pull_enable: disable, slew_rate: fast,
     open_drain: disable, drive_strength: low, invert_input: disable}
-  - {pin_num: '2', peripheral: TRGMUX_0, signal: 'TRGMUX_IN, 0', pin_signal: PTB4/LPSPI1_PCS3/LPUART1_CTS_b/LPI2C1_SDA/TPM3_CH0/TRGMUX0_IN0/PWM0_X1, pull_select: down,
-    pull_enable: disable, slew_rate: fast, passive_filter: disable, open_drain: disable, drive_strength: low, invert_input: disable}
-  - {pin_num: '5', peripheral: TRGMUX_0, signal: 'TRGMUX_IN, 1', pin_signal: ADC0_A0/PTA0/TPM1_CLKIN/TRGMUX0_IN1/LPSPI2_SCK, pull_select: down, pull_enable: disable,
-    slew_rate: fast, open_drain: disable, drive_strength: low, invert_input: disable}
-  - {pin_num: '26', peripheral: TRGMUX_0, signal: 'TRGMUX_IN, 2', pin_signal: ADC0_A15/PTD3/LPTMR1_ALT3/TAMPER1/RF_GPO_6/TPM2_CH1/TRGMUX0_IN2/LPTMR0_TRIG_OUT_b, pull_select: down,
-    pull_enable: disable, pull_value: low, passive_filter: disable, open_drain: disable}
-  - {pin_num: '45', peripheral: TRGMUX_0, signal: 'TRGMUX_IN, 3', pin_signal: PTC7/TRGMUX0_IN3/TRGMUX0_OUT3/SFA0_CLK/TPM0_CH2/SFA1_CLK/CLKOUT/NMI_b, pull_select: down,
-    pull_enable: disable, slew_rate: fast, open_drain: disable, drive_strength: low, invert_input: disable}
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
  */
 /* clang-format on */
@@ -76,11 +72,9 @@ BOARD_InitPins:
  * END ****************************************************************************************************************/
 void BOARD_InitPins(void)
 {
-    /* Clock Config: Peripheral clocks are enabled; module does not stall low power mode entry */
+    /* Clock Configuration: Peripheral clocks are enabled; module does not stall low power mode entry */
     CLOCK_EnableClock(kCLOCK_PortA);
-    /* Clock Config: Peripheral clocks are enabled; module does not stall low power mode entry */
-    CLOCK_EnableClock(kCLOCK_PortB);
-    /* Clock Config: Peripheral clocks are enabled; module does not stall low power mode entry */
+    /* Clock Configuration: Peripheral clocks are enabled; module does not stall low power mode entry */
     CLOCK_EnableClock(kCLOCK_PortC);
 
     const port_pin_config_t port_a0_pin5_config = {/* Internal pull-up/down resistor is disabled */
@@ -104,6 +98,48 @@ void BOARD_InitPins(void)
     /* PORT_A0 (pin 5) is configured as TRGMUX0_IN1 */
     PORT_SetPinConfig(PORT_A, 0U, &port_a0_pin5_config);
 
+    const port_pin_config_t port_a16_pin11_config = {/* Internal pull-up/down resistor is disabled */
+                                                     .pullSelect = (uint16_t)kPORT_PullDisable,
+                                                     /* Low internal pull resistor value is selected. */
+                                                     .pullValueSelect = (uint16_t)kPORT_LowPullResistor,
+                                                     /* Fast slew rate is configured */
+                                                     .slewRate = (uint16_t)kPORT_FastSlewRate,
+                                                     /* Passive input filter is disabled */
+                                                     .passiveFilterEnable = (uint16_t)kPORT_PassiveFilterDisable,
+                                                     /* Open drain output is disabled */
+                                                     .openDrainEnable = (uint16_t)kPORT_OpenDrainDisable,
+                                                     /* Low drive strength is configured */
+                                                     .driveStrength = (uint16_t)kPORT_LowDriveStrength,
+                                                     /* Pin is configured as PWM0_A0 */
+                                                     .mux = (uint16_t)kPORT_MuxAlt9,
+                                                     /* Digital input is not inverted */
+                                                     .invertInput = (uint16_t)kPORT_InputNormal,
+                                                     /* Pin Control Register fields [15:0] are not locked */
+                                                     .lockRegister = (uint16_t)kPORT_UnlockRegister};
+    /* PORT_A16 (pin 11) is configured as PWM0_A0 */
+    PORT_SetPinConfig(PORT_A, 16U, &port_a16_pin11_config);
+
+    const port_pin_config_t port_a17_pin12_config = {/* Internal pull-up/down resistor is disabled */
+                                                     .pullSelect = (uint16_t)kPORT_PullDisable,
+                                                     /* Low internal pull resistor value is selected. */
+                                                     .pullValueSelect = (uint16_t)kPORT_LowPullResistor,
+                                                     /* Fast slew rate is configured */
+                                                     .slewRate = (uint16_t)kPORT_FastSlewRate,
+                                                     /* Passive input filter is disabled */
+                                                     .passiveFilterEnable = (uint16_t)kPORT_PassiveFilterDisable,
+                                                     /* Open drain output is disabled */
+                                                     .openDrainEnable = (uint16_t)kPORT_OpenDrainDisable,
+                                                     /* Low drive strength is configured */
+                                                     .driveStrength = (uint16_t)kPORT_LowDriveStrength,
+                                                     /* Pin is configured as PWM0_B0 */
+                                                     .mux = (uint16_t)kPORT_MuxAlt9,
+                                                     /* Digital input is not inverted */
+                                                     .invertInput = (uint16_t)kPORT_InputNormal,
+                                                     /* Pin Control Register fields [15:0] are not locked */
+                                                     .lockRegister = (uint16_t)kPORT_UnlockRegister};
+    /* PORT_A17 (pin 12) is configured as PWM0_B0 */
+    PORT_SetPinConfig(PORT_A, 17U, &port_a17_pin12_config);
+
     const port_pin_config_t port_a18_pin13_config = {/* Internal pull-up/down resistor is disabled */
                                                      .pullSelect = (uint16_t)kPORT_PullDisable,
                                                      /* Low internal pull resistor value is selected. */
@@ -125,68 +161,26 @@ void BOARD_InitPins(void)
     /* PORT_A18 (pin 13) is configured as PWM0_A1 */
     PORT_SetPinConfig(PORT_A, 18U, &port_a18_pin13_config);
 
-    const port_pin_config_t port_b4_pin2_config = {/* Internal pull-up/down resistor is disabled */
-                                                   .pullSelect = (uint16_t)kPORT_PullDisable,
-                                                   /* Low internal pull resistor value is selected. */
-                                                   .pullValueSelect = (uint16_t)kPORT_LowPullResistor,
-                                                   /* Fast slew rate is configured */
-                                                   .slewRate = (uint16_t)kPORT_FastSlewRate,
-                                                   /* Passive input filter is disabled */
-                                                   .passiveFilterEnable = (uint16_t)kPORT_PassiveFilterDisable,
-                                                   /* Open drain output is disabled */
-                                                   .openDrainEnable = (uint16_t)kPORT_OpenDrainDisable,
-                                                   /* Low drive strength is configured */
-                                                   .driveStrength = (uint16_t)kPORT_LowDriveStrength,
-                                                   /* Pin is configured as TRGMUX0_IN0 */
-                                                   .mux = (uint16_t)kPORT_MuxAlt6,
-                                                   /* Digital input is not inverted */
-                                                   .invertInput = (uint16_t)kPORT_InputNormal,
-                                                   /* Pin Control Register fields [15:0] are not locked */
-                                                   .lockRegister = (uint16_t)kPORT_UnlockRegister};
-    /* PORT_B4 (pin 2) is configured as TRGMUX0_IN0 */
-    PORT_SetPinConfig(PORT_B, 4U, &port_b4_pin2_config);
-
-    const port_pin_config_t port_c0_pin37_config = {/* Internal pull-up/down resistor is disabled */
-                                                    .pullSelect = (uint16_t)kPORT_PullDisable,
-                                                    /* Low internal pull resistor value is selected. */
-                                                    .pullValueSelect = (uint16_t)kPORT_LowPullResistor,
-                                                    /* Fast slew rate is configured */
-                                                    .slewRate = (uint16_t)kPORT_FastSlewRate,
-                                                    /* Passive input filter is disabled */
-                                                    .passiveFilterEnable = (uint16_t)kPORT_PassiveFilterDisable,
-                                                    /* Open drain output is disabled */
-                                                    .openDrainEnable = (uint16_t)kPORT_OpenDrainDisable,
-                                                    /* Low drive strength is configured */
-                                                    .driveStrength = (uint16_t)kPORT_LowDriveStrength,
-                                                    /* Pin is configured as PWM0_A0 */
-                                                    .mux = (uint16_t)kPORT_MuxAlt11,
-                                                    /* Digital input is not inverted */
-                                                    .invertInput = (uint16_t)kPORT_InputNormal,
-                                                    /* Pin Control Register fields [15:0] are not locked */
-                                                    .lockRegister = (uint16_t)kPORT_UnlockRegister};
-    /* PORT_C0 (pin 37) is configured as PWM0_A0 */
-    PORT_SetPinConfig(PORT_C, 0U, &port_c0_pin37_config);
-
-    const port_pin_config_t port_c1_pin38_config = {/* Internal pull-up/down resistor is disabled */
-                                                    .pullSelect = (uint16_t)kPORT_PullDisable,
-                                                    /* Low internal pull resistor value is selected. */
-                                                    .pullValueSelect = (uint16_t)kPORT_LowPullResistor,
-                                                    /* Fast slew rate is configured */
-                                                    .slewRate = (uint16_t)kPORT_FastSlewRate,
-                                                    /* Passive input filter is disabled */
-                                                    .passiveFilterEnable = (uint16_t)kPORT_PassiveFilterDisable,
-                                                    /* Open drain output is disabled */
-                                                    .openDrainEnable = (uint16_t)kPORT_OpenDrainDisable,
-                                                    /* Low drive strength is configured */
-                                                    .driveStrength = (uint16_t)kPORT_LowDriveStrength,
-                                                    /* Pin is configured as PWM0_B0 */
-                                                    .mux = (uint16_t)kPORT_MuxAlt11,
-                                                    /* Digital input is not inverted */
-                                                    .invertInput = (uint16_t)kPORT_InputNormal,
-                                                    /* Pin Control Register fields [15:0] are not locked */
-                                                    .lockRegister = (uint16_t)kPORT_UnlockRegister};
-    /* PORT_C1 (pin 38) is configured as PWM0_B0 */
-    PORT_SetPinConfig(PORT_C, 1U, &port_c1_pin38_config);
+    const port_pin_config_t port_a20_pin17_config = {/* Internal pull-up/down resistor is disabled */
+                                                     .pullSelect = (uint16_t)kPORT_PullDisable,
+                                                     /* Low internal pull resistor value is selected. */
+                                                     .pullValueSelect = (uint16_t)kPORT_LowPullResistor,
+                                                     /* Fast slew rate is configured */
+                                                     .slewRate = (uint16_t)kPORT_FastSlewRate,
+                                                     /* Passive input filter is disabled */
+                                                     .passiveFilterEnable = (uint16_t)kPORT_PassiveFilterDisable,
+                                                     /* Open drain output is disabled */
+                                                     .openDrainEnable = (uint16_t)kPORT_OpenDrainDisable,
+                                                     /* Low drive strength is configured */
+                                                     .driveStrength = (uint16_t)kPORT_LowDriveStrength,
+                                                     /* Pin is configured as PWM0_A2 */
+                                                     .mux = (uint16_t)kPORT_MuxAlt9,
+                                                     /* Digital input is not inverted */
+                                                     .invertInput = (uint16_t)kPORT_InputNormal,
+                                                     /* Pin Control Register fields [15:0] are not locked */
+                                                     .lockRegister = (uint16_t)kPORT_UnlockRegister};
+    /* PORT_A20 (pin 17) is configured as PWM0_A2 */
+    PORT_SetPinConfig(PORT_A, 20U, &port_a20_pin17_config);
 
     const port_pin_config_t port_c2_pin39_config = {/* Internal pull-up/down resistor is disabled */
                                                     .pullSelect = (uint16_t)kPORT_PullDisable,
@@ -229,48 +223,6 @@ void BOARD_InitPins(void)
                                                     .lockRegister = (uint16_t)kPORT_UnlockRegister};
     /* PORT_C3 (pin 40) is configured as LPUART1_TX */
     PORT_SetPinConfig(PORT_C, 3U, &port_c3_pin40_config);
-
-    const port_pin_config_t port_c4_pin42_config = {/* Internal pull-up/down resistor is disabled */
-                                                    .pullSelect = (uint16_t)kPORT_PullDisable,
-                                                    /* Low internal pull resistor value is selected. */
-                                                    .pullValueSelect = (uint16_t)kPORT_LowPullResistor,
-                                                    /* Fast slew rate is configured */
-                                                    .slewRate = (uint16_t)kPORT_FastSlewRate,
-                                                    /* Passive input filter is disabled */
-                                                    .passiveFilterEnable = (uint16_t)kPORT_PassiveFilterDisable,
-                                                    /* Open drain output is disabled */
-                                                    .openDrainEnable = (uint16_t)kPORT_OpenDrainDisable,
-                                                    /* Low drive strength is configured */
-                                                    .driveStrength = (uint16_t)kPORT_LowDriveStrength,
-                                                    /* Pin is configured as PWM0_A2 */
-                                                    .mux = (uint16_t)kPORT_MuxAlt11,
-                                                    /* Digital input is not inverted */
-                                                    .invertInput = (uint16_t)kPORT_InputNormal,
-                                                    /* Pin Control Register fields [15:0] are not locked */
-                                                    .lockRegister = (uint16_t)kPORT_UnlockRegister};
-    /* PORT_C4 (pin 42) is configured as PWM0_A2 */
-    PORT_SetPinConfig(PORT_C, 4U, &port_c4_pin42_config);
-
-    const port_pin_config_t port_c7_pin45_config = {/* Internal pull-up/down resistor is disabled */
-                                                    .pullSelect = (uint16_t)kPORT_PullDisable,
-                                                    /* Low internal pull resistor value is selected. */
-                                                    .pullValueSelect = (uint16_t)kPORT_LowPullResistor,
-                                                    /* Fast slew rate is configured */
-                                                    .slewRate = (uint16_t)kPORT_FastSlewRate,
-                                                    /* Passive input filter is disabled */
-                                                    .passiveFilterEnable = (uint16_t)kPORT_PassiveFilterDisable,
-                                                    /* Open drain output is disabled */
-                                                    .openDrainEnable = (uint16_t)kPORT_OpenDrainDisable,
-                                                    /* Low drive strength is configured */
-                                                    .driveStrength = (uint16_t)kPORT_LowDriveStrength,
-                                                    /* Pin is configured as TRGMUX0_IN3 */
-                                                    .mux = (uint16_t)kPORT_MuxAlt2,
-                                                    /* Digital input is not inverted */
-                                                    .invertInput = (uint16_t)kPORT_InputNormal,
-                                                    /* Pin Control Register fields [15:0] are not locked */
-                                                    .lockRegister = (uint16_t)kPORT_UnlockRegister};
-    /* PORT_C7 (pin 45) is configured as TRGMUX0_IN3 */
-    PORT_SetPinConfig(PORT_C, 7U, &port_c7_pin45_config);
 
     const port_pin_config_t port_d3_pin26_config = {/* Internal pull-up/down resistor is disabled */
                                                     .pullSelect = (uint16_t)kPORT_PullDisable,
