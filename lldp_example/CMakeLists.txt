@@ -65,15 +65,18 @@ mcux_add_include(
 #   HAVE_CONFIG_H, NDEBUG, ENABLE_LLDP, FREERTOS_PAL
 # PRINTF_ADVANCED_ENABLE=0 keeps the SDK PRINTF small.
 set(LLDPD_ROOT "${SdkRootDirPath}/middleware/lldpd")
-mcux_add_include(
-    BASE_PATH ${LLDPD_ROOT}
-    INCLUDES
-        freertos/pal/compat
-        freertos/module/lldp_pal
-        src
-        src/daemon
-        src/compat
+
+# Plain CMake, not mcux_add_include(): west export_app copies only the top-level
+# files of an include directory, so the compat/sys, compat/net, ... stub headers
+# would be lost and src/compat would be renamed.
+target_include_directories(${MCUX_SDK_PROJECT_NAME} PRIVATE
+    ${LLDPD_ROOT}/freertos/pal/compat
+    ${LLDPD_ROOT}/freertos/module/lldp_pal
+    ${LLDPD_ROOT}/src
+    ${LLDPD_ROOT}/src/daemon
+    ${LLDPD_ROOT}/src/compat
 )
+
 mcux_add_macro(CC "-DHAVE_CONFIG_H=1 -DNDEBUG -DENABLE_LLDP=1 -DFREERTOS_PAL=1 -DPRINTF_ADVANCED_ENABLE=0")
 
 # Directories the library needs for lldp_oshw.h and lldp_board_config.h.
