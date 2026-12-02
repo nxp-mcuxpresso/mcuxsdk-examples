@@ -11,7 +11,8 @@ mcux_add_linker_symbol(
              __ram_vector_table__=1\
              gFlashNbuImage_d=1\
              gUseProdInfoLegacyMode_d=1\
-             __use_shmem__=1"
+             __use_shmem__=1\
+             gHadmAttackDetectionEnable_d=1"
 )
 
 mcux_add_include(

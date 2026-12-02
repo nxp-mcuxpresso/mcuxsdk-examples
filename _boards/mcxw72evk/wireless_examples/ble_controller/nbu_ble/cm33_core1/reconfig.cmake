@@ -7,6 +7,14 @@ mcux_add_source(
 	PREINCLUDE TRUE
 )
 
+# Linker symbols
+mcux_add_linker_symbol(
+    SYMBOLS "gHadmAttackDetectionEnable_d=1"
+)
+
+# Enable HADM Attack detection (compile definition, all toolchains incl. IAR)
+mcux_add_macro(gHadmAttackDetectionEnable_d=1)
+
 # Enable assert on release build.
 include(${SdkRootDirPath}/examples/_common/project_segments/wireless/wireless_nbu/enable_assert_release.cmake)
 

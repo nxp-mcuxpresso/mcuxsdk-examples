@@ -32,6 +32,10 @@ if (!isdefinedsymbol(gEnableCoverage_d)) {
     define symbol gEnableCoverage_d = 0;
 }
 
+if (!isdefinedsymbol(gHadmAttackDetectionEnable_d)) {
+    define symbol gHadmAttackDetectionEnable_d = 0;
+}
+
 
 /* Stack and Heap Sizes */
 if (isdefinedsymbol(__stack_size__)) {
@@ -176,11 +180,11 @@ define exported symbol dbg_ext_logging_start    = rpmsg_sh_mem_end + 1;
 define exported symbol dbg_ext_logging_end      = dbg_ext_logging_start + dbg_ext_logging_size - 1;
 
 define symbol m_sqram_btblesqbuf_start          = dbg_ext_logging_end + 1;
-define symbol m_sqram_btblesqbuf_size           = 0x5500;
+define symbol m_sqram_btblesqbuf_size           = 0x5800; /*Increased to hold 5 advertising sets.*/
 define symbol m_sqram_btblesqbuf_end            = m_sqram_btblesqbuf_start + m_sqram_btblesqbuf_size - 1;
 
 define symbol m_sqram_btbleaesqbuf_start        = m_sqram_btblesqbuf_end + 1;
-define symbol m_sqram_btbleaesqbuf_size         = 0x2700;     /* was 0xF00 but was increased to hold 2 x 3 x 1650 bytes for advertising.*/
+define symbol m_sqram_btbleaesqbuf_size         = 0x3100; /*Increased to hold 5 advertising sets with 800 max adv data bytes each: 5 x 3 x 800.*/
 define symbol m_sqram_btbleaesqbuf_end          = m_sqram_btbleaesqbuf_start + m_sqram_btbleaesqbuf_size -1;
 
 define symbol m_sqram_rldat_ae_start            = m_sqram_btbleaesqbuf_end + 1;
@@ -195,8 +199,16 @@ define symbol m_sqram_rldat_size                = 0x005dc;  /*to hold 24 connect
 }
 define symbol m_sqram_rldat_end                 = m_sqram_rldat_start + m_sqram_rldat_size -1;
 
-define symbol m_free_data_start                 = m_sqram_rldat_end + 1;
-define symbol m_free_data_size                  = m_shared_ram_end - m_sqram_rldat_end;
+/* Section for HADM attack detection IQ buffer status flags (inter-core flow control) */
+if (gHadmAttackDetectionEnable_d) {
+    define exported symbol am_attack_iq_mem_start   = m_sqram_rldat_end + 1;
+    define symbol          am_attack_iq_mem_size    = 0x10;
+    define symbol          am_attack_iq_mem_end     = am_attack_iq_mem_start + am_attack_iq_mem_size - 1;
+    define symbol m_free_data_start                 = am_attack_iq_mem_end + 1;
+} else {
+    define symbol m_free_data_start                 = m_sqram_rldat_end + 1;
+}
+define symbol m_free_data_size                  = m_shared_ram_end - m_free_data_start + 1;
 define symbol m_free_data_end                   = m_shared_ram_end;
 
 if (m_sqram_rldat_end > m_shared_ram_end)
@@ -280,6 +292,12 @@ place in DATA_region
 };
 
 place in rpmsg_sh_mem_region                    { section rpmsg_sh_mem_section };
+
+if (gHadmAttackDetectionEnable_d) {
+    define region am_attack_iq_mem_region           = mem:[from am_attack_iq_mem_start to am_attack_iq_mem_end];
+    do not initialize                               { section am_attack_iq_mem_section };
+    place in am_attack_iq_mem_region                { section am_attack_iq_mem_section };
+}
 
 place in  logging    { readonly section .logging };
 
