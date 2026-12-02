@@ -1,5 +1,5 @@
 /*
- * Copyright 2018 NXP
+ * Copyright 2018, 2026 NXP
  * All rights reserved.
  *
  * SPDX-License-Identifier: BSD-3-Clause
@@ -10,6 +10,7 @@
  ******************************************************************************/
 /*${macro:start}*/
 #define APP_RDC             RDC
+#define APP_RDC_CONTROL_PERIPH kRDC_Periph_RDC
 #define APP_CUR_MASTER      kRDC_Master_M7
 #define APP_CUR_MASTER_DID  BOARD_DOMAIN_ID /* Current master domain ID. */
 #define APP_RDC_PERIPH      kRDC_Periph_GPIO1

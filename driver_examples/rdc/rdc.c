@@ -1,5 +1,5 @@
 /*
- * Copyright 2017-2021 NXP
+ * Copyright 2017-2021, 2026 NXP
  * All rights reserved.
  *
  * SPDX-License-Identifier: BSD-3-Clause
@@ -154,6 +154,19 @@ int main(void)
     PRINTF("MCUX SDK version: %s\r\n", MCUXSDK_VERSION_FULL_STR);
 
     PRINTF("\r\nRDC Example:\r\n");
+
+#ifdef APP_RDC_CONTROL_PERIPH
+    uint8_t currentDomainId = RDC_GetCurrentMasterDomainId(APP_RDC);
+
+    if (((RDC_GetPeriphAccessPolicy(APP_RDC, APP_RDC_CONTROL_PERIPH, currentDomainId) & kRDC_WriteOnly) == 0U) ||
+        ((RDC_GetPeriphAccessPolicy(APP_RDC, APP_RDC_CONTROL_PERIPH, APP_CUR_MASTER_DID) & kRDC_WriteOnly) == 0U))
+    {
+        PRINTF("RDC configuration requires write access for domains %u and %u.\r\n",
+               (uint32_t)currentDomainId, (uint32_t)APP_CUR_MASTER_DID);
+        PRINTF("Configure the boot firmware RDC permissions before starting this example.\r\n");
+        DEMO_CHECK(false);
+    }
+#endif
 
     RDC_Init(APP_RDC);
     RDC_SEMA42_Init(APP_RDC_SEMA42);
