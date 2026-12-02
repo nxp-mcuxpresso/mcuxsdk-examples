@@ -1,5 +1,5 @@
 /*
- * Copyright 2023, 2025 NXP
+ * Copyright 2023, 2025-2026 NXP
  * All rights reserved.
  *
  * SPDX-License-Identifier: BSD-3-Clause
@@ -22,6 +22,9 @@
  * Definitions
  ******************************************************************************/
 #define EXAMPLE_TDET_INSTANCE      (0U)
+/* Maximum time to wait for the active tamper detection, and the polling step. */
+#define EXAMPLE_ACTIVE_TAMPER_TIMEOUT_MS (2000U)
+#define EXAMPLE_ACTIVE_TAMPER_POLL_MS    (10U)
 /*******************************************************************************
  * Variables
  ******************************************************************************/
@@ -181,9 +184,20 @@ int main(void)
 
     result = TDET_EnableTampers(base, TAMPER_RX);
 
-    /* if filter enable,wait some time  */
-    for (uint32_t i = 0; i < 0xffff; i++)
+    /*
+     * The active tamper is clocked from the slow VBAT clock and the RX pin uses the glitch filter,
+     * so the mismatch takes some time to be detected. Poll the RX status flag until it is set or
+     * the timeout expires, instead of reading it once right after enabling.
+     */
+    for (uint32_t waitMs = 0U; waitMs < EXAMPLE_ACTIVE_TAMPER_TIMEOUT_MS; waitMs += EXAMPLE_ACTIVE_TAMPER_POLL_MS)
     {
+        flags  = 0;
+        result = TDET_GetStatusFlags(base, &flags);
+        if ((result == kStatus_Success) && (TAMPER_RX_STATUS & flags))
+        {
+            break;
+        }
+        SDK_DelayAtLeastUs(EXAMPLE_ACTIVE_TAMPER_POLL_MS * 1000U, SystemCoreClock);
     }
 
     /* Check for tamper detection */
