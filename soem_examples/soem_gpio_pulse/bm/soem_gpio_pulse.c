@@ -19,7 +19,7 @@
  ******************************************************************************/
 #define CYCLE_PERIOD_NS    1000000                     // 1ms
 #define LED_DISPLAY_PERIOD 500000000 / CYCLE_PERIOD_NS // 1Hz frequency
-
+#define PDO_TIMEOUT       0U      // Non-block
 /*******************************************************************************
  * Variables
  ******************************************************************************/
@@ -139,7 +139,7 @@ void control_task(void)
         {
             target_time += CYCLE_PERIOD_NS;
             ;
-            wkc = ec_receive_processdata(EC_TIMEOUTRET);
+            wkc = ec_receive_processdata(PDO_TIMEOUT);
             if (wkc >= expectedWKC)
             {
                 *(ec_slave[2].outputs) = toggle;
