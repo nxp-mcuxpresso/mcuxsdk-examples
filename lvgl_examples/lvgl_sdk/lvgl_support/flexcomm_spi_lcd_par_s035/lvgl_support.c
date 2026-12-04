@@ -267,7 +267,7 @@ static void DEMO_FlushDisplay(lv_display_t *disp_drv, const lv_area_t *area, uin
     ST7796S_SelectArea(&s_lcdHandle, x1, y1, x2, y2);
 
     /* Swap the 2 bytes of RGB565 color */
-    lv_draw_sw_rgb565_swap(color_p, pixelCount * sizeof(uint16_t));
+    lv_draw_sw_rgb565_swap(color_p, pixelCount);
 
 #if !defined(SDK_OS_FREE_RTOS)
     s_memWriteDone = false;

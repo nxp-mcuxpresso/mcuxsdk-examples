@@ -1,5 +1,5 @@
 /*
- * Copyright 2019-2024 NXP
+ * Copyright 2019-2024, 2026 NXP
  * All rights reserved.
  *
  * SPDX-License-Identifier: BSD-3-Clause
@@ -182,9 +182,10 @@ static void DEMO_FlushDisplay(lv_display_t *disp_drv, const lv_area_t *area, uin
 
     uint8_t data[4];
     const uint8_t *pdata = (const uint8_t *)color_p;
-    uint32_t send_size   = (x2 - x1 + 1) * (y2 - y1 + 1) * LCD_FB_BYTE_PER_PIXEL;
+    uint32_t area_size   = (x2 - x1 + 1) * (y2 - y1 + 1);
+    uint32_t send_size   = area_size * LCD_FB_BYTE_PER_PIXEL;
     /* Swap the 2 bytes of RGB565 color */
-    lv_draw_sw_rgb565_swap(s_frameBuffer[0], (LCD_VIRTUAL_BUF_SIZE));
+    lv_draw_sw_rgb565_swap(color_p, area_size);
     /*Column addresses*/
     DEMO_SPI_LCD_WriteCmd(ILI9341_CMD_COLADDR);
     data[0] = (x1 >> 8) & 0xFF;

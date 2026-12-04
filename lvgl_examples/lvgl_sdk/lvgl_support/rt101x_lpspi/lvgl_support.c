@@ -1,5 +1,5 @@
 /*
- * Copyright 2019-2021, 2024 NXP
+ * Copyright 2019-2021, 2024, 2026 NXP
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
@@ -145,10 +145,11 @@ static void my_disp_flush(lv_display_t *disp_drv, const lv_area_t *area, uint8_t
     lv_coord_t y2 = area->y2;
 
     uint8_t data[4];
-    uint32_t send_size = (x2 - x1 + 1) * (y2 - y1 + 1) * 2;
+    uint32_t area_size = (x2 - x1 + 1) * (y2 - y1 + 1);
+    uint32_t send_size = area_size * LCD_FB_BYTE_PER_PIXEL;
 
     /* Swap the 2 bytes of RGB565 color */
-    lv_draw_sw_rgb565_swap(s_frameBuffer[0], (LCD_VIRTUAL_BUF_SIZE));
+    lv_draw_sw_rgb565_swap(color_p, area_size);
 
     /*Column addresses*/
     APP_pfWrite8_A0(ILI9341_CMD_COLADDR);
