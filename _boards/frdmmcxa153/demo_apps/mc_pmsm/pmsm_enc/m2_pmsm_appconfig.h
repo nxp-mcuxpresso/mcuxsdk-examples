@@ -6,7 +6,7 @@
 
 /*
     * FILE NAME: ../../../examples/_boards/frdmmcxa153/demo_apps/mc_pmsm/pmsm_enc/m2_pmsm_appconfig.h
-    * DATE: Wed Sep 16 2026, 14:49:48
+    * DATE: Mon Dec 07 2026, 10:47:05
 */
 
 /*
@@ -46,7 +46,7 @@
         "parametersFaultDuration": 6,
         "parametersFreewheelDuration": 1.5,
         "parametersScalarUqMin": 1,
-        "parametersAlignVoltage": 1,
+        "parametersAlignVoltage": 1.5,
         "parametersAlignDuration": 0.4,
         "parametersScalarVHzRatio": 100
     },
@@ -58,7 +58,7 @@
     },
     "speedLoop": {
         "speedLoopSampleTime": 0.001,
-        "speedLoopF0": 28,
+        "speedLoopF0": 5,
         "speedLoopKsi": 1,
         "speedLoopIncUp": 10000,
         "speedLoopIncDown": 10000,
@@ -67,7 +67,7 @@
         "speedLoopLowerLimit": -3,
         "speedLoopSLKp": 0.003,
         "speedLoopSLKi": 0.009,
-        "speedLoopManualConstantTunning": true
+        "speedLoopManualConstantTunning": false
     },
     "positionLoop": {
         "positionLoopSampleTime": 0.001,
@@ -85,7 +85,7 @@
         "sensorlessTrackObsrvKsi": 1,
         "sensorlessTrackObsrvIIRSpeedCutOff": 400,
         "sensorlessStartupRamp": 3000,
-        "sensorlessStartupCurrent": 0.6,
+        "sensorlessStartupCurrent": 0.65,
         "sensorlessMergingSpeed": 500,
         "sensorlessMergingCoeff": 150
     }
@@ -125,7 +125,7 @@
 #define M1_FAULT_DURATION (6000)
 #define M1_FREEWHEEL_DURATION (1500)
 #define M1_SCALAR_UQ_MIN FRAC16(0.0284877)
-#define M1_ALIGN_VOLTAGE FRAC16(0.0284877)
+#define M1_ALIGN_VOLTAGE FRAC16(0.0427315)
 #define M1_ALIGN_DURATION (6400)
 #define M1_UDCB_IIR_B0 FRAC32(0.00962842)
 #define M1_UDCB_IIR_B1 FRAC32(0.00962842)
@@ -149,14 +149,14 @@
 #define M1_SPEED_RAMP_DOWN FRAC32(0.00227273)
 #define M1_SPEED_LOOP_HIGH_LIMIT FRAC16(0.363636)
 #define M1_SPEED_LOOP_LOW_LIMIT FRAC16(-0.363636)
-#define M1_SPEED_PI_PROP_GAIN ACC32(0.003)
-#define M1_SPEED_PI_INTEG_GAIN ACC32(0.00000900000)
+#define M1_SPEED_PI_PROP_GAIN ACC32(0.461356)
+#define M1_SPEED_PI_INTEG_GAIN ACC32(0.00724697)
 #define M1_SPEED_IIR_B0 FRAC32(0.119529)
 #define M1_SPEED_IIR_B1 FRAC32(0.119529)
 #define M1_SPEED_IIR_A1 FRAC32(0.260943)
-#define M1_SPEED_IIR_ZC_B0 FRAC32(0.00149551)
-#define M1_SPEED_IIR_ZC_B1 FRAC32(0.00149551)
-#define M1_SPEED_IIR_ZC_A1 FRAC32(0.497009)
+#define M1_SPEED_IIR_ZC_B0 FRAC32(0.00773252)
+#define M1_SPEED_IIR_ZC_B1 FRAC32(0.00773252)
+#define M1_SPEED_IIR_ZC_A1 FRAC32(0.484535)
 /* POSITIONLOOP*/
 #define M1_SERVO_POSITION_P_HIGH_LIMIT FRAC32(0.681818)
 #define M1_SERVO_POSITION_P_LOW_LIMIT FRAC32(-0.681818)
@@ -172,7 +172,7 @@
 #define M1_SERVO_SPEED_PI_INTEG_GAIN ACC32(0.0217409)
 /* SENSORLESS*/
 #define M1_OL_START_RAMP_INC FRAC32(0.0000426136)
-#define M1_OL_START_I FRAC16(0.0727273)
+#define M1_OL_START_I FRAC16(0.0787879)
 #define M1_MERG_SPEED_TRH FRAC16(0.113636)
 #define M1_MERG_COEFF FRAC16(0.00156250)
 #define M1_I_SCALE ACC32(0.930233)
