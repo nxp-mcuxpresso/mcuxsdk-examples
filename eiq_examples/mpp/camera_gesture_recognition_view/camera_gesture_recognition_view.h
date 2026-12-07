@@ -28,6 +28,7 @@
 typedef enum {
     GESTURE_APP_CMD_START = 0, /* build/restart and start the gesture recognition pipeline */
     GESTURE_APP_CMD_STOP  = 1, /* stop the pipeline; optionally fully de-initialize it */
+    GESTURE_APP_CMD_IMAGE = 2, /* change the static image fed into the pipeline (USE_STATIC_IMAGE only) */
 } gesture_app_cmd_type_t;
 
 /**
@@ -39,6 +40,7 @@ typedef struct {
     union {
         bool logs_enabled;           /* START: if true, inference stats are printed periodically */
         bool deinit;                 /* STOP:  if true, fully de-initialize the pipeline after stopping */
+        uint32_t image_index;        /* IMAGE: index of the static image to feed */
     };
 } gesture_app_cmd_t;
 
@@ -66,5 +68,16 @@ typedef enum {
  * @param params  QueueHandle_t for the command queue (created by the caller).
  */
 void gesture_recognition_task(void *params);
+
+#ifdef USE_STATIC_IMAGE
+/**
+ * @brief Print the list of selectable static images on the shell.
+ *
+ * The currently fed image is marked with "(current)".
+ *
+ * @param shellHandle  shell handle used for printing.
+ */
+void gesture_static_image_list(shell_handle_t shellHandle);
+#endif /* USE_STATIC_IMAGE */
 
 #endif /* _CAMERA_GESTURE_RECOGNITION_VIEW_H_ */

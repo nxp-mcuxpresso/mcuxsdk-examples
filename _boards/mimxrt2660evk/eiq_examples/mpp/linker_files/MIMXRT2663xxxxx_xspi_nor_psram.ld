@@ -293,21 +293,6 @@ SECTIONS
   } > m_ncache AT > m_text
   __NDATA_ROM = LOADADDR(.ncache.init);
 
-  /* TFLite-Micro tensor arena, when HAL_TENSOR_ARENA_NCACHE=1 (see
-   * hal/tflite/model.cpp): s_tensorArena is tagged with
-   * __attribute__((section(".npu_ncache_data"))). Without an explicit
-   * placement rule this section falls through to default (cacheable) .data
-   * placement in PSRAM - the NPU, a separate bus master with no automatic
-   * cache snooping, then reads/writes stale or incoherent data to/from the
-   * tensor arena, corrupting inference state and causing a crash/reset.
-   * Matches the SDK's own mimxrt700evk linker scripts' .npu_ncache carve-out. */
-  .npu_ncache (NOLOAD) :
-  {
-    KEEP(*(.npu_ncache_data))
-    KEEP(*(.npu_ncache_data*))
-  } > m_ncache
-
-
   /* FlexGPU/VGLite "shared memory pool" carve-out at the top of m_ncache.
    * Required by middleware/flexgpu/common/tn_init.c (extern _shmem_pool_base/
    * _shmem_pool_size) when CONFIG_MCUX_COMPONENT_middleware.flexgpu=y is
@@ -320,6 +305,13 @@ SECTIONS
   {
     . = ALIGN(4);
     __noncache_bss_start__ = .;
+    /* TFLite-Micro tensor arena (.npu_ncache_data, see the note above).
+     * It is placed inside __noncache_bss_start__/__noncache_bss_end__ on
+     * purpose: startup_MIMXRT2663.c zero-fills only this range. */
+    . = ALIGN(64);
+    KEEP(*(.npu_ncache_data))
+    KEEP(*(.npu_ncache_data*))
+    . = ALIGN(4);
     *(NonCacheable)
     . = ALIGN(4);
     /* Neutron NPU tensor arena / driver shared state - must be

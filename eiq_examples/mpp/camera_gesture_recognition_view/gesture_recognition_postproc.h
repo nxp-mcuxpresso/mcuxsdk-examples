@@ -26,6 +26,8 @@ void boxes_to_rects(box_data boxes[], uint32_t num_boxes, uint32_t max_boxes, mp
 int mpp_event_listener(mpp_t mpp, mpp_evt_t evt, void *evt_data, void *user_data);
 void init_text_area(void* buf, uint32_t size, text_info_t* text);
 void draw_text_area(text_info_t* text, uint32_t n_hands);
+int gesture_results_lock_create(user_data_t *user_data);
+void gesture_results_lock_destroy(user_data_t *user_data);
 void print_inference_stats(user_data_t *user_data, stats_collection_t *stats, text_info_t *text_info, bool logs_enabled);
 
 #endif /* _GESTURE_RECOGNITION_POSTPROC_H_ */

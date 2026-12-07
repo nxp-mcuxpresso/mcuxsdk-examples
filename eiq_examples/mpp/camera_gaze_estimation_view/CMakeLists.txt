@@ -9,6 +9,15 @@ mcux_add_source(
     SOURCES examples/eiq_examples/mpp/camera_gaze_estimation_view/camera_gaze_estimation_view.c
             ${board_root}/${board}/eiq_examples/mpp/examples/camera_gaze_estimation_view/mpp_config.h
             examples/_boards/${board}/sdmmc_config.c
+            examples/_boards/${board}/sdmmc_config.h
+)
+
+# Board specific sdmmc_config.h must take precedence over the generic
+# middleware/sdmmc/template/usdhc/sdmmc_config.h
+mcux_add_include(
+    BASE_PATH ${SdkRootDirPath}
+    INCLUDES examples/_boards/${board}
+    TARGET_FILES sdmmc_config.h
 )
 
 mcux_add_include(

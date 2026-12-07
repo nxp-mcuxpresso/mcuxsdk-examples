@@ -13,7 +13,7 @@
 /* FreeRTOS kernel includes. */
 #include "FreeRTOS.h"
 #include "task.h"
-#include "atomic.h"
+#include "semphr.h"
 
 /* NXP includes. */
 #include "hal_log.h"
@@ -38,9 +38,23 @@
 #include "gesture_recognition_postproc.h"
 #include "gesture_recognition_config.h"
 
+/* Copy of the published results taken under lock by the print task */
+typedef struct {
+    hand_data hand[MAX_PROCESSED_HANDS];
+    gesture_data gesture[MAX_PROCESSED_HANDS];
+    float rotation[MAX_PROCESSED_HANDS];
+    float matrix[MAX_PROCESSED_HANDS][3][3];
+    uint32_t count;
+    uint32_t blaze_ms, ldmk_ms, emb_ms, cls_ms;
+} results_snapshot_t;
+
 /*******************************************************************************
   * Variables
   ******************************************************************************/
+/* left column of the detection zone really cropped by the common inference
+ * convert, see BOXES_OFFSET_LEFT */
+volatile int g_boxes_offset_left = DETECTION_ZONE_RECT_LEFT;
+
 text_position_t text_position = {0};
 text_context_t  text_ctx = {0};
 AT_NONCACHEABLE_SECTION_ALIGN(uint8_t g_text_img[TEXT_WIDTH*TEXT_HEIGHT*TEXT_BPP] ,64);
@@ -61,6 +75,15 @@ AT_NONCACHEABLE_SECTION_ALIGN(uint8_t g_inf_img[INFPVW_WIDTH*INFPVW_HEIGHT*INFPV
  * @param y          Vertical centre of the row.
  * @param field      Output: populated with start_x, stop_x and y.
  */
+static void init_text_field_color(const char *label, int indent, int y, text_field_t *field,
+                                  uint16_t color)
+{
+    int x = draw_text_line_color(&text_ctx, label, indent, y, color);
+    field->start_x = x;
+    field->stop_x  = x;
+    field->y       = y;
+}
+
 static void init_text_field(const char *label, int indent, int y, text_field_t *field)
 {
     int x = draw_text_line(&text_ctx, label, indent, y);
@@ -100,45 +123,32 @@ void init_text_area(void* buf, uint32_t size, text_info_t* text)
 
     draw_text_line(&text_ctx, "THIS IS A DEMO", row_indentation, y);
 
-    /* Init right hand text fields */
+    /* Init right hand text fields. The hand title is drawn in the color of
+     * its landmarks and carries the hand score. */
     y += space4items;
-    draw_text_line(&text_ctx, "Right hand", row_indentation, y);
-    y += get_font_height();
-    draw_text_line(&text_ctx, "   Color: blue", row_indentation, y);
-
-    y += get_font_height();
-    init_text_field("   Score: ", row_indentation, y, &text_position.right_hand.hand_confidence);
+    init_text_field_color("Right hand: ", row_indentation, y,
+                          &text_position.right_hand.hand_confidence, TEXT_COLOR_RIGHT_HAND);
 
     y += get_font_height();
     init_text_field("   Rotation: ", row_indentation, y, &text_position.right_hand.hand_rotation);
 
     y += get_font_height();
-    draw_text_line(&text_ctx, "   Gesture:", row_indentation, y);
+    init_text_field("   Gesture: ", row_indentation, y, &text_position.right_hand.confidence);
     y += get_font_height();
     init_text_field("      ", row_indentation, y, &text_position.right_hand.gesture);
 
-    y += get_font_height();
-    init_text_field("      Score: ", row_indentation, y, &text_position.right_hand.confidence);
-
     /* Init left hand text fields */
     y += space4items;
-    draw_text_line(&text_ctx, "Left hand", row_indentation, y);
-    y += get_font_height();
-    draw_text_line(&text_ctx, "   Color: green", row_indentation, y);
-
-    y += get_font_height();
-    init_text_field("   Score: ", row_indentation, y, &text_position.left_hand.hand_confidence);
+    init_text_field_color("Left hand: ", row_indentation, y,
+                          &text_position.left_hand.hand_confidence, TEXT_COLOR_LEFT_HAND);
 
     y += get_font_height();
     init_text_field("   Rotation: ", row_indentation, y, &text_position.left_hand.hand_rotation);
 
     y += get_font_height();
-    draw_text_line(&text_ctx, "   Gesture:", row_indentation, y);
+    init_text_field("   Gesture: ", row_indentation, y, &text_position.left_hand.confidence);
     y += get_font_height();
     init_text_field("      ", row_indentation, y, &text_position.left_hand.gesture);
-
-    y += get_font_height();
-    init_text_field("      Score: ", row_indentation, y, &text_position.left_hand.confidence);
 
     /* Init inference times section */
     y += space4items;
@@ -337,491 +347,563 @@ void boxes_to_rects(box_data boxes[], uint32_t num_boxes, uint32_t max_boxes, mp
 
 /*******************************************************************************
  * Event Handler Functions
+ *
+ * Threading model:
+ *  - blaze detector callbacks run in the blaze detector pipeline task,
+ *  - convert / landmark / embedder / classifier callbacks run in the landmark
+ *    pipeline task (one pass per hand, executed in order),
+ *  - print_inference_stats runs in the application task.
+ * Data shared between tasks (published results, labels, pending detection)
+ * is protected by user_data->lock. The per-cycle work data is only touched by
+ * the landmark pipeline task. MPP start/stop/update of the landmark pipeline
+ * is always done outside the lock.
  ******************************************************************************/
-/**
- * Update labeled rectangles and landmarks for blaze palm detector
- */
-static void update_blaze_palm_labels(user_data_t *app_priv, uint32_t *hand_idxs)
+static inline void results_lock(user_data_t *app_priv)
 {
-#if DISPLAY_BLAZE_PALM_RECTS_LDMKS
-    /* update labeled rectangle */
-    if ( (app_priv->mp != NULL) && (app_priv->label_rect_elem != 0) ) {
-        /* detected_count contains at least the detection zone box */
-        app_priv->label_rect_params.labels.detected_rect = app_priv->detected_count + 1;
-        app_priv->label_rect_params.labels.max_rect = MAX_LABEL_RECTS;
-        app_priv->label_rect_params.labels.rectangles = app_priv->rectangles;
+    if (app_priv->lock != NULL)
+        (void)xSemaphoreTake((SemaphoreHandle_t)app_priv->lock, portMAX_DELAY);
+}
 
-        /* Clear landmarks array */
-        memset(&app_priv->landmarks[0], 0, sizeof(app_priv->landmarks));
+static inline void results_unlock(user_data_t *app_priv)
+{
+    if (app_priv->lock != NULL)
+        (void)xSemaphoreGive((SemaphoreHandle_t)app_priv->lock);
+}
 
-        /* params init */
-        app_priv->label_rect_params.labels.max_landmk = MAX_LABEL_RECTS * MAX_LANDMARKS;
-        app_priv->label_rect_params.labels.detected_landmk = 0;
-        app_priv->label_rect_params.labels.landmarks = app_priv->landmarks;
+int gesture_results_lock_create(user_data_t *user_data)
+{
+    if (user_data->lock == NULL)
+        user_data->lock = (void *)xSemaphoreCreateMutex();
+    return (user_data->lock != NULL) ? 0 : -1;
+}
 
-        /* Fill landmarks for each detected hand */
-        uint32_t landmark_idx = 0;
-        mpp_color_t landmark_color = {.rgb = {.R = 0xff, .G = 0x00, .B = 0x00}};
-        /* Add all landmarks for this hand */
-        for (int i = 0; i < app_priv->detected_count; i++)
-        {
-            uint32_t hand_idx = hand_idxs[i];
-            for (uint32_t lm_idx = 0; lm_idx < MODEL_NUM_LANDMARKS && landmark_idx < (MAX_LABEL_RECTS * MAX_LANDMARKS); lm_idx++) {
-                landmark_convert_params_t convert_params = {
-                    .src_landmark = &app_priv->boxes[hand_idx].landmarks[lm_idx],
-                    .dst_landmark = &app_priv->landmarks[landmark_idx],
-                    .hand_idx = hand_idx,
-                    .landmark_idx = lm_idx,
-                    .color = &landmark_color
-                };
-                convert_landmark_coordinates(&convert_params);
-                landmark_idx++;
-                app_priv->label_rect_params.labels.detected_landmk++;
-            }
-        }
-        /* Needed to clear previous landmarks if none detected */
-        if (app_priv->label_rect_params.labels.detected_landmk == 0)
-        {
-            app_priv->label_rect_params.labels.detected_landmk = 1;
-            app_priv->landmarks[0].clear = 1;
-            if (mpp_element_update(app_priv->mp, app_priv->label_rect_elem, &app_priv->label_rect_params, true) != MPP_SUCCESS)
-                MPP_LOGE("Error: Failed to update landmark input convert element");
-        }
+void gesture_results_lock_destroy(user_data_t *user_data)
+{
+    if (user_data->lock != NULL) {
+        vSemaphoreDelete((SemaphoreHandle_t)user_data->lock);
+        user_data->lock = NULL;
     }
-#else
-    /* detected_count contains at least the detection zone box */
-    app_priv->label_rect_params.labels.detected_rect = 1;
-    app_priv->label_rect_params.labels.max_rect = MAX_LABEL_RECTS;
-    app_priv->label_rect_params.labels.rectangles = app_priv->rectangles;
-    app_priv->label_rect_params.labels.max_landmk = MAX_LABEL_RECTS * MAX_LANDMARKS;
-    app_priv->label_rect_params.labels.detected_landmk = 0;
-    app_priv->label_rect_params.labels.landmarks = app_priv->landmarks;
-    /* Clear landmarks array */
-    memset(&app_priv->landmarks[0], 0, sizeof(app_priv->landmarks));
-#endif /* DISPLAY_BLAZE_PALM_RECTS_LDMKS */
+}
+
+static float clampf(float v, float lo, float hi)
+{
+    return (v < lo) ? lo : ((v > hi) ? hi : v);
 }
 
 /**
- * Update landmark input converter parameters based on detected hand
+ * Rotation (degrees) applied to the hand crop before the landmark model.
+ *
+ * The full blaze angle is used (wrist->middle-finger direction, 0 = fingers
+ * up, +/-180 = fingers down), so the landmark model always sees an upright
+ * hand. The gesture is not lost: fill_embedder_input() rotates the landmarks
+ * back to the image orientation, so a thumb-down stays a thumb-down.
+ * Exact multiples of 90 degrees are moved by a tiny amount, because the GPU
+ * handles them as fixed rotations (no cover mode, rotation reported as 0).
+ * Returns 0 when APP_HAND_ROTATION is disabled.
  */
-static void update_landmark_converter_params(user_data_t *app_priv, uint32_t *hand_idxs)
+static float hand_crop_rotation(float blaze_rotation)
 {
-    /* Update convert element for landmark detector model inference */
-    /* crop box of the hand
-    * Use box 1 as the first box is reserved for the detection zone rectangle */
-    uint32_t box_start = 1;
-    for (uint32_t i = 0; i < app_priv->detected_count; i++) {
-        app_priv->landmark_input_convert_params[i].convert.crop.left = app_priv->rectangles[box_start + i].left - BOXES_OFFSET_LEFT;
-        app_priv->landmark_input_convert_params[i].convert.crop.right = app_priv->rectangles[box_start + i].right - BOXES_OFFSET_LEFT;
-        app_priv->landmark_input_convert_params[i].convert.crop.top = app_priv->rectangles[box_start + i].top - BOXES_OFFSET_TOP;
-        app_priv->landmark_input_convert_params[i].convert.crop.bottom = app_priv->rectangles[box_start + i].bottom - BOXES_OFFSET_TOP;
+#if APP_HAND_ROTATION
+    float r = blaze_rotation;
 
-#if DEBUG_FRAME_ID
-        _elem_t *elem = (_elem_t *) app_priv->blaze_palm_elem;
-        app_priv->blaze_detector_frame_id = elem->io.in_buf[0]->frame_id;
-        MPP_LOG("Updated elem convert with params %d %d %d %d form frame id %d",
-                        app_priv->rectangles[box_start + i].left,
-                        app_priv->rectangles[box_start + i].top,
-                        app_priv->rectangles[box_start + i].right,
-                        app_priv->rectangles[box_start + i].bottom,
-                        app_priv->blaze_detector_frame_id);
-#endif /* DEBUG_FRAME_ID */
+    if ((r == 90.0f) || (r == -90.0f) || (r == 180.0f) || (r == -180.0f))
+        r -= 0.01f;
+
+    return r;
+#else
+    (void)blaze_rotation;
+    return 0.0f;
+#endif
+}
+
+/**
+ * Update landmark input converter parameters based on detected hands
+ */
+static void update_landmark_converter_params(user_data_t *app_priv, const uint32_t *hand_idxs, uint32_t count)
+{
+    /* Use box 1 as the first box is reserved for the detection zone rectangle */
+    uint32_t box_start = 1;
+    for (uint32_t i = 0; i < count; i++) {
+        mpp_area_t *crop = &app_priv->landmark_input_convert_params[i].convert.crop;
+        int left = app_priv->rectangles[box_start + i].left - BOXES_OFFSET_LEFT;
+        int right = app_priv->rectangles[box_start + i].right - BOXES_OFFSET_LEFT;
+        int top = app_priv->rectangles[box_start + i].top - BOXES_OFFSET_TOP;
+        int bottom = app_priv->rectangles[box_start + i].bottom - BOXES_OFFSET_TOP;
 
         uint32_t hand_idx = hand_idxs[i];
-        /* then add rotation based on the model output */
-        if (app_priv->boxes[hand_idx].rotation != 0.0f)
-        {
-            app_priv->landmark_input_convert_params[i].convert.angle = ROTATE_CUSTOM;
-            app_priv->landmark_input_convert_params[i].convert.custom_angle = -app_priv->boxes[hand_idx].rotation;
+        float crop_rotation = hand_crop_rotation(app_priv->boxes[hand_idx].rotation);
+
+        float cx = 0.5f * (float)(left + right);
+        float cy = 0.5f * (float)(top + bottom);
+        float side = (float)MAX(right - left, bottom - top);
+
+        if (crop_rotation != 0.0f) {
+            /* MediaPipe-style rotated crop: the hand square (centre cx, cy and
+             * side) rotated by the angle is mapped to the full landmark input.
+             * The crop is the bounding box of that rotated square, clipped to
+             * the detection zone; the square itself is not shrunk or moved,
+             * the parts outside the zone are black padding (GPU cover mode). */
+            float a = crop_rotation * 3.14159265f / 180.0f;
+            float half = 0.5f * side * (fabsf(cosf(a)) + fabsf(sinf(a)));
+            left = MAX((int)floorf(cx - half), 0);
+            top = MAX((int)floorf(cy - half), 0);
+            right = MIN((int)ceilf(cx + half), CROP_SIZE_LEFT - 1);
+            bottom = MIN((int)ceilf(cy + half), CROP_SIZE_TOP - 1);
         }
-        else
-        {
+        crop->left = left;
+        crop->right = right;
+        crop->top = top;
+        crop->bottom = bottom;
+
+        if (crop_rotation != 0.0f) {
+            app_priv->landmark_input_convert_params[i].convert.angle = ROTATE_CUSTOM;
+            app_priv->landmark_input_convert_params[i].convert.custom_angle = -crop_rotation;
+            app_priv->landmark_input_convert_params[i].convert.custom_cover.enable = true;
+            app_priv->landmark_input_convert_params[i].convert.custom_cover.cx = cx - (float)left;
+            app_priv->landmark_input_convert_params[i].convert.custom_cover.cy = cy - (float)top;
+            app_priv->landmark_input_convert_params[i].convert.custom_cover.side = side;
+        } else {
+            app_priv->landmark_input_convert_params[i].convert.custom_cover.enable = false;
             app_priv->landmark_input_convert_params[i].convert.angle = ROTATE_0;
             app_priv->landmark_input_convert_params[i].convert.custom_angle = 0.0f;
         }
-        app_priv->landmark_input_convert_params[i].convert.ops |=  MPP_CONVERT_ROTATE;
+        app_priv->landmark_input_convert_params[i].convert.ops |= MPP_CONVERT_ROTATE;
     }
 }
 
 /**
- * Update landmarks for hand landmark detection
+ * Convert the 3D landmarks of published hand 'p' to display landmarks
+ * starting at index 'start'. Points are clamped to the camera frame instead
+ * of rejecting the whole hand. Returns the number of landmarks written.
  */
-static void update_hand_landmarks(user_data_t *app_priv, uint32_t hand_idx)
+static uint32_t hand_landmarks_to_display(user_data_t *app_priv, uint32_t p, uint32_t start)
 {
-    static mpp_color_t landmark_color[MAX_PROCESSED_HANDS] = {
-        {.rgb = {.R = 0x00, .G = 0xff, .B = 0x00}},
-        {.rgb = {.R = 0x00, .G = 0x00, .B = 0xff}}
+    static const mpp_color_t landmark_color[MAX_PROCESSED_HANDS] = {
+        {.rgb = {.R = 0x00, .G = 0xff, .B = 0x00}}, /* left: green */
+        {.rgb = {.R = 0x00, .G = 0x00, .B = 0xff}}  /* right: blue */
     };
-    uint32_t color_idx = 0;
-    if (app_priv->hand_data[hand_idx].has_hand)
-    {
-        if (hand_idx == 0)
-        {
-#if DISPLAY_BLAZE_PALM_RECTS_LDMKS
-        app_priv->label_rect_params.labels.detected_landmk = app_priv->detected_count * MODEL_NUM_LANDMARKS;
-#else
-        app_priv->label_rect_params.labels.detected_landmk = 0;
-#endif
+    const uint32_t max_ldmk = MAX_LABEL_RECTS * MAX_LANDMARKS;
+    const convert_params_t *crop = &app_priv->last_hand_ldk_crop_params[p];
+    const hand_data *hand = &app_priv->hand_data[p];
+    uint32_t color_idx = hand->left_hand ? 0 : 1;
+    bool rotated = (crop->custom_rotation != 0.0f);
+    float inv[3][3];
+    uint32_t n = 0;
+
+    if (rotated) {
+        float m[3][3];
+        memcpy(m, crop->vglite_m, sizeof(m));
+        if (inverse_matrix(m, inv) != 0)
+            return 0;
+    }
+
+    float inp_w = (float)crop->right - (float)crop->left;
+    float inp_h = (float)crop->bottom - (float)crop->top;
+    const float w = (float)LANDMARK_POINT_SIZE;
+
+    for (uint32_t lm = 0; lm < MODEL_NUM_3D_LANDMARKS && (start + n) < max_ldmk; lm++) {
+        float lx = hand->landmarks[lm].x;
+        float ly = hand->landmarks[lm].y;
+        float x, y;
+        if (!rotated) {
+            x = lx * inp_w / HAND_LANDMARK_WIDTH;
+            y = ly * inp_h / HAND_LANDMARK_HEIGHT;
+        } else {
+            x = inv[0][0] * lx + inv[0][1] * ly + inv[0][2];
+            y = inv[1][0] * lx + inv[1][1] * ly + inv[1][2];
         }
-        if (app_priv->hand_data[hand_idx].left_hand)
-            color_idx = 0;
-        else
-            color_idx = 1;
-        uint32_t landmark_idx = app_priv->label_rect_params.labels.detected_landmk;
-#if DEBUG_FRAME_ID
-        _elem_t *elem = (_elem_t *) app_priv->hand_ldmk_elem;
-        app_priv->hand_ldmk_frame_id = elem->io.in_buf[0]->frame_id;
-        MPP_LOG("Converting labels for frame id %d with params %d %d %d %d", app_priv->hand_ldmk_frame_id,
-                            app_priv->last_hand_ldk_crop_params[hand_idx].left,
-                            app_priv->last_hand_ldk_crop_params[hand_idx].top,
-                            app_priv->last_hand_ldk_crop_params[hand_idx].right,
-                            app_priv->last_hand_ldk_crop_params[hand_idx].bottom);
+        x += (float)crop->left + BOXES_OFFSET_LEFT;
+        y += (float)crop->top + BOXES_OFFSET_TOP;
+        x = clampf(x, w, (float)APP_CAMERA_WIDTH - 1.0f - w);
+        y = clampf(y, w, (float)APP_CAMERA_HEIGHT - 1.0f - w);
+
+        mpp_landmark_t *dst = &app_priv->landmarks[start + n];
+        dst->x = (int16_t)x;
+        dst->y = (int16_t)y;
+        dst->color = landmark_color[color_idx];
+        dst->clear = 0;
+        dst->width = LANDMARK_POINT_SIZE;
+        dst->stripe = false;
+        dst->tag = (p << 8) | lm;
+        n++;
+    }
+    return n;
+}
+
+/**
+ * Build rectangles and landmarks of the labeled rectangle element from the
+ * detector boxes and the published hand results. Must be called with lock.
+ */
+static void build_labels(user_data_t *app_priv)
+{
+    uint32_t n = 0;
+
+#if DISPLAY_BLAZE_PALM_RECTS_LDMKS
+    app_priv->label_rect_params.labels.detected_rect = app_priv->detected_count + 1;
+#else
+    app_priv->label_rect_params.labels.detected_rect = 1;
 #endif
-        memcpy(&app_priv->has_hand_matrix[hand_idx][0][0],
-               &app_priv->last_hand_ldk_crop_params[hand_idx].vglite_m[0][0],
-               sizeof(app_priv->has_hand_matrix[hand_idx]));
-        app_priv->has_hand_rotation[hand_idx] = app_priv->last_hand_ldk_crop_params[hand_idx].custom_rotation;
+    app_priv->label_rect_params.labels.max_rect = MAX_LABEL_RECTS;
+    app_priv->label_rect_params.labels.rectangles = app_priv->rectangles;
 
-        /* Calculate inverse VGLite matrix once */
-        float inv_matrix[3][3];
-        if (app_priv->has_hand_rotation[hand_idx] != 0.0f)
-            inverse_matrix(app_priv->has_hand_matrix[hand_idx], inv_matrix);
+    memset(&app_priv->landmarks[0], 0, sizeof(app_priv->landmarks));
 
-        /* Convert landmark coordinates from model input space to display space */
-        for (uint32_t lm_idx = 0; lm_idx < MODEL_NUM_3D_LANDMARKS && landmark_idx < (MAX_LABEL_RECTS * MAX_LANDMARKS); lm_idx++)
-        {
-            if (app_priv->has_hand_rotation[hand_idx] == 0.0f)
-            {
-                uint32_t inp_w, inp_h, offset_l, offset_t;
-                inp_w = app_priv->last_hand_ldk_crop_params[hand_idx].right - app_priv->last_hand_ldk_crop_params[hand_idx].left;
-                inp_h = app_priv->last_hand_ldk_crop_params[hand_idx].bottom - app_priv->last_hand_ldk_crop_params[hand_idx].top;
-                offset_l = app_priv->last_hand_ldk_crop_params[hand_idx].left + BOXES_OFFSET_LEFT;
-                offset_t = app_priv->last_hand_ldk_crop_params[hand_idx].top + BOXES_OFFSET_TOP;
-
-                landmark_3d_convert_params_t convert_params = {
-                    .src_landmark = &app_priv->hand_data[hand_idx].landmarks[lm_idx],
-                    .dst_landmark = &app_priv->landmarks[landmark_idx],
-                    .hand_idx = hand_idx,
-                    .landmark_idx = lm_idx,
-                    .detection_w = inp_w,
-                    .detection_h = inp_h,
-                    .color = &landmark_color[color_idx],
-                    .offset_left = offset_l,
-                    .offset_top = offset_t
+#if DISPLAY_BLAZE_PALM_RECTS_LDMKS
+    {
+        mpp_color_t palm_color = {.rgb = {.R = 0xff, .G = 0x00, .B = 0x00}};
+        uint32_t found = 0;
+        for (uint32_t b = 0; b < NUM_BOXES_MAX && found < app_priv->detected_count; b++) {
+            if (app_priv->boxes[b].score <= 0)
+                continue;
+            for (uint32_t lm = 0; lm < MODEL_NUM_LANDMARKS && n < (MAX_LABEL_RECTS * MAX_LANDMARKS); lm++) {
+                landmark_convert_params_t cp = {
+                    .src_landmark = &app_priv->boxes[b].landmarks[lm],
+                    .dst_landmark = &app_priv->landmarks[n],
+                    .hand_idx = b,
+                    .landmark_idx = lm,
+                    .color = &palm_color
                 };
-                convert_landmark_coordinates_3d(&convert_params);
+                convert_landmark_coordinates(&cp);
+                n++;
             }
-            else
-            {
-                // Get the landmark coordinates from the hand detection crop region
-                float lm_x = app_priv->hand_data[hand_idx].landmarks[lm_idx].x;
-                float lm_y = app_priv->hand_data[hand_idx].landmarks[lm_idx].y;
-
-                // Apply inverse VGLite matrix to transform back to camera frame coordinates (flipped)
-                float camera_x = inv_matrix[0][0] * lm_x + inv_matrix[0][1] * lm_y + inv_matrix[0][2];
-                float camera_y = inv_matrix[1][0] * lm_x + inv_matrix[1][1] * lm_y + inv_matrix[1][2];
-
-                /* Reapply the crop offset to get coordinates in camera frame space */
-                camera_x += app_priv->last_hand_ldk_crop_params[hand_idx].left + BOXES_OFFSET_LEFT;
-                camera_y += app_priv->last_hand_ldk_crop_params[hand_idx].top + BOXES_OFFSET_TOP;
-
-                // Set the converted landmark coordinates
-                app_priv->landmarks[landmark_idx].x = (int16_t)camera_x;
-                app_priv->landmarks[landmark_idx].y = (int16_t)camera_y;
-                app_priv->landmarks[landmark_idx].color = landmark_color[hand_idx];
-                /* Set basic landmark properties */
-                app_priv->landmarks[landmark_idx].clear = 0; /* don't clear landmark */
-                app_priv->landmarks[landmark_idx].width = LANDMARK_POINT_SIZE; /* landmark point size */
-                app_priv->landmarks[landmark_idx].stripe = false;
-                /* Encode hand and landmark index in tag */
-                app_priv->landmarks[landmark_idx].tag = (hand_idx << 8) | lm_idx;
-            }
-
-            uint32_t ldk_x = app_priv->landmarks[landmark_idx].x;
-            uint32_t ldk_y = app_priv->landmarks[landmark_idx].y;
-            uint32_t ldk_width = app_priv->landmarks[landmark_idx].width;
-            uint32_t ldk_width_x2 = ldk_width * 2;
-            uint32_t ldk_right_limit = APP_CAMERA_WIDTH - ldk_width_x2;
-            uint32_t ldk_bottom_limit = APP_CAMERA_HEIGHT - ldk_width_x2;
-            if ((ldk_y <= ldk_width) || (ldk_y >= ldk_bottom_limit) || (ldk_x <= ldk_width) || (ldk_x >= ldk_right_limit))
-            {
-                app_priv->label_rect_params.labels.detected_landmk = 1;
-                app_priv->landmarks[0].clear = 1;
-                app_priv->hand_data[hand_idx].has_hand = false;
-                break;
-            }
-            landmark_idx++;
-            app_priv->label_rect_params.labels.detected_landmk++;
+            found++;
         }
     }
-    else
-    {
-#if !DISPLAY_BLAZE_PALM_RECTS_LDMKS
-        /* detected_count contains at least the detection zone box */
-        app_priv->label_rect_params.labels.detected_rect = 1;
-        app_priv->label_rect_params.labels.max_rect = MAX_LABEL_RECTS;
-        app_priv->label_rect_params.labels.rectangles = app_priv->rectangles;
-
-        /* Clear landmarks array */
-        memset(&app_priv->landmarks[0], 0, sizeof(app_priv->landmarks));
 #endif
-        /* params init */
-        app_priv->label_rect_params.labels.max_landmk = MAX_LABEL_RECTS * MAX_LANDMARKS;
-        app_priv->label_rect_params.labels.detected_landmk = 1;
-        app_priv->label_rect_params.labels.landmarks = app_priv->landmarks;
 
+    for (uint32_t p = 0; p < app_priv->result_count && p < MAX_PROCESSED_HANDS; p++) {
+        if (app_priv->hand_data[p].has_hand)
+            n += hand_landmarks_to_display(app_priv, p, n);
+    }
+
+    if (n == 0) {
+        /* one landmark with clear flag erases the previous landmarks */
+        n = 1;
         app_priv->landmarks[0].clear = 1;
     }
+    app_priv->label_rect_params.labels.max_landmk = MAX_LABEL_RECTS * MAX_LANDMARKS;
+    app_priv->label_rect_params.labels.detected_landmk = n;
+    app_priv->label_rect_params.labels.landmarks = app_priv->landmarks;
+
+    if ((app_priv->mp != NULL) && (app_priv->label_rect_elem != 0)) {
+        if (mpp_element_update(app_priv->mp, app_priv->label_rect_elem, &app_priv->label_rect_params, true) != MPP_SUCCESS)
+            MPP_LOGE("Error: Failed to update labeled rectangle element");
+    }
 }
 
 /**
- * Start/stop pipelines based on hand detection
+ * Apply crops to the landmark pipeline. Called only when no landmark cycle is
+ * running (pipeline stopped, or right after the last pass of a cycle).
  */
-static void manage_pipelines_on_detection(user_data_t *app_priv)
+static void apply_landmark_crops(user_data_t *app_priv, mpp_element_params_t *params, uint32_t count)
 {
-    if (app_priv->detected_count)
-    {
-        /* Stop the detector pipeline and start landmark pipeline */
-        if (!mpp_is_running(app_priv->landmark_mp) && (mpp_start(app_priv->landmark_mp, 0, false) != MPP_SUCCESS))
-            MPP_LOGE("Error:  Failed to start landmark detection pipeline branch");
-    }
-    else
-    {
-        for (uint32_t i = 0; i < MAX_PROCESSED_HANDS; i++)
-            app_priv->hand_data[i].has_hand = false;
-        if (mpp_is_running(app_priv->landmark_mp) && mpp_stop(app_priv->landmark_mp) != MPP_SUCCESS)
-            MPP_LOGE("Error: Failed to stop landmark detection pipeline branch");
-    }
+    if (mpp_multipass_element_update(app_priv->landmark_mp,
+                                     app_priv->landmark_input_convert_elem,
+                                     params, count, true) != MPP_SUCCESS)
+        MPP_LOGE("Error: Failed to update landmark input convert element");
+    mpp_set_n_passes(app_priv->landmark_mp, count);
+    app_priv->applied_count = count;
 }
 
 /**
- * Manage pipelines after hand landmark detection
+ * Start/stop the detector pipeline after a landmark cycle
  */
-static void manage_pipelines_after_landmark(user_data_t *app_priv)
+static void manage_pipelines_after_landmark(user_data_t *app_priv, bool all_hands_found)
 {
 #if (!CONTINUOUSLY_RUN_HAND_DETECTOR)
-    bool switch_pipeline = false;
-    for (uint32_t hand_idx = 0; hand_idx < app_priv->detected_count; hand_idx++)
-    {
-        if (!app_priv->hand_data[hand_idx].has_hand)
-        {
-            switch_pipeline = true;
-            break;
-        }
-    }
+    bool switch_pipeline = !all_hands_found;
 #else
     const bool switch_pipeline = true;
+    (void)all_hands_found;
 #endif
 
-    if (!switch_pipeline)
-    {
+    if (!switch_pipeline) {
         if (mpp_is_running(app_priv->blaze_detector_mp) && mpp_stop(app_priv->blaze_detector_mp) != MPP_SUCCESS)
             MPP_LOGE("Error: Failed to stop blaze palm detector pipeline");
-    }
-    else
-    {
+    } else {
         if (!mpp_is_running(app_priv->blaze_detector_mp) && mpp_start(app_priv->blaze_detector_mp, 0, false) != MPP_SUCCESS)
             MPP_LOGE("Error: Failed to start blaze palm detector pipeline");
     }
 }
 
 /**
- * Handle blaze detector inference output
+ * Handle blaze detector inference output (blaze detector task).
+ * The new crops are not applied while a landmark cycle is running: they are
+ * stored as pending and applied at the end of the cycle.
  */
 static void handle_blaze_detector_output(user_data_t *app_priv, const mpp_inference_cb_param_t *inf_output)
 {
-    status_t ret;
-    static uint32_t hand_idxs[MAX_PROCESSED_HANDS] = {0};
+    static mpp_element_params_t apply_params[MAX_PROCESSED_HANDS];
+    uint32_t hand_idxs[MAX_PROCESSED_HANDS] = {0};
+    uint32_t count = 0;
+    bool apply_now = false;
+    bool stop_ldmk = false;
+    bool ldmk_running = mpp_is_running(app_priv->landmark_mp);
 
-    ret = BlazeDetectorPtq_ProcessOutput(
-            inf_output,
-            app_priv->boxes,
-            NUM_BOXES_MAX,
-            false);
-    if (ret != kStatus_Success)
+    results_lock(app_priv);
+
+    if (BlazeDetectorPtq_ProcessOutput(inf_output, app_priv->boxes, NUM_BOXES_MAX, false) != kStatus_Success)
         MPP_LOGE("mpp_event_listener: process output error!");
-
-    app_priv->detected_count = 0;
-    app_priv->active_hand_idx = 0;
-    app_priv->hand_idx_valid = false;
     app_priv->blaze_detect_inference_time_ms = inf_output->inference_time_ms;
 
-    /* count valid results */
-    for (uint32_t i = 0; i < NUM_BOXES_MAX; i++)
-    {
+    for (uint32_t i = 0; i < NUM_BOXES_MAX && count < MAX_PROCESSED_HANDS; i++) {
         if (app_priv->boxes[i].score > 0)
-        {
-            hand_idxs[app_priv->detected_count++] = i;
-            if (app_priv->detected_count >= MAX_PROCESSED_HANDS)
-                break;
-        }
+            hand_idxs[count++] = i;
     }
-
-    if (app_priv->detected_count > MAX_PROCESSED_HANDS)
-    {
-        MPP_LOGE("Error: Multiple detections found (%d), expected max %d hands", app_priv->detected_count, MAX_PROCESSED_HANDS);
-        return;
-    }
+    app_priv->detected_count = count;
 
     boxes_to_rects(app_priv->boxes, NUM_BOXES_MAX, MAX_LABEL_RECTS, app_priv->rectangles);
 
-    update_blaze_palm_labels(app_priv, hand_idxs);
-
-    if (app_priv->detected_count)
-    {
-        update_landmark_converter_params(app_priv, hand_idxs);
-
-        /* Update convert element for landmark detector model inference */
-        if (mpp_multipass_element_update(app_priv->landmark_mp,
-                               app_priv->landmark_input_convert_elem,
-                               &app_priv->landmark_input_convert_params[0],
-                               app_priv->detected_count, true) != MPP_SUCCESS)
-            MPP_LOGE("Error: Failed to update landmark input convert element");
-        mpp_set_n_passes(app_priv->landmark_mp, app_priv->detected_count);
+    if (count) {
+        update_landmark_converter_params(app_priv, hand_idxs, count);
+        if (!ldmk_running) {
+            memcpy(apply_params, app_priv->landmark_input_convert_params, sizeof(apply_params));
+            app_priv->pending_valid = false;
+            apply_now = true;
+        } else {
+            memcpy(app_priv->pending_convert_params, app_priv->landmark_input_convert_params,
+                   sizeof(app_priv->pending_convert_params));
+            app_priv->pending_count = count;
+            app_priv->pending_valid = true;
+        }
+    } else {
+        /* no hand: drop everything and publish an empty result */
+        app_priv->pending_valid = false;
+        app_priv->cycle_active = false;
+        app_priv->result_count = 0;
+        for (uint32_t i = 0; i < MAX_PROCESSED_HANDS; i++)
+            app_priv->hand_data[i].has_hand = false;
+        app_priv->inference_frame_num++;
+        stop_ldmk = ldmk_running;
     }
 
-    manage_pipelines_on_detection(app_priv);
-    app_priv->inference_frame_num++;
+    build_labels(app_priv);
+    results_unlock(app_priv);
+
+    if (apply_now) {
+        apply_landmark_crops(app_priv, apply_params, count);
+        if (mpp_start(app_priv->landmark_mp, 0, false) != MPP_SUCCESS)
+            MPP_LOGE("Error:  Failed to start landmark detection pipeline branch");
+    }
+    if (stop_ldmk && mpp_stop(app_priv->landmark_mp) != MPP_SUCCESS)
+        MPP_LOGE("Error: Failed to stop landmark detection pipeline branch");
 }
 
 /**
- * Handle hand landmark inference output
+ * Convert parameters ready (landmark task): pass 0 starts a new cycle.
+ */
+static void handle_convert_params_ready(user_data_t *app_priv, const mpp_convert_cb_param_t *convert_params)
+{
+    uint32_t p = convert_params->pass_idx;
+
+    if (convert_params->id == INF_COMMON_CONVERT_ELEM_ID) {
+        /* The GPU may start the detection zone crop right of the requested
+         * column (source address alignment). Use the column really cropped
+         * as offset for boxes and landmarks, and move the drawn detection
+         * zone with it. Only done when it changes. */
+        int left = (int)convert_params->left;
+        if (left != g_boxes_offset_left) {
+            results_lock(app_priv);
+            g_boxes_offset_left = left;
+            app_priv->rectangles[0].left = left;
+            app_priv->rectangles[0].right = left + DETECTION_ZONE_RECT_WIDTH;
+            results_unlock(app_priv);
+            MPP_LOGI("Detection zone left column: requested %d, cropped %d",
+                    (int)DETECTION_ZONE_RECT_LEFT, left);
+        }
+        return;
+    }
+
+    if (convert_params->id != HAND_LANDMARK_CONVERT_ELEM_ID)
+        return;
+
+    if (p == 0) {
+        app_priv->cycle_active = (app_priv->applied_count > 0);
+        app_priv->cycle_count = MIN(app_priv->applied_count, MAX_PROCESSED_HANDS);
+        memset(app_priv->work_valid, 0, sizeof(app_priv->work_valid));
+    }
+    if (!app_priv->cycle_active || p >= app_priv->cycle_count)
+        return;
+
+#if DEBUG_FRAME_ID
+    _elem_t *elem = (_elem_t *) app_priv->landmark_input_convert_elem;
+    app_priv->hand_ldmk_frame_id = elem->io.in_buf[0]->frame_id;
+    MPP_LOG("Converted frame id %d with params %d %d %d %d", app_priv->hand_ldmk_frame_id,
+            convert_params->left, convert_params->top, convert_params->right, convert_params->bottom);
+#endif
+    app_priv->last_hand_ldk_crop_params[p].left = convert_params->left;
+    app_priv->last_hand_ldk_crop_params[p].top = convert_params->top;
+    app_priv->last_hand_ldk_crop_params[p].right = convert_params->right;
+    app_priv->last_hand_ldk_crop_params[p].bottom = convert_params->bottom;
+    app_priv->last_hand_ldk_crop_params[p].custom_rotation = convert_params->rotation;
+    memcpy((void *)&app_priv->last_hand_ldk_crop_params[p].vglite_m[0],
+           (void *)convert_params->vg_lite_m,
+           sizeof(app_priv->last_hand_ldk_crop_params[p].vglite_m));
+}
+
+/**
+ * Fill the gesture embedder input with the 21 landmarks of pass 'p' in the
+ * orientation of the camera image.
+ *
+ * The landmark model works on the rotated hand crop, so its landmarks are in
+ * the rotated frame. The classifier must see the hand as it is in the image
+ * (a thumb-down turned upright looks like a thumb-up), so the landmarks are
+ * rotated back around the model input centre, in model units. The GPU
+ * rotates the crop by custom_angle with [[c,-s],[s,c]]; the inverse is the
+ * transpose. The scale stays the one of the landmark model, which with the
+ * cover crop is the hand square scale. z is not changed by an in-plane
+ * rotation.
+ * With APP_HAND_ROTATION_COMPENSATE 0 the landmarks are copied unchanged.
+ */
+static bool fill_embedder_input(user_data_t *app_priv, uint32_t p, float *gest_emb_inp)
+{
+    const convert_params_t *crop = &app_priv->last_hand_ldk_crop_params[p];
+    const hand_data *hand = &app_priv->work_hand[p];
+#if APP_HAND_ROTATION_COMPENSATE
+    float a = crop->custom_rotation * 3.14159265f / 180.0f;
+    if (!isfinite(a))
+        return false;
+    float c = cosf(a);
+    float s = sinf(a);
+    const float hx = 0.5f * (float)HAND_LANDMARK_WIDTH;
+    const float hy = 0.5f * (float)HAND_LANDMARK_HEIGHT;
+
+    for (int i = 0; i < MODEL_NUM_3D_LANDMARKS; i++) {
+        float dx = hand->landmarks[i].x - hx;
+        float dy = hand->landmarks[i].y - hy;
+        gest_emb_inp[i * 3]     = c * dx + s * dy + hx;
+        gest_emb_inp[i * 3 + 1] = -s * dx + c * dy + hy;
+        gest_emb_inp[i * 3 + 2] = hand->landmarks[i].z;
+    }
+#else
+    (void)crop;
+    for (int i = 0; i < MODEL_NUM_3D_LANDMARKS; i++) {
+        gest_emb_inp[i * 3]     = hand->landmarks[i].x;
+        gest_emb_inp[i * 3 + 1] = hand->landmarks[i].y;
+        gest_emb_inp[i * 3 + 2] = hand->landmarks[i].z;
+    }
+#endif
+    return true;
+}
+
+/**
+ * Hand landmark output (landmark task): store per-pass result and prepare
+ * the gesture embedder input.
  */
 static void handle_hand_landmark_output(user_data_t *app_priv, const mpp_inference_cb_param_t *inf_output)
 {
-    status_t ret;
-    uint32_t hand_idx = inf_output->pass_idx;
+    uint32_t p = inf_output->pass_idx;
 
-    if (!app_priv->hand_idx_valid ||
-        hand_idx != app_priv->active_hand_idx) {
+    if (!app_priv->cycle_active || p >= app_priv->cycle_count)
         return;
-    }
 
-    ret = HandLandmark_ProcessOutput(inf_output, &app_priv->hand_data[hand_idx]);
+    status_t ret = HandLandmark_ProcessOutput(inf_output, &app_priv->work_hand[p]);
     if (ret != kStatus_Success)
         MPP_LOGE("mpp_event_listener: process output error for hand landmark model!");
-
+    app_priv->work_valid[p] = (ret == kStatus_Success) && app_priv->work_hand[p].has_hand;
     app_priv->hand_ldmk_inference_time_ms = inf_output->inference_time_ms;
 
-    /* Update labeled rectangle element with detected faces and landmarks */
-    if (app_priv->label_rect_elem != 0) {
-        update_hand_landmarks(app_priv, hand_idx);
-
-        /* prepare the output for the next model */
-        float *gest_emb_inp = (float *) mpp_get_input_buff_address(app_priv->gesture_emb_elem, 0);
-        if (gest_emb_inp == NULL)
-        {
-            MPP_LOGE("mpp_event_listener: Failed to get gesture embedder input buffer");
-            return;
-        }
-        for (int i = 0; i < MODEL_NUM_3D_LANDMARKS; i++) {
-            gest_emb_inp[i * 3] = app_priv->hand_data[hand_idx].landmarks[i].x;
-            gest_emb_inp[i * 3 + 1] = app_priv->hand_data[hand_idx].landmarks[i].y;
-            gest_emb_inp[i * 3 + 2] = app_priv->hand_data[hand_idx].landmarks[i].z;
-        }
-
-        /* Do a single update for both hands */
-        if (app_priv->detected_count != 0 && hand_idx >= app_priv->detected_count - 1)
-        {
-            /* Update the element with both rectangles and landmarks */
-            mpp_element_update(app_priv->mp, app_priv->label_rect_elem, &app_priv->label_rect_params, true);
-
-            manage_pipelines_after_landmark(app_priv);
-
-            app_priv->inference_frame_num++;
-        }
+    float *gest_emb_inp = (float *) mpp_get_input_buff_address(app_priv->gesture_emb_elem, 0);
+    if (gest_emb_inp == NULL) {
+        MPP_LOGE("mpp_event_listener: Failed to get gesture embedder input buffer");
+        app_priv->work_valid[p] = false;
+        return;
+    }
+    if (!fill_embedder_input(app_priv, p, gest_emb_inp)) {
+        MPP_LOGE("mpp_event_listener: cannot map landmarks back to image orientation");
+        app_priv->work_valid[p] = false;
     }
 }
 
 /**
- * Handle gesture embedder inference output
+ * Gesture embedder output (landmark task): feed the classifier.
  */
 static void handle_gesture_embedder_output(user_data_t *app_priv, const mpp_inference_cb_param_t *inf_output)
 {
-    uint32_t hand_idx = inf_output->pass_idx;
-    if (!app_priv->hand_idx_valid ||
-        hand_idx != app_priv->active_hand_idx ||
-        !app_priv->hand_data[hand_idx].has_hand) {
+    uint32_t p = inf_output->pass_idx;
+    if (!app_priv->cycle_active || p >= app_priv->cycle_count)
         return;
-    }
 
     app_priv->gesture_emb_inference_time_ms = inf_output->inference_time_ms;
 
-    /* Prepare gesture embedder output for gesture classifier input */
     float *gest_emb_output = (float *) inf_output->out_tensors[0]->data;
     float *gest_cls_inp = (float *) mpp_get_input_buff_address(app_priv->gesture_cls_elem, 0);
     if (gest_cls_inp == NULL) {
         MPP_LOGE("mpp_event_listener: Failed to get gesture classifier input buffer");
         return;
     }
-
-    for (int i = 0; i < GESTURE_EMBEDDER_OUTPUT_SIZE; i++) {
-        gest_cls_inp[i] = gest_emb_output[i];
-    }
+    memcpy(gest_cls_inp, gest_emb_output, GESTURE_EMBEDDER_OUTPUT_SIZE * sizeof(float));
 }
 
 /**
- * Handle gesture classifier inference output
+ * End of cycle (landmark task): publish all hands at once, refresh labels and
+ * apply the pending detection, if any.
+ */
+static void finish_landmark_cycle(user_data_t *app_priv)
+{
+    static mpp_element_params_t apply_params[MAX_PROCESSED_HANDS];
+    bool apply = false;
+    bool all_found = true;
+    uint32_t apply_count = 0;
+    uint32_t n = app_priv->cycle_count;
+
+    results_lock(app_priv);
+    for (uint32_t p = 0; p < MAX_PROCESSED_HANDS; p++) {
+        if (p < n) {
+            app_priv->hand_data[p] = app_priv->work_hand[p];
+            app_priv->hand_data[p].has_hand = app_priv->work_valid[p];
+            if (app_priv->work_valid[p])
+                app_priv->gesture_data[p] = app_priv->work_gesture[p];
+            else
+                memset(&app_priv->gesture_data[p], 0, sizeof(app_priv->gesture_data[p]));
+            app_priv->has_hand_rotation[p] = app_priv->last_hand_ldk_crop_params[p].custom_rotation;
+            memcpy(app_priv->has_hand_matrix[p], app_priv->last_hand_ldk_crop_params[p].vglite_m,
+                   sizeof(app_priv->has_hand_matrix[p]));
+            if (!app_priv->work_valid[p])
+                all_found = false;
+        } else {
+            app_priv->hand_data[p].has_hand = false;
+        }
+    }
+    app_priv->result_count = n;
+    app_priv->inference_frame_num++;
+    app_priv->cycle_active = false;
+
+    if (app_priv->pending_valid) {
+        memcpy(apply_params, app_priv->pending_convert_params, sizeof(apply_params));
+        apply_count = app_priv->pending_count;
+        app_priv->pending_valid = false;
+        apply = true;
+    }
+
+    build_labels(app_priv);
+    results_unlock(app_priv);
+
+    if (apply)
+        apply_landmark_crops(app_priv, apply_params, apply_count);
+
+    manage_pipelines_after_landmark(app_priv, all_found);
+}
+
+/**
+ * Gesture classifier output (landmark task)
  */
 static void handle_gesture_classifier_output(user_data_t *app_priv, const mpp_inference_cb_param_t *inf_output)
 {
-    status_t ret;
-    uint32_t hand_idx = inf_output->pass_idx;
+    uint32_t p = inf_output->pass_idx;
 
-    if (!app_priv->hand_idx_valid ||
-        hand_idx != app_priv->active_hand_idx ||
-        !app_priv->hand_data[hand_idx].has_hand) {
+    if (!app_priv->cycle_active || p >= app_priv->cycle_count)
         return;
-    }
 
     app_priv->gesture_cls_inference_time_ms = inf_output->inference_time_ms;
 
-    /* Process gesture classifier output */
-    ret = GestureClassifier_ProcessOutput(inf_output, &app_priv->gesture_data[hand_idx]);
-    if (ret != kStatus_Success)
-        MPP_LOGE("mpp_event_listener: process output error for gesture classifier model!");
-}
-
-/**
- * Handle convert parameters ready event for hand landmark conversion
- */
-static void handle_convert_params_ready(user_data_t *app_priv, const mpp_convert_cb_param_t *convert_params)
-{
-    uint32_t hand_idx = convert_params->pass_idx;
-
-    switch (convert_params->id) {
-    case HAND_LANDMARK_CONVERT_ELEM_ID:
-        if (hand_idx >= app_priv->detected_count) {
-            MPP_LOG("mpp_event_listener: convert_params_ready pass_idx %lu out of range (detected_count %lu), discarding",
-                (unsigned long)hand_idx, (unsigned long)app_priv->detected_count);
-            app_priv->hand_idx_valid = false;
-            return;
-        }
-        app_priv->active_hand_idx = hand_idx;
-        app_priv->hand_idx_valid = true;
-#if DEBUG_FRAME_ID
-        _elem_t *elem = (_elem_t *) app_priv->landmark_input_convert_elem;
-        app_priv->hand_ldmk_frame_id = elem->io.in_buf[0]->frame_id;
-        MPP_LOG("Converted frame id %d with params %d %d %d %d", app_priv->hand_ldmk_frame_id,
-                            convert_params->left,
-                            convert_params->top,
-                            convert_params->right,
-                            convert_params->bottom);
-#endif
-        app_priv->last_hand_ldk_crop_params[hand_idx].left = convert_params->left;
-        app_priv->last_hand_ldk_crop_params[hand_idx].top = convert_params->top;
-        app_priv->last_hand_ldk_crop_params[hand_idx].right = convert_params->right;
-        app_priv->last_hand_ldk_crop_params[hand_idx].bottom = convert_params->bottom;
-        app_priv->last_hand_ldk_crop_params[hand_idx].custom_rotation = convert_params->rotation;
-        memcpy((void *)&app_priv->last_hand_ldk_crop_params[hand_idx].vglite_m[0],
-               (void *)convert_params->vg_lite_m,
-                sizeof(app_priv->last_hand_ldk_crop_params[hand_idx].vglite_m));
-        break;
-
-    default:
-        /* nothing to do */
-        break;
+    if (app_priv->work_valid[p]) {
+        if (GestureClassifier_ProcessOutput(inf_output, &app_priv->work_gesture[p]) != kStatus_Success)
+            MPP_LOGE("mpp_event_listener: process output error for gesture classifier model!");
     }
+
+    if (p == app_priv->cycle_count - 1)
+        finish_landmark_cycle(app_priv);
 }
 
 /**
@@ -831,39 +913,17 @@ static void handle_inference_output_ready(user_data_t *app_priv, const mpp_infer
 {
     switch (inf_output->model_id) {
     case BLAZE_DETECTOR_MODEL_ID:
-        /* check that we can modify the user data (not accessed by other task) */
-        if (Atomic_CompareAndSwap_u32(&app_priv->accessing, 1, 0) == ATOMIC_COMPARE_AND_SWAP_SUCCESS) {
-            handle_blaze_detector_output(app_priv, inf_output);
-            /* end of modification of user data */
-            __atomic_store_n(&app_priv->accessing, 0, __ATOMIC_SEQ_CST);
-        }
+        handle_blaze_detector_output(app_priv, inf_output);
         break;
-
     case HANDLANDMARK_MODEL_ID:
-        /* process new hand data from inference */
-        if (Atomic_CompareAndSwap_u32(&app_priv->accessing, 1, 0) == ATOMIC_COMPARE_AND_SWAP_SUCCESS) {
-            handle_hand_landmark_output(app_priv, inf_output);
-            /* end of modification of user data */
-            __atomic_store_n(&app_priv->accessing, 0, __ATOMIC_SEQ_CST);
-        }
+        handle_hand_landmark_output(app_priv, inf_output);
         break;
-
     case GESTURE_EMBEDDER_MODEL_ID:
-        if (Atomic_CompareAndSwap_u32(&app_priv->accessing, 1, 0) == ATOMIC_COMPARE_AND_SWAP_SUCCESS) {
-            handle_gesture_embedder_output(app_priv, inf_output);
-            /* end of modification of user data */
-            __atomic_store_n(&app_priv->accessing, 0, __ATOMIC_SEQ_CST);
-        }
+        handle_gesture_embedder_output(app_priv, inf_output);
         break;
-
     case GESTURE_CLASSIFIER_MODEL_ID:
-        if (Atomic_CompareAndSwap_u32(&app_priv->accessing, 1, 0) == ATOMIC_COMPARE_AND_SWAP_SUCCESS) {
-            handle_gesture_classifier_output(app_priv, inf_output);
-            /* end of modification of user data */
-            __atomic_store_n(&app_priv->accessing, 0, __ATOMIC_SEQ_CST);
-        }
+        handle_gesture_classifier_output(app_priv, inf_output);
         break;
-
     default:
         MPP_LOG("mpp_event_listener: unknown model_id %d", inf_output->model_id);
         break;
@@ -872,17 +932,14 @@ static void handle_inference_output_ready(user_data_t *app_priv, const mpp_infer
 
 int mpp_event_listener(mpp_t mpp, mpp_evt_t evt, void *evt_data, void *user_data)
 {
-    /* user_data handle contains application private data */
     user_data_t *app_priv = (user_data_t *)user_data;
 
     switch(evt) {
     case MPP_EVENT_CONVERT_PARAMS_READY:
-        /* cast evt_data pointer to correct structure matching the event */
         handle_convert_params_ready(app_priv, (mpp_convert_cb_param_t *) evt_data);
         break;
 
     case MPP_EVENT_INFERENCE_OUTPUT_READY:
-        /* cast evt_data pointer to correct structure matching the event */
         handle_inference_output_ready(app_priv, (const mpp_inference_cb_param_t *) evt_data);
         break;
 
@@ -890,7 +947,6 @@ int mpp_event_listener(mpp_t mpp, mpp_evt_t evt, void *evt_data, void *user_data
     case MPP_EVENT_INFERENCE_INPUT_READY:
     {
         const mpp_inference_inp_cb_params *inf_input = (const mpp_inference_inp_cb_params *) evt_data;
-        /* only preview the Blaze detector input (the hand crop fed to the model) */
         if (inf_input->model_id == HANDLANDMARK_MODEL_ID)
         {
             int imgsize = INFPVW_WIDTH * INFPVW_HEIGHT * INFPVW_BPP;
@@ -917,14 +973,13 @@ int mpp_event_listener(mpp_t mpp, mpp_evt_t evt, void *evt_data, void *user_data
 
     case MPP_EVENT_INVALID:
     default:
-        /* nothing to do */
         break;
     }
 
     return 0;
 }
 
-static void print_inference_results(user_data_t *user_data, text_info_t *text_info, bool logs_enabled)
+static void print_inference_results(const results_snapshot_t *s, text_info_t *text_info, bool logs_enabled)
 {
 #if defined(USE_USB_CAMERA) && PRINT_JPEG_VALIDATION_STATS
     static const uint32_t jpeg_stats_print_freq = 10000 / portTICK_PERIOD_MS;
@@ -934,68 +989,53 @@ static void print_inference_results(user_data_t *user_data, text_info_t *text_in
 
     if (logs_enabled) {
         MPP_LOG("=======================================================");
-        MPP_LOG("inference time blaze palm model: %u ms", user_data->blaze_detect_inference_time_ms);
-        MPP_LOG("inference time hand landmark model: %u ms", user_data->hand_ldmk_inference_time_ms);
-        MPP_LOG("inference time gesture embedder model: %u ms", user_data->gesture_emb_inference_time_ms);
-        MPP_LOG("inference time gesture classifier model: %u ms", user_data->gesture_cls_inference_time_ms);
+        MPP_LOG("inference time blaze palm model: %u ms", s->blaze_ms);
+        MPP_LOG("inference time hand landmark model: %u ms", s->ldmk_ms);
+        MPP_LOG("inference time gesture embedder model: %u ms", s->emb_ms);
+        MPP_LOG("inference time gesture classifier model: %u ms", s->cls_ms);
     }
 
-    /* Always update text_info so the display is refreshed regardless of logs setting. */
-    text_info->blaze_detector_inference_time = user_data->blaze_detect_inference_time_ms;
-    text_info->hand_landmark_inference_time =  user_data->hand_ldmk_inference_time_ms;
-    text_info->gesture_embbeder_inference_time = user_data->gesture_emb_inference_time_ms;
-    text_info->gesture_classifier_inference_time = user_data->gesture_cls_inference_time_ms;
+    text_info->blaze_detector_inference_time = s->blaze_ms;
+    text_info->hand_landmark_inference_time = s->ldmk_ms;
+    text_info->gesture_embbeder_inference_time = s->emb_ms;
+    text_info->gesture_classifier_inference_time = s->cls_ms;
 
     uint32_t n_left_hands = 0, n_right_hands = 0;
     uint32_t left_hand_idx = UINT32_MAX, right_hand_idx = UINT32_MAX;
 
     for (uint32_t i = 0; i < MAX_PROCESSED_HANDS; i++)
     {
-        if (user_data->hand_data[i].has_hand)
+        if (s->hand[i].has_hand)
         {
             if (logs_enabled) {
                 MPP_LOG("=============Hand  %u=============", i);
-                MPP_LOG("Detected hand score: %d%%", (uint32_t)(user_data->hand_data[i].score * 100.0f));
-                MPP_LOG("%s hand", user_data->hand_data[i].left_hand ? "Left" : "Right");
-                MPP_LOG("Detected gesture: %s (%d%%)", user_data->gesture_data[i].gesture,
-                    (uint32_t)(user_data->gesture_data[i].score * 100.0f));
+                MPP_LOG("Detected hand score: %d%%, rotation %f", (uint32_t)(s->hand[i].score * 100.0f), s->rotation[i]);
+                MPP_LOG("%s hand", s->hand[i].left_hand ? "Left" : "Right");
+                MPP_LOG("Detected gesture: %s (%d%%)", s->gesture[i].gesture,
+                    (uint32_t)(s->gesture[i].score * 100.0f));
             }
-            strcpy(text_info->hand[i].gesture, user_data->gesture_data[i].gesture);
-            text_info->hand[i].left_hand = user_data->hand_data[i].left_hand;
-            if (user_data->hand_data[i].left_hand) 
-            {
+            strcpy(text_info->hand[i].gesture, s->gesture[i].gesture);
+            text_info->hand[i].left_hand = s->hand[i].left_hand;
+            if (s->hand[i].left_hand) {
                 n_left_hands++;
                 if (left_hand_idx == UINT32_MAX)
                     left_hand_idx = i;
-            } else 
-            {
+            } else {
+                n_right_hands++;
                 if (right_hand_idx == UINT32_MAX)
                     right_hand_idx = i;
-                n_right_hands++;
             }
-            text_info->hand[i].confidence = user_data->gesture_data[i].score * 100.0f;
-            text_info->hand[i].hand_confidence = user_data->hand_data[i].score * 100.0f;
-            text_info->hand[i].hand_rotation = user_data->has_hand_rotation[i];
+            text_info->hand[i].confidence = s->gesture[i].score * 100.0f;
+            text_info->hand[i].hand_confidence = s->hand[i].score * 100.0f;
+            text_info->hand[i].hand_rotation = s->rotation[i];
 #if DEBUG_VGLITE_MATRIX
             if (logs_enabled) {
                 MPP_LOG("vglite_m = {");
-                /* one log call per row: each log call prints its own header */
-                for (uint32_t i = 0; i < 3; i++) {
-                    MPP_LOG("   \t%.2f\t%.2f\t%.2f",
-                           user_data->has_hand_matrix[i][i][0],
-                           user_data->has_hand_matrix[i][i][1],
-                           user_data->has_hand_matrix[i][i][2]);
+                for (uint32_t j = 0; j < 3; j++) {
+                    MPP_LOG("   \t%.2f\t%.2f\t%.2f", s->matrix[i][j][0], s->matrix[i][j][1], s->matrix[i][j][2]);
                 }
                 MPP_LOG("}");
-                MPP_LOG("rotation_angle = %s%f", user_data->has_hand_rotation[i] < 0 ? "-":"", user_data->has_hand_rotation[i]);
-                float inverse_m[3][3];
-                inverse_matrix(user_data->has_hand_matrix[i], inverse_m);
-                MPP_LOG("inverse_m = {");
-                for (uint32_t i = 0; i < 3; i++) {
-                    MPP_LOG("   \t%.2f\t%.2f\t%.2f",
-                           inverse_m[i][0], inverse_m[i][1], inverse_m[i][2]);
-                }
-                MPP_LOG("}");
+                MPP_LOG("rotation_angle = %f", s->rotation[i]);
             }
 #endif
         }
@@ -1008,42 +1048,24 @@ static void print_inference_results(user_data_t *user_data, text_info_t *text_in
         }
     }
     if (n_left_hands > 1)
-    {
         MPP_LOG("Warning: %u left hands detected", n_left_hands);
-    }
     else if (n_left_hands == 0)
-    {
-        if (n_right_hands)
-            left_hand_idx = right_hand_idx ^ 1;
-        else
-            left_hand_idx = 1;
-    }
+        left_hand_idx = n_right_hands ? (right_hand_idx ^ 1) : 1;
     if (n_right_hands > 1)
-    {
         MPP_LOG("Warning: %u right hands detected", n_right_hands);
-    }
     else if (n_right_hands == 0)
-    {
-        if (n_left_hands)
-            right_hand_idx = left_hand_idx ^ 1; 
-        else
-            right_hand_idx = 0;
-    }
+        right_hand_idx = n_left_hands ? (left_hand_idx ^ 1) : 0;
     if (left_hand_idx == right_hand_idx)
-    {
         MPP_LOG("Warning: left and right hand indices are the same");
-    }
     if (left_hand_idx >= MAX_PROCESSED_HANDS || right_hand_idx >= MAX_PROCESSED_HANDS)
     {
         MPP_LOGE("Warning: invalid hand indices - left: %u, right: %u", left_hand_idx, right_hand_idx);
-        MPP_LOG("Using default values: 0 for right hand, 1 for left hand");
         right_hand_idx = 0;
         left_hand_idx = 1;
     }
-    /* Always refresh the display text area. */
     text_info->left_hand_index = left_hand_idx;
     text_info->right_hand_index = right_hand_idx;
-    draw_text_area(text_info, user_data->detected_count);
+    draw_text_area(text_info, s->count);
 #if defined(USE_USB_CAMERA) && PRINT_JPEG_VALIDATION_STATS
     if (logs_enabled) {
         tick = xTaskGetTickCount();
@@ -1054,9 +1076,8 @@ static void print_inference_results(user_data_t *user_data, text_info_t *text_in
         }
     }
 #endif
-    if (logs_enabled) {
+    if (logs_enabled)
         MPP_LOG("=======================================================");
-    }
 }
 
 #if PRINT_API_STATS
@@ -1081,14 +1102,12 @@ static void print_mpp_stats(stats_collection_t *stats)
     MPP_LOG("=== MPP Stats ===");
     MPP_LOG("Main pipeline fps: %d", stats->mpp_stats->mpp.fps);
     MPP_LOG("Main pipeline exec_time: %d ms", stats->mpp_stats->mpp.mpp_exec_time);
-    MPP_LOG("Split pipeline 0 fps: %d", stats->mpp_split_stats[0].mpp.fps);
-    MPP_LOG("Split pipeline 0 exec_time: %d ms", stats->mpp_split_stats[0].mpp.mpp_exec_time);
-    MPP_LOG("Split pipeline 1 fps: %d", stats->mpp_split_stats[1].mpp.fps);
-    MPP_LOG("Split pipeline 1 exec_time: %d ms", stats->mpp_split_stats[1].mpp.mpp_exec_time);
-    MPP_LOG("Background blaze detector pipeline fps: %d", stats->mpp_stats_blaze->mpp.fps);
-    MPP_LOG("Background blaze detector pipeline exec_time: %d ms", stats->mpp_stats_blaze->mpp.mpp_exec_time);
-    MPP_LOG("Background landmark pipeline fps: %d", stats->mpp_stats_bg_ldmk->mpp.fps);
-    MPP_LOG("Background landmark pipeline exec_time: %d ms", stats->mpp_stats_bg_ldmk->mpp.mpp_exec_time);
+    MPP_LOG("Split pipeline (inference convert) fps: %d", stats->mpp_split_stats->mpp.fps);
+    MPP_LOG("Split pipeline (inference convert) exec_time: %d ms", stats->mpp_split_stats->mpp.mpp_exec_time);
+    MPP_LOG("Preempt pipeline (palm detector) fps: %d", stats->mpp_split_stats_pr->mpp.fps);
+    MPP_LOG("Preempt pipeline (palm detector) exec_time: %d ms", stats->mpp_split_stats_pr->mpp.mpp_exec_time);
+    MPP_LOG("Background pipeline (landmark, gesture) fps: %d", stats->mpp_stats_blaze->mpp.fps);
+    MPP_LOG("Background pipeline (landmark, gesture) exec_time: %d ms", stats->mpp_stats_blaze->mpp.mpp_exec_time);
     mpp_stats_enable(MPP_STATS_GRP_MPP);
 }
 #endif
@@ -1129,14 +1148,28 @@ static void print_element_stats(stats_collection_t *stats)
 void print_inference_stats(user_data_t *user_data, stats_collection_t *stats, text_info_t *text_info, bool logs_enabled)
 {
     static uint32_t last_inf_frame_num = 0;
+    static results_snapshot_t snap;
+    bool updated = false;
 
-    if (Atomic_CompareAndSwap_u32(&user_data->accessing, 1, 0)) {
-        if (last_inf_frame_num != user_data->inference_frame_num) {
-            print_inference_results(user_data, text_info, logs_enabled);
-            last_inf_frame_num = user_data->inference_frame_num;
-        }
-        __atomic_store_n(&user_data->accessing, 0, __ATOMIC_SEQ_CST);
+    /* take a consistent copy under lock, then log/draw without holding it */
+    results_lock(user_data);
+    if (last_inf_frame_num != (uint32_t)user_data->inference_frame_num) {
+        memcpy(snap.hand, user_data->hand_data, sizeof(snap.hand));
+        memcpy(snap.gesture, user_data->gesture_data, sizeof(snap.gesture));
+        memcpy(snap.rotation, user_data->has_hand_rotation, sizeof(snap.rotation));
+        memcpy(snap.matrix, user_data->has_hand_matrix, sizeof(snap.matrix));
+        snap.count = user_data->result_count;
+        snap.blaze_ms = user_data->blaze_detect_inference_time_ms;
+        snap.ldmk_ms = user_data->hand_ldmk_inference_time_ms;
+        snap.emb_ms = user_data->gesture_emb_inference_time_ms;
+        snap.cls_ms = user_data->gesture_cls_inference_time_ms;
+        last_inf_frame_num = (uint32_t)user_data->inference_frame_num;
+        updated = true;
     }
+    results_unlock(user_data);
+
+    if (updated)
+        print_inference_results(&snap, text_info, logs_enabled);
 
 #if PRINT_API_STATS
     if (logs_enabled)

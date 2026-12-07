@@ -210,6 +210,28 @@
 
 #define APP_FONT_HEADER "Poppins_10_rgb565.h"
 
+/*
+ * Hand rotation: straighten the hand crop before the landmark model.
+ * The full hand angle is used; the landmarks are rotated back before the
+ * gesture embedder, so thumb up/down stay distinct.
+ * 1 = on, 0 = off
+ */
+#define APP_HAND_ROTATION         1
+
+/*
+ * Rotation compensation for the gesture classifier: rotate the landmarks
+ * back to the image orientation before the gesture embedder.
+ * Only used when APP_HAND_ROTATION is 1. 1 = on, 0 = off
+ */
+#define APP_HAND_ROTATION_COMPENSATE 1
+
+/*
+ * Minimum area of the bounding box of all the palm landmarks, relative to
+ * the palm box area, needed to trust the hand angle. Below it the hand is
+ * not rotated. 0 disables the check.
+ */
+#define BLAZE_DETECTOR_MIN_LANDMARK_AREA_RATIO 0.2f
+
 /* detection boxes params */
 /* maximum number of boxes stored in RAM by APP (1box ~= 16B) */
 #define APP_MAX_BOXES 100
@@ -247,6 +269,7 @@
 #define MODEL_NUM_3D_LANDMARKS      HAND_LANDMARK_NUM_LANDMARKS
 
 #define HAND_LANDMARK_CONVERT_ELEM_ID   2
+#define INF_COMMON_CONVERT_ELEM_ID      3
 
 #define BLAZE_DETECTOR_MODEL_ID         1
 #define HANDLANDMARK_MODEL_ID           2
@@ -254,37 +277,19 @@
 #define GESTURE_CLASSIFIER_MODEL_ID     4
 
 /*
- * Static image source parameters.
- * These map the generic APP_STATIC_IMAGE_* names used by the application to
- * the image-specific macros and data symbol provided by the header selected
- * through APP_STATIC_IMAGE_NAME above. They are token macros only, so no extra
- * include is needed here: the actual expansion happens in the application .c
- * file after the image header has been included.
+ * Static image source.
+ * Up to 8 image headers can be listed through APP_STATIC_IMAGE_NAME and
+ * APP_STATIC_IMAGE_NAME_1 ... APP_STATIC_IMAGE_NAME_7. The largest image is
+ * fed at startup, the others can be selected at runtime with the
+ * "image <index>" shell command ("image list" prints the available images).
+ * Every image must match APP_CAMERA_WIDTH/HEIGHT/FORMAT. When adding or
+ * replacing images, also define APP_STATIC_IMAGE_LIST(X) here (see
+ * camera_gesture_recognition_view.c for the default list and format).
  */
-#if (APP_IMAGE_SOURCE == 0)
-#define APP_STATIC_IMAGE_NAME "internal/images/hands_640_480_jpg.h"
-#define APP_STATIC_IMAGE_WIDTH  SRC_IMAGE_HANDS_640_480_WIDTH
-#define APP_STATIC_IMAGE_HEIGHT SRC_IMAGE_HANDS_640_480_HEIGHT
-#define APP_STATIC_IMAGE_FORMAT SRC_IMAGE_HANDS_640_480_FORMAT
-#define APP_STATIC_IMAGE_DATA   hands_640_480_data
-#elif (APP_IMAGE_SOURCE == 1)
-#define APP_STATIC_IMAGE_NAME "internal/images/hand_rotated_60deg_640_480_jpg.h"
-#define APP_STATIC_IMAGE_WIDTH  SRC_IMAGE_HAND_ROTATED_60DEG_640_480_WIDTH
-#define APP_STATIC_IMAGE_HEIGHT SRC_IMAGE_HAND_ROTATED_60DEG_640_480_HEIGHT
-#define APP_STATIC_IMAGE_FORMAT SRC_IMAGE_HAND_ROTATED_60DEG_640_480_FORMAT
-#define APP_STATIC_IMAGE_DATA   hand_rotated_60deg_640_480_data
-#elif (APP_IMAGE_SOURCE == 2)
-#define APP_STATIC_IMAGE_NAME "internal/images/hand_640_480_jpg.h"
-#define APP_STATIC_IMAGE_WIDTH  SRC_IMAGE_HAND_640_480_WIDTH
-#define APP_STATIC_IMAGE_HEIGHT SRC_IMAGE_HAND_640_480_HEIGHT
-#define APP_STATIC_IMAGE_FORMAT SRC_IMAGE_HAND_640_480_FORMAT
-#define APP_STATIC_IMAGE_DATA   hand_640_480_data
-#else
-#define APP_STATIC_IMAGE_NAME "internal/images/hands_640_480_jpg.h"
-#define APP_STATIC_IMAGE_WIDTH  SRC_IMAGE_HANDS_640_480_WIDTH
-#define APP_STATIC_IMAGE_HEIGHT SRC_IMAGE_HANDS_640_480_HEIGHT
-#define APP_STATIC_IMAGE_FORMAT SRC_IMAGE_HANDS_640_480_FORMAT
-#define APP_STATIC_IMAGE_DATA   hands_640_480_data
-#endif /*APP_IMAGE_SOURCE */
+#define APP_STATIC_IMAGE_NAME   "internal/images/hands_640_480_jpg.h"
+#define APP_STATIC_IMAGE_NAME_1 "internal/images/hand_rotated_60deg_640_480_jpg.h"
+#define APP_STATIC_IMAGE_NAME_2 "internal/images/hand_640_480_jpg.h"
+#define APP_STATIC_IMAGE_NAME_3 "internal/images/hand_thumbs_up_640_480_jpg.h"
+#define APP_STATIC_IMAGE_NAME_4 "internal/images/hand_thumbs_down_640_480_jpg.h"
 
 #endif /* _MPP_CONFIG_H */

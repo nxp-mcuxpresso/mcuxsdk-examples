@@ -10,7 +10,7 @@
 This example demonstrates how to use the Media Processing Pipeline (MPP) library to create a real-time face detection and recognition use-case on the i.MX RT700. It captures from a single camera, runs a preview-plus-recognition pipeline, and switches between three TensorFlow Lite Micro models (SCRFD face detection, anti-spoofing liveness check, and MobileFaceNet recognition) using split and background branches.
 <!-- end:summary -->
 
-The application runs entirely on a single core (cm33_core0). The camera source can be a USB UVC camera (JPEG), the on-board FlexIO OV7670 camera, or a static image, selected at build time through the per-board `mpp_config.h`. This version of the face recognition solution does not support the kex package; to build the application, use the MCUXpresso SDK from the NXP Bitbucket repository.
+The application runs entirely on a single core (cm33_core0). The camera source can be a USB UVC camera (JPEG), the on-board FlexIO OV7670 camera, or a static image, selected at build time through `CAMERA_PROFILE` (`build_mpp.py -M CAMERA_PROFILE=...` or `west build -DCAMERA_PROFILE=...`, or the fallback profile set in `reconfig.cmake` - `OV` by default - when not given, e.g. from VS Code; see "Switching the camera source"). This version of the face recognition solution does not support the kex package; to build the application, use the MCUXpresso SDK from the NXP Bitbucket repository.
 
 ### Key Features
 
@@ -83,18 +83,52 @@ Refer to build instructions:
 | MIMXRT700-EVK | USB UVC camera (`HAL_ENABLE_CAMERA_DEV_USB`), FlexIO OV7670 (`HAL_ENABLE_CAMERA_DEV_EzhV_Ov7670`), or static image | RK055 MIPI DSI (`HAL_ENABLE_DISPLAY_DEV_Lcdifv2Rk055`), alternative Fbdev (`HAL_ENABLE_DISPLAY_DEV_Fbdev`) |
 | FRDM-IMXRT700 | USB UVC camera, FlexIO OV7670, or static image | Raspberry Pi 7-inch (`HAL_ENABLE_DISPLAY_DEV_LcdifRpi7Inch`) |
 
-The camera source is selected at build time: define `USE_USB_CAMERA` for a USB UVC camera, `USE_STATIC_IMAGE` for a static image, otherwise the FlexIO OV7670 camera is used.
+### Switching the camera source
 
-On both i.MX RT700 boards (MIMXRT700-EVK and FRDM-IMXRT700) the active camera profile is selected in the per-board `reconfig.cmake` through the `CAMERA_PROFILE` variable:
+On both i.MX RT700 boards (MIMXRT700-EVK and FRDM-IMXRT700) the camera source is selected **only** through the `CAMERA_PROFILE` CMake variable, handled by the per-board `reconfig.cmake` (`boards/<board>/examples/camera_face_recognition_view/reconfig.cmake`). Select it from the command line, without editing any file, either with `build_mpp.py` (`-M CAMERA_PROFILE=<profile>`) or directly with `west build` (`-DCAMERA_PROFILE=<profile>`):
 
-```cmake
-# Camera profile selection:
-#   OV  : OV (on-board) camera
-#   USB : USB camera or static image
-set(CAMERA_PROFILE "OV")
+```bash
+# build_mpp.py: -M NAME=VALUE is passed to west as -DNAME=VALUE
+python3 build_mpp.py -b mimxrt700evk -e camera_face_recognition_view -M CAMERA_PROFILE=USB
+
+# plain west (without build_mpp.py), from the SDK root: pass -DCAMERA_PROFILE=<profile>
+west build -b mimxrt700evk ./examples/eiq_examples/mpp/camera_face_recognition_view -p always --config flash_release --toolchain armgcc -Dcore_id=cm33_core0 -DCAMERA_PROFILE=STATIC_IMAGE
 ```
 
-Set `CAMERA_PROFILE` to `OV` (default) to use the on-board OV7670 camera, or to `USB` to use the USB UVC camera or a static image. The profile also selects the matching RTOS heap and non-cacheable memory sizes (`RTOS_HEAP_SIZE` / `__ncache_size__`) automatically; no other edits are required. Make sure the profile matches the camera-source define used in `mpp_config.h` (`USE_USB_CAMERA` / `USE_STATIC_IMAGE`, or the default FlexIO OV7670).
+#### Building from VS Code (MCUXpresso for VS Code extension)
+
+When building from VS Code there is no command line to pass `CAMERA_PROFILE`, so select the profile directly in the per-board `reconfig.cmake` used by the project (`boards/<board>/examples/camera_face_recognition_view/reconfig.cmake` in the SDK repository, or the copy inside the imported project if it was imported as a freestanding project). Change the value of the fallback line:
+
+```cmake
+# Profile used when CAMERA_PROFILE is not given (e.g. VS Code builds).
+# Change "OV" to "USB" or "STATIC_IMAGE" here to select another camera source.
+if ("${CAMERA_PROFILE}" STREQUAL "")
+    set(CAMERA_PROFILE "OV")    # <- e.g. "USB"
+endif ()
+```
+
+Then do a pristine (clean) build of the project so that CMake is reconfigured. Do not edit the profile branches themselves.
+
+When `CAMERA_PROFILE` is not given (or is empty), the value of this fallback line is used (`OV`, the on-board camera, unless changed). Each profile is a branch of a plain `if () / elseif ()` string comparison in `reconfig.cmake`:
+
+```cmake
+if ("${CAMERA_PROFILE}" STREQUAL "OV")
+    ...
+elseif ("${CAMERA_PROFILE}" STREQUAL "USB")
+    ...
+```
+
+| `CAMERA_PROFILE` | Camera source | Injected define |
+|------------------|---------------|-----------------|
+| `OV` (default) | FlexIO OV7670 on-board camera | none |
+| `USB` | USB UVC camera | `-DUSE_USB_CAMERA` |
+| `STATIC_IMAGE` | Static image | `-DUSE_STATIC_IMAGE` |
+
+The profile injects the camera-source define and selects the matching RTOS heap and non-cacheable memory sizes (`RTOS_HEAP_SIZE` / `__ncache_size__`) automatically; no other edits are required. An unknown profile name stops the CMake configuration with an error.
+
+> **Note**: `CAMERA_PROFILE` is a CMake cache variable, so it persists in an existing build directory; pass it again or do a pristine build (`-p always`) to change it.
+
+> **Warning**: switching the camera by any other means (defining `USE_USB_CAMERA` / `USE_STATIC_IMAGE` in `mpp_config.h`, in the sources, from the IDE, or as compiler flags such as `build_mpp.py -f`) is not supported and may not work: the memory settings would not match the camera source and the defines could conflict with the ones injected by `reconfig.cmake`.
 
 
 ---
@@ -135,7 +169,7 @@ These defines are set in the per-board `mpp_config.h`.
 
 | Define | Behavior when set |
 |--------|-------------------|
-| `USE_USB_CAMERA` / `USE_STATIC_IMAGE` | Selects the camera source (USB UVC, static image, or FlexIO OV7670 by default). |
+| `USE_USB_CAMERA` / `USE_STATIC_IMAGE` | Selects the camera source (USB UVC, static image, or FlexIO OV7670 by default). Injected automatically by `CAMERA_PROFILE`; do not set manually. |
 | `USE_ANTISPOOFING` | 1 to enable the anti-spoofing (liveness) stage; 0 (default) runs detection + recognition only. |
 | `APP_USE_NEUTRON64_MODEL` | Selects the i.MX RT700 NPU (npu64) model variants (SCRFD 256x256, MobileFaceNet, Antispoofing); otherwise the CPU variants (SCRFD 128x128, ...) are used. |
 | `APP_TFLITE_SCRFD_KPS_DATA` / `_INFO` | Headers for the SCRFD_KPS face-detection model data and metadata. |
@@ -280,7 +314,7 @@ The application is controlled from the debug serial console. The following comma
 | `start` | `start <target>` | Start a target. `target` is one of `display` or `fr`: `display` starts only the display; `fr` starts face recognition and the display. |
 | `stop`  | `stop <target>`  | Stop a target. `target` is one of `display` or `fr`: `display` stops both the display and face detection; `fr` stops face recognition (the display stays active). |
 | `add`   | `add <name> <timeout>` | Register a new person. `name` is the name of the person to register; `timeout` is the registration timeout in seconds. |
-| `image` | `image <index>` | (Only when built with `USE_STATIC_IMAGE`) Select the static image fed into the pipeline by `index`. Use `image list` to show the available images. |
+| `image` | `image <index>` | (Only when built with `USE_STATIC_IMAGE`) Select the static image fed into the pipeline by `index`. Use `image list` to show the available images. The pipeline always starts with the largest image of the list (in bytes), so that any other image can be selected later on. |
 
 ---
 

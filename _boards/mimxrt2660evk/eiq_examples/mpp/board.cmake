@@ -19,7 +19,15 @@ mcux_add_source(
 # DEMO_PANEL and DEMO_FRAME_RATE come from the display_support project segment (Kconfig).
 mcux_add_macro(
     CC "-DCUSTOM_VGLITE_MEMORY_CONFIG=1 \
-        -DFSL_SDK_DRIVER_QUICK_ACCESS_ENABLE=1"
+        -DFSL_SDK_DRIVER_QUICK_ACCESS_ENABLE=1 \
+        -DBOARD_USE_PCAL6524=1"
+)
+
+# Keep newlib-nano float support for printf/snprintf ("%f") in all examples
+# and tests. The SDK debug console PRINTF float support (PRINTF_FLOAT_ENABLE)
+# stays configured per example/test.
+mcux_add_configuration(
+    LD "-u _printf_float"
 )
 
 # core specific cmake

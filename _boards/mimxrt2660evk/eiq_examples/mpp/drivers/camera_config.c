@@ -16,8 +16,10 @@
 #include "fsl_camera_device.h"
 #include "fsl_isi_camera_adapter.h"
 #include "fsl_ov5640.h"
-#include "fsl_pcal6524.h"
 #include "board.h"
+#if defined(BOARD_USE_PCAL6524) && BOARD_USE_PCAL6524
+#include "fsl_pcal6524.h"
+#endif
 
 /* ISI input port fed by the MIPI CSI-2 -> REFORMATTER pixel link */
 #define CAMERA_ISI_INPUT_PORT 2U
@@ -36,6 +38,7 @@ camera_receiver_handle_t cameraReceiver = {
     .privateData = &s_isiPrivateData,
 };
 
+#if defined(BOARD_USE_PCAL6524) && BOARD_USE_PCAL6524
 /* OV5640 reset (CSI_RST_B) and power control (CSI_PWR_CTL) go through the PCAL6524 expander */
 static void BOARD_PullCameraResetPin(bool pullUp)
 {
@@ -62,6 +65,18 @@ static void BOARD_PullCameraPowerDownPin(bool pullUp)
         (void)PCAL6524_ClearPins(h, 1UL << BOARD_PCAL6524_CSI_PWR_CTL);
     }
 }
+#else
+/* No PCAL6524 expander support in this build: camera reset/power pins cannot be driven. */
+static void BOARD_PullCameraResetPin(bool pullUp)
+{
+    (void)pullUp;
+}
+
+static void BOARD_PullCameraPowerDownPin(bool pullUp)
+{
+    (void)pullUp;
+}
+#endif
 
 static ov5640_resource_t s_ov5640Resource = {
     .i2cSendFunc      = BOARD_Camera_I2C_SendSCCB,

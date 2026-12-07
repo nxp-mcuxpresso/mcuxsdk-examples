@@ -103,8 +103,9 @@ AT_NONCACHEABLE_SECTION_ALIGN(uint8_t  g_inf_img[INFPVW_WIDTH * INFPVW_HEIGHT * 
  * APP_STATIC_IMAGE_LIST(X), where each entry is:
  *     X(name_string, data_array, width, height, format)
  * If APP_STATIC_IMAGE_LIST is not defined, the default kaggle IR image is used.
- * Image index 0 is fed at startup, the others can be selected at runtime
- * with the "image <index>" shell command.
+ * The largest image of the list (in bytes) is fed at startup, so that the
+ * static image element can later switch to any other image of the list
+ * at runtime with the "image <index>" shell command.
  */
 #include APP_STATIC_IMAGE_NAME
 #ifdef APP_STATIC_IMAGE_NAME_1
@@ -167,6 +168,25 @@ APP_STATIC_IMAGE_LIST(STATIC_IMAGE_CHECK_ENTRY)
 
 /* index of the image currently fed by the static image element */
 static uint32_t s_crt_static_image = 0;
+
+/*
+ * Return the index of the largest image (in bytes) of s_static_images[].
+ * The static image element is always created with this image so that its
+ * output buffer can hold any image of the list; this allows switching to
+ * every other image later on with the "image <index>" command.
+ */
+static uint32_t static_image_largest_index(void)
+{
+    uint32_t largest = 0;
+    for (uint32_t i = 1; i < STATIC_IMAGE_NUM; i++)
+    {
+        if (s_static_images[i].size > s_static_images[largest].size)
+        {
+            largest = i;
+        }
+    }
+    return largest;
+}
 #endif
 
 static user_data_t user_data = {0};
@@ -507,6 +527,8 @@ static int add_camera_element(mpp_t mp, args_t *args, bool stripe_mode,
 #ifdef USE_STATIC_IMAGE
     mpp_img_params_t img_params;
     memset(&img_params, 0, sizeof (mpp_img_params_t));
+    /* always start with the largest image, see static_image_largest_index() */
+    s_crt_static_image = static_image_largest_index();
     const static_image_desc_t *img = &s_static_images[s_crt_static_image];
     img_params.format = img->format;
     img_params.width = img->width;
@@ -1481,7 +1503,7 @@ void mpp_static_image_list(shell_handle_t shellHandle)
 {
     for (uint32_t i = 0; i < STATIC_IMAGE_NUM; i++)
     {
-        (void)SHELL_Printf(shellHandle, "  %u: %s%s\r\n", (unsigned int)i, s_static_images[i].name,
+        MPP_LOG("  %u: %s%s", (unsigned int)i, s_static_images[i].name,
                (i == s_crt_static_image) ? " (current)" : "");
     }
 }

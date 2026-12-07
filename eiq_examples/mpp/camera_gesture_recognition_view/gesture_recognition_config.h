@@ -41,6 +41,18 @@
 #define DISPLAY_BLAZE_PALM_RECTS_LDMKS 0
 #endif
 
+/* 1: straighten the hand crop before the landmark model (default off if not set in mpp_config.h) */
+#ifndef APP_HAND_ROTATION
+#define APP_HAND_ROTATION 0
+#endif
+
+/* 1: rotate the landmarks back to the image orientation before the gesture
+ * embedder (only used when APP_HAND_ROTATION is 1). 0: the embedder gets the
+ * landmarks of the rotated (upright) hand crop as they are. */
+#ifndef APP_HAND_ROTATION_COMPENSATE
+#define APP_HAND_ROTATION_COMPENSATE 1
+#endif
+
 #ifndef PRINT_JPEG_VALIDATION_STATS
 #define PRINT_JPEG_VALIDATION_STATS 0
 #endif
@@ -80,7 +92,7 @@
 
 /* Text buffer dimensions: PANEL_DIM wide, DISPLAY_SMALL_DIM tall (same for all rotations) */
 #define TEXT_WIDTH              (80)
-#define TEXT_HEIGHT             (400)
+#define TEXT_HEIGHT             (290)
 
 /*******************************************************************************
  * Definitions
@@ -177,8 +189,18 @@
 #define CROP_TOP            DETECTION_ZONE_RECT_TOP
 #define CROP_LEFT           DETECTION_ZONE_RECT_LEFT
 
-/* Detected boxes offsets */
-#define BOXES_OFFSET_LEFT DETECTION_ZONE_RECT_LEFT
+/*
+ * Detected boxes offsets: position in the camera frame of the image seen by
+ * the models. The common inference convert is asked to crop at
+ * DETECTION_ZONE_RECT_LEFT, but the GPU can start the crop a few pixels to
+ * the right because of the source address alignment (e.g. 40 -> 48 px at
+ * 320x240 RGB565 on VGLite). The left column really used is reported by
+ * MPP_EVENT_CONVERT_PARAMS_READY and stored in g_boxes_offset_left, so boxes
+ * and landmarks are drawn where the models saw them. The top row is not
+ * changed by the GPU.
+ */
+extern volatile int g_boxes_offset_left;
+#define BOXES_OFFSET_LEFT g_boxes_offset_left
 #define BOXES_OFFSET_TOP  DETECTION_ZONE_RECT_TOP
 
 #define MAX_LANDMARKS       MAX(MODEL_NUM_LANDMARKS, MODEL_NUM_3D_LANDMARKS)
@@ -189,6 +211,10 @@
 
 /* Text buffer dimensions BPP */
 #define TEXT_BPP    (2)
+
+/* RGB565 title colors, matching the landmark colors of each hand */
+#define TEXT_COLOR_RIGHT_HAND   (0x001F) /* blue */
+#define TEXT_COLOR_LEFT_HAND    (0x07E0) /* green */
 
 /* Inference preview buffer dimensions (Blaze hand detector input size) */
 #define INFPVW_WIDTH  HAND_LANDMARK_WIDTH
@@ -402,6 +428,7 @@ typedef struct _user_data_t {
     mpp_t common_inf_input_convert_mp;
     mpp_t blaze_detector_mp;
     mpp_t landmark_mp;
+    mpp_elem_handle_t cam_elem;         /* camera / static image source element */
     mpp_elem_handle_t label_rect_elem;
     mpp_elem_handle_t blaze_palm_elem;
     mpp_elem_handle_t landmark_input_convert_elem;
@@ -415,14 +442,39 @@ typedef struct _user_data_t {
     box_data boxes[NUM_BOXES_MAX];
     mpp_labeled_rect_t rectangles[MAX_LABEL_RECTS];
     mpp_landmark_t landmarks[MAX_LABEL_RECTS * MAX_LANDMARKS];
+    /*
+     * Published results: written once per landmark cycle (one pass per hand),
+     * read by the print task. Protected by 'lock'.
+     */
     hand_data hand_data[MAX_PROCESSED_HANDS];
-    uint32_t active_hand_idx;
-    bool hand_idx_valid;
     float has_hand_rotation[MAX_PROCESSED_HANDS];
     float has_hand_matrix[MAX_PROCESSED_HANDS][3][3];
     gesture_data gesture_data[MAX_PROCESSED_HANDS];
-    uint32_t accessing; /* boolean protecting access */
-    uint32_t detected_count; /* number of detected boxes */
+    uint32_t result_count;   /* number of hands of the last completed cycle */
+    void *lock;              /* FreeRTOS mutex: results, display labels, pending detection */
+
+    /*
+     * Landmark cycle work data: owned by the landmark pipeline task only.
+     * A cycle starts at the convert callback of pass 0 and ends at the
+     * gesture classifier callback of the last pass.
+     */
+    bool cycle_active;
+    uint32_t cycle_count;    /* number of passes of the running cycle */
+    uint32_t applied_count;  /* number of passes currently set in the landmark pipeline */
+    bool work_valid[MAX_PROCESSED_HANDS];
+    hand_data work_hand[MAX_PROCESSED_HANDS];
+    gesture_data work_gesture[MAX_PROCESSED_HANDS];
+
+    /*
+     * Last detector result not applied yet to the landmark pipeline. It is
+     * applied between two cycles so the crops never change in the middle of a
+     * cycle. Protected by 'lock'.
+     */
+    bool pending_valid;
+    uint32_t pending_count;
+    mpp_element_params_t pending_convert_params[MAX_PROCESSED_HANDS];
+
+    uint32_t detected_count; /* number of detected boxes (detector task) */
     uint32_t blaze_detect_inference_time_ms;
     uint32_t hand_ldmk_inference_time_ms;
     uint32_t gesture_emb_inference_time_ms;

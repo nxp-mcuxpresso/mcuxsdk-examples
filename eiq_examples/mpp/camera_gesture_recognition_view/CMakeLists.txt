@@ -9,6 +9,7 @@ mcux_add_source(
     SOURCES examples/eiq_examples/mpp/camera_gesture_recognition_view/camera_gesture_recognition_view.c
             examples/eiq_examples/mpp/camera_gesture_recognition_view/gesture_recognition_postproc.c
             examples/eiq_examples/mpp/camera_gesture_recognition_view/main.c
+            examples/eiq_examples/mpp/camera_gesture_recognition_view/*.h
             ${board_root}/${board}/eiq_examples/mpp/examples/camera_gesture_recognition_view/mpp_config.h
 )
 

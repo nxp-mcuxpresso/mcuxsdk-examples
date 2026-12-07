@@ -296,7 +296,7 @@ shell_status_t change_image(shell_handle_t shellHandle, int32_t argc, char **arg
 
     if (strcmp(argv[1], "list") == 0)
     {
-        (void)SHELL_Printf(shellHandle, "Available static images:\r\n");
+        MPP_LOG("Available static images:");
         mpp_static_image_list(shellHandle);
         return kStatus_SHELL_Success;
     }

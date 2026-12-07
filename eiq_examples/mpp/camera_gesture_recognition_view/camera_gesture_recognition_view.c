@@ -80,20 +80,108 @@
 
 #ifdef USE_STATIC_IMAGE
 /*
- * The static image parameters (APP_STATIC_IMAGE_WIDTH/HEIGHT/FORMAT) and the
- * data symbol (APP_STATIC_IMAGE_DATA) are provided by mpp_config.h, which maps
- * these generic names to the image-specific macros/symbol from the header
- * selected via APP_STATIC_IMAGE_NAME. Only the include and the generic
- * image_data/image_size object definitions remain here because they need the
- * image array symbol which is defined by that header.
+ * Static image configuration.
+ *
+ * Up to 8 image headers can be included through APP_STATIC_IMAGE_NAME and
+ * APP_STATIC_IMAGE_NAME_1 ... APP_STATIC_IMAGE_NAME_7 (defined in mpp_config.h).
+ * The list of selectable images is described by the X-macro
+ * APP_STATIC_IMAGE_LIST(X), where each entry is:
+ *     X(name_string, data_array, width, height, format)
+ * If APP_STATIC_IMAGE_LIST is not defined, the default hand images are used.
+ * The largest image of the list (in bytes) is fed at startup, so that the
+ * static image element can later switch to any other image of the list
+ * at runtime with the "image <index>" shell command.
  */
 #include APP_STATIC_IMAGE_NAME
-void *image_data     = (void *)APP_STATIC_IMAGE_DATA;
-uint32_t image_size  = sizeof(APP_STATIC_IMAGE_DATA);
-_Static_assert(APP_STATIC_IMAGE_WIDTH == APP_CAMERA_WIDTH, "APP_STATIC_IMAGE_WIDTH must be same as APP_CAMERA_WIDTH for static image");
-_Static_assert(APP_STATIC_IMAGE_HEIGHT == APP_CAMERA_HEIGHT, "APP_STATIC_IMAGE_HEIGHT must be same as APP_CAMERA_HEIGHT for static image");
-_Static_assert(APP_STATIC_IMAGE_FORMAT == APP_CAMERA_FORMAT, "APP_STATIC_IMAGE_FORMAT must be same as APP_CAMERA_FORMAT for static image");
+#ifdef APP_STATIC_IMAGE_NAME_1
+#include APP_STATIC_IMAGE_NAME_1
 #endif
+#ifdef APP_STATIC_IMAGE_NAME_2
+#include APP_STATIC_IMAGE_NAME_2
+#endif
+#ifdef APP_STATIC_IMAGE_NAME_3
+#include APP_STATIC_IMAGE_NAME_3
+#endif
+#ifdef APP_STATIC_IMAGE_NAME_4
+#include APP_STATIC_IMAGE_NAME_4
+#endif
+#ifdef APP_STATIC_IMAGE_NAME_5
+#include APP_STATIC_IMAGE_NAME_5
+#endif
+#ifdef APP_STATIC_IMAGE_NAME_6
+#include APP_STATIC_IMAGE_NAME_6
+#endif
+#ifdef APP_STATIC_IMAGE_NAME_7
+#include APP_STATIC_IMAGE_NAME_7
+#endif
+
+#ifndef APP_STATIC_IMAGE_LIST
+#define APP_STATIC_IMAGE_LIST(X)                                                          \
+    X("hands (two hands)", hands_640_480_data,                                            \
+      SRC_IMAGE_HANDS_640_480_WIDTH, SRC_IMAGE_HANDS_640_480_HEIGHT,                      \
+      SRC_IMAGE_HANDS_640_480_FORMAT)                                                     \
+    X("hand_rotated_60deg (one rotated hand)", hand_rotated_60deg_640_480_data,           \
+      SRC_IMAGE_HAND_ROTATED_60DEG_640_480_WIDTH, SRC_IMAGE_HAND_ROTATED_60DEG_640_480_HEIGHT, \
+      SRC_IMAGE_HAND_ROTATED_60DEG_640_480_FORMAT)                                        \
+    X("hand (one hand)", hand_640_480_data,                                               \
+      SRC_IMAGE_HAND_640_480_WIDTH, SRC_IMAGE_HAND_640_480_HEIGHT,                        \
+      SRC_IMAGE_HAND_640_480_FORMAT)                                                      \
+    X("hand_thumbs_up (one hand, thumb up)", hand_thumbs_up_640_480_data,                 \
+      SRC_IMAGE_HAND_THUMBS_UP_640_480_WIDTH, SRC_IMAGE_HAND_THUMBS_UP_640_480_HEIGHT,    \
+      SRC_IMAGE_HAND_THUMBS_UP_640_480_FORMAT)                                            \
+    X("hand_thumbs_down (one hand, thumb down)", hand_thumbs_down_640_480_data,           \
+      SRC_IMAGE_HAND_THUMBS_DOWN_640_480_WIDTH, SRC_IMAGE_HAND_THUMBS_DOWN_640_480_HEIGHT, \
+      SRC_IMAGE_HAND_THUMBS_DOWN_640_480_FORMAT)
+#endif
+
+typedef struct {
+    const char *name;
+    const void *data;
+    uint32_t size;
+    int width;
+    int height;
+    mpp_pixel_format_t format;
+} static_image_desc_t;
+
+#define STATIC_IMAGE_DESC_ENTRY(n, d, w, h, f) \
+    { (n), (const void *)(d), sizeof(d), (w), (h), (f) },
+static const static_image_desc_t s_static_images[] = {
+    APP_STATIC_IMAGE_LIST(STATIC_IMAGE_DESC_ENTRY)
+};
+#undef STATIC_IMAGE_DESC_ENTRY
+
+#define STATIC_IMAGE_NUM (sizeof(s_static_images) / sizeof(s_static_images[0]))
+
+/* every image must match the camera resolution and format of the pipeline */
+#define STATIC_IMAGE_CHECK_ENTRY(n, d, w, h, f)                                              \
+    _Static_assert((w) == APP_CAMERA_WIDTH, "static image width must be APP_CAMERA_WIDTH");  \
+    _Static_assert((h) == APP_CAMERA_HEIGHT, "static image height must be APP_CAMERA_HEIGHT"); \
+    _Static_assert((f) == APP_CAMERA_FORMAT, "static image format must be APP_CAMERA_FORMAT");
+APP_STATIC_IMAGE_LIST(STATIC_IMAGE_CHECK_ENTRY)
+#undef STATIC_IMAGE_CHECK_ENTRY
+
+/* index of the image currently fed by the static image element */
+static uint32_t s_crt_static_image = 0;
+
+/*
+ * Return the index of the largest image (in bytes) of s_static_images[].
+ * The static image element is always created with this image so that its
+ * output buffer can hold any image of the list; this allows switching to
+ * every other image later on with the "image <index>" command.
+ */
+static uint32_t static_image_largest_index(void)
+{
+    uint32_t largest = 0;
+    for (uint32_t i = 1; i < STATIC_IMAGE_NUM; i++)
+    {
+        if (s_static_images[i].size > s_static_images[largest].size)
+        {
+            largest = i;
+        }
+    }
+    return largest;
+}
+#endif /* USE_STATIC_IMAGE */
 
 static const char s_display_name[] = APP_DISPLAY_NAME;
 static const char s_camera_name[] =  APP_CAMERA_NAME;
@@ -107,11 +195,14 @@ static int add_camera_element(mpp_t mp, bool stripe_mode, mpp_elem_handle_t *cam
 #ifdef USE_STATIC_IMAGE
     mpp_img_params_t img_params;
     memset(&img_params, 0, sizeof (mpp_img_params_t));
-    img_params.format = APP_STATIC_IMAGE_FORMAT;
-    img_params.width = APP_STATIC_IMAGE_WIDTH;
-    img_params.height = APP_STATIC_IMAGE_HEIGHT;
-    img_params.compressed_size = image_size;
-    int ret = mpp_static_img_add(mp, &img_params, (void *)image_data, NULL);
+    /* always start with the largest image, see static_image_largest_index() */
+    s_crt_static_image = static_image_largest_index();
+    const static_image_desc_t *img = &s_static_images[s_crt_static_image];
+    img_params.format = img->format;
+    img_params.width = img->width;
+    img_params.height = img->height;
+    img_params.compressed_size = (img->format == MPP_PIXEL_JPEG) ? img->size : 0;
+    int ret = mpp_static_img_add(mp, &img_params, (void *)img->data, cam_elem);
 
     if (ret) {
         MPP_LOGE("Failed to add static image element");
@@ -171,6 +262,8 @@ static int add_inf_common_convert_element(mpp_t mp_split, bool stripe_mode, mpp_
     memset(&elem_params, 0, sizeof(elem_params));
 
     elem_params.convert.dev_name = NULL;
+    /* the crop really used by the GPU is reported with this id */
+    elem_params.convert.elem_id = INF_COMMON_CONVERT_ELEM_ID;
     elem_params.convert.out_buf.width = CROP_SIZE_LEFT;
     elem_params.convert.out_buf.height = CROP_SIZE_TOP;
     /* Convert first to RGB565 as VGLite output requirement of 64 bytes for RGB888
@@ -587,7 +680,6 @@ static void print_configuration_info(void)
     MPP_LOG("=== Model Input Dimensions ===");
     MPP_LOG("BLAZE_DETECTOR_WIDTH: %d", BLAZE_DETECTOR_WIDTH);
     MPP_LOG("BLAZE_DETECTOR_HEIGHT: %d", BLAZE_DETECTOR_HEIGHT);
-    MPP_LOG("");
 
     /* Print display dimensions */
     MPP_LOG("=== Display Dimensions ===");
@@ -787,6 +879,12 @@ static int gesture_recognition_pipeline_start(user_data_t *user_data,
 {
     int ret;
 
+    /* Mutex protecting results shared between pipeline tasks and print task */
+    if (gesture_results_lock_create(user_data) != 0) {
+        MPP_LOGE("Failed to create gesture results lock");
+        return -1;
+    }
+
     /* Initialize MPP API */
     static mpp_api_params_t api_param;
     static mpp_stats_t api_stats;
@@ -802,8 +900,8 @@ static int gesture_recognition_pipeline_start(user_data_t *user_data,
         return -1;
     stats->mpp_stats = &mpp_stats;
 
-    /* Add camera element */
-    ret = add_camera_element(mp, stripe_mode, NULL);
+    /* Add camera element (handle kept to allow static image changes) */
+    ret = add_camera_element(mp, stripe_mode, &user_data->cam_elem);
     if (ret)
         return ret;
 
@@ -1013,21 +1111,87 @@ static void gesture_recognition_pipeline_deinit(user_data_t *user_data, uint32_t
 {
     mpp_destroy(user_data->mp);
     mpp_api_ctl_tasks_destroy();
+    /* Free the results lock before reading the heap, it was allocated after
+     * pre_init_free_heap was taken */
+    gesture_results_lock_destroy(user_data);
 
     uint32_t post_deinit_free_heap = mpp_get_free_heap();
-    (void)SHELL_Printf(shellHandle, "\r\n=== Heap stats after de-init ===\r\n");
-    (void)SHELL_Printf(shellHandle, "Free heap before init : %u bytes\r\n", pre_init_free_heap);
-    (void)SHELL_Printf(shellHandle, "Free heap after deinit: %u bytes\r\n", post_deinit_free_heap);
+    MPP_LOG("");
+    MPP_LOG("=== Heap stats after de-init ===");
+    MPP_LOG("Free heap before init : %u bytes", pre_init_free_heap);
+    MPP_LOG("Free heap after deinit: %u bytes", post_deinit_free_heap);
     if (post_deinit_free_heap >= pre_init_free_heap) {
-        (void)SHELL_Printf(shellHandle, "All heap freed successfully\r\n");
+        MPP_LOG("All heap freed successfully");
     } else {
-        (void)SHELL_Printf(shellHandle, "WARNING: unfreed heap: %u bytes\r\n",
+        MPP_LOG("WARNING: unfreed heap: %u bytes",
                (uint32_t)(pre_init_free_heap - post_deinit_free_heap));
     }
 
     /* Reset user_data so the pipeline can be rebuilt on next START */
     memset(user_data, 0, sizeof(user_data_t));
 }
+
+#ifdef USE_STATIC_IMAGE
+/*
+ * Change the image fed by the static image element.
+ * The new image is selected by its index in s_static_images[]. The update is
+ * applied while the pipeline is running. On error the current image is kept.
+ */
+static void gesture_static_image_change(user_data_t *user_data, uint32_t index, shell_handle_t shellHandle)
+{
+    if (index >= STATIC_IMAGE_NUM)
+    {
+        MPP_LOG("Invalid image index %u, valid range is [0..%u]",
+               (unsigned int)index, (unsigned int)(STATIC_IMAGE_NUM - 1));
+        return;
+    }
+
+    if (index == s_crt_static_image)
+    {
+        MPP_LOG("Image %u (%s) is already selected",
+               (unsigned int)index, s_static_images[index].name);
+        return;
+    }
+
+    if (user_data->cam_elem == 0)
+    {
+        /* the pipeline always starts with the largest image, so the image can
+         * only be changed once the static image element exists */
+        MPP_LOG("Static image element is not available, start the pipeline first");
+        return;
+    }
+
+    const static_image_desc_t *img = &s_static_images[index];
+    mpp_element_params_t img_params;
+    memset(&img_params, 0, sizeof(img_params));
+    img_params.static_image.img_params.format = img->format;
+    img_params.static_image.img_params.width = img->width;
+    img_params.static_image.img_params.height = img->height;
+    img_params.static_image.img_params.compressed_size =
+        (img->format == MPP_PIXEL_JPEG) ? img->size : 0;
+    img_params.static_image.img_buffer = (void *)img->data;
+
+    int ret = mpp_element_update(user_data->mp, user_data->cam_elem, &img_params, true);
+    if (ret)
+    {
+        MPP_LOG("Failed to change static image to %u (%s), ret %d",
+               (unsigned int)index, img->name, ret);
+        return;
+    }
+
+    s_crt_static_image = index;
+    MPP_LOG("Static image changed to %u (%s)", (unsigned int)index, img->name);
+}
+
+void gesture_static_image_list(shell_handle_t shellHandle)
+{
+    for (uint32_t i = 0; i < STATIC_IMAGE_NUM; i++)
+    {
+        MPP_LOG("  %u: %s%s", (unsigned int)i, s_static_images[i].name,
+               (i == s_crt_static_image) ? " (current)" : "");
+    }
+}
+#endif /* USE_STATIC_IMAGE */
 
 void gesture_recognition_task(void *params)
 {
@@ -1072,15 +1236,15 @@ void gesture_recognition_task(void *params)
                     print_configuration_info();
                     logs_enabled = cmd.logs_enabled;
                     pre_init_free_heap = mpp_get_free_heap();
-                    (void)SHELL_Printf(cmd.shellHandle, "Free heap before init: %u bytes\r\n", pre_init_free_heap);
+                    MPP_LOG("Free heap before init: %u bytes", pre_init_free_heap);
                     ret = gesture_recognition_pipeline_start(&user_data, &stats, &txt_info, stripe_mode);
                     if (ret != 0) {
-                        (void)SHELL_Printf(cmd.shellHandle, "Error building application pipeline : ret %d\r\n", ret);
+                        MPP_LOG("Error building application pipeline : ret %d", ret);
                         break;
                     }
                     uint32_t after_init_free_heap = mpp_get_free_heap();
-                    (void)SHELL_Printf(cmd.shellHandle, "Free heap after init: %u bytes\r\n", after_init_free_heap);
-                    (void)SHELL_Printf(cmd.shellHandle, "Heap used by pipeline: %u bytes\r\n", pre_init_free_heap - after_init_free_heap);
+                    MPP_LOG("Free heap after init: %u bytes", after_init_free_heap);
+                    MPP_LOG("Heap used by pipeline: %u bytes", pre_init_free_heap - after_init_free_heap);
                     pipeline_state = GESTURE_PIPELINE_STATE_RUNNING;
                     last_wake_tick = xTaskGetTickCount();
                 } else if (pipeline_state == GESTURE_PIPELINE_STATE_STOPPED) {
@@ -1088,7 +1252,7 @@ void gesture_recognition_task(void *params)
                     logs_enabled = cmd.logs_enabled;
                     ret = gesture_recognition_pipeline_restart(&user_data);
                     if (ret != 0) {
-                        (void)SHELL_Printf(cmd.shellHandle, "Error restarting pipeline : ret %d\r\n", ret);
+                        MPP_LOG("Error restarting pipeline : ret %d", ret);
                         break;
                     }
                     pipeline_state = GESTURE_PIPELINE_STATE_RUNNING;
@@ -1110,12 +1274,18 @@ void gesture_recognition_task(void *params)
                 /* If already stopped or idle, ignore silently. */
                 break;
 
+#ifdef USE_STATIC_IMAGE
+            case GESTURE_APP_CMD_IMAGE:
+                gesture_static_image_change(&user_data, cmd.image_index, cmd.shellHandle);
+                break;
+#endif /* USE_STATIC_IMAGE */
+
             default:
                 break;
             }
             /* Redraw the shell prompt. gesture_recognition_task runs outside the
              * shell task's call stack, so the shell never redraws the prompt
-             * automatically after SHELL_Printf calls above -- same pattern as
+             * automatically after the logs above -- same pattern as
              * APP_CtrlCmds_OnPing. */
             SHELL_PrintPrompt(cmd.shellHandle);
         }

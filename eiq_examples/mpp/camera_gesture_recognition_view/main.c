@@ -23,6 +23,7 @@
 
 #include "stdbool.h"
 #include "string.h"
+#include "stdlib.h"
 
 /* NXP includes. */
 #include "hal_log.h"
@@ -49,6 +50,9 @@
  ******************************************************************************/
 shell_status_t start_gesture_handler(shell_handle_t shellHandle, int32_t argc, char **argv);
 shell_status_t stop_gesture_handler(shell_handle_t shellHandle, int32_t argc, char **argv);
+#ifdef USE_STATIC_IMAGE
+shell_status_t change_image_handler(shell_handle_t shellHandle, int32_t argc, char **argv);
+#endif
 static void app_init_task(void *params);
 
 /*******************************************************************************
@@ -83,6 +87,14 @@ SHELL_COMMAND_DEFINE(stop_gesture,
         "             A de-initialized pipeline prints heap stats and frees all resources.\r\n",
         stop_gesture_handler,
         SHELL_IGNORE_PARAMETER_COUNT);
+#ifdef USE_STATIC_IMAGE
+SHELL_COMMAND_DEFINE(image,
+        "\r\n\"image\": image <index>\r\n"
+        "    index - index of the static image to feed into the pipeline\r\n"
+        "            (use \"image list\" to show the available images)\r\n",
+        change_image_handler,
+        1);
+#endif
 
 /*******************************************************************************
  * Shell command handlers
@@ -91,7 +103,7 @@ SHELL_COMMAND_DEFINE(stop_gesture,
 shell_status_t start_gesture_handler(shell_handle_t shellHandle, int32_t argc, char **argv)
 {
     if (s_pipeline_state == GESTURE_PIPELINE_STATE_RUNNING) {
-        SHELL_Printf(shellHandle, "App already running\r\n");
+        MPP_LOG("App already running");
         return kStatus_SHELL_Error;
     }
 
@@ -101,29 +113,30 @@ shell_status_t start_gesture_handler(shell_handle_t shellHandle, int32_t argc, c
     gesture_app_cmd_t cmd;
     cmd.type         = GESTURE_APP_CMD_START;
     cmd.logs_enabled = logs;
-    /* Pass the shell handle so gesture_recognition_task prints via SHELL_Printf
-     * (single-writer rule: avoids the dual-write-handle prompt-redraw race). */
+    /* Pass the shell handle so gesture_recognition_task can redraw the prompt.
+     * All messages go through MPP_LOG (debug console) so the UART has a single
+     * log writer, as in camera_usb_final_fr_app_view. */
     cmd.shellHandle  = shellHandle;
 
     if (xQueueSend(s_cmd_queue, &cmd, 0) != pdTRUE) {
-        SHELL_Printf(shellHandle, "Failed to send command to gesture task\r\n");
+        MPP_LOG("Failed to send command to gesture task");
         return kStatus_SHELL_Error;
     }
 
     s_pipeline_state = GESTURE_PIPELINE_STATE_RUNNING;
-    SHELL_Printf(shellHandle, "OK\r\n");
+    MPP_LOG("OK");
     return kStatus_SHELL_Success;
 }
 
 shell_status_t stop_gesture_handler(shell_handle_t shellHandle, int32_t argc, char **argv)
 {
     if (s_pipeline_state == GESTURE_PIPELINE_STATE_IDLE) {
-        SHELL_Printf(shellHandle, "App not initialized\r\n");
+        MPP_LOG("App not initialized");
         return kStatus_SHELL_Error;
     }
 
     if (s_pipeline_state == GESTURE_PIPELINE_STATE_STOPPED) {
-        SHELL_Printf(shellHandle, "App already stopped\r\n");
+        MPP_LOG("App already stopped");
         return kStatus_SHELL_Error;
     }
 
@@ -133,19 +146,56 @@ shell_status_t stop_gesture_handler(shell_handle_t shellHandle, int32_t argc, ch
     gesture_app_cmd_t cmd;
     cmd.type         = GESTURE_APP_CMD_STOP;
     cmd.deinit       = deinit;
-    /* Pass the shell handle so gesture_recognition_task prints via SHELL_Printf
-     * (single-writer rule: avoids the dual-write-handle prompt-redraw race). */
+    /* Pass the shell handle so gesture_recognition_task can redraw the prompt.
+     * All messages go through MPP_LOG (debug console) so the UART has a single
+     * log writer, as in camera_usb_final_fr_app_view. */
     cmd.shellHandle  = shellHandle;
 
     if (xQueueSend(s_cmd_queue, &cmd, 0) != pdTRUE) {
-        SHELL_Printf(shellHandle, "Failed to send stop command to gesture task\r\n");
+        MPP_LOG("Failed to send stop command to gesture task");
         return kStatus_SHELL_Error;
     }
 
     s_pipeline_state = deinit ? GESTURE_PIPELINE_STATE_IDLE : GESTURE_PIPELINE_STATE_STOPPED;
-    SHELL_Printf(shellHandle, "OK\r\n");
+    MPP_LOG("OK");
     return kStatus_SHELL_Success;
 }
+
+#ifdef USE_STATIC_IMAGE
+shell_status_t change_image_handler(shell_handle_t shellHandle, int32_t argc, char **argv)
+{
+    if ((argc < 2) || (argv[1] == NULL)) {
+        MPP_LOG("Please provide an image index");
+        return kStatus_SHELL_Error;
+    }
+
+    if (strcmp(argv[1], "list") == 0) {
+        MPP_LOG("Available static images:");
+        gesture_static_image_list(shellHandle);
+        return kStatus_SHELL_Success;
+    }
+
+    char *endptr;
+    long index = strtol(argv[1], &endptr, 10);
+    if ((*endptr != '\0') || (index < 0)) {
+        MPP_LOG("Provided image index is not a valid number");
+        return kStatus_SHELL_Error;
+    }
+
+    gesture_app_cmd_t cmd;
+    cmd.type         = GESTURE_APP_CMD_IMAGE;
+    cmd.image_index  = (uint32_t)index;
+    cmd.shellHandle  = shellHandle;
+
+    /* range check is done by the gesture task which owns the image list */
+    if (xQueueSend(s_cmd_queue, &cmd, 0) != pdTRUE) {
+        MPP_LOG("Failed to send image command to gesture task");
+        return kStatus_SHELL_Error;
+    }
+
+    return kStatus_SHELL_Success;
+}
+#endif /* USE_STATIC_IMAGE */
 
 /*******************************************************************************
  * Init task - runs after scheduler starts, initializes shell and gesture task
@@ -190,8 +240,9 @@ static void app_init_task(void *params)
     gesture_app_cmd_t cmd;
     cmd.type         = GESTURE_APP_CMD_START;
     cmd.logs_enabled = false;
-    /* Pass the shell handle so gesture_recognition_task prints via SHELL_Printf
-     * (single-writer rule: avoids the dual-write-handle prompt-redraw race). */
+    /* Pass the shell handle so gesture_recognition_task can redraw the prompt.
+     * All messages go through MPP_LOG (debug console) so the UART has a single
+     * log writer, as in camera_usb_final_fr_app_view. */
     cmd.shellHandle  = s_shellHandle;
     if (xQueueSend(s_cmd_queue, &cmd, 0) != pdTRUE) {
         MPP_LOGE("Failed to send command to gesture task");
@@ -202,6 +253,9 @@ static void app_init_task(void *params)
     /* Register shell commands. */
     SHELL_RegisterCommand(s_shellHandle, SHELL_COMMAND(start_gesture));
     SHELL_RegisterCommand(s_shellHandle, SHELL_COMMAND(stop_gesture));
+#ifdef USE_STATIC_IMAGE
+    SHELL_RegisterCommand(s_shellHandle, SHELL_COMMAND(image));
+#endif
 
     /* Init task done - suspend itself. */
     vTaskSuspend(NULL);

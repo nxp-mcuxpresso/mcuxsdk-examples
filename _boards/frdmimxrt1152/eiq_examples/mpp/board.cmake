@@ -28,5 +28,12 @@ mcux_add_macro(
 )
 
 
+# Keep newlib-nano float support for printf/snprintf ("%f") in all examples
+# and tests. The SDK debug console PRINTF float support (PRINTF_FLOAT_ENABLE)
+# stays configured per example/test.
+mcux_add_configuration(
+    LD "-u _printf_float"
+)
+
 # core specific cmake
 include(${SdkRootDirPath}/${board_root}/${board}/eiq_examples/mpp/src/reconfig.cmake)

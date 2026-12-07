@@ -22,7 +22,9 @@
  * the buffer is maintained by debug console driver.
  * Note: This value should not be 0.
  */
+#ifndef DEBUG_CONSOLE_TRANSMIT_BUFFER_LEN
 #define DEBUG_CONSOLE_TRANSMIT_BUFFER_LEN 512U
+#endif
 
 /*! @brief define the receive buffer length which is used in non-blocking transfer,
  * the buffer is maintained by debug console driver.
