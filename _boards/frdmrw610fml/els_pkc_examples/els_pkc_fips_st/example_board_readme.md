@@ -23,7 +23,7 @@ Prepare the Demo
 Running the demo
 ================
 When the demo runs successfully, the terminal will display similar information like the following:
-
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 START OF ELS PKC FIPS SELF-TEST...
 HW ACCELERATION ALGORITHM INFORMATION:
     ECB DRBG: ELS
@@ -186,3 +186,4 @@ EXECUTING SHA512 SELF-TEST
   - SHA512 KAT SUCCESS
 
 END OF ELS PKC FIPS SELF-TEST
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

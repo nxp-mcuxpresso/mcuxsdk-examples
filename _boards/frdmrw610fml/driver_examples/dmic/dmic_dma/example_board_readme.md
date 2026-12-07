@@ -5,11 +5,11 @@ Hardware requirements
 - Personal Computer
 
 Board settings
-============
+==============
 No special settings are required.
 
 Prepare the Demo
-===============
+================
 1.  Connect a USB Type-C cable between the PC host and the MCU-Link USB port (J15) on the board
 2.  Open a serial terminal with the following settings:
     - 115200 baud rate
@@ -23,14 +23,13 @@ Prepare the Demo
 Running the demo
 ================
 When the demo runs successfully, the log would be seen on the terminal like:
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 Configure DMA
 Buffer Data before transfer
  <data>
 Transfer completed
 Buffer Data after transfer
  <data>
-
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 This example shows how DMA can be used with DMIC to transfer data to memory.DMIC audio data can also be seen in g_rxBuffer.
 Intially this buffer is initialized to zero.

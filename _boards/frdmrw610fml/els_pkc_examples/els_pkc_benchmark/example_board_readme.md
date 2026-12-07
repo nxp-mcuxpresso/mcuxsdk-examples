@@ -23,7 +23,7 @@ Prepare the Demo
 Running the demo
 ================
 When the demo runs successfully, the terminal will display similar information like the following:
-
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 #################################
 #                               #
 #       START OF BENCHMARK      #
@@ -218,3 +218,4 @@ AES-256-RFC3394
         CODE: RAM       DATA: RAM       KB/S: 332.98    CYCLES/BLOCK: 24129.31  CYCLES/BYTE: 754.04     WARMED UP: YES  EXECUTION: UNWRAP
 
 #END OF BENCHMARK#
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
