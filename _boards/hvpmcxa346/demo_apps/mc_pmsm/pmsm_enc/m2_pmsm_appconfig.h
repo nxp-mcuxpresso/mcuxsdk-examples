@@ -99,7 +99,7 @@
 /*
 {
     "motorName": "Linix",
-    "motorDescription": "Configuration for Linix motor."
+    "motorDescription": "Configuration for Linix motor - not used for HVP platform."
 }
 */
 

@@ -5,8 +5,8 @@
 */
 
 /*
-    * FILE NAME: ../../../examples/_boards/hvpmcxa346/demo_apps/mc_pmsm/pmsm_enc/m1_pmsm_appconfig.h
-    * DATE: Fri Sep 04 2026, 13:00:46
+    * FILE NAME: ../../../boards/hvpmcxa346/demo_apps/mc_pmsm/pmsm_enc/m1_pmsm_appconfig.h
+    * DATE: Mon Dec 07 2026, 13:37:02
 */
 
 /*
@@ -62,10 +62,10 @@
     },
     "speedLoop": {
         "speedLoopSampleTime": 0.001,
-        "speedLoopF0": 28,
+        "speedLoopF0": 5,
         "speedLoopKsi": 1,
-        "speedLoopIncUp": 4000,
-        "speedLoopIncDown": 4000,
+        "speedLoopIncUp": 200,
+        "speedLoopIncDown": 200,
         "speedLoopCutOffFreq": 100,
         "speedLoopUpperLimit": 2,
         "speedLoopLowerLimit": -2,
@@ -135,30 +135,30 @@
 #define M1_UDCB_IIR_A1 (0.961486F)
 #define M1_SCALAR_VHZ_FACTOR_GAIN (0.75F)
 #define M1_SCALAR_INTEG_GAIN ACC32(0.0366667)
-#define M1_SCALAR_RAMP_UP (0.0166667F)
-#define M1_SCALAR_RAMP_DOWN (0.0166667F)
+#define M1_SCALAR_RAMP_UP (0.000833333F)
+#define M1_SCALAR_RAMP_DOWN (0.000833333F)
 /* CURRENTLOOP*/
-#define M1_D_KP_GAIN (18.9259F)
-#define M1_D_KI_GAIN (0.582252F)
-#define M1_Q_KP_GAIN (20.9307F)
-#define M1_Q_KI_GAIN (0.637363F)
-#define M1_Q_IIR_ZC_B0 (0.0295512F)
-#define M1_Q_IIR_ZC_B1 (0.0295512F)
-#define M1_Q_IIR_ZC_A1 (0.940898F)
+#define M1_D_KP_GAIN (18.8967F)
+#define M1_D_KI_GAIN (1.16260F)
+#define M1_Q_KP_GAIN (20.9375F)
+#define M1_Q_KI_GAIN (1.27480F)
+#define M1_Q_IIR_ZC_B0 (0.0573916F)
+#define M1_Q_IIR_ZC_B1 (0.0573916F)
+#define M1_Q_IIR_ZC_A1 (0.885217F)
 #define M1_CLOOP_LIMIT (0.519615F)
 /* SPEEDLOOP*/
-#define M1_SPEED_RAMP_UP (1.67552F)
-#define M1_SPEED_RAMP_DOWN (1.67552F)
+#define M1_SPEED_RAMP_UP (0.0837758F)
+#define M1_SPEED_RAMP_DOWN (0.0837758F)
 #define M1_SPEED_LOOP_HIGH_LIMIT (2.0F)
 #define M1_SPEED_LOOP_LOW_LIMIT (-2.0F)
-#define M1_SPEED_PI_PROP_GAIN (0.00647341F)
-#define M1_SPEED_PI_INTEG_GAIN (0.000284716F)
+#define M1_SPEED_PI_PROP_GAIN (0.00115527F)
+#define M1_SPEED_PI_INTEG_GAIN (0.0000181469F)
 #define M1_SPEED_IIR_B0 (0.239057F)
 #define M1_SPEED_IIR_B1 (0.239057F)
 #define M1_SPEED_IIR_A1 (0.521886F)
-#define M1_SPEED_IIR_ZC_B0 (0.0421294F)
-#define M1_SPEED_IIR_ZC_B1 (0.0421294F)
-#define M1_SPEED_IIR_ZC_A1 (0.915741F)
+#define M1_SPEED_IIR_ZC_B0 (0.0154650F)
+#define M1_SPEED_IIR_ZC_B1 (0.0154650F)
+#define M1_SPEED_IIR_ZC_A1 (0.969070F)
 /* POSITIONLOOP*/
 #define M1_SERVO_POSITION_P_HIGH_LIMIT (837.758F)
 #define M1_SERVO_POSITION_P_LOW_LIMIT (-837.758F)
@@ -168,8 +168,8 @@
 #define M1_SERVO_IIR_ZC_B0 (0.0154650F)
 #define M1_SERVO_IIR_ZC_B1 (0.0154650F)
 #define M1_SERVO_IIR_ZC_A1 (0.969070F)
-#define M1_SERVO_SPEED_PI_PROP_GAIN (0.00173395F)
-#define M1_SERVO_SPEED_PI_INTEG_GAIN (0.0000272368F)
+#define M1_SERVO_SPEED_PI_PROP_GAIN (0.00173290F)
+#define M1_SERVO_SPEED_PI_INTEG_GAIN (0.0000544406F)
 #define M1_SERVO_SPEED_PI_HIGH_LIMIT (2.0F)
 #define M1_SERVO_SPEED_PI_LOW_LIMIT (-2.0F)
 /* SENSORLESS*/
@@ -177,12 +177,12 @@
 #define M1_OL_START_I (0.2F)
 #define M1_MERG_SPEED_TRH (209.440F)
 #define M1_MERG_COEFF FRAC16(0.00207520)
-#define M1_I_SCALE (0.977119F)
-#define M1_U_SCALE (0.0101448F)
-#define M1_E_SCALE (0.0101448F)
-#define M1_WI_SCALE (0.0000668503F)
-#define M1_BEMF_DQ_KP_GAIN (18.9259F)
-#define M1_BEMF_DQ_KI_GAIN (1.16450F)
+#define M1_I_SCALE (0.977136F)
+#define M1_U_SCALE (0.0101616F)
+#define M1_E_SCALE (0.0101616F)
+#define M1_WI_SCALE (0.0000669647F)
+#define M1_BEMF_DQ_KP_GAIN (18.8967F)
+#define M1_BEMF_DQ_KI_GAIN (1.16260F)
 #define M1_TO_KP_GAIN (314.159F)
 #define M1_TO_KI_GAIN (1.54213F)
 #define M1_TO_THETA_GAIN (0.0000198944F)
