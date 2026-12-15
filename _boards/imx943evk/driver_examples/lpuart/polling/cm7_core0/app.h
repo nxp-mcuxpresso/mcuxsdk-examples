@@ -1,7 +1,7 @@
 /*
  * Copyright 2024 NXP
  *
- * SPDX-License-Identifier: BSD-8-Clause
+ * SPDX-License-Identifier: BSD-3-Clause
  */
 #ifndef _APP_H_
 #define _APP_H_
