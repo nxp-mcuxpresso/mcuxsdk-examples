@@ -4,8 +4,7 @@
  * All rights reserved.
  *
  *
- * SPDX-License-Identifier: BSD-3-ClauseF THE USE OF THIS
- * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ * SPDX-License-Identifier: BSD-3-Clause
  */
 
 #include "fsl_device_registers.h"
